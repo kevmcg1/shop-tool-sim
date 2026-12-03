@@ -51,7 +51,7 @@ function lockDown(w){
   if (w !== window) w.addEventListener('keydown', e => {
     if (e.key !== '`' || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target; if (t && (t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && /^(text|number|search|email|password|tel|url)$/.test(t.type || 'text')))) return;
-    e.preventDefault(); if (window.__devToggle) window.__devToggle();
+    e.preventDefault(); if (window.__devToggle) window.__devToggle(); else if (window.__devLoad) window.__devLoad(function(){ if (window.__devToggle) window.__devToggle(); });
   }, true);
   w.addEventListener('keydown', e => {
     const k = (e.key || '').toLowerCase(), mod = e.ctrlKey || e.metaKey;
@@ -393,6 +393,11 @@ lockDown(window);
   function warmUp(){
     const c = navigator.connection;
     if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;   // (a data-saving connection loads a tool when it is opened)
+    // A low-end device (2 GB of memory or less, or 2 cores or fewer) has no room to build four more 3D scenes behind the one in use: that
+    // costs the tool on screen its smoothness and can run the page out of memory. There the other tools load when their tab is opened instead
+    // (swap() already handles that). ?warm=1 / ?warm=0 force the background loading on / off.
+    const wq = /[?&]warm=([01])/.exec(location.search);
+    if (wq ? wq[1] === '0' : ((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2))) return;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // A tool's start-up builds its whole 3D scene in one go, which on this one thread stalls whatever is on screen. While the cover is still up
     // (a struggling device waits behind it) that costs nothing; once the page is in use, the next tool only starts in a quiet moment: nothing
@@ -460,6 +465,23 @@ lockDown(window);
   if (!APPS.some(a => a.id === start)){ try { start = localStorage.getItem('precision-tools-last'); } catch (e) {} }
   // the first tool's heavy start-up (its 3D scene) waits for the opening animation to finish, so nothing busy shares the page with it and it stays at 60 fps
   const first = () => show(APPS.some(a => a.id === start) ? start : APPS[0].id);
+  // While the opening animation plays the page is idle, so the first tool's scripts are fetched now (not after it): when the animation ends
+  // its frame finds them already here. Only the network is busy meanwhile, so the animation keeps its 60 fps. (Skipped on a data-saving connection.)
+  (function(){
+    const c = navigator.connection;
+    if (FROM_DISK || (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')))) return;
+    const app = APPS.find(a => a.id === (APPS.some(a => a.id === start) ? start : APPS[0].id)), tpl = app && document.getElementById('tool-' + app.page);
+    if (!tpl) return;
+    const urls = assetsOf(tpl.textContent.replace(/<\\\/script>/g, '</script>')).filter(u => /\.(js|css|woff2)(\?|$)/.test(u) && !document.head.querySelector('link[href="' + u + '"]'));
+    const go = () => urls.forEach(u => {
+      const l = document.createElement('link'), font = /\.woff2(\?|$)/.test(u), css = /\.css(\?|$)/.test(u);
+      l.rel = /^(\.\/)?vendor\/three\//.test(u) ? 'modulepreload' : 'preload';
+      if (l.rel === 'preload') l.as = font ? 'font' : css ? 'style' : 'script';
+      if (font){ l.type = 'font/woff2'; l.crossOrigin = ''; }
+      l.href = u; document.head.appendChild(l);
+    });
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+  })();
   if (window.__afterIntro) window.__afterIntro(first); else first();
 })();
 // "Reset all", for when someone is stuck with no way out. It has to be held for 3 seconds, so it never happens by
