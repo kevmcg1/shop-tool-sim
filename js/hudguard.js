@@ -11,9 +11,8 @@
   var css = document.createElement('style');
   css.id = 'hgCss';
   css.textContent =
-    '.hg-fit{white-space:normal!important;overflow-wrap:anywhere!important;min-width:0!important;max-width:100%!important;text-overflow:clip!important}' +
-    '.hg-shr{min-width:0!important;max-width:100%!important}' +
-    '.hg-ell{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;max-width:100%!important}';
+    '.hg-fit{white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;text-overflow:clip!important}' +
+        '.hg-ell{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}';
   (document.head || document.documentElement).appendChild(css);
 
   var fixes = [], moved = [];
@@ -79,7 +78,7 @@
     sus.forEach(function(x){ var ls = leafs(x).filter(function(l){ return !l.classList.contains("hg-ell") && !floating(l, x) && bleeds(l, x); }); if (ls.length) work.push({ x: x, ls: ls }); });
     if (!work.length) return false;
     // 1. wrap
-    work.forEach(function(w){ w.ls.forEach(function(l){ if (!l.classList.contains("hg-fit")){ l.classList.add("hg-fit"); fixes.push({ el: l }); chain(l, w.x, fixes); } }); });
+    work.forEach(function(w){ w.ls.forEach(function(l){ if (!l.classList.contains("hg-fit") && /\s/.test(l.textContent.trim()) && Math.min(l.clientWidth || 0, w.x.clientWidth) >= 48){ l.classList.add("hg-fit"); fixes.push({ el: l }); } }); });
     function still(w){ return w.ls.filter(function(l){ return bleeds(l, w.x); }); }
     work.forEach(function(w){ w.bad = still(w); });
     // 2. smaller, a pixel at a time
