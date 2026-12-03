@@ -13,7 +13,7 @@
   var STEADY_MS = 1000;       // frames must stay steady this long before the page is shown (2 s when struggling)
   var TROUBLE_MS = 2500;      // this much time lost in stalled frames (over twice a frame's budget) means the device is struggling
   var NOTE_MIN_MS = 3000;     // once shown, the note stays at least this long so it never flickers
-  var SKIP_AFTER = 8000;      // the Skip button appears this long after the note
+  var NOTE_AFTER = 3000;      // the loading screen has been up this long: the note fades in, with Skip (the same note a struggling device gets sooner)
   var WINDOW = 60;            // frames judged together (about a second)
   var RATES = [60, 75, 90, 120, 144, 165, 240];
 
@@ -45,10 +45,11 @@
     '.stab-s{font-size:12px;line-height:1.4;color:#c3c7ce;opacity:.7}' +
     '.stab-skip{margin-top:4px;padding:8px 18px;font:inherit;font-size:12.5px;font-weight:500;color:#ececee;background:transparent;border:1px solid rgba(226,229,235,.45);border-radius:8px;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .4s ease,border-color .2s ease,color .2s ease}' +
     '.stab.note .stab-skip{display:inline-block}.stab-skip.on{opacity:1;visibility:visible}' +
+    '.stab.note .stab-t,.stab.note .stab-s,.stab.note .stab-skip{animation:stabNote .6s ease both}' +
     '.stab-skip:hover,.stab-skip:focus-visible{border-color:#fff;color:#fff;outline:none}' +
-    '@keyframes stabIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}@keyframes stabBr{from{opacity:0;transform:translateX(18px)}to{opacity:.9;transform:none}}@keyframes stabBr2{from{opacity:0;transform:translateX(-18px)}to{opacity:.9;transform:none}}' +
+    '@keyframes stabNote{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes stabIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}@keyframes stabBr{from{opacity:0;transform:translateX(18px)}to{opacity:.9;transform:none}}@keyframes stabBr2{from{opacity:0;transform:translateX(-18px)}to{opacity:.9;transform:none}}' +
     '@media (max-width:560px){.stab-brand{font-size:44px}}' +
-    '@media (prefers-reduced-motion:reduce){.stab,.stab-bar i,.stab-skip{transition:none}.intro-on-go .stab-in,.intro-on-go .stab-brand .brk{animation:none}}';
+    '@media (prefers-reduced-motion:reduce){.stab,.stab-bar i,.stab-skip{transition:none}.intro-on-go .stab-in,.intro-on-go .stab-brand .brk,.stab.note .stab-t,.stab.note .stab-s,.stab.note .stab-skip{animation:none}}';
   document.head.appendChild(css);
   var cover = document.createElement('div');
   cover.className = 'stab'; cover.setAttribute('role', 'status'); cover.setAttribute('aria-live', 'polite'); cover.setAttribute('aria-label', 'Loading Shop Tool Sim');
@@ -61,7 +62,7 @@
   var elT = cover.querySelector('#stabT'), elS = cover.querySelector('#stabS'), elF = cover.querySelector('#stabF'), elP = cover.querySelector('#stabP'), elE = cover.querySelector('#stabE'), bar = cover.querySelector('.stab-bar'), skip = cover.querySelector('#stabSkip');
 
   // ---- the frame counter ----
-  var hist = [], last = 0, startAt = now(), stallMs = 0, steadySince = 0, noteAt = 0, finished = false, introOver = false;
+  var hist = [], last = 0, startAt = now(), stallMs = 0, steadySince = 0, noteAt = 0, noted = false, finished = false, introOver = false;
   var BIG = 250;   // a longer gap than this is a tab that was hidden, not a stall
   document.addEventListener('visibilitychange', function(){ last = 0; steadySince = 0; });
   function snap(ms){   // the screen's refresh rate, from the fastest frames seen
@@ -113,15 +114,16 @@
     } catch (e) { return 0; }
   }
   function showNote(){
+    if (noted) return; noted = true; noteAt = now();
     cover.classList.add('show', 'note');
     elT.textContent = 'I notice your device is having a bit of trouble with loading, making things smooth for you!';
     elS.textContent = 'This only takes a moment and means everything runs smoothly after.';
-    setTimeout(function(){ skip.classList.add('on'); }, SKIP_AFTER);
+    skip.classList.add('on');
   }
   // the cover is first seen once the opening animation has faded onto it (its frame is removed from the page then); until then it is hidden under that
   function watchIntro(){
     var iv = setInterval(function(){
-      if (!document.getElementById('intro') && document.body){ introOver = true; clearInterval(iv); if (!finished) cover.classList.add('show'); }
+      if (!document.getElementById('intro') && document.body){ introOver = true; clearInterval(iv); if (!finished){ cover.classList.add('show'); setTimeout(function(){ if (!finished) showNote(); }, NOTE_AFTER); } }
     }, 100);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchIntro); else watchIntro();
@@ -183,7 +185,7 @@
     elP.textContent = Math.round(disp*100) + '%';
     elE.textContent = el < 700 ? 'Estimating time left…' : (secs <= 1 ? 'Less than a second left' : 'About ' + (secs >= 60 ? Math.ceil(secs/60) + ' min' : secs + ' s') + ' left');
     if (P.troubled){ var tt = pickTier(); if (!P.tier || RANK[tt] < RANK[P.tier]) P.tier = tt; pushTier(); }   // (the setting only ever goes lighter)
-    var noteHeld = P.troubled && now() - noteAt < NOTE_MIN_MS;
+    var noteHeld = noted && now() - noteAt < NOTE_MIN_MS;
     var steadyOk = steadyFor >= need && ready && introOver;
     if ((steadyOk && (!P.troubled || warm >= 1) && !noteHeld) || el > CAP) finish();
   }, 100);
