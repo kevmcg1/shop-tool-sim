@@ -7,7 +7,7 @@
 (function(){
   if (window.__hudGuard) return;
   window.__hudGuard = true;
-  var GAP = 6, MARGIN = 4, MIN_FS = 9, raf = 0, tmr = 0, busy = false, view = null, mo = null, ro = null;
+  var GAP = 6, MARGIN = 4, MIN_FS = 9, raf = 0, tmr = 0, lastRun = 0, busy = false, view = null, mo = null, ro = null;
   var css = document.createElement('style');
   css.id = 'hgCss';
   css.textContent =
@@ -157,7 +157,7 @@
   }
   // ---- when to look ----
   function run(){
-    if (busy) return; busy = true;
+    if (busy) return; busy = true; lastRun = performance.now(); window.__hgRuns = (window.__hgRuns || 0) + 1;
     try { if (mo) mo.disconnect(); } catch (e) {}
     try {
       undo();
@@ -168,11 +168,13 @@
     busy = false;
   }
   function observe(){
-    mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'aria-hidden', 'open'] });
+    mo.observe(document.body, { subtree: true, childList: true, characterData: true });   // (text only: class / style change constantly while a tool animates)
   }
   function schedule(){
-    if (!raf) raf = requestAnimationFrame(function(){ raf = 0; run(); });
-    clearTimeout(tmr); tmr = setTimeout(run, 420);   // (once more when animations that were moving things have settled)
+    // never more than one look every 500 ms, and not at all while the tab is hidden: a look reads every element's style, which is a lot on a slow device
+    if (tmr) return;
+    var wait = Math.max(60, 500 - (performance.now() - lastRun));
+    tmr = setTimeout(function(){ tmr = 0; if (document.hidden){ lastRun = performance.now(); return; } raf = requestAnimationFrame(function(){ raf = 0; run(); }); }, wait);
   }
   function start(){
     view = document.getElementById('view');
@@ -180,7 +182,7 @@
     addEventListener('resize', schedule);
     if (window.ResizeObserver){ ro = new ResizeObserver(schedule); ro.observe(document.body); if (view) ro.observe(view); }
     document.addEventListener('transitionend', schedule, true);
-    document.addEventListener('animationend', schedule, true);
+    ['click', 'change', 'keyup'].forEach(function(t){ document.addEventListener(t, schedule, true); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
     addEventListener('load', function(){ schedule(); setTimeout(schedule, 1500); });
     schedule();

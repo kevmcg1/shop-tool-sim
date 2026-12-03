@@ -22,7 +22,7 @@
   var waiting = [];
   var reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   var cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 8;
-  var conn = navigator.connection, noWarm = !!(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')));   // (the shell skips its background loading then, so there is nothing to wait for)
+  var conn = navigator.connection, noWarm = !!(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) || (/[?&]warm=0/.test(location.search) ? true : /[?&]warm=1/.test(location.search) ? false : ((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)));   // (the shell skips its background loading then, so there is nothing to wait for)
 
   // ---- the cover: same colour as the opening animation, which fades out onto it ----
   var css = document.createElement('style');
