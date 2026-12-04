@@ -15,13 +15,13 @@
     : $('zeroAdj') ? 'height' : $('cutT') ? 'depth' : $('coachChk') ? 'mic' : null;
   if (!tool) return;
   const val = id => { const e = $(id); return e ? e.textContent.trim() : ''; };
-  const now = (id, pre) => val(id) ? `\n${pre || 'Here that’s'} <b>${val(id)}${/mm|″/.test(val(id)) ? '' : '″'}</b>.` : '';
+  const now = (id, pre) => val(id) ? `\n\u200c${pre || 'Here that’s'} <b>${val(id)}${/mm|″/.test(val(id)) ? '' : '″'}</b>.` : '';
   // how many marks past the last number: 27 on a dial numbered every 10 is "7 marks past the 20", so 20 + 7 = 27 thou
   const past = (id, every, what) => {
     const v = parseFloat(val(id)); if (isNaN(v)) return '';
     const m = Math.round(v * 1000), base = Math.floor(m / every) * every, n = m - base;
-    return n === 0 ? `\n${what} is right on the <b>${base}</b>, so that’s <b>${m} thou</b>.`
-      : `\n${what} is <b>${n} mark${n === 1 ? '' : 's'} past the ${base}</b>: ${base} + ${n} = <b>${m} thou</b>.`;
+    return n === 0 ? `\n\u200c${what} is right on the <b>${base}</b>, so that’s <b>${m} thou</b>.`
+      : `\n\u200c${what} is <b>${n} mark${n === 1 ? '' : 's'} past the ${base}</b>: ${base} + ${n} = <b>${m} thou</b>.`;
   };
   // depth mic: the covered hundred thou and 25-thou lines, from the reading cards (null until there is a reading)
   const depA = () => { const v = parseFloat(val('vA')); return isNaN(v) ? null : Math.round(v * 10); };
@@ -50,12 +50,13 @@
     else if ($('lowerBtn')){ at('lowerBtn', 700); at('zeroBtn', 3800); }
   };
   const CLEAN = (wipe, zero, extra) => Object.assign({ target: '#closeQuick, #view', title: 'First, clean and check zero',
-    enter: () => { const l = $('sampleSel') || $('partSel'); if (l && l.value !== 'none' && [...l.options].some(o => o.value === 'none')){ l.value = 'none'; l.dispatchEvent(new Event('change')); STEPS.forEach(x => { if (x.part) x.done = false; }); }   // (the part is gone, so "Pick a part" has to be shown again)
+    enter: s0 => {
+      zeroArmed = false; if (s0) s0.armed = false; const l = $('sampleSel') || $('partSel'); if (l && l.value !== 'none' && [...l.options].some(o => o.value === 'none')){ l.value = 'none'; l.dispatchEvent(new Event('change')); STEPS.forEach(x => { if (x.part) x.done = false; }); }   // (the part is gone, so "Pick a part" has to be shown again)
       // the paper between the contact faces (js/paper.js) where the tool can show it; then the tool closes right up for the zero check
       const nav = navId, alive = () => !!root && navId === nav;
-      Promise.resolve(window.__paperRun ? window.__paperRun(alive) : false).then(ok => { if (!alive()) return; if (!ok && card && window.__gdRich) window.__gdRich.paper(card, true, tool); closeUp(); });
+      Promise.resolve(window.__paperRun ? window.__paperRun(alive) : false).then(ok => { if (!alive()) return; if (!ok && card && window.__gdRich) window.__gdRich.paper(card, true, tool); if (!hasSlide()) closeUp(); });
     },
-    paper: true, paper3d: !!window.__paperRun, text: () => { return wipe + (window.__gdRich ? window.__gdRich.paperText(tool) : '') + '\n' + (typeof zero === 'function' ? zero() : zero); } }, extra);
+    paper: true, paper3d: !!window.__paperRun, text: () => { return wipe + (window.__gdRich ? window.__gdRich.paperText(tool) : '') + '\n' + (zero === '' ? '' : '\n' + (typeof zero === 'function' ? zero() : zero)); } }, extra);
   // "Pick a part" waits for a part to be picked from the list while the step is showing (the walkthrough
   // clears the part first, where the tool has a "no part" choice), and once one is picked, Back passes over it
   const partList = $('sampleSel') || $('partSel');
@@ -114,7 +115,7 @@
   // the vernier caliper and height gage read inches or millimeters, so their walkthrough starts by asking
   // which; the other tools read inches, and the walkthrough simply switches them to inches
   const CHOOSE = { choose: [['in', 'Inches'], ['mm', 'Millimeters']], title: 'Inches or millimeters?', text: 'Which scale do you want to learn?\nPick one. You can run <b>How do I use it?</b> again for the other any time.' };
-  const nowMM = (id, pre) => val(id) ? `\n${pre || 'Here that’s'} <b>${val(id)} mm</b>.` : '';
+  const nowMM = (id, pre) => val(id) ? `\n\u200c${pre || 'Here that’s'} <b>${val(id)} mm</b>.` : '';
   // once the walkthrough is done: the quicker ways, next time (dragging the part in and out, Auto measure),
   // pointing at the Auto measure button where the tool has one
   const SHORTCUTS = {
@@ -137,11 +138,73 @@
     waitFor: () => touching[tool]() };
 
   // is the lowest value really the lowest value? (the caliper reads 0, the micrometer its frame size)
-  const zeroNote = () => {
-    const v = parseFloat(val('lcd')), base = $('vBase') ? parseFloat(val('vBase')) : 0;
-    if (isNaN(v)) return '';
-    return Math.abs(v - base) < 1e-9 ? '\n<b>It reads ' + val('lcd') + ' with nothing in it. Perfect, you’re good to go.</b>' : '\nRight now it reads <b>' + val('lcd') + '</b>. That’s the most common slip: it isn’t quite closed yet. Close it up and see if it lands on the lowest value.';
+  // Only the line that fits right now is shown: at zero it says so (no "not on 0?" tip), a long way off it says to close up,
+  // and only a hair off does the fix-it tip (the `hint`) appear. zeroBad also keeps the cheerful closing line off while it is not at zero.
+  let zeroBad = false;
+  const zeroNote = hint => {
+    zeroBad = false;
+    const lcd = val('lcd'), v = parseFloat(lcd), base = $('vBase') ? parseFloat(val('vBase')) : 0, tip = hint ? '\n\u200c' + hint : '';
+    if (isNaN(v)) return tip;
+    if (Math.abs(v - base) < 1e-9) return '\n\u200c<b>It reads ' + lcd + ' with nothing in it. Perfect, you’re good to go.</b>';
+    zeroBad = true;
+    return Math.abs(v - base) > (/mm/.test(lcd) ? 0.5 : 0.02)
+      ? '\n\u200cRight now it reads <b>' + lcd + '</b>: it isn’t closed all the way yet. Close it up and see if it lands on the lowest value.'
+      : '\n\u200cRight now it reads <b>' + lcd + '</b>, a hair off the lowest value.' + (tip || ' Close it up gently and check again.');
   };
+
+  // ---- Zero check by hand (dial, vernier, micrometer, depth micrometer): after the paper check the tool is opened a little, and the person has to
+  // slide it back to its lowest value. A big green arrow runs from the slider's handle to the left end, a ring pulses round the slider, the card says
+  // "Your turn" with the live reading, and "Show me how" slides it for them. Skipping the step closes it for them.
+  let zeroArmed = false, slideArrow = null;
+  const hasSlide = () => !!($('slider') && $('closeBtn'));
+  const setSlider = v => { const sl = $('slider'); if (!sl) return; sl.value = v; sl.dispatchEvent(new Event('input', { bubbles: true })); sl.dispatchEvent(new Event('change', { bubbles: true })); };
+  const openForZero = (s, alive) => {
+    const sl = $('slider'); if (!sl){ zeroArmed = true; s.armed = true; return; }
+    setSlider(Math.round((+sl.max || 1000) * 0.17));
+    setTimeout(() => { if (alive()){ zeroArmed = true; s.armed = true; } }, 900);
+  };
+  // (the hint is on the 3D tool only: the hand-drag demo on its thumb wheel or ratchet stop, and, once it is closed, a green check right there on the tool)
+  const hideSlideArrow = () => { if (slideArrow){ slideArrow.remove(); slideArrow = null; } };
+  const syncSlideArrow = () => {
+    const s = STEPS[stepI], sp = s && s.zeroWait && s.armed && isClosed() && window.__guideSpot ? window.__guideSpot(s.spot) : null;
+    if (!root || !sp) return hideSlideArrow();
+    if (!slideArrow){
+      slideArrow = document.createElement('div'); slideArrow.className = 'gd-zerook'; slideArrow.setAttribute('aria-hidden', 'true');
+      slideArrow.style.cssText = 'position:fixed;z-index:2147482000;pointer-events:none;white-space:nowrap;padding:5px 13px;border-radius:999px;background:#14301f;color:#9be8b6;font:700 13px/1.3 system-ui,sans-serif;border:2px solid #5fcf8a;box-shadow:0 0 14px rgba(95,207,138,.55)';
+      root.appendChild(slideArrow);
+    }
+    slideArrow.textContent = '✓ Closed: it reads ' + val('lcd');
+    slideArrow.style.left = Math.round(sp.x - slideArrow.offsetWidth / 2) + 'px'; slideArrow.style.top = Math.round(sp.y - 64) + 'px';
+  };
+  // "Show me how": it slides it closed for them, slowly, while the arrow shows the way
+  const showSlide = () => {
+    const sl = $('slider'); if (!sl) return;
+    const job = ++howJob, nav = navId, alive = () => root && navId === nav && howJob === job;
+    const doEl = card.querySelector('.gd-do'), say = t => { doEl.hidden = false; doEl.querySelector('span').textContent = t; };
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    (async () => {
+      if (isClosed()){ say('Let’s open it a little first, so there is something to close…'); setSlider(Math.round((+sl.max || 1000) * 0.17)); await wait(1000); if (!alive()) return; }
+      const v0 = +sl.value; say('Watch the tool: it closes all the way, down to its lowest value.');
+      await wait(900); if (!alive()) return;
+      for (let i = 1; i <= 30; i++){ setSlider(Math.round(v0 * (1 - i / 30))); await wait(55); if (!alive()) return; }
+      setSlider(0);
+    })();
+  };
+  // The zero check, by hand, on the 3D tool: it is opened a little, the hand shows where to press and which way to drag (the caliper's thumb wheel, or
+  // the micrometer's ratchet stop), and the step waits until it really is closed. Only the lines that fit right now show: nothing while it opens, then the
+  // instruction with the live reading, then "Closed: that is the zero".
+  const ZERO_HAND = (kind, slide, fact) => Object.assign(
+    kind === 'wheel' ? { spot: 'Thumb wheel', box: [300, 200], view: 'iso', dir: 'left', drag: true } : { spot: 'Ratchet stop', box: [280, 220], view: 'iso', arrow3d: true, drag: true },
+    { title: 'Close it to zero by hand', zeroWait: true, holdMs: 2600,
+      enter: s => { zeroArmed = false; s.armed = false; const nav = navId; openForZero(s, () => !!root && navId === nav); },
+      waitFor: s => !!s.armed && isClosed(),
+      how: () => showSlide(),
+      text: () => {
+        if (!zeroArmed) return slide;
+        if (isClosed()) return '\u200c<b>Closed. It reads ' + val('lcd') + ': that’s the zero.</b>\n' + fact;
+        zeroBad = true;
+        return slide + '\n\u200cRight now it reads <b>' + val('lcd') + '</b>.\n' + fact;
+      } });
 
   // "Show me how" for "Not on 0?": the bezel is turned by its own slider, so the face turns round until the needle is on 0.
   // With the dial already on 0 it is turned off a little first, so there is something to put right.
@@ -222,7 +285,8 @@
     dial: [
       INTRO('dial caliper'),
       CLEAN('Start with a habit worth keeping: wipe the jaws’ contact points with a clean cloth.\nA little grit or oil there throws every reading off.',
-        () => 'Now watch the jaws close all the way.\nAt the lowest value, the dial should read exactly 0.\nNot on 0? That’s a common one. Just turn the bezel until it is.' + zeroNote(), { how: showBezel }),
+        ''),
+      ZERO_HAND('wheel', 'Now close it yourself, right here on the tool.\nWatch the hand: press on the thumb wheel where the ring pulses.\nHold the button and drag left along the arrow until the jaws are shut.', 'At the lowest value, the dial should read exactly 0.'),
       BEZEL,
       { spot: 'inch', view: 'scale', hl: 'inch', title: 'Zero on the beam', text: () => 'Jaws closed, so the slider edge sits right on the beam’s 0.\nNot a single inch number has been passed, so that’s zero whole inches.' + now('vA') },
       { spot: 'tenth', view: 'scale', hl: 'tenth', title: 'Zero on the hundred-thou lines', text: () => 'Not a single hundred-thou line has been passed either.\nZero lines means zero hundred thou.' + now('vB') },
@@ -245,7 +309,8 @@
       CHOOSE,
       INTRO('vernier caliper'),
       CLEAN('Start with a habit worth keeping: wipe the jaws’ contact points with a clean cloth.\nA little grit or oil there throws every reading off.',
-        () => 'Now watch the jaws close all the way.\nAt the lowest value, the vernier’s 0 should sit right on the beam’s 0.\nThe reading should be 0 and nothing else.' + zeroNote()),
+        ''),
+      ZERO_HAND('wheel', 'Now close it yourself, right here on the tool.\nWatch the hand: press on the thumb wheel where the ring pulses.\nHold the button and drag left along the arrow until the jaws are shut.', 'At the lowest value, the vernier’s 0 should sit right on the beam’s 0.\nThe reading should be 0 and nothing else.'),
       { spot: 'inch', view: 'scale', hl: 'inch', title: 'Zero on the beam', text: () => 'Jaws closed, so the vernier’s 0 sits right on the beam’s 0.\nNot a single ' + (u === 'mm' ? 'centimeter' : 'inch') + ' number has been passed.' + (u === 'mm' ? nowMM : now)('vA') },
       { spot: 'vern', view: 'dial', hl: 'vern', title: 'Zero on the vernier', text: () => 'Up close, its 0 line meets the beam’s 0 line exactly.\nThat’s the line that lines up, so there is nothing to add from the vernier.' + (u === 'mm' ? nowMM : now)('vV') },
       { target: '#flat', title: 'Zero on the flat view', text: MINIMAP_NOTE + '\nIt agrees with the tool: the vernier’s 0 sits right on the beam’s 0, and the magnifier shows it up close.' },
@@ -273,7 +338,8 @@
     mic: [
       INTRO('outside micrometer'),
       CLEAN('Start with a habit worth keeping: wipe the two contact points, the anvil and spindle faces, with a clean cloth.\nEven a speck of grit changes the reading.',
-        () => 'Now watch the spindle close all the way.\nAt the lowest value, it should read exactly the frame size.\nThat’s 0.0000″ on the 0–1″ micrometer.' + zeroNote()),
+        ''),
+      ZERO_HAND('ratchet', 'Now close it yourself, right here on the tool.\nWatch the hand: press on the ratchet stop where the ring pulses.\nHold the button and circle the way the arrow goes until the spindle is shut and the ratchet clicks.', 'At the lowest value, it should read exactly the frame size.\nThat’s 0.0000″ on the 0–1″ micrometer.'),
       { spot: 'a', view: 'scale', hl: 'num', title: 'Zero on the sleeve', text: () => 'Spindle closed, so the thimble’s edge sits right at the start of the sleeve.\nNothing on the sleeve has been uncovered yet.' + now('vA') },
       { spot: 'c', view: 'scale', hl: 'thimble', title: 'Zero on the thimble', text: () => 'Its 0 line sits right on the index line.\nThat’s the zero.' + now('vC') },
       { spot: 'vernSpan', flatKey: 'd', view: 'vernier', frame: ['d'], refit: true, hl: 'vernier', title: 'Zero on the vernier', text: () => 'Its 0 line lines up with a thimble line.\nThat’s zero tenths to add.' + now('vD') },
@@ -301,7 +367,8 @@
     depth: [
       INTRO('depth micrometer'),
       CLEAN('Start with a habit worth keeping: wipe the base and the rod’s end face, the two contact points, with a clean cloth.\nA little grit there throws every reading off.',
-        'Set the base flat on a clean surface.\nNow watch the rod wind in until its end sits flush with the base.\nAt that lowest value, it should read exactly 0.'),
+        ''),
+      ZERO_HAND('ratchet', 'Now wind the rod in yourself, right here on the tool.\nWatch the hand: press on the ratchet stop where the ring pulses.\nHold the button and circle the way the arrow goes until the rod sits flush with the base.', 'Set the base flat on a clean surface.\nAt that lowest value, it should read exactly 0.'),
       { spot: 'c', view: 'scale', hl: 'thimble', title: 'Zero on the thimble', text: () => 'The rod is flush with the base, so the thimble’s 0 line sits right on the center line.\nThat’s the zero.' + now('vC') },
       { target: '#flat', title: 'Zero on the flat view', text: MINIMAP_NOTE + '\nIt agrees with the tool: the thimble’s 0 line sits right on the center line.' },
       { target: '#reading .bd', title: 'Zero all the way round', text: () => 'Every card reads zero as well.' + now('vT', 'The reading is') + '\nThat’s a tool you can trust.\nNow you’re ready to measure.' },
@@ -705,6 +772,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
       <div class="gd-foot"><span class="gd-count"></span><button type="button" class="gd-back">Back</button><button type="button" class="gd-next primary">Next</button></div>`;
     card.querySelector('.gd-x').addEventListener('click', stop);
     if (window.__guideBot) window.__guideBot.mount(card);
+    card._gdForce = () => { lastText = null; };
     // picking a unit sets the tool to it, builds the steps for it, and moves on
     card.querySelector('.gd-choose').addEventListener('click', e => {
       const b = e.target.closest('[data-u]'); if (!b) return;
@@ -754,7 +822,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     window.removeEventListener('pointermove', onMove, true);
     window.removeEventListener('pointerup', onRelease, true);
     window.removeEventListener('pointercancel', onRelease, true);
-    hideBezArrow(); const gone = root; root = null; navId++;
+    hideBezArrow(); hideSlideArrow(); const gone = root; root = null; navId++;
     dodgeFlat(null);
     const fl = $('flat');
     if ($('flatMaxBtn') && flatIsMax() !== flatMax0) $('flatMaxBtn').click();   // back to the size it had
@@ -802,7 +870,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     stepI = i; navId++;
     const s = STEPS[i];
     if (clickOff) { clickOff(); clickOff = null; }
-    hideBezArrow(); waitDone = false; lastText = ''; lastR = null; lastSide = -1; lastCard = null;
+    hideBezArrow(); hideSlideArrow(); waitDone = false; lastText = ''; lastR = null; lastSide = -1; lastCard = null;
     if (s.enter) s.enter(s);
     // a "by hand" step says the part slides in for you: so it always does, whatever happened since the part was picked (the tool moved, the
     // frame changed, the part wiped off, or the part step skipped), and the spindle stops just short of it, ready to be closed by hand
@@ -879,6 +947,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     const s = STEPS[stepI];
     if (waitDone || s.done || !(s.waitFor || s.waitClick || s.part || (s.drag && s.drag !== 'look'))) return;
     s.skipped = true;
+    if (s.zeroWait && !isClosed()){ closeUp(); s.settled = true; }   // (skipping the zero check closes it for them, so the next steps read zero)
     if (s.byHand && !touching[tool]()){ const b = $(SETTLE[tool]); if (b && !b.disabled){ b.click(); s.settled = true; } }
   }
   function skipNote(){
@@ -918,7 +987,10 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
   function tick(){
     if (!root) return;
     const s = STEPS[stepI];
-    const base = soften(skipNote() + fn(s.text, s)), up = lift(s);
+    zeroBad = false;
+    syncSlideArrow();
+    const raw = fn(s.text, s), bot = window.__guideBot, shown = bot ? bot.text(card, raw, s.short != null ? fn(s.short, s) : null, s.title) : raw;
+    const base = soften(skipNote() + shown), up = (!bot || bot.isOpen(card)) && !zeroBad ? lift(s) : '';
     const text = base + (up ? '\n\u200b' + up : '');
     if (text !== lastText){
       card.querySelector('p').innerHTML = window.__gdRich ? window.__gdRich.lines(String(text)) : String(text).split('\n').map(l => '<span class="gd-l">' + l.replace(/^\u200b/, '') + '</span>').join('');
@@ -930,7 +1002,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     if (s.waitFor && !waitDone && s.waitFor(s)){
       waitDone = true; s.done = true; s.skipped = false;
       card.querySelector('.gd-do span').textContent = 'Nice! On to the next step…';
-      const id = navId; setTimeout(() => { if (root && navId === id) advance(); }, 900);
+      const id = navId; setTimeout(() => { if (root && navId === id) advance(); }, s.holdMs || 900);
     }
     place();
   }

@@ -19,6 +19,7 @@
     var st = document.createElement('style');
     st.textContent =
       '.gd-bot{float:left;width:34px;height:40px;margin:0 8px 2px 0;pointer-events:none}' +
+      '.gd-head .gd-bot{float:none;flex:none;width:30px;height:34px;margin:-4px 0 -4px -2px}' +
       '.gd-bot svg{width:100%;height:100%;overflow:visible;display:block}' +
       '.gd-bot-all{animation:gd-bob 2.4s ease-in-out infinite;transform-origin:24px 50px}' +
       '.gd-bot-head,.gd-bot-body{fill:var(--panel2,#1d2330);stroke:var(--accent,#7aa7ff);stroke-width:1.8}' +
@@ -43,7 +44,52 @@
       '@keyframes gd-cheerR{0%{transform:rotate(0deg)}35%{transform:rotate(-150deg)}55%{transform:rotate(-128deg)}75%{transform:rotate(-150deg)}100%{transform:rotate(-8deg)}}' +
       '@keyframes gd-hop{0%{transform:translateY(0)}30%{transform:translateY(-6px)}60%{transform:translateY(0)}78%{transform:translateY(-2px)}100%{transform:translateY(0)}}' +
       '@media (prefers-reduced-motion:reduce){.gd-bot-all,.gd-bot-armL,.gd-bot-armR,.gd-bot-lamp,.gd-bot-eyes circle,.gd-bot.cheer .gd-bot-armL,.gd-bot.cheer .gd-bot-armR,.gd-bot.cheer .gd-bot-all{animation:none!important}.gd-bot-armL{transform:rotate(100deg)}.gd-bot-armR{transform:rotate(-20deg)}}';
+    st.textContent += '.gd-more{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:3px 11px 3px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent,#7aa7ff) 55%,transparent);background:transparent;color:var(--accent,#7aa7ff);font:600 12px/18px inherit;cursor:pointer}.gd-more:hover{background:color-mix(in srgb,var(--accent,#7aa7ff) 14%,transparent)}.gd-more[hidden]{display:none}.gd-more i{width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .18s}.gd-more.open i{transform:rotate(-135deg) translateY(-1px)}';
     document.head.appendChild(st);
+  }
+  // ---- "Explain this more": a card shows a short version of its text; the button opens the full one.
+  // short = the first line (plus the second when the first is only a few words), and any live "here that's 0.123" lines,
+  // which the walkthrough marks with a zero-width \u200c at the start. Everything else waits behind the button.
+  var ZW = String.fromCharCode(0x200c);
+  function plain(l){ return String(l).replace(/<[^>]+>/g, '').trim(); }
+  function pick(full, over){
+    var L = String(full).split(String.fromCharCode(10)), keep = {}, i;
+    if (over != null && over !== ''){ keep.over = String(over); }
+    else { keep[0] = 1; var l0 = plain(L[0] || ''); if (L.length > 1 && L[1].charAt(0) !== ZW && (l0.length < 40 || /[:;,]$/.test(l0))) keep[1] = 1; }
+    var more = false, out = [];
+    if (keep.over != null) out.push(keep.over);
+    for (i = 0; i < L.length; i++){
+      var status = L[i].charAt(0) === ZW;
+      if (keep[i] || status) out.push(L[i]);
+      else if (plain(L[i])) more = true;
+    }
+    if (keep.over != null && L.length) more = true;
+    return { short: out.join(String.fromCharCode(10)), more: more };
+  }
+  function state(card){ return card._gdFold || (card._gdFold = { open: false, key: null }); }
+  function label(card){
+    var b = card.querySelector('.gd-more'); if (!b) return;
+    var open = state(card).open;
+    b.querySelector('span').textContent = open ? 'Show less' : 'Explain this more';
+    b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.classList.toggle('open', open);
+  }
+  // the text a card should show right now; it starts every step collapsed
+  function text(card, full, over, key){
+    var st = state(card);
+    if (key !== st.key){ st.key = key; st.open = false; }
+    var bot = card.querySelector('.gd-bot'), head = card.querySelector('.gd-head');   // the robot rides in the badge row, so it never pushes the title or text around
+    if (bot && head && bot.parentNode !== head) head.insertBefore(bot, head.firstChild);
+    var p = pick(full, over), b = card.querySelector('.gd-more');
+    if (b){ b.hidden = !p.more; label(card); }
+    return (st.open || !p.more ? String(full) : p.short).split(ZW).join('');
+  }
+  function isOpen(card){ return !!(card._gdFold && card._gdFold.open); }
+  function addMore(card){
+    if (card.querySelector('.gd-more')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'gd-more'; b.hidden = true; b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = '<span>Explain this more</span><i aria-hidden="true"></i>';
+    b.addEventListener('click', function(e){ e.stopPropagation(); var st = state(card); st.open = !st.open; label(card); if (card._gdForce) card._gdForce(); });
+    var p = card.querySelector('p'); if (p && p.parentNode) p.parentNode.insertBefore(b, p.nextSibling); else card.appendChild(b);
   }
   function mount(card){
     if (!card || card.querySelector('.gd-bot')) return;
@@ -51,7 +97,8 @@
     var bot = document.createElement('div'); bot.className = 'gd-bot'; bot.setAttribute('aria-hidden', 'true'); bot.innerHTML = SVG;
     var h4 = card.querySelector('h4');
     card.insertBefore(bot, h4 || card.firstChild);
+    addMore(card);
     if (h4 && window.MutationObserver) new MutationObserver(function(){ bot.classList.remove('cheer'); void bot.offsetWidth; bot.classList.add('cheer'); }).observe(h4, { childList: true, characterData: true, subtree: true });
   }
-  window.__guideBot = { mount: mount };
+  window.__guideBot = { mount: mount, text: text, isOpen: isOpen };
 })();

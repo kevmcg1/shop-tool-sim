@@ -1211,7 +1211,7 @@ function guideBuild(){
  gdRoot=document.createElement('div');gdRoot.className='gd';gdRoot.hidden=true;
  gdRoot.innerHTML='<div class="gd-hole none"></div><svg class="gd-svg" aria-hidden="true" style="display:none"><path/><polygon/></svg><div class="gd-card" role="dialog" aria-label="How do I use it?"><button class="gd-x" type="button" aria-label="Exit">✕</button><h4></h4><p aria-live="polite"></p><div class="gd-do" hidden></div><div class="gd-choose" hidden></div><div class="gd-foot"><span class="gd-count"></span><button type="button" class="gd-back">Back</button><button type="button" class="gd-next primary">Next</button></div></div>';
  document.body.appendChild(gdRoot);
- gdHole=gdRoot.querySelector('.gd-hole');gdArrow=gdRoot.querySelector('.gd-svg');gdCard=gdRoot.querySelector('.gd-card');gdTitle=gdCard.querySelector('h4');gdText=gdCard.querySelector('p');if(window.__guideBot)window.__guideBot.mount(gdCard);
+ gdHole=gdRoot.querySelector('.gd-hole');gdArrow=gdRoot.querySelector('.gd-svg');gdCard=gdRoot.querySelector('.gd-card');gdTitle=gdCard.querySelector('h4');gdText=gdCard.querySelector('p');if(window.__guideBot){window.__guideBot.mount(gdCard);gdCard._gdForce=()=>guideTick(true);}
  gdDo=gdCard.querySelector('.gd-do');gdChoose=gdCard.querySelector('.gd-choose');gdCount=gdCard.querySelector('.gd-count');gdBack=gdCard.querySelector('.gd-back');gdNext=gdCard.querySelector('.gd-next');
  gdCard.querySelector('.gd-x').onclick=guideStop;gdBack.onclick=()=>guideGo(G.i-1);gdNext.onclick=()=>{if(G.i>=GSTEPS.length-1)guideStop();else guideGo(G.i+1);};
  gdChoose.innerHTML=CHOICES.map(c=>'<button type="button" data-tool="'+c[0]+'">'+c[1]+'<small>'+c[2]+'</small></button>').join('');
@@ -1263,7 +1263,7 @@ function guideTick(force){
  // a step that waits for you: it ticks over by itself a moment after you've done it
  if(s.done&&!G.done&&s.done()){G.done=true;G.t=performance.now();gdNext.textContent=G.i===GSTEPS.length-1?'Done':'Next';gdNext.classList.add('primary');}
  if(G.done&&s.done&&performance.now()-G.t>1100&&G.i<GSTEPS.length-1){guideGo(G.i+1);return;}
- const text=s.text();
+ const raw=s.text(),text=window.__guideBot?window.__guideBot.text(gdCard,raw,s.short!=null?(typeof s.short==='function'?s.short():s.short):null,s.title):raw;
  if(force||text!==G.lastText){G.lastText=text;gdText.innerHTML=window.__gdRich?window.__gdRich.lines(text):text.split('\n').map(l=>'<span class="gd-l">'+l+'</span>').join('');if(window.__gdRich)window.__gdRich.shortcuts(gdCard,'gauge',text);}
  if(s.done){gdDo.hidden=false;gdDo.className='gd-do'+(G.done?' ok':'');gdDo.textContent=G.done?'Nice! On to the next step…':((typeof s.hint==='function'?s.hint():s.hint)||'Give it a go…');}else gdDo.hidden=true;
  // the dimmed window and the card beside it
