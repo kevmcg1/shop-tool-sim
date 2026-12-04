@@ -6,6 +6,8 @@ const root = path.resolve(__dirname, '..');
 const TOOLS = [
   { id: 'comparator', file: 'comparator.html', name: 'Optical comparator', badge: 'New',
     ic: '<circle cx="32" cy="14" r="11"/><path d="M32 3v22M21 14h22"/><path d="M12 33h40M18 33v-4M46 33v-4"/><circle cx="32" cy="14" r="2.2" fill="currentColor" stroke="none"/>' },
+  { id: 'indicator', file: 'indicator.html', name: 'Dial indicator', badge: 'New',
+    ic: '<circle cx="32" cy="14" r="11"/><path d="M32 14l5-7M32 3v3M21 14h3M43 14h-3"/><path d="M32 25v7"/><circle cx="32" cy="34" r="1.8" fill="currentColor" stroke="none"/>' },
   { id: 'bore', file: 'bore.html', name: 'Bore micrometer', badge: 'New',
     ic: '<rect x="4" y="23" width="30" height="7" rx="2"/><path d="M34 26.5h12"/><circle cx="52" cy="26.5" r="8"/><circle cx="52" cy="18.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="45" cy="30.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="59" cy="30.5" r="1.6" fill="currentColor" stroke="none"/><rect x="10" y="12" width="12" height="9" rx="2"/>' }
 ].filter(t => fs.existsSync(path.join(__dirname, t.file)));

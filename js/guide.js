@@ -12,7 +12,7 @@
 
   /* ---------- which tool this is, and its walkthrough ---------- */
   const tool = $('bezelRange') ? (window.__INST === 'vern' ? 'vern' : 'dial')
-    : $('zeroAdj') ? 'height' : $('cutT') ? 'depth' : $('coachChk') ? 'mic' : $('lensSeg') ? 'cmp' : $('headSel') ? 'bore' : null;
+    : $('zeroAdj') ? 'height' : $('cutT') ? 'depth' : $('coachChk') ? 'mic' : $('lensSeg') ? 'cmp' : $('headSel') ? 'bore' : $('gradSeg') ? 'ind' : null;
   if (!tool) return;
   const val = id => { const e = $(id); return e ? e.textContent.trim() : ''; };
   const now = (id, pre) => val(id) ? `\n\u200c${pre || 'Here that’s'} <b>${val(id)}${/mm|″/.test(val(id)) ? '' : '″'}</b>.` : '';
@@ -564,6 +564,49 @@
     { target: '#panel .sec[data-k="depth"], #stage', title: 'Check the taper', text: () => { const b = window.__bore; return 'Bores are rarely perfect. Move the head deeper with the <b>Depth</b> slider and ratchet to snug again.\nIf the reading changes, the bore tapers.' + live('Depth ' + Math.round(b.S.depth * 100) + '%. It reads ' + $('cR').textContent + '.'); },
       waitFor: () => { const b = window.__bore; return b.S.depth >= .8 && b.S.inBore && b.status()[1] === 'ok'; } },
     { title: 'You can measure bores now', text: 'You picked a head, set the micrometer in its ring, measured a bore, kept the head square and checked for taper.\nPress <b>Show actual</b> to compare your reading with the true size.\nIn Flowpath, the Measure this part button loads your own CAM part holes here.' }
+  ];
+
+  const I = () => window.__ind, pickSel = (id, v) => pick(id, v);
+  TOURS.ind = [
+    INTRO('dial indicator'),
+    { target: '#gl', title: 'Just the indicator', next: 'Next', text: 'This is the indicator on its own. In a shop it hangs on an arm or a magnetic stand, which we leave out to keep it simple.\nYou will use it two ways: dragging across a flat surface, and riding a spinning shaft to read runout.' },
+    { target: '#gradSeg', title: 'Pick the graduation', enter: () => { press('#gradSeg [data-g="0.0005"]'); },
+      text: () => 'Indicators come in different graduations. A <b>0.0005</b> one has marks 0.0005 in apart, so one turn of the needle is 0.050 in.\nA <b>0.0001</b> one reads finer: one turn is only 0.010 in.\nSwitch to <b>0.0001</b> for the finer work.' + live(I().S.grad === .0001 ? 'That’s 0.0001: one turn is 0.010 in.' : 'It is on 0.0005 right now.'),
+      waitFor: () => I().S.grad === .0001 },
+    { target: '#panel .sec[data-k="pre"], #gl', title: 'Lower it onto the block', enter: () => { press('#typeSeg [data-t="plunger"]'); pickSel('workSel', 0); const i = I(); i.S.spin = false; i.set('x', 0); i.set('pre', -.01); i.reset(); },
+      text: () => { const i = I(), rv = i.p() / i.perRev(); return 'Lower the indicator with the <b>Indicator height</b> slider until the needle moves, then a little more, about half a turn.\nThat push is the <b>preload</b>: it keeps the tip on the surface.' + live(!i.touching() ? 'Not touching yet.' : rv > .25 && rv < .85 ? 'Pushed in ' + rv.toFixed(2) + ' turn. Good preload.' : rv <= .25 ? 'Touching, but only ' + rv.toFixed(2) + ' turn: lower it a bit more.' : 'Pushed in ' + rv.toFixed(2) + ' turn: raise it a little.'); },
+      waitFor: () => { const i = I(), rv = i.p() / i.perRev(); return i.touching() && rv > .25 && rv < .85; } },
+    { target: '#panel .sec[data-k="bezel"], #gl', title: 'Zero the bezel', enter: s => { s.bz0 = I().S.bz; },
+      text: s => 'Turn the bezel so the <b>0</b> sits under the needle, or press <b>Zero here</b>.\nNow every reading is how far the surface is from where you started.' + live(Math.abs(I().signed()) < I().S.grad * .6 && I().S.bz !== s.bz0 ? 'The needle is on 0.' : 'Needle at ' + (I().signed() / I().S.grad).toFixed(1) + ' marks from 0.'),
+      waitFor: s => Math.abs(I().signed()) < I().S.grad * .6 && I().S.bz !== s.bz0 },
+    { target: '#panel .sec[data-k="work"], #gl', title: 'Drag across the surface', enter: s => { s.mn = 9; s.mx = -9; I().reset(); },
+      text: s => 'Slide the work under the plunger with the <b>Along the work</b> slider, from one end of the block to the other. Watch the needle.\nThe readings under the picture keep the highest and lowest it reached.' + live('The needle has been between ' + (I().S.lo == null ? '—' : (I().S.lo / I().S.grad).toFixed(1)) + ' and ' + (I().S.hi == null ? '—' : (I().S.hi / I().S.grad).toFixed(1)) + ' marks.'),
+      waitFor: s => { const x = I().S.x; s.mn = Math.min(s.mn, x); s.mx = Math.max(s.mx, x); return s.mn < -1 && s.mx > 1; } },
+    { target: '#cards', title: 'How flat is it', next: 'Next', text: () => { const i = I(), S = i.S; return 'High minus low is the swing of the needle along the block: <b>' + (S.hi == null ? '—' : (S.hi - S.lo).toFixed(4)) + ' in</b>.\nA block that is tilted also shows a drift one way, so look at the pattern as well as the number.\nPress <b>Show actual</b> to compare with the true flatness.'; } },
+    { target: '#workSel', title: 'Now a spinning shaft', enter: () => { I().S.spin = false; },
+      text: () => 'The second way: a shaft turning on its centers or in a chuck.\nPick one of the <b>Shaft</b> choices in the Work list.' + live(I().WORKS[I().S.work].type === 'cyl' ? 'Shaft chosen: ' + I().WORKS[I().S.work].name + '.' : 'Still on a block.'),
+      waitFor: () => I().WORKS[I().S.work].type === 'cyl' },
+    { target: '#panel .sec[data-k="pre"], #panel .sec[data-k="bezel"], #gl', title: 'Preload and zero on the shaft', enter: s => { const i = I(); i.set('x', 0); i.set('pre', -.01); i.reset(); s.bz0 = i.S.bz; },
+      text: () => { const i = I(), rv = i.p() / i.perRev(); return 'Same as before: lower it until it is pushed in about half a turn, then zero the bezel.\nThe tip should sit on the top of the shaft.' + live(!i.touching() ? 'Not touching yet.' : 'Pushed in ' + rv.toFixed(2) + ' turn.'); },
+      waitFor: s => { const i = I(), rv = i.p() / i.perRev(); return i.touching() && rv > .25 && rv < .85 && Math.abs(i.signed()) < i.S.grad * .6 && i.S.bz !== s.bz0; } },
+    { target: '#spinRow, #gl', title: 'Spin it', enter: () => { I().reset(); },
+      text: () => 'Press <b>Spin it</b>. The needle swings once every turn of the shaft if it does not run true.' + live(I().S.spin ? 'Spinning. The needle swings between ' + (I().S.lo == null ? '—' : (I().S.lo / I().S.grad).toFixed(1)) + ' and ' + (I().S.hi == null ? '—' : (I().S.hi / I().S.grad).toFixed(1)) + ' marks.' : 'Not spinning yet.'),
+      waitFor: () => I().S.spin && I().S.hi != null && (I().S.hi - I().S.lo) > .0002 },
+    { target: '#cards', title: 'Read the runout', next: 'Next', text: () => { const S = I().S; return 'Runout, also called total indicator reading (TIR), is high minus low over one full turn: <b>' + (S.hi == null ? '—' : (S.hi - S.lo).toFixed(4)) + ' in</b>.\nThe shaft is off-center by half that.\nPress <b>Show actual</b> to check it.'; } },
+    { target: '#panel .sec[data-k="work"], #gl', title: 'Check along the shaft', enter: () => { I().reset(); },
+      text: () => 'Runout is not the same everywhere on a shaft that is cocked or bent.\nMove the plunger along the shaft with <b>Along the work</b>, to near either end, press <b>Reset peaks</b>, and read the swing again.' + live('Position ' + I().S.x.toFixed(3) + ' in, swing ' + (I().S.hi == null ? '—' : (I().S.hi - I().S.lo).toFixed(4)) + ' in.'),
+      waitFor: () => I().S.spin && Math.abs(I().S.x) > 1.2 && I().S.hi != null && (I().S.hi - I().S.lo) > .0004 },
+    { target: '#typeSeg', title: 'The lever (test) type', enter: () => { I().S.spin = false; },
+      text: () => 'So far you used a <b>plunger</b> indicator: it moves straight in and out.\nThe other kind is a <b>lever</b> (test) indicator, with a stylus on a pivot. Pick <b>Lever (test)</b>.' + live(I().S.type === 'lever' ? 'Lever type chosen.' : 'Still on the plunger type.'),
+      waitFor: () => I().S.type === 'lever' },
+    { target: '#panel .sec[data-k="pre"], #panel .sec[data-k="bezel"], #gl', title: 'Preload and zero the lever', enter: s => { const i = I(); i.set('x', 0); i.set('pre', -.01); i.S.dir = -1; i.reset(); s.bz0 = i.S.bz; },
+      text: () => { const i = I(), rv = i.p() / i.perRev(); return 'The lever has less travel, so lower it a little less: about half a turn again, then zero the bezel.' + live(!i.touching() ? 'Not touching yet.' : 'Pushed in ' + rv.toFixed(2) + ' turn.'); },
+      waitFor: s => { const i = I(), rv = i.p() / i.perRev(); return i.touching() && rv > .25 && rv < .85 && Math.abs(i.signed()) < i.S.grad * .6 && i.S.bz !== s.bz0; } },
+    { target: '#spinRow, #gl', title: 'A lever drags one way only', enter: s => { I().S.sawDig = false; s.seen = false; },
+      text: s => 'Press <b>Spin it</b>. The shaft is turning the wrong way for a lever indicator, so the stylus digs in.\nPress <b>Turn</b> to reverse the direction until it runs smoothly, and read the runout again.' + live(I().digging() ? 'Digging in: the stylus is being pushed.' : I().S.spin && I().S.dir === 1 ? 'Running smoothly.' : 'Not spinning yet.'),
+      waitFor: s => { const i = I(); if (i.S.spin && i.digging()) s.seen = true; return !!s.seen && i.S.spin && i.S.dir === 1 && !i.digging() && i.S.hi != null && (i.S.hi - i.S.lo) > .0002; } },
+    { target: '#cards', title: 'Compare with the plunger', next: 'Next', text: () => { const S = I().S; return 'The lever reads <b>' + (S.hi == null ? '—' : (S.hi - S.lo).toFixed(4)) + ' in</b> of runout here.\nThe plunger and the lever should agree. The lever is handy where a plunger cannot reach, but remember: it only drags one way.'; } },
+    { title: 'You can use an indicator now', text: 'You picked a graduation, set the preload, zeroed the bezel, dragged across a surface and read the runout of a spinning shaft.\nIn the shop the indicator hangs on a magnetic base or an arm, and runout is checked at a few places along the shaft.' }
   ];
   // NEWTOURS>>
   const build = u => {
