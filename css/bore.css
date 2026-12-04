@@ -1,4 +1,4 @@
-#stage{position:absolute;left:0;right:0;top:0;bottom:118px}#bc{width:100%;height:100%;display:block}
+#stage{position:absolute;left:0;right:0;top:0;bottom:118px}#gl{position:absolute;inset:0}#gl canvas{width:100%;height:100%;display:block;outline:0;cursor:grab}#gl canvas:active{cursor:grabbing}#flatBox{position:absolute;left:14px;top:14px;width:min(44%,460px);aspect-ratio:1.7/1;background:#0b0e14e6;border:1px solid #283044;border-radius:12px;overflow:hidden;z-index:2}#flatBox canvas{width:100%;height:100%;display:block}.ft{position:absolute;left:10px;top:6px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);z-index:1}#actual{position:absolute;right:10px;bottom:6px;font-size:12px;font-weight:700;color:var(--ac)}
 #view{align-items:stretch;justify-content:flex-start}
 #cards{position:absolute;left:12px;right:12px;bottom:34px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 #cards em{font-style:normal;color:var(--mu);font-size:18px}
