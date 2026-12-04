@@ -1410,11 +1410,73 @@ if (location.protocol === 'file:'){
 </body>
 </html>
 </script>
+<script type="text/html" id="tool-comparator">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optical Comparator</title>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
+<link rel="stylesheet" href="css/comparator.css?v=1">
+</head>
+<body>
+<aside id="panel">
+  <div class="logo"><div class="brand"><span class="br">[</span><span class="nm"><b>OPTICAL</b><i>COMPARATOR</i></span><span class="br">]</span></div>
+    <div class="range">X · Y · Z &nbsp;·&nbsp; 10× / 20× / 50×</div>
+    <div class="logo-foot" id="guideSlot"></div></div>
+
+  <section class="sec" data-k="lens"><h3>Lens</h3>
+    <div class="seg" id="lensSeg"><button data-m="10" class="on">10×</button><button data-m="20">20×</button><button data-m="50">50×</button></div>
+    <div class="note" id="fovNote"></div></section>
+
+  <section class="sec" data-k="light"><h3>Light</h3>
+    <div class="seg" id="lightSeg"><button data-l="contour" class="on" title="Light from behind: you see the outline (the shadow)">Contour</button><button data-l="surface" title="Light from above: you see the top faces">Surface</button><button data-l="both" title="Both lights together">Both</button></div></section>
+
+  <section class="sec" data-k="stage"><h3>Stage <span class="u" id="uBtn" role="button" tabindex="0" title="Inch or millimeter">in</span></h3>
+    <label class="ax">X (left / right)<input type="range" id="xR" min="-6000" max="6000" value="0"></label>
+    <div class="nudge" data-ax="x"><button data-d="-100">−.100</button><button data-d="-10">−.010</button><button data-d="-1">−.001</button><button data-d="1">+.001</button><button data-d="10">+.010</button><button data-d="100">+.100</button></div>
+    <label class="ax">Y (front / back)<input type="range" id="yR" min="-6000" max="6000" value="0"></label>
+    <div class="nudge" data-ax="y"><button data-d="-100">−.100</button><button data-d="-10">−.010</button><button data-d="-1">−.001</button><button data-d="1">+.001</button><button data-d="10">+.010</button><button data-d="100">+.100</button></div></section>
+
+  <section class="sec" data-k="z"><h3>Focus (Z)</h3>
+    <label class="ax">Z (up / down)<input type="range" id="zR" min="-1000" max="3000" value="1000"></label>
+    <div class="nudge" data-ax="z"><button data-d="-100">−.100</button><button data-d="-10">−.010</button><button data-d="-1">−.001</button><button data-d="1">+.001</button><button data-d="10">+.010</button><button data-d="100">+.100</button></div>
+    <div class="focus"><span>Focus under the crosshair</span><div class="fbar"><i id="fFill"></i></div><b id="fPct">0%</b></div></section>
+
+  <section class="sec" data-k="ang"><h3>Protractor</h3>
+    <label class="ax">Angle<input type="range" id="aR" min="-3600" max="3600" value="0"></label>
+    <div class="nudge" data-ax="a"><button data-d="-100">−10°</button><button data-d="-10">−1°</button><button data-d="-1">−6′</button><button data-d="1">+6′</button><button data-d="10">+1°</button><button data-d="100">+10°</button></div></section>
+
+  <section class="sec" data-k="part"><h3>Part</h3>
+    <select id="partSel"><option value="bracket">Bracket plate</option><option value="pin">Stepped pin (side view)</option><option value="flange">Flange with bolt circle</option></select>
+    <div class="note" id="partNote"></div></section>
+</aside>
+
+<main id="view">
+  <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the comparator…</span></div></div>
+  <div id="glass"><canvas id="scr"></canvas>
+    <div id="edgeLamp" class="lamp"><i></i><span>On edge</span></div>
+    <div id="magTag">10×</div></div>
+  <div id="dro">
+    <div class="dr"><span>X</span><b id="dX">0.0000</b><button class="z" data-z="x" title="Set X to zero here">0</button></div>
+    <div class="dr"><span>Y</span><b id="dY">0.0000</b><button class="z" data-z="y" title="Set Y to zero here">0</button></div>
+    <div class="dr"><span>Z</span><b id="dZ">0.0000</b><button class="z" data-z="z" title="Set Z to zero here">0</button></div>
+    <div class="dr ang"><span>∠</span><b id="dA">0° 00′</b><button class="z" data-z="a" title="Set the angle to zero here">0</button></div>
+    <div class="dr sm"><span>Δ X</span><b id="dDX">—</b><span>Δ Y</span><b id="dDY">—</b><button class="z" id="mark" title="Mark this spot, then move to another and read the distance">Mark</button></div>
+  </div>
+  <div class="hint" id="hint">Drag the screen to move the stage · scroll to focus</div>
+</main>
+<script src="js/comparator.js?v=1"><\/script>
+</body>
+</html>
+</script>
 <script src="js/version.js?v=114"></script>
 <script src="js/seeyou.js?v=2"></script>
 <script src="js/changelog.js?v=54"></script>
 <script src="js/mobile-notice.js?v=2"></script>
-<script src="js/shell.js?v=81"></script>
+<script src="js/shell.js?v=83"></script>
 <script>
 // The developer tools (press ` to open them) are not needed to use the page, so they are fetched once the page has settled, or at once when the
 // key is pressed first or the address asks for a dev run. That keeps about 150 KB of script out of the start-up.
