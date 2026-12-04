@@ -1211,7 +1211,7 @@ function guideBuild(){
  gdRoot=document.createElement('div');gdRoot.className='gd';gdRoot.hidden=true;
  gdRoot.innerHTML='<div class="gd-hole none"></div><svg class="gd-svg" aria-hidden="true" style="display:none"><path/><polygon/></svg><div class="gd-card" role="dialog" aria-label="How do I use it?"><button class="gd-x" type="button" aria-label="Exit">✕</button><h4></h4><p aria-live="polite"></p><div class="gd-do" hidden></div><div class="gd-choose" hidden></div><div class="gd-foot"><span class="gd-count"></span><button type="button" class="gd-back">Back</button><button type="button" class="gd-next primary">Next</button></div></div>';
  document.body.appendChild(gdRoot);
- gdHole=gdRoot.querySelector('.gd-hole');gdArrow=gdRoot.querySelector('.gd-svg');gdCard=gdRoot.querySelector('.gd-card');gdTitle=gdCard.querySelector('h4');gdText=gdCard.querySelector('p');
+ gdHole=gdRoot.querySelector('.gd-hole');gdArrow=gdRoot.querySelector('.gd-svg');gdCard=gdRoot.querySelector('.gd-card');gdTitle=gdCard.querySelector('h4');gdText=gdCard.querySelector('p');if(window.__guideBot)window.__guideBot.mount(gdCard);
  gdDo=gdCard.querySelector('.gd-do');gdChoose=gdCard.querySelector('.gd-choose');gdCount=gdCard.querySelector('.gd-count');gdBack=gdCard.querySelector('.gd-back');gdNext=gdCard.querySelector('.gd-next');
  gdCard.querySelector('.gd-x').onclick=guideStop;gdBack.onclick=()=>guideGo(G.i-1);gdNext.onclick=()=>{if(G.i>=GSTEPS.length-1)guideStop();else guideGo(G.i+1);};
  gdChoose.innerHTML=CHOICES.map(c=>'<button type="button" data-tool="'+c[0]+'">'+c[1]+'<small>'+c[2]+'</small></button>').join('');

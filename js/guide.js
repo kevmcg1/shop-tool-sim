@@ -704,6 +704,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
       <button type="button" class="gd-hands" hidden aria-pressed="false"><i class="fa-solid fa-eye ic-eye"></i><i class="fa-solid fa-eye-slash ic-eyeoff"></i><span>Hide the hands</span></button>
       <div class="gd-foot"><span class="gd-count"></span><button type="button" class="gd-back">Back</button><button type="button" class="gd-next primary">Next</button></div>`;
     card.querySelector('.gd-x').addEventListener('click', stop);
+    if (window.__guideBot) window.__guideBot.mount(card);
     // picking a unit sets the tool to it, builds the steps for it, and moves on
     card.querySelector('.gd-choose').addEventListener('click', e => {
       const b = e.target.closest('[data-u]'); if (!b) return;
