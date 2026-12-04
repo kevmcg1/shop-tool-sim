@@ -32,7 +32,8 @@
     '.stab-in{display:flex;flex-direction:column;align-items:center;gap:18px;visibility:hidden;text-align:center}' +
     '.intro-on-go .stab-in,.stab.show .stab-in{visibility:visible}' +
     '.intro-on-go .stab-in{animation:stabIn .55s cubic-bezier(.2,.9,.3,1.2) both}' +
-    '.stab-brand{margin:0;display:flex;flex-direction:row;align-items:center;gap:.22em;font:400 64px/.9 "Bebas Neue","Inter",sans-serif;letter-spacing:.06em;color:#ececee;text-transform:uppercase}' +
+    '.stab-brand{position:absolute;top:22px;left:50%;transform:translateX(-50%);visibility:hidden;margin:0;display:flex;flex-direction:row;align-items:center;gap:.3em;font:400 34px/.9 "Bebas Neue","Inter",sans-serif;letter-spacing:.08em;color:#ececee;text-transform:uppercase;white-space:nowrap}' +
+    '.intro-on-go .stab-brand,.stab.show .stab-brand{visibility:visible}' +
     '.stab-brand .brk{display:inline-block;font-size:1.55em;line-height:.78;color:#5b93ea;opacity:.9}' +
     '.intro-on-go .stab-brand .brk{animation:stabBr .6s cubic-bezier(.2,.9,.3,1) .1s both}.intro-on-go .stab-brand .brk:last-child{animation-name:stabBr2}' +
     '.stab-brand .stk{display:flex;flex-direction:column;align-items:center;gap:.04em}.stab-brand .top{white-space:nowrap}' +
@@ -48,13 +49,13 @@
     '.stab.note .stab-t,.stab.note .stab-s,.stab.note .stab-skip{animation:stabNote .6s ease both}' +
     '.stab-skip:hover,.stab-skip:focus-visible{border-color:#fff;color:#fff;outline:none}' +
     '@keyframes stabNote{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes stabIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}@keyframes stabBr{from{opacity:0;transform:translateX(18px)}to{opacity:.9;transform:none}}@keyframes stabBr2{from{opacity:0;transform:translateX(-18px)}to{opacity:.9;transform:none}}' +
-    '@media (max-width:560px){.stab-brand{font-size:44px}}' +
+    '@media (max-width:560px){.stab-brand{font-size:26px}}' +
     '@media (prefers-reduced-motion:reduce){.stab,.stab-bar i,.stab-skip{transition:none}.intro-on-go .stab-in,.intro-on-go .stab-brand .brk,.stab.note .stab-t,.stab.note .stab-s,.stab.note .stab-skip{animation:none}}';
   document.head.appendChild(css);
   var cover = document.createElement('div');
   cover.className = 'stab'; cover.setAttribute('role', 'status'); cover.setAttribute('aria-live', 'polite'); cover.setAttribute('aria-label', 'Loading Shop Tool Sim');
   // the same screen the opening animation shows (bracketed logo, bar), so the animation fades out onto it unchanged; the bar is the real progress
-  cover.innerHTML = '<div class="stab-in"><div class="stab-brand"><span class="brk">[</span><span class="stk"><span class="top">Shop Tool</span><span class="bot">Sim</span></span><span class="brk">]</span></div>' +
+  cover.innerHTML = '<div class="stab-brand"><span class="brk">[</span><span class="top">Shop Tool Sim</span><span class="brk">]</span></div><div class="stab-in">' +
     '<div class="stab-bar" role="progressbar" aria-label="Getting ready" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="stabF"></i></div>' +
     '<p class="stab-t" id="stabT"></p><p class="stab-s" id="stabS"></p><span id="stabP" hidden></span><span id="stabE" hidden></span>' +
     '<button type="button" class="stab-skip" id="stabSkip">Skip</button></div>';

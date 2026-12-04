@@ -257,3 +257,27 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 /* the footer plate lies over the bottom of the page: the tool shows through on both sides of the tab, and only the tab and the band under the line are solid */
 .foot-strip{position:absolute;left:0;right:0;bottom:0;z-index:40;pointer-events:none;background:linear-gradient(transparent calc(100% - 12px),var(--bar) 0)}
 .foot-strip .foot{pointer-events:auto}
+/* <<REGULAR-CHROME */
+/* A regular header and footer. Header: the portfolio link at the top left, the name in one line at the top center, the coffee and reset buttons (they keep their
+   slanted look) at the top right. Footer: a plain bar with the license line. */
+.title-strip{position:relative!important;display:flex!important;align-items:center;justify-content:center;height:48px;padding:0 16px!important;background:var(--bar)!important;border-bottom:1px solid var(--line)!important;z-index:30}
+.title-strip::before{display:none!important}
+.title-tab{clip-path:none!important;background:none!important;min-width:0!important;height:auto!important;padding:0!important;margin:0}
+.title-tab::before{display:none!important}
+.title-strip .site-link{position:absolute!important;left:16px!important;top:0!important;bottom:0!important}
+.title-strip .reset-wrap{position:absolute!important;right:16px!important;top:0!important;bottom:0!important;gap:14px!important;margin:0!important}
+.title-strip .reset-wrap > .bmc,.title-strip .reset-wrap > .reset-all{margin:0!important;align-self:center}
+@media (max-width:1100px){.title-strip .site-link{left:10px!important}.title-strip .reset-wrap{right:10px!important;gap:10px!important}}
+.foot-strip{position:static!important;display:block!important;padding:0!important;background:var(--bar)!important;border-top:1px solid var(--line);pointer-events:auto!important;z-index:auto}
+.foot-strip::before{display:none!important}
+.foot-strip .foot{clip-path:none!important;background:none!important;max-width:none!important;padding:9px 16px!important;font-size:12px;color:var(--muted);text-align:center}
+.foot-strip .foot::before{display:none!important}
+/* nine instruments: the tab row stays on one line on a normal desktop screen (smaller chips and drawings); a narrow screen still wraps */
+@media (min-width:1100px){
+  .bar{padding:0 8px!important;gap:0 8px!important}
+  .tabs{flex-wrap:nowrap!important;gap:2px!important;min-height:84px!important}
+  .tabs .tab{padding:0 7px!important;height:68px!important;font-size:10.5px!important;letter-spacing:.015em!important;white-space:nowrap;gap:4px!important}
+  .tab-ic svg{width:58px!important;height:33px!important}
+  .tab-new{margin-right:0!important}
+}
+/* REGULAR-CHROME>> */
