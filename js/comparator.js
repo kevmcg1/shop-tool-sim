@@ -96,17 +96,17 @@
     $('xR').value = Math.round(S.x * 1000); $('yR').value = Math.round(S.y * 1000); $('zR').value = Math.round(S.z * 1000); $('aR').value = Math.round(S.a * 10);
   }
   let queued = 0;
-  function render(){ if (queued) return; queued = requestAnimationFrame(() => { queued = 0; draw(); probe(); ui(); }); }
+  function render(){ probe(); ui(); if (queued) return; queued = requestAnimationFrame(() => { queued = 0; draw(); }); }   // (the readouts update at once; only the picture waits for a frame)
 
   /* ---------- the controls ---------- */
   function set(ax, v){
     if (ax === 'x') S.x = lim(v, -6, 6); else if (ax === 'y') S.y = lim(v, -6, 6); else if (ax === 'z') S.z = lim(v, -1, 3); else if (ax === 'a') S.a = lim(v, -360, 360);
-    render();
+    probe(); render();   // (the edge lamp and the focus are worked out at once, so a tutorial step that moves things sees the new state)
   }
   ['x', 'y', 'z'].forEach(ax => $(ax + 'R').addEventListener('input', e => set(ax, +e.target.value / 1000)));
   $('aR').addEventListener('input', e => set('a', +e.target.value / 10));
   document.querySelectorAll('.nudge').forEach(n => n.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const ax = n.dataset.ax, d = +b.dataset.d; set(ax, S[ax] + (ax === 'a' ? d / 10 : d / 1000)); }));
-  document.querySelectorAll('.z[data-z]').forEach(b => b.addEventListener('click', () => { const ax = b.dataset.z; S.o[ax] = S[ax]; render(); }));
+  document.querySelectorAll('.z[data-z]').forEach(b => b.addEventListener('click', () => { const ax = b.dataset.z; S.o[ax] = S[ax]; probe(); render(); }));
   $('mark').addEventListener('click', () => { S.mark = S.mark ? null : { x: S.x, y: S.y }; $('mark').textContent = S.mark ? 'Clear' : 'Mark'; render(); });
   $('lensSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.mag = +b.dataset.m; [...$('lensSeg').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
   $('lightSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.light = b.dataset.l; [...$('lightSeg').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
@@ -121,7 +121,7 @@
 
   /* ---------- parts ---------- */
   function home(){ const b = bbox(part); S.x = +((b.x0 + b.x1) / 2).toFixed(3); S.y = +((b.y0 + b.y1) / 2).toFixed(3); const top = Math.max.apply(null, part.faces.map(f => f.z)); S.z = +top.toFixed(3); S.o = { x: 0, y: 0, z: 0, a: 0 }; S.a = 0; S.mark = null; $('mark').textContent = 'Mark'; }
-  function usePart(key){ S.key = key; part = PARTS[key]; $('partNote').textContent = part.note || ''; home(); render(); }
+  function usePart(key){ S.key = key; part = PARTS[key]; $('partNote').textContent = part.note || ''; home(); probe(); render(); }
   $('partSel').addEventListener('change', e => usePart(e.target.value));
   // a CAM part: {name, units:'in'|'mm', outline:[[x,y]..], holes:[{x,y,d}], pockets:[{pts,depth}], thickness}
   window.__setCamPart = function(j){

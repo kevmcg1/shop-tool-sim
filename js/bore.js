@@ -90,7 +90,7 @@
     $('hint').textContent = s[1] === 'ok' ? 'Snug. Read the sleeve, thimble and vernier, and add the head size.' : 'Spread the contacts until they touch the bore, then read the scales.';
     $('revBtn').classList.toggle('on', S.reveal);
   }
-  let q = 0; const render = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; draw(); ui(); }); };
+  let q = 0; const render = () => { ui(); if (q) return; q = requestAnimationFrame(() => { q = 0; draw(); }); };   // (the readouts and buttons update at once; only the picture waits for a frame)
 
   /* ---------- the controls ---------- */
   function setT(v){ let t = lim(v, 0, SPAN); if (S.inBore){ t = Math.min(t, Math.max(0, tMax())); S.click = t >= tMax() - 1e-9; } S.t = Math.round(t / MIN_STEP) * MIN_STEP; render(); }
@@ -104,7 +104,7 @@
     if (contactD() > dEff() + 1e-9){ S.msg = 'Too wide to go in: back the thimble off first.'; $('hint').textContent = S.msg; $('stat').textContent = S.msg; $('stat').className = 'chip warn'; return; }
     S.inBore = true; render();
   });
-  $('ratBtn').addEventListener('click', () => { if (!S.inBore) return; const goal = Math.max(0, tMax()), step = () => { if (!S.inBore) return; if (S.t < goal - 1e-9){ setT(Math.min(goal, S.t + .006)); requestAnimationFrame(step); } }; step(); });
+  $('ratBtn').addEventListener('click', () => { if (!S.inBore) return; const goal = Math.max(0, tMax()), step = () => { if (!S.inBore) return; if (S.t < goal - 1e-9){ setT(Math.min(goal, S.t + .006)); setTimeout(step, 16); } }; step(); });
   $('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.mode = b.dataset.m; S.inBore = false; [...$('modeSeg').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
   $('holeSel').addEventListener('change', e => { S.hole = +e.target.value; S.inBore = false; render(); });
   $('headSel').addEventListener('change', e => { S.head = +e.target.value; S.inBore = false; S.t = .125; render(); });
