@@ -1410,6 +1410,66 @@ if (location.protocol === 'file:'){
 </body>
 </html>
 </script>
+<script type="text/html" id="tool-bore">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bore Micrometer</title>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
+<link rel="stylesheet" href="css/comparator.css?v=1">
+<link rel="stylesheet" href="css/bore.css?v=1">
+</head>
+<body>
+<aside id="panel">
+  <div class="logo"><div class="brand"><span class="br">[</span><span class="nm"><b>BORE</b><i>MICROMETER</i></span><span class="br">]</span></div>
+    <div class="range">3-point · 0.0001 in · 7 heads</div>
+    <div class="logo-foot" id="guideSlot"></div></div>
+
+  <section class="sec" data-k="head"><h3>Head</h3>
+    <select id="headSel"></select>
+    <div class="note" id="headNote"></div></section>
+
+  <section class="sec" data-k="meas"><h3>Measuring <span class="u" id="uBtn" role="button" tabindex="0" title="Inch or millimeter">in</span></h3>
+    <div class="seg" id="modeSeg"><button data-m="ring" class="on" title="The setting ring: a ring of known size, for setting the micrometer">Setting ring</button><button data-m="hole" title="A bore in the part">Part bore</button></div>
+    <select id="holeSel" disabled></select>
+    <div class="note" id="holeNote"></div></section>
+
+  <section class="sec" data-k="thimble"><h3>Thimble</h3>
+    <label class="ax">Spread the contacts<input type="range" id="tR" min="0" max="2500" value="1250"></label>
+    <div class="nudge" data-ax="t"><button data-d="-100">−.010</button><button data-d="-10">−.001</button><button data-d="-1">−.0001</button><button data-d="1">+.0001</button><button data-d="10">+.001</button><button data-d="100">+.010</button></div>
+    <div class="row2"><button id="insBtn" class="wide">Put it in</button><button id="ratBtn" class="wide" disabled>Ratchet to snug</button></div>
+    <div class="chip" id="stat">Free in the air</div></section>
+
+  <section class="sec" data-k="set"><h3>Setting nut</h3>
+    <label class="ax">Adjust the reading<input type="range" id="nR" min="-20" max="20" value="0"></label>
+    <div class="note" id="setNote">Put it in the setting ring and turn until snug. The reading must match the size marked on the ring. If not, turn the setting nut.</div></section>
+
+  <section class="sec" data-k="depth"><h3>In the bore</h3>
+    <label class="ax">Depth into the bore<input type="range" id="dR" min="0" max="1000" value="0"></label>
+    <label class="ax">Tilt of the head<input type="range" id="kR" min="-60" max="60" value="0"></label>
+    <div class="note">Keep the head square to the bore. A cocked head reads long.</div></section>
+</aside>
+
+<main id="view">
+  <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the bore micrometer…</span></div></div>
+  <div id="stage"><canvas id="bc"></canvas></div>
+  <div id="cards">
+    <div class="card"><span>Head</span><b id="cH">1.000</b><i>start size</i></div><em>+</em>
+    <div class="card"><span>Sleeve</span><b id="cS">0.000</b><i id="cSn">0 × .025</i></div><em>+</em>
+    <div class="card"><span>Thimble</span><b id="cT">0.000</b><i id="cTn">0 × .001</i></div><em>+</em>
+    <div class="card"><span>Vernier</span><b id="cV">0.0000</b><i id="cVn">0 × .0001</i></div><em>=</em>
+    <div class="card big"><span>Reading</span><b id="cR">1.0000</b><i id="cRu">inches</i></div>
+  </div>
+  <button id="revBtn" class="rev" title="Show the true size of the bore">Show actual</button>
+  <div class="hint" id="hint">Spread the contacts until they touch the bore, then read the scales.</div>
+</main>
+<script src="js/bore.js?v=1"><\/script>
+</body>
+</html>
+</script>
 <script type="text/html" id="tool-comparator">
 <!DOCTYPE html>
 <html lang="en">
@@ -1476,7 +1536,7 @@ if (location.protocol === 'file:'){
 <script src="js/seeyou.js?v=2"></script>
 <script src="js/changelog.js?v=54"></script>
 <script src="js/mobile-notice.js?v=2"></script>
-<script src="js/shell.js?v=83"></script>
+<script src="js/shell.js?v=85"></script>
 <script>
 // The developer tools (press ` to open them) are not needed to use the page, so they are fetched once the page has settled, or at once when the
 // key is pressed first or the address asks for a dev run. That keeps about 150 KB of script out of the start-up.

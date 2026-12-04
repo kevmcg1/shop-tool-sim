@@ -32,9 +32,8 @@ rw('js/shell.js', t => {
     const re = new RegExp("^  \\{ id: '" + tool.id + "'.*\\n", 'm');
     if (re.test(t)) t = t.replace(re, () => entry + '\n');
     else {
-      const m = /^(\s*\{ id: 'telescopic'.*)\n\];/m.exec(t); if (!m) throw new Error('APPS end not found');
-      const last = m[1].replace(/,?\s*$/, ',');
-      t = t.replace(m[0], () => last + '\n' + entry + '\n];');
+      const a = t.indexOf('const APPS = ['), e = t.indexOf('\n];', a); if (a < 0 || e < 0) throw new Error('APPS end not found');
+      t = t.slice(0, e).replace(/,?\s*$/, ',') + '\n' + entry + t.slice(e);
     }
   }
   // the last entry needs no trailing comma problems: a trailing comma in an array literal is fine
