@@ -1,4 +1,4 @@
-/* Mechanical bore micrometer, in 3D: a 3-point head (three contacts 120 degrees apart that spread as the thimble turns) hangs above a setting ring or a bore
+/* Tri-mic (a mechanical 3-point bore micrometer), in 3D: a 3-point head (three contacts 120 degrees apart that spread as the thimble turns) hangs above a setting ring or a bore
    and goes down into it. Seven heads of 0.250 in each from 0.250 to 2.000 in. Reading = head start size + sleeve (0.025 per turn) + thimble (0.001 per mark) +
    vernier (0.0001); the flat view (close-up) shows the scales flat. The scale reads a little high until it is SET in the setting ring (the setting nut). In a bore
    the contacts stop when they touch (the ratchet clicks); a cocked head reads long.

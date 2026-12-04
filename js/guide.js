@@ -504,7 +504,7 @@
   const STEPS = [];
   let curUnit = 'in';
   // <<NEWTOURS
-  // ---- the optical comparator and the bore micrometer (src-tools/): their walkthroughs. Lines that start with a zero-width mark always show on the short card.
+  // ---- the optical comparator and the tri-mic (src-tools/): their walkthroughs. Lines that start with a zero-width mark always show on the short card.
   const live = t => '\n‌' + t;
   const pick = (id, v) => { const e = $(id); if (e){ e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } };
   const press = sel => { const e = document.querySelector(sel); if (e) e.click(); };
@@ -542,8 +542,8 @@
   ];
 
   TOURS.bore = [
-    INTRO('bore micrometer'),
-    { target: '#stage', title: 'Meet the bore micrometer', text: 'Three contacts, 120° apart, spread as the thimble turns. They center themselves in the bore.\nThe scales read like an outside micrometer: sleeve, thimble and vernier.\nThen you add the start size stamped on the head.' },
+    INTRO('tri-mic'),
+    { target: '#stage', title: 'Meet the tri-mic', text: 'Three contacts, 120° apart, spread as the thimble turns. They center themselves in the bore.\nThe scales read like an outside micrometer: sleeve, thimble and vernier.\nThen you add the start size stamped on the head.' },
     { target: '#panel .sec[data-k="head"]', title: 'Pick the head', enter: () => { pick('headSel', 1); },
       text: () => 'Today you measure a bearing bore of about Ø1.5 in.\nA head covers only 0.250 in, so pick the one that includes it: <b>1.500 – 1.750</b>.' + (window.__bore.S.head === 5 ? live('Right: 1.500 – 1.750 covers a Ø1.5 bore.') : live('This head covers ' + window.__bore.HEADS[window.__bore.S.head].toFixed(3) + ' – ' + (window.__bore.HEADS[window.__bore.S.head] + .25).toFixed(3) + '. Pick another.')),
       waitFor: () => window.__bore.S.head === 5 },
