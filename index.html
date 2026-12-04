@@ -373,7 +373,7 @@ if (location.protocol === 'file:'){
 <script src="js/quips.js?v=5"><\/script>
 <script src="js/gdrich.js?v=16"><\/script>
 <script src="js/guidebot.js?v=2"><\/script>
-<script src="js/guide.js?v=115"><\/script>
+<script src="js/guide.js?v=116"><\/script>
 <script src="js/tips.js?v=53"><\/script>
 <script src="js/howread.js?v=5"><\/script>
 <script src="js/flat-units.js?v=50"><\/script>
@@ -637,7 +637,7 @@ if (location.protocol === 'file:'){
 <script src="js/quips.js?v=5"><\/script>
 <script src="js/gdrich.js?v=16"><\/script>
 <script src="js/guidebot.js?v=2"><\/script>
-<script src="js/guide.js?v=115"><\/script>
+<script src="js/guide.js?v=116"><\/script>
 <script src="js/tips.js?v=53"><\/script>
 <script src="js/howread.js?v=5"><\/script>
 <script src="js/version.js?v=114"><\/script>
@@ -912,7 +912,7 @@ if (location.protocol === 'file:'){
 <script src="js/quips.js?v=5"><\/script>
 <script src="js/gdrich.js?v=16"><\/script>
 <script src="js/guidebot.js?v=2"><\/script>
-<script src="js/guide.js?v=115"><\/script>
+<script src="js/guide.js?v=116"><\/script>
 <script src="js/tips.js?v=53"><\/script>
 <script src="js/howread.js?v=5"><\/script>
 <script src="js/version.js?v=114"><\/script>
@@ -1144,7 +1144,7 @@ if (location.protocol === 'file:'){
 <script src="js/quips.js?v=5"><\/script>
 <script src="js/gdrich.js?v=16"><\/script>
 <script src="js/guidebot.js?v=2"><\/script>
-<script src="js/guide.js?v=115"><\/script>
+<script src="js/guide.js?v=116"><\/script>
 <script src="js/tips.js?v=53"><\/script>
 <script src="js/howread.js?v=5"><\/script>
 
@@ -1419,7 +1419,7 @@ if (location.protocol === 'file:'){
 <title>Bore Micrometer</title>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
-<link rel="stylesheet" href="css/comparator.css?v=2">
+<link rel="stylesheet" href="css/comparator.css?v=3">
 <link rel="stylesheet" href="css/bore.css?v=2">
 </head>
 <body>
@@ -1472,7 +1472,7 @@ if (location.protocol === 'file:'){
 <script src="js/quips.js?v=5"><\/script>
 <script src="js/gdrich.js?v=16"><\/script>
 <script src="js/guidebot.js?v=2"><\/script>
-<script src="js/guide.js?v=115"><\/script>
+<script src="js/guide.js?v=116"><\/script>
 </body>
 </html>
 </script>
@@ -1485,13 +1485,14 @@ if (location.protocol === 'file:'){
 <title>Optical Comparator</title>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
-<link rel="stylesheet" href="css/comparator.css?v=2">
+<link rel="stylesheet" href="css/comparator.css?v=3">
 </head>
 <body>
 <aside id="panel">
   <div class="logo"><div class="brand"><span class="br">[</span><span class="nm"><b>OPTICAL</b><i>COMPARATOR</i></span><span class="br">]</span></div>
     <div class="range">X · Y · Z &nbsp;·&nbsp; 10× / 20× / 50×</div>
     <div class="logo-foot" id="guideSlot"></div></div>
+  <div class="about"><b>Every comparator is different.</b> Screens, lenses, DRO features and edge detection vary a lot from one machine to the next. This one is a simple example, just to show you X, Y and Z. Some DROs can even find the center of a circle from 3 points: try it with the <b>3-point circle</b> on the readout.</div>
 
   <section class="sec" data-k="lens"><h3>Lens</h3>
     <div class="seg" id="lensSeg"><button data-m="10" class="on">10×</button><button data-m="20">20×</button><button data-m="50">50×</button></div>
@@ -1530,15 +1531,17 @@ if (location.protocol === 'file:'){
     <div class="dr"><span>Y</span><b id="dY">0.0000</b><button class="z" data-z="y" title="Set Y to zero here">0</button></div>
     <div class="dr"><span>Z</span><b id="dZ">0.0000</b><button class="z" data-z="z" title="Set Z to zero here">0</button></div>
     <div class="dr ang"><span>∠</span><b id="dA">0° 00′</b><button class="z" data-z="a" title="Set the angle to zero here">0</button></div>
+    <div class="dr cir"><span>Ø</span><b id="dCir">—</b><button class="z" id="ptBtn" title="Take a point on the edge under the crosshair (3 points make a circle)">Pt</button></div>
+    <div class="cirrow"><span id="cirInfo">3-point circle: put the crosshair on the edge and press Pt, three times.</span><button class="z" id="ctrBtn" disabled title="Move the crosshair to the circle center">Center</button><button class="z" id="ptClr" title="Forget the points">Clear</button></div>
     <div class="dr sm"><span>Δ X</span><b id="dDX">—</b><span>Δ Y</span><b id="dDY">—</b><button class="z" id="mark" title="Mark this spot, then move to another and read the distance">Mark</button></div>
   </div>
   <div class="hint" id="hint">Drag the screen to move the stage · scroll to focus</div>
 </main>
-<script src="js/comparator.js?v=3"><\/script>
+<script src="js/comparator.js?v=4"><\/script>
 <script src="js/quips.js?v=5"><\/script>
 <script src="js/gdrich.js?v=16"><\/script>
 <script src="js/guidebot.js?v=2"><\/script>
-<script src="js/guide.js?v=115"><\/script>
+<script src="js/guide.js?v=116"><\/script>
 </body>
 </html>
 </script>
@@ -1546,7 +1549,7 @@ if (location.protocol === 'file:'){
 <script src="js/seeyou.js?v=2"></script>
 <script src="js/changelog.js?v=54"></script>
 <script src="js/mobile-notice.js?v=2"></script>
-<script src="js/shell.js?v=94"></script>
+<script src="js/shell.js?v=95"></script>
 <script>
 // The developer tools (press ` to open them) are not needed to use the page, so they are fetched once the page has settled, or at once when the
 // key is pressed first or the address asks for a dev run. That keeps about 150 KB of script out of the start-up.

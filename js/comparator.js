@@ -22,7 +22,7 @@
   const bbox = p => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; p.faces.forEach(f => f.pts.forEach(q => { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); })); return { x0: a, y0: b, x1: c, y1: d }; };
 
   /* ---------- state ---------- */
-  const S = { mag: 10, light: 'contour', x: 0, y: 0, z: 1, a: 0, o: { x: 0, y: 0, z: 0, a: 0 }, mm: false, key: 'bracket', mark: null, onEdge: false, focus: 0, zUnder: null };
+  const S = { mag: 10, light: 'contour', x: 0, y: 0, z: 1, a: 0, o: { x: 0, y: 0, z: 0, a: 0 }, mm: false, key: 'bracket', mark: null, onEdge: false, focus: 0, zUnder: null, pts: [], circle: null, msg: '' };
   let part = PARTS.bracket;
   const cv = $('scr'), cx = cv.getContext('2d');
   let W = 600;
@@ -59,6 +59,10 @@
     });
     // a soft lamp glow on the glass
     const g = cx.createRadialGradient(c, c, R * .2, c, c, R); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)'); cx.fillStyle = g; cx.fillRect(0, 0, W, W);
+    // the fitted circle and the points taken, drawn on the glass
+    { const k = ppi(), cc = W / 2; cx.lineWidth = 1.6 * W / 900; cx.strokeStyle = '#ffcf6b'; cx.fillStyle = '#ffcf6b';
+      S.pts.forEach(p => { const X = cc + (p.x - S.x) * k, Y = cc - (p.y - S.y) * k; cx.beginPath(); cx.moveTo(X - 7, Y); cx.lineTo(X + 7, Y); cx.moveTo(X, Y - 7); cx.lineTo(X, Y + 7); cx.stroke(); });
+      if (S.circle){ cx.setLineDash([8, 6]); cx.beginPath(); cx.arc(cc + (S.circle.cx - S.x) * k, cc - (S.circle.cy - S.y) * k, S.circle.d / 2 * k, 0, 7); cx.stroke(); cx.setLineDash([]); cx.beginPath(); cx.arc(cc + (S.circle.cx - S.x) * k, cc - (S.circle.cy - S.y) * k, 4, 0, 7); cx.fill(); } }
     // the protractor ring turns with the angle; the index at the top stays
     cx.save(); cx.translate(c, c); cx.rotate(-(S.a) * D2R);
     const rr = R * .955; cx.fillStyle = 'rgba(8,11,16,.72)'; cx.beginPath(); cx.arc(0, 0, R, 0, 7); cx.arc(0, 0, rr - 40 * W / 900, 0, 7, true); cx.fill('evenodd');   // (a dark band, so the ring reads on a light or a dark screen)
@@ -91,6 +95,8 @@
     $('dX').textContent = f1(S.x - S.o.x, S.mm); $('dY').textContent = f1(S.y - S.o.y, S.mm); $('dZ').textContent = f1(S.z - S.o.z, S.mm); $('dA').textContent = dms(S.a - S.o.a);
     if (S.mark){ $('dDX').textContent = f1(S.x - S.mark.x, S.mm); $('dDY').textContent = f1(S.y - S.mark.y, S.mm); } else { $('dDX').textContent = '—'; $('dDY').textContent = '—'; }
     $('edgeLamp').classList.toggle('on', S.onEdge); $('fFill').style.width = (S.focus * 100).toFixed(0) + '%'; $('fPct').textContent = S.zUnder == null ? '—' : (S.focus * 100).toFixed(0) + '%';
+    $('dCir').textContent = S.circle ? f1(S.circle.d, S.mm) : '—'; $('ctrBtn').disabled = !S.circle;
+    $('cirInfo').textContent = S.msg || (S.circle ? 'Center X ' + f1(S.circle.cx - S.o.x, S.mm) + '  Y ' + f1(S.circle.cy - S.o.y, S.mm) : S.pts.length ? 'Point ' + S.pts.length + ' of 3 taken. Move to another spot on the edge.' : '3-point circle: put the crosshair on the edge and press Pt, three times.');
     $('magTag').textContent = S.mag + '×'; $('uBtn').textContent = S.mm ? 'mm' : 'in';
     const fov = SCREEN_IN / S.mag; $('fovNote').textContent = 'The screen shows ' + (S.mm ? (fov * 25.4).toFixed(1) + ' mm' : fov.toFixed(3) + ' in') + ' of the part across. Smallest step on the DRO: ' + (S.mm ? '0.001 mm' : '0.0001 in') + '.';
     $('xR').value = Math.round(S.x * 1000); $('yR').value = Math.round(S.y * 1000); $('zR').value = Math.round(S.z * 1000); $('aR').value = Math.round(S.a * 10);
@@ -98,6 +104,10 @@
   let queued = 0;
   function render(){ probe(); ui(); if (queued) return; queued = requestAnimationFrame(() => { queued = 0; draw(); }); }   // (the readouts update at once; only the picture waits for a frame)
 
+  /* ---------- the 3-point circle: three points on an edge give the center and the diameter (some DROs do this) ---------- */
+  function circleOf(p){ const [a, b, c] = p, d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y)); if (Math.abs(d) < 1e-9) return null; const a2 = a.x * a.x + a.y * a.y, b2 = b.x * b.x + b.y * b.y, c2 = c.x * c.x + c.y * c.y, ux = (a2 * (b.y - c.y) + b2 * (c.y - a.y) + c2 * (a.y - b.y)) / d, uy = (a2 * (c.x - b.x) + b2 * (a.x - c.x) + c2 * (b.x - a.x)) / d; return { cx: ux, cy: uy, d: 2 * Math.hypot(a.x - ux, a.y - uy) }; }
+  function takePoint(){ if (!S.onEdge){ S.msg = 'Not on an edge: put the crosshair on the edge first (the lamp lights).'; render(); return false; } if (S.pts.length >= 3) S.pts = []; S.pts.push({ x: S.x, y: S.y }); S.circle = S.pts.length === 3 ? circleOf(S.pts) : null; S.msg = ''; render(); return true; }
+  function clearPoints(){ S.pts = []; S.circle = null; S.msg = ''; render(); }
   /* ---------- the controls ---------- */
   function set(ax, v){
     if (ax === 'x') S.x = lim(v, -6, 6); else if (ax === 'y') S.y = lim(v, -6, 6); else if (ax === 'z') S.z = lim(v, -1, 3); else if (ax === 'a') S.a = lim(v, -360, 360);
@@ -107,6 +117,7 @@
   $('aR').addEventListener('input', e => set('a', +e.target.value / 10));
   document.querySelectorAll('.nudge').forEach(n => n.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const ax = n.dataset.ax, d = +b.dataset.d; set(ax, S[ax] + (ax === 'a' ? d / 10 : d / 1000)); }));
   document.querySelectorAll('.z[data-z]').forEach(b => b.addEventListener('click', () => { const ax = b.dataset.z; S.o[ax] = S[ax]; probe(); render(); }));
+  $('ptBtn').addEventListener('click', takePoint); $('ptClr').addEventListener('click', clearPoints); $('ctrBtn').addEventListener('click', () => { if (S.circle){ set('x', S.circle.cx); set('y', S.circle.cy); } });
   $('mark').addEventListener('click', () => { S.mark = S.mark ? null : { x: S.x, y: S.y }; $('mark').textContent = S.mark ? 'Clear' : 'Mark'; render(); });
   $('lensSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.mag = +b.dataset.m; [...$('lensSeg').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
   $('lightSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.light = b.dataset.l; [...$('lightSeg').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
@@ -136,7 +147,7 @@
     } catch (e) { return false; }
   };
   window.__partInfo = () => ({ type: S.key, mats: [] });
-  window.__cmp = { S, PARTS, set, usePart, draw, probe, get part(){ return part; } };
+  window.__cmp = { S, PARTS, set, usePart, draw, probe, takePoint, clearPoints, get part(){ return part; } };
 
   /* ---------- size and start ---------- */
   function size(){ const dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.max(200, Math.round(cv.clientWidth * dpr)); if (w !== W || cv.width !== w){ W = w; cv.width = w; cv.height = w; } render(); }

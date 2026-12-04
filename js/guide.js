@@ -510,6 +510,7 @@
   const press = sel => { const e = document.querySelector(sel); if (e) e.click(); };
   TOURS.cmp = [
     INTRO('optical comparator'),
+    { target: '#panel .about', title: 'Every comparator is different', next: 'Next', text: 'No two comparators are alike. Screens, lenses, lighting and DRO features change a lot from machine to machine.\nThis one is a simple example, just to give you a feel for X, Y and Z.\nSome DROs can do more, like finding a circle’s center from 3 points. You will try that near the end.' },
     { target: '#glass', title: 'What the screen shows', text: 'This is the part’s shadow, magnified on a glass screen.\nThe red crosshair stays put, and the part moves under it.\nDark is metal. Bright is air, or a hole.' },
     { target: '#lensSeg', title: 'Pick a lens', enter: () => { press('#lensSeg [data-m="10"]'); window.__cmp.usePart('bracket'); },
       text: () => 'The lens sets the magnification: 10×, 20× or 50×.\nTry <b>20×</b>.' + (window.__cmp.S.mag === 20 ? live('That’s 20×. The screen shows 0.600 in of the part across.') : live('It is on ' + window.__cmp.S.mag + '× right now. Press 20×.')),
@@ -533,6 +534,9 @@
     { target: '#panel .sec[data-k="ang"], #glass', title: 'Measure an angle', enter: () => { press('#lightSeg [data-l="contour"]'); const c = window.__cmp; c.set('a', 0); c.set('x', 2.8125); c.set('y', 1.8125); c.set('z', .25); },
       text: () => 'The crosshair lines turn with the protractor.\nTurn the protractor until a crosshair line lies along the cut corner (the chamfer).\nThe angle shows on the DRO and on the ring.' + (() => { const a = ((window.__cmp.S.a - window.__cmp.S.o.a) % 90 + 90) % 90, off = Math.abs(a - 45); return off < .15 ? live('The line lies along the chamfer: ' + $('dA').textContent + '. It is a 45° chamfer.') : live('You are ' + off.toFixed(1) + '° from the chamfer.'); })(),
       waitFor: () => { const a = ((window.__cmp.S.a - window.__cmp.S.o.a) % 90 + 90) % 90; return Math.abs(a - 45) < .15; } },
+    { target: '#dro, #glass', title: 'Find a circle from 3 points', enter: () => { press('#lensSeg [data-m="10"]'); const c = window.__cmp; c.clearPoints(); c.set('a', 0); c.set('x', 1.5 + .4375); c.set('y', 1); c.set('z', .5); },
+      text: () => { const c = window.__cmp, S = c.S; return 'Some DROs find a circle’s center from 3 points.\nTouch the edge of the big hole with the crosshair (the <b>On edge</b> lamp lights), press <b>Pt</b>, and do it again at two more spots around the hole.' + (S.circle ? live('Done. The hole is Ø' + $('dCir').textContent + ' and its center is ' + $('cirInfo').textContent.replace('Center ', '') + '.') : live(S.msg || ('Points taken: ' + S.pts.length + ' of 3.' + (S.onEdge ? ' You are on the edge: press Pt.' : ' Not on the edge yet.')))); },
+      waitFor: () => !!window.__cmp.S.circle },
     { target: '#dro', title: 'Mark and measure between points', text: () => 'To measure between two spots, press <b>Mark</b>, move to the other spot and read ΔX and ΔY.' + (window.__cmp.S.mark ? live('Marked. Move the stage and watch ΔX and ΔY change.') : live('Press Mark to leave a mark here.')), waitFor: () => !!window.__cmp.S.mark },
     { title: 'You can measure with it now', text: 'You found edges, zeroed, measured a width, focused for a height and read an angle.\nThe 12 in screen at 50× lets you read to a tenth of a thousandth.\nIn Flowpath, the Measure this part button loads your own CAM part here.' }
   ];
