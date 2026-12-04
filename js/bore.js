@@ -61,7 +61,7 @@
     cx.strokeStyle = '#e6c200'; cx.lineWidth = 2 * k; cx.beginPath(); cx.moveTo(tx - 10 * k, yA); cx.lineTo(tx + 6 * k, yA); cx.stroke();
     // the ratchet knob
     cx.fillStyle = '#2b3347'; rr(tx + 226 * k, yA - 34 * k, 40 * k, 68 * k, 8 * k); cx.fill();
-    cx.fillStyle = '#8b95a8'; cx.font = (11 * k) + 'px Inter,sans-serif'; cx.textAlign = 'left'; cx.fillText('sleeve · thimble · vernier', sx0, yA + 76 * k);
+    cx.fillStyle = '#8b95a8'; cx.font = (11 * k) + 'px Inter,sans-serif'; cx.textAlign = 'left'; cx.textAlign = 'right'; cx.fillText('sleeve · thimble · vernier', sx0 + sL + 120 * k, yA + 62 * k);
     // ---- the head, end view (bottom half): the bore, and the three contacts
     const cx0 = W * .5, cy0 = H * .72, pxIn = Math.min(W, H) * .30 / 1.0 * (1.0 / Math.max(1, HEADS[S.head] + SPAN) ) * 1.9;
     const bore = S.inBore || S.mode === 'ring' ? dTrue() : null, cd = contactD();
@@ -85,7 +85,7 @@
     $('tR').value = Math.round(S.t / MIN_STEP); $('nR').value = Math.round(S.nut / MIN_STEP);
     $('headNote').textContent = 'This head measures ' + unit(hs) + ' to ' + unit(hs + SPAN) + '. The size is stamped on the head: add it to what the scales show.';
     $('holeSel').disabled = S.mode !== 'hole';
-    $('holeNote').textContent = S.mode === 'ring' ? 'The ring is marked ' + unit(ringD()) + '. Set the micrometer to it first.' : (S.holes[S.hole] ? 'Depth of this bore: ' + unit(S.holes[S.hole].depth) + '. Measure near the mouth and deeper in, and across two directions.' : '');
+    $('holeNote').textContent = S.mode === 'ring' ? 'The ring is marked ' + unit(ringD()) + '. Set the micrometer to it first.' : (S.holes[S.hole] && S.holes[S.hole].d < HEADS[0] ? 'This hole is smaller than the smallest head (' + unit(HEADS[0]) + '). A bore micrometer cannot reach it: check it with pin gauges.' : S.holes[S.hole] ? 'Depth of this bore: ' + unit(S.holes[S.hole].depth) + '. Measure near the mouth and deeper in, and across two directions.' : '');
     const cal = Math.abs(Eeff()) < .00005; $('setNote').textContent = cal ? 'Set: it reads the ring size exactly.' : 'Put it in the setting ring and turn until snug. The reading must match the size marked on the ring. If not, turn the setting nut.';
     $('hint').textContent = s[1] === 'ok' ? 'Snug. Read the sleeve, thimble and vernier, and add the head size.' : 'Spread the contacts until they touch the bore, then read the scales.';
     $('revBtn').classList.toggle('on', S.reveal);
@@ -119,7 +119,7 @@
   // CAM holes: {x,y,d,depth} (units 'in' or 'mm'); each gets a small deterministic as-machined error so there is something real to measure
   window.__setCamPart = function(j){
     try {
-      const k = j.units === 'mm' ? 1 / 25.4 : 1, hs = (j.holes || []).filter(h => h.d * k >= .25 && h.d * k <= 2).map((h, i) => ({ name: 'Hole ' + (i + 1) + ': Ø' + f4(h.d * k) + ' at X' + (h.x * k).toFixed(3) + ' Y' + (h.y * k).toFixed(3), d: h.d * k, depth: (h.depth || .5) * k, err: (((i * 37) % 9) - 4) * .0001, taper: .0002 * (i % 3) }));
+      const k = j.units === 'mm' ? 1 / 25.4 : 1, hs = (j.holes || []).filter(h => h.d * k >= .05 && h.d * k <= 2.5).map((h, i) => ({ name: 'Hole ' + (i + 1) + ': Ø' + f4(h.d * k) + ' at X' + (h.x * k).toFixed(3) + ' Y' + (h.y * k).toFixed(3), d: h.d * k, depth: (h.depth || .5) * k, err: (((i * 37) % 9) - 4) * .0001, taper: .0002 * (i % 3) }));
       if (!hs.length) return false;
       S.holes = hs.concat(BUILT); S.hole = 0; S.mode = 'hole'; S.inBore = false; [...$('modeSeg').children].forEach(x => x.classList.toggle('on', x.dataset.m === 'hole'));
       const d = hs[0].d, hi = lim(Math.floor((d - .0001) / SPAN) - 1, 0, HEADS.length - 1); S.head = hi; S.t = .125;
