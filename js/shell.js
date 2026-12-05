@@ -10,6 +10,9 @@ const APPS = [
   { id: 'comparator', ic: '<circle cx="32" cy="14" r="11"/><path d="M32 3v22M21 14h22"/><path d="M12 33h40M18 33v-4M46 33v-4"/><circle cx="32" cy="14" r="2.2" fill="currentColor" stroke="none"/>', name: 'Optical comparator', page: 'comparator', badge: 'New' },
   { id: 'bore', ic: '<rect x="4" y="23" width="30" height="7" rx="2"/><path d="M34 26.5h12"/><circle cx="52" cy="26.5" r="8"/><circle cx="52" cy="18.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="45" cy="30.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="59" cy="30.5" r="1.6" fill="currentColor" stroke="none"/><rect x="10" y="12" width="12" height="9" rx="2"/>', name: 'Tri-mic', page: 'bore', badge: 'New' },
   { id: 'indicator', ic: '<circle cx="32" cy="14" r="11"/><path d="M32 14l5-7M32 3v3M21 14h3M43 14h-3"/><path d="M32 25v7"/><circle cx="32" cy="34" r="1.8" fill="currentColor" stroke="none"/>', name: 'Dial indicator', page: 'indicator', badge: 'New' },
+  // two more that are on the way: always shown as "Coming soon" (greyed, they do not open)
+  { id: 'cmm', ic: '<path d="M6 33h52"/><path d="M13 33V10M51 33V10M13 10h38"/><path d="M32 10v15"/><circle cx="32" cy="28" r="2.6" fill="currentColor" stroke="none"/>', name: 'CMM', page: 'cmm', badge: 'Coming soon', soon: true },
+  { id: 'microhite', ic: '<rect x="8" y="30" width="48" height="4" rx="1.5"/><rect x="25" y="5" width="9" height="25" rx="2"/><path d="M34 13h14v6H34M48 16h5"/>', name: 'Microhite', page: 'microhite', badge: 'Coming soon', soon: true },
 ];
 // On the public site (github.io) the three newest tools are shown as "Coming soon": a greyed tab that does not open. Flowpath, a local copy and the tests keep them
 // (add ?soon=1 to see the public look anywhere, ?soon=0 to switch it off).
