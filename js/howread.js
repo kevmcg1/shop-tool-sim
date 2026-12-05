@@ -9,7 +9,7 @@
   const css = document.createElement('style');
   css.textContent = `
 .howread{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:3px 9px 3px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);
-  color:#9cc0ff;font:600 11px/1.3 "Inter",system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .12s}
+  color:#9cc0ff;font:600 11px/1.3 Inter,sans-serif;letter-spacing:.01em;cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .12s}
 .howread i{font-size:11px}
 .howread:hover{background:rgba(88,151,255,.16);border-color:rgba(88,151,255,.5);color:#cfe0ff}
 .howread:active{transform:scale(.96)}
@@ -20,7 +20,7 @@ body.practice .howread.hr-main{display:none}
 .hrx{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,7,10,.55);opacity:0;visibility:hidden;transition:opacity .16s ease,visibility 0s linear .16s}
 .hrx.on{opacity:1;visibility:visible;transition:opacity .16s ease,visibility 0s}
 .hrx-card{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:14px;background:#15171d;color:#e6e9ef;border:1px solid rgba(255,255,255,.15);
-  box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);font-family:"Inter",system-ui,sans-serif;transform:translateY(8px) scale(.97);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+  box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);font-family:Inter,sans-serif;transform:translateY(8px) scale(.97);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
 .hrx.on .hrx-card{transform:none}
 .hrx-h{display:flex;align-items:center;gap:10px;padding:13px 16px 10px;border-bottom:1px solid rgba(255,255,255,.1)}
 .hrx-h b{font-size:14px;font-weight:700;color:#fff}
@@ -29,7 +29,7 @@ body.practice .howread.hr-main{display:none}
 .hrx-b{padding:6px 16px 16px}
 .hrx-r{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
 .hrx-r:last-of-type{border-bottom:0}
-.hrx-v{font:700 26px/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#fff;letter-spacing:.01em}
+.hrx-v{font:700 26px/1.1 Inter,sans-serif;color:#fff;letter-spacing:.01em}
 .hrx-v small{font-size:14px;font-weight:600;color:#a9b1bf;margin-left:4px}
 .hrx-l{margin-top:9px;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#7f8a9c}
 .hrx-say{margin-top:3px;font-size:19px;font-weight:650;line-height:1.3;color:#cfe0ff}
@@ -40,7 +40,7 @@ body.practice .howread.hr-main{display:none}
 .hrx-th{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .hrx-t dt{font-size:13px;font-weight:700;color:#e6e9ef}
 .hrx-t dd{margin:0}
-.hrx-tv{padding:1px 8px;border-radius:999px;background:rgba(120,160,255,.14);color:#cfe0ff;font:600 11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.hrx-tv{padding:1px 8px;border-radius:999px;background:rgba(120,160,255,.14);color:#cfe0ff;font:600 11.5px/1.5 Inter,sans-serif}
 .hrx-td{margin-top:3px!important;font-size:12px;line-height:1.5;color:#b4bbc8}
 .hrx-tips{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:5px}
 .hrx-tips li{padding:1px 0 1px 10px;border-left:2px solid rgba(120,160,255,.45);font-size:12px;line-height:1.5;color:#b4bbc8}

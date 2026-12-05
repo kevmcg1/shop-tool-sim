@@ -46,7 +46,7 @@
   // when they would run past an edge, and the settings panel scrolls inside itself when the window is too short for it.
   function iconsOnly(){
     const st = document.createElement('style');
-    st.textContent = '@media (min-width:861px){' +
+    st.textContent = '.quick .legend.ov-hide{visibility:visible}' +
       '.quick .legend{position:relative!important;right:auto!important;top:auto!important;left:auto!important;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:12px;margin-left:8px}' +
             '.quick .legend .mk{position:relative;background:none;padding:0;gap:10px;height:36px;color:#e6e9ef;font-size:12.5px;font-weight:600;letter-spacing:.03em;text-shadow:0 1px 5px rgba(0,0,0,.75);transition:color .2s ease}' +
       '.quick .legend .mk:hover{color:#fff}' +
@@ -59,7 +59,8 @@
       '.quick .legend .ms-cog:hover,.quick .legend .ms-cog[aria-expanded="true"]{border-color:#fff!important}' +
       '.quick .legend .ms-cog svg{width:21px;height:21px}' +
       '.quick .legend .ms-panel{left:0;top:auto;bottom:calc(100% + 10px)}' +
-      '.vstack .ib.shop-gfx{width:36px;height:36px;padding:0;gap:0}.vstack .ib.shop-gfx span{display:none}}';
+      '@media (max-width:1100px){.quick .legend{gap:6px}.quick .legend .mk{gap:0}.quick .legend .mk .mk-t{display:none}}' +
+      '@media (min-width:861px){.vstack .ib.shop-gfx{width:36px;height:36px;padding:0;gap:0}.vstack .ib.shop-gfx span{display:none}}';
     document.head.appendChild(st);
   }
   function guard(){
@@ -67,13 +68,15 @@
     st.textContent = '.ms-panel{max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain}';
     document.head.appendChild(st);
     const SEL = '.ms-panel,.dd-list,.toast', M = 8;
-    const fit = el => {
-      el.style.translate = '';
-      const r = el.getBoundingClientRect(); if (!r.width && !r.height) return;
+    const fit = el => {   // (works out where the element would sit un-nudged and only writes when the nudge really changes, so it never keeps other observers busy)
+      const prev = el.style.translate, pm = prev && prev.match(/(-?[d.]+)pxs+(-?[d.]+)px/), px = pm ? +pm[1] : 0, py = pm ? +pm[2] : 0;
+      const q0 = el.getBoundingClientRect(); if (!q0.width && !q0.height) return;
+      const r = { left: q0.left - px, right: q0.right - px, top: q0.top - py, bottom: q0.bottom - py };
       const W = innerWidth, H = innerHeight; let dx = 0, dy = 0;
       if (r.left < M) dx = M - r.left; else if (r.right > W - M) dx = W - M - r.right;
       if (r.top < M) dy = M - r.top; else if (r.bottom > H - M) dy = H - M - r.bottom;
-      if (dx || dy) el.style.translate = dx + 'px ' + dy + 'px';
+      const next = (dx || dy) ? dx + 'px ' + dy + 'px' : '';
+      if (next !== prev) el.style.translate = next;
     };
     let q = 0;
     const run = () => { cancelAnimationFrame(q); q = requestAnimationFrame(() => document.querySelectorAll(SEL).forEach(fit)); };

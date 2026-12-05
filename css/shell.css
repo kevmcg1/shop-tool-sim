@@ -1,6 +1,6 @@
 :root{--bg:#0d0e10;--bar:#08090a;--line:#222428;--ink:#ececee;--muted:#8a8f97;--raise:#1b1d20;--accent:#5b93ea;--accent-ink:#0b1320}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,sans-serif}
 body{display:flex;flex-direction:column;overflow:hidden}
 .bar::-webkit-scrollbar{display:none}
 .brand i{font-style:normal;color:#e8c547;opacity:.85}
@@ -13,7 +13,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .foot a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
 .foot a:hover,.foot a:focus-visible{color:var(--accent);border-bottom-color:currentColor;outline:none}
 .foot .here{display:flex;gap:6px;align-items:center;min-width:0;max-width:100%}
-.foot .here a{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;overflow-wrap:anywhere}
+.foot .here a{font-family:Inter,sans-serif;font-size:11.5px;overflow-wrap:anywhere}
 @media (max-width:640px){ .foot{padding:8px 10px} }
 .foot{justify-content:center;text-align:center}
 .foot nav,#footLinks{justify-content:center}
@@ -40,7 +40,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
    placed by js/shell.js) */
 .bar{flex:none;display:flex;flex-wrap:wrap;align-items:stretch;gap:0 22px;min-height:54px;padding:0 16px;background:var(--bar);border-bottom:1px solid var(--line)}
 .bar::-webkit-scrollbar{display:none}
-.brand{display:flex;align-items:center;gap:.3em;font-family:"Bebas Neue","Inter",sans-serif;font-size:22px;line-height:1;letter-spacing:.08em;white-space:nowrap;color:#e4e6ea;padding-top:2px}
+.brand{display:flex;align-items:center;gap:.3em;font-family:Inter,sans-serif;font-size:22px;line-height:1;letter-spacing:.08em;white-space:nowrap;color:#e4e6ea;padding-top:2px}
 .brand i{font-style:normal;color:#e8c547;opacity:.85}
 .tabs{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:54px}
 .tab{position:relative;display:flex;align-items:center;height:36px;padding:0 14px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;letter-spacing:.01em;white-space:nowrap;text-decoration:none;cursor:pointer;transition:color .22s ease,background-color .22s ease,border-color .22s ease,box-shadow .22s ease}
@@ -80,7 +80,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .dock[hidden]{display:flex;opacity:0;transform:translateX(28px);visibility:hidden;pointer-events:none;transition:opacity .22s ease,transform .3s ease,visibility 0s linear .3s}
 .dock-bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bar);border-bottom:1px solid var(--line)}
 .dock-tabs{display:flex;gap:4px;flex-wrap:wrap}
-.dock-tabs button,.dock-x{font:600 12.5px "Inter",system-ui,sans-serif;color:var(--muted);background:transparent;border:1px solid #3d4147;border-radius:999px;padding:5px 12px;cursor:pointer;transition:background-color .22s ease,border-color .22s ease,color .22s ease}
+.dock-tabs button,.dock-x{font:600 12.5px Inter,sans-serif;color:var(--muted);background:transparent;border:1px solid #3d4147;border-radius:999px;padding:5px 12px;cursor:pointer;transition:background-color .22s ease,border-color .22s ease,color .22s ease}
 .dock-tabs button:hover,.dock-x:hover{color:#fff;border-color:#8a8f97;background:rgba(255,255,255,.06)}
 .dock-tabs button[aria-selected="true"]{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .dock-note{flex:1;min-width:0;text-align:right;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -108,7 +108,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .where.on .where-cap{opacity:1;transform:none}
 .where-cap b{font-size:14px}.where-cap span{color:var(--muted)}
 .where-btns{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
-.where-btns button{font:600 12.5px "Inter",system-ui,sans-serif;color:var(--muted);background:transparent;border:1px solid #3d4147;border-radius:999px;padding:5px 13px;cursor:pointer;transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+.where-btns button{font:600 12.5px Inter,sans-serif;color:var(--muted);background:transparent;border:1px solid #3d4147;border-radius:999px;padding:5px 13px;cursor:pointer;transition:background-color .2s ease,border-color .2s ease,color .2s ease}
 .where-btns button:hover,.where-btns button:focus-visible{color:#fff;border-color:#8a8f97;background:rgba(255,255,255,.06);outline:none}
 .where-btns button[data-act="close"]{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .where-btns button[data-act="close"]:hover,.where-btns button[data-act="close"]:focus-visible{background:color-mix(in srgb,var(--accent) 24%,transparent);color:#fff}
@@ -144,7 +144,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 
 /* the page title: a trapezoid tab hanging from the top rule, always there, holding the silver italic title; nothing about it moves */
 .title-strip{flex:none;display:flex;justify-content:center;background:var(--bar);border-bottom:1px solid var(--line)}
-.title-tab{--cut:18px;position:relative;flex:none;margin:0;min-width:min(270px,86vw);height:34px;display:flex;align-items:center;justify-content:center;padding:0 30px;background:#3c3f46;clip-path:polygon(0 0,100% 0,calc(100% - var(--cut)) 100%,var(--cut) 100%);font-family:"Bebas Neue","Inter",sans-serif;font-size:22px;font-weight:400;line-height:1;letter-spacing:.08em;white-space:nowrap;font-style:italic;color:#c9cdd4}
+.title-tab{--cut:18px;position:relative;flex:none;margin:0;min-width:min(270px,86vw);height:34px;display:flex;align-items:center;justify-content:center;padding:0 30px;background:#3c3f46;clip-path:polygon(0 0,100% 0,calc(100% - var(--cut)) 100%,var(--cut) 100%);font-family:Inter,sans-serif;font-size:22px;font-weight:400;line-height:1;letter-spacing:.08em;white-space:nowrap;font-style:italic;color:#c9cdd4}
 .title-tab::before{content:"";position:absolute;inset:0 1px 1px;background:var(--bar);clip-path:polygon(0 0,100% 0,calc(100% - var(--cut) + .5px) 100%,calc(var(--cut) - .5px) 100%)}
 .title-tab span{position:relative;display:flex;align-items:center;gap:.3em;padding-top:.06em;text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
 .title-tab .tw{display:inline-block;font-weight:400;padding-right:.08em;background:linear-gradient(180deg,#fbfcfd 0%,#e2e5eb 28%,#acb2bb 50%,#c0c5ce 68%,#d2d6dd 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -203,7 +203,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
    The outline is the button's own colour (its background, cut to the slanted shape); ::after is the dark inside. */
 .title-strip .reset-wrap{gap:10px}
 .title-strip .reset-wrap > .bmc,.title-strip .reset-wrap > .reset-all{--c:9px;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:30px;padding:0 24px 0 22px;margin:0;border:0;border-radius:0;overflow:hidden;
-  clip-path:polygon(var(--c) 0,100% 0,calc(100% - var(--c)) 100%,0 100%);font-family:"Bebas Neue","Inter",sans-serif;font-size:15px;font-weight:400;font-style:italic;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;text-decoration:none;cursor:pointer;
+  clip-path:polygon(var(--c) 0,100% 0,calc(100% - var(--c)) 100%,0 100%);font-family:Inter,sans-serif;font-size:15px;font-weight:400;font-style:italic;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;text-decoration:none;cursor:pointer;
   transition:background-color .25s ease,color .25s ease}
 .title-strip .reset-wrap > .bmc::after,.title-strip .reset-wrap > .reset-all::after{content:"";position:absolute;inset:1px;z-index:0;background:#0a0b0d;clip-path:polygon(calc(var(--c) - .4px) 0,100% 0,calc(100% - var(--c) + .4px) 100%,0 100%)}
 .title-strip .reset-wrap > .bmc > *,.title-strip .reset-wrap > .reset-all > *{position:relative;z-index:2}
@@ -257,3 +257,57 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 /* the footer plate lies over the bottom of the page: the tool shows through on both sides of the tab, and only the tab and the band under the line are solid */
 .foot-strip{position:absolute;left:0;right:0;bottom:0;z-index:40;pointer-events:none;background:linear-gradient(transparent calc(100% - 12px),var(--bar) 0)}
 .foot-strip .foot{pointer-events:auto}
+/* <<REGULAR-CHROME */
+/* A regular header and footer. Header: the portfolio link at the top left, the name in one line at the top center, the coffee and reset buttons (they keep their
+   slanted look) at the top right. Footer: a plain bar with the license line. */
+.title-strip{position:relative!important;display:flex!important;align-items:center;justify-content:center;height:48px;padding:0 16px!important;background:var(--bar)!important;border-bottom:1px solid var(--line)!important;z-index:30}
+.title-strip::before{display:none!important}
+.title-tab{clip-path:none!important;background:none!important;min-width:0!important;height:auto!important;padding:0!important;margin:0}
+.title-tab::before{display:none!important}
+.title-strip .site-link{position:absolute!important;left:16px!important;top:0!important;bottom:0!important}
+.title-strip .reset-wrap{position:absolute!important;right:16px!important;top:0!important;bottom:0!important;gap:14px!important;margin:0!important}
+.title-strip .reset-wrap > .bmc,.title-strip .reset-wrap > .reset-all{margin:0!important;align-self:center}
+@media (max-width:1100px){.title-strip .site-link{left:10px!important}.title-strip .reset-wrap{right:10px!important;gap:10px!important}}
+.foot-strip{position:static!important;display:block!important;padding:0!important;background:var(--bar)!important;border-top:1px solid var(--line);pointer-events:auto!important;z-index:auto}
+.foot-strip::before{display:none!important}
+.foot-strip .foot{clip-path:none!important;background:none!important;max-width:none!important;padding:9px 16px!important;font-size:12px;color:var(--muted);text-align:center}
+.foot-strip .foot::before{display:none!important}
+/* nine instruments: the tab row stays on one line on a normal desktop screen (smaller chips and drawings); a narrow screen still wraps */
+@media (min-width:1100px){
+  .bar{padding:0 8px!important;gap:0 8px!important}
+  .tabs{flex-wrap:nowrap!important;gap:2px!important;min-height:84px!important}
+  .tabs .tab{padding:0 7px!important;height:68px!important;font-size:10.5px!important;letter-spacing:.015em!important;white-space:nowrap;gap:4px!important}
+  .tab-ic svg{width:58px!important;height:33px!important}
+  .tab-new{margin-right:0!important}
+}
+/* REGULAR-CHROME>> */
+
+/* heavy headings */
+.brand,.title-tab,.title-strip .reset-wrap > .bmc,.title-strip .reset-wrap > .reset-all{font-weight:800}
+
+.title-strip .title-tab,.title-tab,.title-tab *,.brand,.brand *{font-weight:800 !important}
+
+/* nothing on the page can be selected by dragging over it, only what you type in a box */
+*,*::before,*::after{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}
+input,textarea,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text!important;user-select:text!important}
+img,svg{-webkit-user-drag:none}
+
+/* ---------- the tool bar is a column down the left side: always there, scrolls when the tools do not all fit ---------- */
+body{display:grid!important;grid-template-columns:132px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+body > .title-strip{grid-column:1 / -1;grid-row:1}
+body > .bar{grid-column:1;grid-row:2;display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;gap:0;min-height:0;min-width:0;padding:0 5px 0 8px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;border-bottom:0;border-right:1px solid var(--line);scrollbar-width:thin;scrollbar-color:#3c3f46 transparent}
+body > .bar::-webkit-scrollbar{display:block;width:6px}body > .bar::-webkit-scrollbar-thumb{background:#3c3f46;border:0;border-radius:999px}
+body > .stage{grid-column:2;grid-row:2;min-width:0;min-height:0}
+body > .foot-strip{grid-column:1 / -1;grid-row:3}
+body > .bar > .tabs{flex:none;margin-block:auto;display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;width:100%;min-height:0;gap:5px;padding:8px 0}
+body .tabs > .tab{flex:none;flex-direction:column;justify-content:center;width:100%;height:auto;min-height:76px;padding:7px 4px;gap:5px;white-space:normal;text-align:center;line-height:1.25}
+body .tabs > .tab .tab-ic svg{width:64px;height:36px}
+body .tabs > .tab .tab-new{display:inline-block;margin:0}
+body .tabs > .tab-ink{width:3px;height:0}
+body .tabs > .tab{border-color:rgba(255,255,255,.07);background-color:rgba(255,255,255,.015)}body .tabs > .tab[aria-selected="true"]{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+@media (max-height:700px){body .tabs > .tab{min-height:60px;gap:3px;padding:5px 3px}body .tabs > .tab .tab-ic svg{width:48px;height:27px}}
+@media (max-width:640px){body{grid-template-columns:74px minmax(0,1fr)}body > .bar{padding:0 3px 0 4px}body .tabs > .tab{min-height:58px;font-size:8.5px;letter-spacing:0;padding:5px 1px;overflow-wrap:anywhere}body .tabs > .tab .tab-ic svg{width:42px;height:24px}body .tabs > .tab .tab-new{display:none}}
+
+/* the rail tabs grow to fit their icon, label and NEW pill (an earlier narrow-window rule pinned them at 68px, so the pill and label stuck out past the tab and into the next one) */
+body .tabs > .tab{height:auto!important;min-height:74px;padding:5px 4px!important;gap:4px!important;white-space:normal!important}
+@media (max-height:700px){body .tabs > .tab{min-height:60px;padding:5px 3px!important}}

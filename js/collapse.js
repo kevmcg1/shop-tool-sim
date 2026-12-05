@@ -23,14 +23,15 @@
   function setup(sec){
     const head = [...sec.children].find(c => c.tagName === 'H2');
     if (!head || head.classList.contains('sec-toggle')) return;
-    const id = head.textContent.trim().toLowerCase();
+    const id = (sec.dataset.k || head.textContent.trim()).toLowerCase();
     head.classList.add('sec-toggle'); head.tabIndex = 0; head.setAttribute('role', 'button');
     head.setAttribute('aria-expanded', 'true');
     head.setAttribute('data-tip', 'Fold or open\nShows or hides everything under this heading.');
     if (saved[id]) fold(sec, head, true, false);
     const toggle = () => { const f = !sec.classList.contains('folded'); fold(sec, head, f, true); if (f) saved[id] = 1; else delete saved[id]; store(); };
-    head.addEventListener('click', toggle);
-    head.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); toggle(); } });
+    const own = e => e.target !== head && e.target.closest && e.target.closest('.u,button,input,select');
+    head.addEventListener('click', e => { if (!own(e)) toggle(); });
+    head.addEventListener('keydown', e => { if (!own(e) && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); e.stopPropagation(); toggle(); } });
   }
 
   const all = () => side.querySelectorAll(':scope > section').forEach(setup);

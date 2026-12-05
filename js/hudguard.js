@@ -7,7 +7,7 @@
 (function(){
   if (window.__hudGuard) return;
   window.__hudGuard = true;
-  var GAP = 6, MARGIN = 4, MIN_FS = 9, raf = 0, tmr = 0, busy = false, view = null, mo = null, ro = null;
+  var GAP = 6, MARGIN = 4, MIN_FS = 9, raf = 0, tmr = 0, busy = false, view = null, mo = null, ro = null, lastEnd = 0;
   var css = document.createElement('style');
   css.id = 'hgCss';
   css.textContent =
@@ -165,22 +165,33 @@
       try { if (view) fixButtons(); } catch (e) { window.__hgErr2 = String(e && e.stack || e); }
     } catch (e) { window.__hgErr3 = String(e); }
     try { if (mo) observe(); } catch (e) {}
-    busy = false;
+    busy = false; lastEnd = performance.now();
   }
+  // (the guard's own fixes make things resize and transition for a moment: those echoes must not start another look, or it would go round forever)
+  function echo(){ return performance.now() - lastEnd < 800; }
+  function later(){ if (!echo()) schedule(); }
   function observe(){
     mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'aria-hidden', 'open'] });
   }
+  // (while a finger or mouse is down, the readouts change every frame: looking then would cost a frame each time, so it waits for the release; and it never looks more than about three times a second)
+  var down = false;
   function schedule(){
+    if (down) return;
+    var since = performance.now() - lastEnd;
+    if (since < 300){ clearTimeout(tmr); tmr = setTimeout(run, 300 - since + 120); return; }
     if (!raf) raf = requestAnimationFrame(function(){ raf = 0; run(); });
     clearTimeout(tmr); tmr = setTimeout(run, 420);   // (once more when animations that were moving things have settled)
   }
   function start(){
     view = document.getElementById('view');
-    if (window.MutationObserver){ mo = new MutationObserver(function(){ if (!busy) schedule(); }); observe(); }
+    if (window.MutationObserver){ mo = new MutationObserver(function(recs){   // (the viewport guard in viewfx.js keeps menus and toasts on screen with style.translate; that must not make this one look again)
+      if (busy) return; for (var i = 0; i < recs.length; i++){ var r = recs[i], t = r.target; if (r.type === 'attributes' && r.attributeName === 'style' && t.matches && t.matches('.dd-list,.ms-panel,.toast')) continue; schedule(); return; } }); observe(); }
     addEventListener('resize', schedule);
-    if (window.ResizeObserver){ ro = new ResizeObserver(schedule); ro.observe(document.body); if (view) ro.observe(view); }
-    document.addEventListener('transitionend', schedule, true);
-    document.addEventListener('animationend', schedule, true);
+    var rel = function(){ if (down){ down = false; schedule(); } };
+    addEventListener('pointerdown', function(){ down = true; }, true); addEventListener('pointerup', rel, true); addEventListener('pointercancel', rel, true); addEventListener('blur', rel);
+    if (window.ResizeObserver){ ro = new ResizeObserver(later); ro.observe(document.body); if (view) ro.observe(view); }
+    document.addEventListener('transitionend', later, true);
+    document.addEventListener('animationend', later, true);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
     addEventListener('load', function(){ schedule(); setTimeout(schedule, 1500); });
     schedule();

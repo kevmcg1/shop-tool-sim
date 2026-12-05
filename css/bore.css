@@ -1,0 +1,45 @@
+#stage{position:absolute;left:0;right:0;top:0;bottom:118px}#gl{position:absolute;inset:0}#gl canvas{width:100%;height:100%;display:block;outline:0;cursor:grab}#gl canvas:active{cursor:grabbing}.ft{position:absolute;left:10px;top:6px;line-height:12px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);z-index:1}#actual{position:absolute;right:10px;bottom:6px;font-size:12px;font-weight:700;color:var(--ac)}
+#view{align-items:stretch;justify-content:flex-start}
+#cards{position:absolute;left:12px;right:12px;bottom:34px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+#cards em{font-style:normal;color:var(--mu);font-size:18px}
+.card{background:#0f1420;border:1px solid #283044;border-radius:10px;padding:6px 12px;min-width:108px;text-align:center}
+.card span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}.card b{display:block;font:600 20px/1.2 Inter,sans-serif;color:var(--tx)}.card i{display:block;font-style:normal;font-size:11px;color:var(--mu)}
+.card:nth-of-type(1){border-color:#7a2f2f}.card:nth-of-type(2){border-color:#2f4f8a}.card:nth-of-type(3){border-color:#2f7a4d}
+.card.big{background:#16264a;border-color:var(--bl)}.card.big b{color:var(--ac);font-size:24px}
+.row2{display:flex;gap:6px;margin:6px 0}.wide{flex:1;background:var(--p2);border:1px solid #283044;color:var(--tx);border-radius:8px;padding:7px 6px;font:600 12px Inter,sans-serif;cursor:pointer}.wide:hover:not(:disabled){border-color:var(--bl)}.wide:disabled{opacity:.4;cursor:default}
+.chip{display:inline-block;margin-top:2px;padding:3px 12px;border-radius:999px;background:#1b2130;border:1px solid #2c3550;font-size:12px;color:var(--mu)}.chip.ok{color:var(--ok);border-color:#2f7a4d;background:#12261a}.chip.warn{color:var(--wr);border-color:#7a6a1c;background:#262210}
+.rev{position:absolute;right:14px;top:12px;background:#0b0e14d9;border:1px solid #283044;color:var(--mu);border-radius:999px;padding:4px 12px;font:600 12px Inter,sans-serif;cursor:pointer}.rev.on{color:var(--ac);border-color:var(--ac)}
+.hint{bottom:8px}
+
+#cutBtn.on{background:#1e2d08;border-color:var(--ac);color:var(--ac)}
+
+@media (max-width:700px){#cards{flex-wrap:nowrap;gap:4px;left:8px;right:8px}#cards em{display:none}#cards .card{min-width:0;flex:1;padding:5px 2px}#cards .card span{font-size:9px;letter-spacing:.06em}#cards .card b{font-size:15px}#cards .card.big b{font-size:17px}#cards .card i{font-size:10px}}
+
+/* the close-up is a minimap with its own space at the bottom right: the picture stops above it and the cards stand beside it */
+#view{--mw:clamp(270px,32%,380px);--mh:214px}#view.mapbig{--mw:min(56%,640px);--mh:min(52vh,380px)}
+#stage{bottom:calc(var(--mh) + 40px)}
+#flatBox{position:absolute;right:12px;bottom:32px;width:var(--mw);height:var(--mh);background:#0b0e14;border:1px solid #283044;border-radius:12px;overflow:hidden;z-index:2}
+#flatBox canvas{position:absolute;left:0;top:32px;width:100%;height:calc(100% - 32px);display:block}#flatBox .ft{top:10px;right:76px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mapb{position:absolute;top:4px;width:26px;height:24px;padding:0;background:#141a26;border:1px solid #283044;border-radius:7px;color:var(--mu);font:600 13px/1 Inter,sans-serif;cursor:pointer;z-index:2}.mapb:hover,.mapb[aria-pressed="true"]{color:var(--tx);border-color:var(--bl)}#mapBig{right:38px}#mapHide{right:6px}
+#cards{left:12px;right:calc(var(--mw) + 24px);bottom:32px;height:var(--mh);align-content:center}
+#mapShow{display:none;top:auto;bottom:40px}
+#view.mapoff{--mh:80px}#view.mapoff #flatBox{display:none}#view.mapoff #mapShow{display:block}#view.mapoff #cards{right:150px}
+@media (max-width:900px){#view{--mw:260px;--mh:176px}#view.mapbig{--mw:min(60%,420px);--mh:240px}#cards{gap:5px}#cards em{display:none}#cards .card{min-width:80px;padding:3px 8px}#cards .card b{font-size:16px}#cards .card.big b{font-size:19px}}
+@media (max-width:620px){#view,#view.mapbig{--mw:auto;--mh:132px}#mapBig{display:none}#mapHide{right:6px}#flatBox{left:8px;right:8px;width:auto;bottom:30px}#cards{left:8px;right:8px;bottom:calc(var(--mh) + 36px);height:60px;flex-wrap:nowrap;gap:4px}#cards .card{min-width:0;flex:1;padding:4px 2px}#cards .card span{font-size:9px;letter-spacing:.04em}#cards .card b{font-size:14px}#cards .card.big b{font-size:16px}#cards .card i{font-size:9.5px}#stage{bottom:calc(var(--mh) + 102px)}
+#view.mapoff{--mh:34px}#view.mapoff #cards{right:8px;bottom:66px}#view.mapoff #mapShow{right:8px;bottom:30px}#view.mapoff #stage{bottom:132px}}
+@media (max-width:620px){#flatBox{bottom:46px}#cards{bottom:calc(var(--mh) + 52px)}#stage{bottom:calc(var(--mh) + 118px)}#view.mapoff #cards{bottom:82px}#view.mapoff #mapShow{bottom:46px}#view.mapoff #stage{bottom:148px}}
+/* smooth close-up toggle 2026-12-05: the close-up panel fades and slides away and back, and the picture and the cards glide into the space it leaves */
+#flatBox{transition:opacity .3s ease,transform .3s ease}
+#view.mapoff #flatBox{display:block;opacity:0;transform:translateY(14px) scale(.97);pointer-events:none;visibility:hidden;transition:opacity .3s ease,transform .3s ease,visibility 0s .3s}
+#mapShow{display:block;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .3s ease .1s,visibility 0s .4s}
+#view.mapoff #mapShow{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .3s ease .1s}
+#stage,#cards{transition:bottom .3s ease,right .3s ease,height .3s ease}
+@media (prefers-reduced-motion:reduce){#flatBox,#mapShow,#stage,#cards{transition:none!important}}
+
+/* digital display: the scales and the flat view go away, the reading becomes one LCD */
+#view.digi #cards .card:not(.big),#view.digi #cards em,#view.digi #flatBox,#view.digi #mapShow{display:none}
+#view.digi #cards{right:12px}
+#view.digi #cards .card.big{background:#0a1a12;border-color:#2f7a4d;min-width:230px;padding:10px 30px;box-shadow:inset 0 0 18px #0b2a1a}
+#view.digi #cards .card.big b{font-size:40px;color:#7dffa6;font-variant-numeric:tabular-nums;text-shadow:0 0 12px #3dff8a66}
+#view.digi #cards .card.big span,#view.digi #cards .card.big i{color:#4d9c68}
+#rdSeg{margin-top:6px}

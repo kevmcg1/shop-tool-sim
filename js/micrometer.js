@@ -249,7 +249,7 @@ const CORE = (function(){
     const vals = {};
     feats.forEach(f => {
       if (fixed && fixed[f.id] != null){ vals[f.id] = f.nom = fixed[f.id]; f.valid = f.nom >= B && f.nom <= B + 1; }
-      else if (Dd.ref || !f.valid) vals[f.id] = f.nom;
+      else if (Dd.ref || Dd.exact || !f.valid) vals[f.id] = f.nom;
       else vals[f.id] = Math.round((f.nom + (Math.floor(rnd()*201) - 100)/1e4)*1e4)/1e4;
     });
     const m = Dd.make(vals, B);
@@ -765,7 +765,7 @@ let atlas = null;
 function makeAtlas(strings){
   const px = 72, pad = 10, maxW = 512, cellH = Math.round(px*1.25);
   const c = document.createElement('canvas'), g = c.getContext('2d');
-  const font = `600 ${px}px "Inter", Arial, sans-serif`; g.font = font;
+  const font = `600 ${px}px Inter,sans-serif`; g.font = font;
   let x = 0, y = 0;
   const items = [...new Set(strings)].map(s => ({ s, w: Math.ceil(g.measureText(s).width) + pad*2 }));
   items.forEach(it => { if (x + it.w > maxW){ x = 0; y += cellH + 4; } it.x = x; it.y = y; x += it.w + 4; });
@@ -799,7 +799,7 @@ TextBatch.prototype.geo = function(){
 function cylMtx(x, r, t){ const m = new T.Matrix4().makeRotationX(-t); const p = P(x, r, t); m.setPosition(p[0], p[1], p[2]); return m; }
 function label(text, h, color, bg){
   const px = 72, c = document.createElement('canvas'), g = c.getContext('2d');
-  const font = `600 ${px}px "Inter", Arial, sans-serif`; g.font = font;
+  const font = `600 ${px}px Inter,sans-serif`; g.font = font;
   const w = Math.ceil(g.measureText(text).width) + 24;
   c.width = w; c.height = Math.round(px*1.25);
   if (bg){ g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); }
@@ -1942,6 +1942,7 @@ let rhPracticeSet = false;
 window.__partInfo = () => state.sample ? { mats: (state.sample.prims || []).map(q => q.mat) } : null;   // (the guide's cleaning advice depends on what the part is made of)
 window.__tgObj = () => (typeof tgVis !== 'undefined' ? tgVis : null);   // (for the dev tools: the gauge this tool draws)
 window.__inPractice = () => !!state.practice;   // (js/seeyou.js: the "I see you!" note is for practice only)
+window.__pose = () => ({ tx: thG.position.x, want: S0 + state.reading, B, reading: state.reading });   // (for the dev tools: where the spindle and thimble are drawn, against where they should be)
 function setPractice(on, keepPart){
   if (on && !rhPracticeSet){
     const mh = document.querySelector('main').clientHeight;
@@ -2036,12 +2037,12 @@ function explainReading(you, ans){
 
 /* small diagrams for each step that needs another look */
 const VZ = { ok: '#5fcf8a', bad: '#ff7a6e', ink: '#e4e6ea', mute: '#8a8f97', metal: '#2a2d32', edge: '#8e949c' };
-const svgText = (x, y, t, col, size, anchor, weight) => `<text x="${x}" y="${y}" fill="${col}" font-size="${size || 11}" font-family="Inter,Arial,sans-serif" font-weight="${weight || 600}" text-anchor="${anchor || 'middle'}" dominant-baseline="middle">${t}</text>`;
+const svgText = (x, y, t, col, size, anchor, weight) => `<text x="${x}" y="${y}" fill="${col}" font-size="${size || 11}" font-family="Inter,sans-serif" font-weight="${weight || 600}" text-anchor="${anchor || 'middle'}" dominant-baseline="middle">${t}</text>`;
 /* ---------- collision-free diagram builder ---------- */
 let _mctx = null;
 function textW(t, size, weight){
   if (!_mctx) _mctx = document.createElement('canvas').getContext('2d');
-  _mctx.font = `${weight || 600} ${size}px Inter, Arial, sans-serif`;
+  _mctx.font = `${weight || 600} ${size}px Inter,sans-serif`;
   return _mctx.measureText(String(t)).width;
 }
 const boxHit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -2086,7 +2087,7 @@ Viz.prototype.render = function(){
   Viz.last = { placed, obs: this.obs, labs: txt, dropped, W, H };
   const halo = L => L.noHalo ? '' : ` stroke="${L.halo || '#0c0d0f'}" stroke-opacity=".72" stroke-width="3" stroke-linejoin="round" paint-order="stroke"`;
   const texts = txt.map(({ L, x, y, size, anchor, weight }) =>
-    `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${L.col || VZ.ink}" font-size="${size.toFixed(1)}" font-family="Inter,Arial,sans-serif" font-weight="${weight}" text-anchor="${anchor}" dominant-baseline="central"${halo(L)}>${L.t}</text>`).join('');
+    `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${L.col || VZ.ink}" font-size="${size.toFixed(1)}" font-family="Inter,sans-serif" font-weight="${weight}" text-anchor="${anchor}" dominant-baseline="central"${halo(L)}>${L.t}</text>`).join('');
   const clip = 'vzclip' + (Viz.n = (Viz.n || 0) + 1);
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-hidden="true"><defs><clipPath id="${clip}"><rect width="${W}" height="${H}" rx="4"/></clipPath></defs><g clip-path="url(#${clip})">${this.out.join('')}</g>${texts}</svg>`;
 };
@@ -2378,7 +2379,7 @@ function cornerText(g, s, x, y, o){
   o = o || {};
   const size = o.size || 10, align = o.align || 'left', cv = g.canvas;
   g.save();
-  g.font = (o.weight || 600) + ' ' + size + 'px Inter, Arial, sans-serif';
+  g.font = (o.weight || 600) + ' ' + size + 'px Inter,sans-serif';
   g.textAlign = align; g.textBaseline = 'middle';
   const w = g.measureText(s).width, h = size + 2, pad = 3;
   const T = g.getTransform();
@@ -2421,7 +2422,7 @@ function cornerText(g, s, x, y, o){
 }
 function flatArrow(g, W, H, tx, ty, dx, dy, col, lab, placed, region) {
   const L = 28, h = 14, R = region || { x: 2, y: 2, w: W - 4, h: H - 4 };
-  g.font = '700 10px Inter, Arial, sans-serif'; const w = g.measureText(lab).width + 8;
+  g.font = '700 10px Inter,sans-serif'; const w = g.measureText(lab).width + 8;
   const fit = (x, y) => ({ x: clamp(x, R.x, Math.max(R.x, R.x + R.w - w)), y: clamp(y, R.y, Math.max(R.y, R.y + R.h - h)) });
   const others = (placed || []).concat([{ x: tx - 4, y: ty - 4, w: 8, h: 8 }]);
   const hits = b => others.some(q => b.x < q.x + q.w + 3 && q.x < b.x + w + 3 && b.y < q.y + q.h + 3 && q.y < b.y + h + 3);
@@ -2454,7 +2455,7 @@ function flatArrow(g, W, H, tx, ty, dx, dy, col, lab, placed, region) {
   g.fillStyle = col; g.strokeStyle = '#000'; g.lineWidth = 1.5;
   g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx - Math.cos(ang + 0.5) * 11, ty - Math.sin(ang + 0.5) * 11); g.lineTo(tx - Math.cos(ang - 0.5) * 11, ty - Math.sin(ang - 0.5) * 11); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = '#000'; g.fillRect(box.x, box.y, w, h); g.strokeStyle = col; g.lineWidth = 1.2; g.strokeRect(box.x, box.y, w, h);
-  g.font = '700 10px Inter, Arial, sans-serif'; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(lab, box.x + 4, box.y + 7.5);
+  g.font = '700 10px Inter,sans-serif'; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(lab, box.x + 4, box.y + 7.5);
   g.lineCap = 'butt';
 }
 function drawFlat(){
@@ -2478,7 +2479,7 @@ function drawFlat(){
   g.lineCap = 'butt';
   const seg = (x0, y0, x1, y1, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
   const hot = (x0, y0, x1, y1, w, col) => seg(x0, y0, x1, y1, w, col);   // a lit line keeps the width of the line it covers
-  const txt = (s, x, y, size, col) => { g.font = `600 ${size}px Inter, Arial, sans-serif`; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); };
+  const txt = (s, x, y, size, col) => { g.font = `600 ${size}px Inter,sans-serif`; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); };
   const a = Math.floor(n/1000), li = Math.floor(n/250), c = Math.floor(n/10) % 25, d = n % 10;
   // index line
   seg(0, Y(0), ex, Y(0), 1.4, '#111');
@@ -2491,7 +2492,7 @@ function drawFlat(){
     if (i % 4 === 0){
       const ty = Y((L + 0.04)/R), s = String(i/4);
       if (show && hl.num && i/4 === a){
-        g.font = '600 12px Inter, Arial, sans-serif';
+        g.font = '600 12px Inter,sans-serif';
         const w = g.measureText(s).width + 8;
         g.fillStyle = '#000'; g.fillRect(x - w/2, ty - 9, w, 18);
         g.strokeStyle = HLC.num; g.lineWidth = 2; g.strokeRect(x - w/2, ty - 9, w, 18);
@@ -2662,7 +2663,7 @@ function swapRange(nb, then){
   if (rangeSwap){ rangeSwap.nb = nb; rangeSwap.then = then; return; }
   if (!fx || noMotion()){ setRange(nb); if (then) then(); return; }
   rangeSwap = { nb, then };
-  fx.out().then(() => { const w = rangeSwap; rangeSwap = null; setRange(w.nb); if (w.then) w.then(); fx.in(); });
+  fx.out().then(() => { const w = rangeSwap; rangeSwap = null; setRange(w.nb); if (w.then) w.then(); fx.in(); setView('iso', true); });   // (framed again once the new frame is there to measure, so it never sits under the buttons)
 }
 function setRange(nb){
   B = nb; stopAnim(); endCoach(); state.seq = null; state.coachArmed = true;
@@ -2674,6 +2675,7 @@ function setRange(nb){
   const w = partWait; partWait = null;
   if (w) state.sampleKey = w.key;
   build();
+  lastSig = '';   // (the rebuilt spindle and thimble start at their build spot: pose them again now, not only when the reading next changes)
   fillSampleOptions();
   newSample(state.sampleKey);
   if (w) partReady.then(w.ready);
@@ -2978,7 +2980,7 @@ function hover(e){
 let lastKey = '', hlKey = '';
 function updateAll(){ lastKey = ''; hlKey = ''; invalidate(); }
 function updateUI(){
-  const ev = state.ev, I = B + state.reading;
+  const ev = state.ev, I = B + Math.round(state.reading*1e4)/1e4;
   { const st = $('setTo'), h = goHint(); if (st && st.placeholder !== h) st.placeholder = h; }
   const k = [B, state.reading, state.locked, isContact(), state.practice, ev ? [ev.contact, ev.eff, ev.gap, ev.tooSmall, ev.feat, ev.measured] : '', state.sample && state.sample.key].join('|');
   if (k === lastKey) return; lastKey = k;
@@ -3798,6 +3800,41 @@ async function start(){
   started = true;
   requestAnimationFrame(tick);
 }
+/* ---------- the CAM part from Flowpath's "Measure this part": its outside sizes, each as a block of that exact size ---------- */
+// Overall X, Y and thickness, plus the height of each lower step. A micrometer holds 1" per frame, so each frame lists the sizes it can reach.
+window.__setCamPart = function(j){
+  if (!j) return false;
+  if (!started){ setTimeout(() => window.__setCamPart(j), 250); return true; }
+  const k = j.units === 'mm' ? 1/25.4 : 1, round = v => Math.round(v*k*10000)/10000, list = [];
+  const add = (type, label, v) => { const d = round(v); if (d >= 0.03 && d <= 5.97 && !list.some(x => Math.abs(x.d - d) < 5e-4)) list.push({ type, label, d }); };
+  if (j.thickness) add('thickness', 'Overall thickness', j.thickness);
+  if (j.outline && j.outline.length > 2){
+    const xs = j.outline.map(p => p[0]), ys = j.outline.map(p => p[1]);
+    add('width', 'Overall width, X', Math.max(...xs) - Math.min(...xs)); add('length', 'Overall length, Y', Math.max(...ys) - Math.min(...ys));
+  }
+  (j.faces || []).forEach(f => add('step', 'Step thickness', f.z));
+  if (!list.length) return false;
+  const inRange = b => list.filter(x => x.d >= b + 0.03 && x.d <= b + 0.97).sort((a, c) => c.d - a.d).slice(0, 3);
+  CORE.DEFS.cam = { name: 'CAM part sizes (as blocks)', exact: true, avail: b => inRange(b).length > 0,
+    feats: b => inRange(b).map((x, i) => ['c' + i, x.type, x.label, x.d]),
+    make(v, b){
+      const n = inRange(b).length, a = 0.4, hh = 0.25 + 0.08*b, prims = [], targets = {};
+      for (let i = 0; i < n; i++){
+        prims.push({ t: 'box', x0: 0, x1: v['c' + i], y0: -hh, y1: hh, z0: i*a, z1: (i + 1)*a, mat: 'milled', tags: { A: 'c' + i } });
+        targets['c' + i] = { s: 'A', z: -(i + 0.5)*a };
+      }
+      return { prims, setups: { A: {} }, targets };
+    } };
+  // the frame already in the hand if it reaches any size, else the one for the first size on the list
+  const nb = inRange(B).length ? B : [0, 1, 2, 3, 4, 5].find(b => inRange(b).length);
+  if (nb == null) return false;
+  state.sampleKey = 'cam';
+  if (nb !== B) swapRange(nb);
+  else { fillSampleOptions(); $('sampleSel').value = 'cam'; newSample('cam'); }
+  return true;
+};
+// a gauge opened after the part was sent picks it up by itself
+setTimeout(() => { try { if (window.parent !== window && window.parent.__camPart) window.__setCamPart(window.parent.__camPart); } catch (e) {} }, 400);
 const fontsReady = document.fonts && document.fonts.load
   ? Promise.all([document.fonts.load('600 72px "Inter"'), document.fonts.ready]).catch(() => {})
   : Promise.resolve();

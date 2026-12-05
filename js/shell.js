@@ -6,7 +6,10 @@ const APPS = [
   { id: 'micrometer', ic: '<defs><clipPath id="icm-sp"><rect x="-4" y="0" width="32" height="36"/></clipPath><clipPath id="icm-tk"><rect x="44" y="4" width="12" height="14" rx="1.5"/></clipPath><mask id="icm-mic" maskUnits="userSpaceOnUse" x="-4" y="-4" width="72" height="44"><rect x="-4" y="-4" width="72" height="44" fill="#fff"/><g class="mic-th"><rect x="43.5" y="3.5" width="13" height="15" fill="#000"/></g></mask></defs><path fill="currentColor" fill-opacity=".14" d="M4 6H10V23A5 5 0 0 0 15 28H23A5 5 0 0 0 28 23V6H34V24A10 10 0 0 1 24 34H14A10 10 0 0 1 4 24Z"/><path d="M4 6H10V23A5 5 0 0 0 15 28H23A5 5 0 0 0 28 23V6H34V24A10 10 0 0 1 24 34H14A10 10 0 0 1 4 24Z"/><rect x="10" y="8.5" width="4.5" height="4.5"/><g clip-path="url(#icm-sp)"><g class="mic-th"><rect x="19.5" y="9.5" width="22" height="3"/></g></g><g mask="url(#icm-mic)"><rect fill="currentColor" fill-opacity=".14" x="34" y="7" width="12" height="8" rx=".8"/><path stroke-width="1" d="M34 11h12M37 7v2M40 7v2M43 7v2"/></g><g class="mic-th"><rect fill="currentColor" fill-opacity=".14" x="44" y="4" width="12" height="14" rx="1.5"/><path stroke-width="1" d="M47 4v14M50 4v14M53 4v14"/><g clip-path="url(#icm-tk)"><g class="mic-tk"><path stroke-width="1" d="M44 3.5h2M44 6h2M44 8.5h2M44 11h2M44 13.5h2M44 16h2M44 18.5h2M54 3.5h2M54 6h2M54 8.5h2M54 11h2M54 13.5h2M54 16h2M54 18.5h2"/></g></g><rect x="56" y="6.5" width="6" height="9" rx="2.2"/><path stroke-width="1" d="M58 6.5v9M60 6.5v9"/></g>', name: 'Outside micrometer', page: 'micrometer' },
   { id: 'depth', ic: '<path fill="currentColor" fill-opacity=".14" d="M5 30V26.5H17Q26 26 26 17H38Q38 26 47 26.5H59V30Z"/><path d="M5 30V26.5H17Q26 26 26 17H38Q38 26 47 26.5H59V30Z"/><rect x="28.5" y="1" width="7" height="4.5" rx="1.8"/><rect fill="currentColor" fill-opacity=".14" x="25" y="5.5" width="14" height="7" rx="1.2"/><defs><clipPath id="icm-dep"><rect x="25" y="5.5" width="14" height="7" rx="1.2"/></clipPath></defs><g clip-path="url(#icm-dep)"><g class="dep-kn"><path stroke-width="1" d="M22 5.5v7M25 5.5v7M28 5.5v7M31 5.5v7M34 5.5v7M37 5.5v7M40 5.5v7"/></g></g><rect x="27" y="12.5" width="10" height="5"/><path stroke-width="1" d="M30 12.5v5M34 12.5v5"/><g class="dep-rod"><rect x="31" y="30" width="2" height="5.5"/></g>', name: 'Depth micrometer', page: 'depth' },
   { id: 'height', ic: '<rect fill="currentColor" fill-opacity=".14" x="4" y="31" width="58" height="4.5" rx="1"/><rect x="4" y="31" width="58" height="4.5" rx="1"/><defs><mask id="icm-hg" maskUnits="userSpaceOnUse" x="-4" y="-4" width="72" height="44"><rect x="-4" y="-4" width="72" height="44" fill="#fff"/><g class="hg-sl"><rect x="43.5" y="9" width="11" height="15" fill="#000"/></g></mask></defs><g mask="url(#icm-hg)"><rect x="45" y="1" width="8" height="30"/><path stroke-width="1" d="M45 4h3M45 7h2M45 10h3M45 13h2M45 16h3M45 19h2M45 22h3M45 25h2M45 28h3"/></g><g class="hg-sl"><rect fill="currentColor" fill-opacity=".14" x="41" y="10" width="16" height="13" rx="1.8"/><path stroke-width="1" d="M44 14h10M44 19h10"/><circle cx="58.5" cy="13.5" r="2.3"/><circle cx="58.5" cy="19.5" r="2.3"/><rect x="48" y="6" width="4" height="4" rx="1"/><path fill="currentColor" fill-opacity=".14" d="M41 14H31V21H11V24H34V18H41"/><path d="M41 14H31V21H11V24H34V18H41"/><path fill="currentColor" stroke="none" d="M11 21H14V24H11z"/></g>', name: 'Height gage', page: 'height' },
-  { id: 'telescopic', ic: '<g transform="translate(10 0)"><rect class="tel-l" fill="currentColor" stroke="none" x="1" y="25.2" width="14" height="6" rx="3"/><rect class="tel-r" fill="currentColor" stroke="none" x="29" y="25.2" width="14" height="6" rx="3"/><rect fill="currentColor" fill-opacity=".14" x="13" y="25" width="18" height="6.5" rx="1.4"/><rect x="13" y="25" width="18" height="6.5" rx="1.4"/><rect fill="currentColor" fill-opacity=".14" x="17.5" y="1" width="9" height="5.5" rx="1.5"/><path stroke-width="1" d="M20.5 1v5.5M23.5 1v5.5"/><rect fill="currentColor" fill-opacity=".14" x="18.5" y="6.5" width="7" height="14" rx="1"/><path stroke-width="1" d="M18.5 9.5h7M18.5 12.5h7M18.5 15.5h7"/><rect fill="currentColor" fill-opacity=".14" x="20.2" y="20.5" width="3.6" height="4.5"/><rect x="20.2" y="20.5" width="3.6" height="4.5"/></g>', name: 'Telescopic gauge', page: 'telescopic' }
+  { id: 'telescopic', ic: '<g transform="translate(10 0)"><rect class="tel-l" fill="currentColor" stroke="none" x="1" y="25.2" width="14" height="6" rx="3"/><rect class="tel-r" fill="currentColor" stroke="none" x="29" y="25.2" width="14" height="6" rx="3"/><rect fill="currentColor" fill-opacity=".14" x="13" y="25" width="18" height="6.5" rx="1.4"/><rect x="13" y="25" width="18" height="6.5" rx="1.4"/><rect fill="currentColor" fill-opacity=".14" x="17.5" y="1" width="9" height="5.5" rx="1.5"/><path stroke-width="1" d="M20.5 1v5.5M23.5 1v5.5"/><rect fill="currentColor" fill-opacity=".14" x="18.5" y="6.5" width="7" height="14" rx="1"/><path stroke-width="1" d="M18.5 9.5h7M18.5 12.5h7M18.5 15.5h7"/><rect fill="currentColor" fill-opacity=".14" x="20.2" y="20.5" width="3.6" height="4.5"/><rect x="20.2" y="20.5" width="3.6" height="4.5"/></g>', name: 'Telescopic gauge', page: 'telescopic' },
+  { id: 'comparator', ic: '<circle cx="32" cy="14" r="11"/><path d="M32 3v22M21 14h22"/><path d="M12 33h40M18 33v-4M46 33v-4"/><circle cx="32" cy="14" r="2.2" fill="currentColor" stroke="none"/>', name: 'Optical comparator', page: 'comparator', badge: 'New' },
+  { id: 'bore', ic: '<rect x="4" y="23" width="30" height="7" rx="2"/><path d="M34 26.5h12"/><circle cx="52" cy="26.5" r="8"/><circle cx="52" cy="18.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="45" cy="30.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="59" cy="30.5" r="1.6" fill="currentColor" stroke="none"/><rect x="10" y="12" width="12" height="9" rx="2"/>', name: 'Tri-mic', page: 'bore', badge: 'New' },
+  { id: 'indicator', ic: '<circle cx="32" cy="14" r="11"/><path d="M32 14l5-7M32 3v3M21 14h3M43 14h-3"/><path d="M32 25v7"/><circle cx="32" cy="34" r="1.8" fill="currentColor" stroke="none"/>', name: 'Dial indicator', page: 'indicator', badge: 'New' },
 ];
 // links inside a tool that open another tool switch tabs instead
 const LINKS = { 'depth-micrometer.html': 'depth', 'depth-micrometer-trainer.html': 'depth', 'height-gage.html': 'height', 'micrometer.html': 'micrometer', 'dial-caliper-trainer.html': 'caliper' };
@@ -29,7 +32,6 @@ function assetsOf(html){
   html.replace(/<link\b[^>]*>/g, tag => { if (/rel="(stylesheet|preload|modulepreload)"/.test(tag)){ const h = /\shref="([^"]+)"/.exec(tag); if (h) add(h[1]); } return tag; });
   if (/type="importmap"/.test(html)) (FROM_DISK ? [CDN3 + 'build/three.module.js', CDN3 + 'examples/jsm/controls/OrbitControls.js', CDN3 + 'examples/jsm/environments/RoomEnvironment.js', CDN3 + 'examples/jsm/utils/BufferGeometryUtils.js']
     : ['vendor/three/three.module.min.js?v=1', 'vendor/three/addons/controls/OrbitControls.js', 'vendor/three/addons/environments/RoomEnvironment.js', 'vendor/three/addons/utils/BufferGeometryUtils.js']).forEach(add);
-  if (!FROM_DISK) add('fonts/bebas-neue-latin-400-normal.woff2?v=1');
   return out;
 }
 function pageFor(a){
@@ -70,8 +72,10 @@ lockDown(window);
   const placeInk = (instant) => {
     const t = tabs.querySelector('.tab[aria-selected="true"]'); if (!t) return;
     if (instant === true || !ink.dataset.placed) ink.style.transition = 'none';
-    ink.style.width = t.offsetWidth - 24 + 'px';
-    ink.style.transform = 'translate(' + (t.offsetLeft + 12) + 'px,' + (t.offsetTop + t.offsetHeight + 7) + 'px)';
+    ink.style.height = t.offsetHeight - 22 + 'px';
+    ink.style.transform = 'translate(' + (t.offsetLeft - 5) + 'px,' + (t.offsetTop + 11) + 'px)';
+    const bar = tabs.parentElement, top = t.offsetTop - 8, end = t.offsetTop + t.offsetHeight + 8;   // (the open tool is kept in sight in the column)
+    if (top < bar.scrollTop) bar.scrollTop = top; else if (end > bar.scrollTop + bar.clientHeight) bar.scrollTop = end - bar.clientHeight;
     ink.style.opacity = '1';
     if (ink.style.transition){ void ink.offsetWidth; ink.style.transition = ''; }
     ink.dataset.placed = '1';
@@ -360,9 +364,9 @@ lockDown(window);
     openDock(a.id, m, { fly: !!m.fly });
   });
   tabs.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    if (!/^Arrow(Right|Left|Up|Down)$/.test(e.key)) return;
     const i = APPS.findIndex(a => a.id === current), n = APPS.length;
-    const next = APPS[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n];
+    const next = APPS[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : n - 1)) % n];
     show(next.id); document.getElementById('tab-' + next.id).focus(); e.preventDefault();
   });
   window.addEventListener('hashchange', () => show(location.hash.slice(1)));
@@ -449,7 +453,10 @@ lockDown(window);
     tick();
   })();
   // dev mode (js/devmode.js) drives the tabs through this
+  const needs = {};
   window.__shell = { APPS, show, frameFor, frames, current: () => current,
+  // the files the tool being opened needs (js/stabilize.js times the loading screen from the ones that have arrived)
+  need: () => { const id = current || start, a = APPS.find(x => x.id === id) || APPS[0], tpl = document.getElementById('tool-' + a.page); return needs[a.page] || (needs[a.page] = tpl ? assetsOf(tpl.textContent.replace(/<\\\/script>/g, '</' + 'script>')) : []); },
   // where the tool's gauge is on screen right now (the lab's gauge is drawn over it), or null
   pose: () => { try { const f = dock.frames[dock.tool]; if (!f || !dockShowing() || (dock.el && dock.el.hidden)) return null; const sp = f.contentWindow.__tgSpot && f.contentWindow.__tgSpot(); if (!sp) return null; const fr = f.getBoundingClientRect(); return { x: fr.left + sp.x, y: fr.top + sp.y, ppm: sp.ppm, ax: sp.ax, hd: sp.hd, sl: sp.sl, lk: sp.lk, fp: sp.fp, clip: sp.box && [fr.left + sp.box[0], fr.top + sp.box[1], fr.left + sp.box[2], fr.top + sp.box[3]], holes: uiHoles(f) }; } catch (err) { return null; } },
   unghost: () => { try { const f = dock.frames[dock.tool]; if (f && f.contentWindow.__tgShow) f.contentWindow.__tgShow(); } catch (err) {} },

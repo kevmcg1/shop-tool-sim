@@ -92,7 +92,7 @@
   const views = document.querySelector('#view .views'); if (!views) return;
   if (!document.getElementById('sgStyle')){
     const st = document.createElement('style'); st.id = 'sgStyle';
-    st.textContent = '.ib.shop-gfx{width:auto;padding:0 12px 0 10px;gap:7px;display:inline-flex;align-items:center;justify-content:center;font:500 12.5px/1 "Inter",system-ui,sans-serif;letter-spacing:0}.ib.shop-gfx i{font-size:14px}.ib.shop-gfx span{white-space:nowrap}';
+    st.textContent = '.ib.shop-gfx{width:auto;padding:0 12px 0 10px;gap:7px;display:inline-flex;align-items:center;justify-content:center;font:500 12.5px/1 Inter,sans-serif;letter-spacing:0}.ib.shop-gfx i{font-size:14px}.ib.shop-gfx span{white-space:nowrap}';
     document.head.appendChild(st);
   }
   const b = document.createElement('button');

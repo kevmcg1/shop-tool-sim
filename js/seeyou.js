@@ -5,7 +5,7 @@
   if (window.__seeYou) return;
   const css = document.createElement('style');
   css.textContent = `
-.cheat-veil{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,5,7,.62);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;opacity:0;transition:opacity .2s ease}
+.cheat-veil{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,5,7,.62);font-family:Inter,sans-serif;opacity:0;transition:opacity .2s ease}
 .cheat-veil.on{opacity:1}
 .cheat-card{width:min(360px,100%);box-sizing:border-box;padding:26px 24px 22px;text-align:center;background:var(--panel,#131416);color:var(--ink,#ececee);border:1px solid var(--line,#2a2d31);border-radius:16px;box-shadow:0 22px 60px rgba(0,0,0,.6);transform:translateY(10px) scale(.97);transition:transform .25s cubic-bezier(.22,.8,.25,1)}
 .cheat-veil.on .cheat-card{transform:none}
