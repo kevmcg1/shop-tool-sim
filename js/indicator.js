@@ -50,7 +50,21 @@
   renderer.setClearColor(0x000000, 0); renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
   renderer.domElement.className = 'gl'; renderer.domElement.tabIndex = 0; gl.appendChild(renderer.domElement);
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(32, 1, .1, 100); camera.position.set(0, 1.5, 11.5);
-  const controls = new T.OrbitControls(camera, renderer.domElement); controls.target.set(0, 1.1, 0); controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 3; controls.maxDistance = 26; controls.maxPolarAngle = Math.PI * .62;
+  const controls = new T.OrbitControls(camera, renderer.domElement);
+  if (window.__orbitPivot) window.__orbitPivot(T, controls, camera, scene, renderer.domElement);   // turn round what is under the pointer, and the cog that picks the mouse buttons (js/pivot.js)
+  const sv = window.__smoothView ? window.__smoothView({ camera, controls, el: renderer.domElement, wake: () => {} }) : null;   // the wheel glides (js/smooth.js)
+  // the camera views glide to their place (a drag takes the camera back at once)
+  const VIEWS = { iso: { pos: [0, 1.5, 11.5], at: [0, 1.1, 0] }, dial: { pos: [0, 3.4, 5.5], at: [0, 3.1, 0] }, tip: { pos: [1.6, .5, 4.5], at: [1.2, .2, 0] }, work: { pos: [3, 1.8, 9], at: [0, .3, 0] } };
+  let vTw = null;
+  const vBtns = [...document.querySelectorAll('.cvs [data-view]')], vMark = k => vBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === k)));
+  function goView(k){
+    const v = VIEWS[k]; if (!v) return; vMark(k);
+    const p0 = camera.position.clone(), a0 = controls.target.clone(), p1 = new T.Vector3(v.pos[0], v.pos[1], v.pos[2]), a1 = new T.Vector3(v.at[0], v.at[1], v.at[2]), t0 = performance.now(), my = {}; vTw = my;
+    (function step(){ if (vTw !== my) return; const q = Math.min(1, (performance.now() - t0) / 700), e = q * q * (3 - 2 * q); camera.position.lerpVectors(p0, p1, e); controls.target.lerpVectors(a0, a1, e); controls.update(); if (q < 1) requestAnimationFrame(step); })();
+  }
+  vBtns.forEach(b => b.addEventListener('click', () => goView(b.dataset.view)));
+  controls.addEventListener('start', () => { vTw = null; vMark(''); });
+  window.__goView = goView; controls.target.set(0, 1.1, 0); controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 3; controls.maxDistance = 26; controls.maxPolarAngle = Math.PI * .62;
   (function env(){
     const es = new T.Scene(); es.add(new T.Mesh(new T.BoxGeometry(24, 24, 24), new T.MeshBasicMaterial({ color: 0x3a3e44, side: T.BackSide })));
     const panel = (w, h, c, pos) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide })); m.position.set(pos[0], pos[1], pos[2]); m.lookAt(0, 0, 0); es.add(m); };
@@ -424,7 +438,7 @@
   setInterval(() => { const n = performance.now(), dt = Math.min(.25, (n - last) / 1000); last = n; tick(dt); }, 16);
   const glide = window.__glide(S, { x: 'lin', pre: 'lin', bz: 'deg' });
   let tapDrawn = false;
-  function loop(now){ glide(() => sync()); if (tapping() || tapDrawn){ tapDrawn = tapping(); sync(); } drawGraph(); if (now - uiT > 90){ uiT = now; ui(); } controls.update(); camera.updateMatrixWorld(); placeMarks(); renderer.render(scene, camera); requestAnimationFrame(loop); }
+  function loop(now){ glide(() => sync()); if (tapping() || tapDrawn){ tapDrawn = tapping(); sync(); } drawGraph(); if (now - uiT > 90){ uiT = now; ui(); } controls.update(); if (sv) sv.step(); camera.updateMatrixWorld(); placeMarks(); renderer.render(scene, camera); requestAnimationFrame(loop); }
   // the high and low the needle has reached since the last reset (the swing is the runout when the work spins)
   function track(){ if (!touching() || digging() || tapping()) return; const v = signed(); S.hi = S.hi == null ? v : Math.max(S.hi, v); S.lo = S.lo == null ? v : Math.min(S.lo, v); }
 

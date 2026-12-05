@@ -39,6 +39,20 @@
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(32, 1, .1, 100);
   camera.position.set(6.6, 5.9, 15);
   const controls = new T.OrbitControls(camera, renderer.domElement);
+  if (window.__orbitPivot) window.__orbitPivot(T, controls, camera, scene, renderer.domElement);   // turn round what is under the pointer, and the cog that picks the mouse buttons (js/pivot.js)
+  const sv = window.__smoothView ? window.__smoothView({ camera, controls, el: renderer.domElement, wake: () => {} }) : null;   // the wheel glides (js/smooth.js)
+  // the camera views glide to their place (a drag takes the camera back at once)
+  const VIEWS = { iso: { pos: [6.6, 5.9, 15], at: [0, 1.9, 0] }, front: { pos: [0, 2.6, 15], at: [0, 2.2, 0] }, head: { pos: [2.6, 4.4, 6.5], at: [0, 3.6, 0] }, parts: { pos: [0, 5.2, 9], at: [0, .3, 0] } };
+  let vTw = null;
+  const vBtns = [...document.querySelectorAll('.cvs [data-view]')], vMark = k => vBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === k)));
+  function goView(k){
+    const v = VIEWS[k]; if (!v) return; vMark(k);
+    const p0 = camera.position.clone(), a0 = controls.target.clone(), p1 = new T.Vector3(v.pos[0], v.pos[1], v.pos[2]), a1 = new T.Vector3(v.at[0], v.at[1], v.at[2]), t0 = performance.now(), my = {}; vTw = my;
+    (function step(){ if (vTw !== my) return; const q = Math.min(1, (performance.now() - t0) / 700), e = q * q * (3 - 2 * q); camera.position.lerpVectors(p0, p1, e); controls.target.lerpVectors(a0, a1, e); controls.update(); if (q < 1) requestAnimationFrame(step); })();
+  }
+  vBtns.forEach(b => b.addEventListener('click', () => goView(b.dataset.view)));
+  controls.addEventListener('start', () => { vTw = null; vMark(''); });
+  window.__goView = goView;
   controls.target.set(0, 1.9, 0); controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 3; controls.maxDistance = 30; controls.maxPolarAngle = Math.PI * .62;
   (function env(){
     const es = new T.Scene(); es.add(new T.Mesh(new T.BoxGeometry(24, 24, 24), new T.MeshBasicMaterial({ color: 0x3a3e44, side: T.BackSide })));
@@ -219,7 +233,7 @@
     const hop = Math.abs(pivGoal - pivot.position.x) > .004, gy = hop ? Math.max(micGoal, 1.7) : micGoal;   // to change over, lift clear of both rims first, slide, then come down
     micY += (gy - micY) * .18; if (Math.abs(gy - micY) < .002) micY = gy; mic.position.y = micY;
     if (hop && micY > 1.5){ pivot.position.x += (pivGoal - pivot.position.x) * .14; if (Math.abs(pivGoal - pivot.position.x) < .004) pivot.position.x = pivGoal; }
-    controls.update(); renderer.render(scene, camera);
+    controls.update(); if (sv) sv.step(); renderer.render(scene, camera);
     if (flatDirty){ flatDirty = false; drawFlat(); }
   }
 
