@@ -263,6 +263,7 @@ lockDown(window);
       [...dock.tabs.children].forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === id)));
       if (dock.payload) dock.note.textContent = 'Gauge ' + dock.payload.gauge + ' · ' + (dock.payload.mm/25.4).toFixed(4) + ' in (' + dock.payload.mm.toFixed(2) + ' mm)';
       dockSync();
+      try { const L = labWin(); if (L && L.__lab && L.__lab.setTool) L.__lab.setTool(id); } catch (err) {}   // the lab's "Into" buttons follow the panel's tabs
       // a tool that was already built dissolves back in (a new one builds in by itself as it loads)
       if (!fresh && !same){ const fx = toolFx(f); if (fx) fx.in(); }
       give(f, dock.payload, !!(opts && opts.fly));

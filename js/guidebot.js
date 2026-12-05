@@ -88,12 +88,24 @@
     if (b){ b.hidden = !p.more; label(card); }
     return (st.open || !p.more ? String(full) : p.short).split(ZW).join('');
   }
+  // the card eases to its new size and the text fades in, instead of jumping (Explain this more / Show less)
+  function boxH(card){ var cs = getComputedStyle(card), h = card.getBoundingClientRect().height; return cs.boxSizing === 'border-box' ? h : h - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(cs.borderTopWidth) - parseFloat(cs.borderBottomWidth); }
+  function grow(card, h0){
+    if (!card.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var h1 = boxH(card); if (Math.abs(h1 - h0) < 2) return;
+    if (card._gdAnim) card._gdAnim.cancel();
+    var keep = card.style.overflow; card.style.overflow = 'hidden';
+    var a = card._gdAnim = card.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 340, easing: 'cubic-bezier(.22,.8,.24,1)' });
+    var done = function(){ if (card._gdAnim === a){ card._gdAnim = null; card.style.overflow = keep; } };
+    a.onfinish = done; a.oncancel = done;
+    var p = card.querySelector('p'); if (p && p.animate) p.animate([{ opacity: .2, transform: 'translateY(-5px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+  }
   function isOpen(card){ return !!(card._gdFold && card._gdFold.open); }
   function addMore(card){
     if (card.querySelector('.gd-more')) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'gd-more'; b.hidden = true; b.setAttribute('aria-expanded', 'false');
     b.innerHTML = '<span>Explain this more</span><i aria-hidden="true"></i>';
-    b.addEventListener('click', function(e){ e.stopPropagation(); var st = state(card); st.open = !st.open; label(card); if (card._gdForce) card._gdForce(); });
+    b.addEventListener('click', function(e){ e.stopPropagation(); var st = state(card), h0 = boxH(card); st.open = !st.open; label(card); if (card._gdForce) card._gdForce(); grow(card, h0); });
     var p = card.querySelector('p'); if (p && p.parentNode) p.parentNode.insertBefore(b, p.nextSibling); else card.appendChild(b);
   }
   function mount(card){

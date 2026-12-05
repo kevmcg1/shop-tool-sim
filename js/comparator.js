@@ -178,7 +178,7 @@
   }
   const bezel = new T.Mesh(new T.TorusGeometry(SCR_R + .22, .24, 20, 110), steel); bezel.position.z = -.02; hood.add(bezel);
   for (let i = 0; i < 4; i++){ const a = (35 + i * 90 + (i % 2) * 20) * D2R, c = new T.Group(); c.position.set(Math.cos(a) * (SCR_R + .2), Math.sin(a) * (SCR_R + .2), .22); c.rotation.z = a; hood.add(c); box(.75, .16, .1, chrome, -.2, 0, .06, c); zcyl(.16, .16, .2, black, .12, 0, .08, c, 20); }
-  zcyl(.42, .42, .55, black, SCR_R - .5, -SCR_R + .7, .28, hood, 28);          // the protractor knob
+  zcyl(.2, .2, .5, gloss, SCR_R - .5, -SCR_R + .7, -.05, hood, 20); knurled(.42, .5, 40, black, hood, SCR_R - .5, -SCR_R + .7, .3); zcyl(.24, .24, .08, gloss, SCR_R - .5, -SCR_R + .7, .58, hood, 24);          // the protractor knob (knurled, on a shaft that goes into the hood)
   const scrTex = new T.CanvasTexture(cv); scrTex.encoding = T.sRGBEncoding; scrTex.minFilter = T.LinearFilter; scrTex.generateMipmaps = false; scrTex.anisotropy = 8;
   const screen = new T.Mesh(new T.CircleGeometry(SCR_R, 96), new T.MeshBasicMaterial({ map: scrTex, toneMapped: false })); screen.position.z = .03; hood.add(screen);
   // the lamp house at the far end of the base: the contour light shines from here, along the base, into the lens
@@ -187,7 +187,9 @@
   zcyl(1.25, 1.25, .6, dark, 0, AY, LAMP_Z + .05);
   { const r = new T.Mesh(new T.TorusGeometry(.98, .11, 16, 64), std(0xdfe4ec, 1, .2)); r.position.set(0, AY, LAMP_Z - .27); scene.add(r); }
   const lampMat = new T.MeshBasicMaterial({ color: 0xc9f5a8, toneMapped: false }), lamp = zcyl(.9, .9, .08, lampMat, 0, AY, LAMP_Z - .28);
-  xcyl(1.05, .55, std(0x6a3b2c, .4, .45), 2.65, BASE + 3.4, LAMP_Z + 1.9); xcyl(.3, .85, black, 2.85, BASE + 3.4, LAMP_Z + 1.9);
+  { const KX = 2.3, KY = BASE + 3.4, KZ = LAMP_Z + 1.9;   // the lamp knob: a boss on the side of the box, a shaft through it, the knurled wheel and a nut
+    xcyl(.5, .26, satin, KX + .12, KY, KZ); xcyl(.2, 1.2, gloss, KX + .6, KY, KZ);
+    knurled(1.05, .5, 72, std(0x6a3b2c, .4, .45), scene, KX + .8, KY, KZ, 'x'); xcyl(.38, .1, satin, KX + 1.1, KY, KZ); xcyl(.28, .18, black, KX + 1.2, KY, KZ); }
   box(.12, .75, .5, std(0x1fbf63, .2, .4), 2.34, BASE + 1.3, LAMP_Z + 1.4);
   // surface light: two goosenecks (segmented flexible conduit) out of sockets on the cabinet, each ending in a small lamp head aimed at the part
   const ringMat = new T.MeshBasicMaterial({ color: 0xfff3cf, toneMapped: false }), tips = [];
@@ -237,6 +239,7 @@
   const topPlate = new T.Group(); carriage.add(topPlate); block3(3.2, .14, 2.65, .05, satin, topPlate, 0, 0, 0); [[-1.35, -1.05], [1.35, -1.05], [-1.35, 1.05], [1.35, 1.05]].forEach(q => socketScrew(.065, topPlate, q[0], .08, q[1], 'y'));
   const column = cyl(.55, .55, 1, gloss, 0, 0, 0, topPlate, 40);
   // the elevating handwheel on the side of the carriage
+  block3(.95, .66, .9, .09, paint, carriage, 1.92, BASE + 1.14, 0); socketScrew(.05, carriage, 2.2, BASE + 1.14, .46, 'z'); socketScrew(.05, carriage, 2.2, BASE + 1.14, -.46, 'z');   // (the gear housing: bolted down on the carriage, the handwheel shaft goes into it)
   const wheel = new T.Group(); wheel.position.set(2.95, BASE + 1.25, 0); carriage.add(wheel);
   xcyl(.12, .75, gloss, -.2, 0, 0, wheel); turned([[0, 0], [.3, 0], [.3, .16], [.2, .22], [0, .22]], satin, wheel, .1, 0, 0, 'x');
   const rimW = add(new T.TorusGeometry(.62, .095, 16, 64), blackOx, wheel, .22, 0, 0); rimW.rotation.y = Math.PI / 2;
@@ -267,7 +270,8 @@
     [-.75, 0, .75].forEach(x => socketScrew(.055, table, -mx + x, tableTop - .87, -T0 / 2 + 1.36, 'z'));
     const hx = -mx + ww / 2 + .1, hy = tableTop - .8, hz = -T0 / 2;
     block3(.5, .46, .7, .08, satin, table, hx + .05, hy, hz); xcyl(.09, .5, gloss, hx + .45, hy, hz, table);
-    turned([[0, 0], [.2, 0], [.2, .12], [.17, .16], [.17, .85], [0, .85]], new T.MeshStandardMaterial({ map: gradTex(false), metalness: .75, roughness: .35 }), table, hx + .3, hy, hz, 'x');
+    turned([[0, 0], [.2, 0], [.2, .12], [.17, .16], [.17, .85], [0, .85]], new T.MeshStandardMaterial({ map: gradTex(false), metalness: .75, roughness: .35 }), table, hx + .2, hy, hz, 'x');
+    xcyl(.27, .14, satin, hx + .38, hy, hz, table); xcyl(.22, .06, blackOx, hx + .47, hy, hz, table);   // (a clamp collar where the barrel leaves the bracket)
     micThimble = new T.Group(); micThimble.position.set(hx + 1.15, hy, hz); table.add(micThimble);
     turned([[.18, 0], [.25, .13], [.285, .16], [.285, .5], [0, .5]], new T.MeshStandardMaterial({ map: gradTex(true), metalness: .75, roughness: .35 }), micThimble, 0, 0, 0, 'x');
     knurled(.3, .36, 56, satin, micThimble, .68, 0, 0, 'x'); xcyl(.13, .26, gloss, .98, 0, 0, micThimble);
@@ -293,13 +297,16 @@
       'uniform sampler2D mask; uniform float partZ; uniform float time; uniform vec3 bmin[6]; uniform vec3 bmax[6]; varying vec3 wp;',
       'const float AY = ' + AY.toFixed(4) + '; const float SRC = ' + SRC_Z.toFixed(4) + '; const float END = ' + END_Z.toFixed(4) + '; const float HALF = ' + HALF.toFixed(2) + ';',
       'vec2 slab(vec3 ro, vec3 inv, vec3 a, vec3 b){ vec3 t0 = (a - ro) * inv, t1 = (b - ro) * inv, n = min(t0, t1), f = max(t0, t1); return vec2(max(max(n.x, n.y), n.z), min(min(f.x, f.y), f.z)); }',
+      // the lamp house is round: a ray is stopped by its cylinder, not by a square box round it (the square left a hard-edged dark "window" in the beam beside the barrel)
+      'const float LZ0 = ' + (LAMP_Z + .15).toFixed(3) + '; const float LZ1 = ' + (LAMP_Z + 3.8).toFixed(3) + ';',
+      'vec2 lampCyl(vec3 ro, vec3 rd){ vec2 o = ro.xy - vec2(0.0, AY); float a = dot(rd.xy, rd.xy), b = dot(o, rd.xy), c = dot(o, o) - 1.2 * 1.2, d = b * b - a * c; if (d < 0.0 || a < 1e-6) return vec2(1.0, -1.0); float sq = sqrt(d), ta = (-b - sq) / a, tb = (-b + sq) / a; float rz = abs(rd.z) < 1e-5 ? 1e-5 : rd.z, za = (LZ0 - ro.z) / rz, zb = (LZ1 - ro.z) / rz; return vec2(max(ta, min(za, zb)), min(tb, max(za, zb))); }',
       'float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }',
       'float noise(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y), mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }',
       'float open_(vec2 rel){ if (abs(rel.x) > HALF || abs(rel.y) > HALF) return 1.0; return texture2D(mask, rel / HALF * 0.5 + 0.5).r; }',
       'void main(){',
       '  vec3 ro = cameraPosition, rd = normalize(wp - ro), inv = 1.0 / rd;',
       '  vec2 h = slab(ro, inv, vec3(-1.15, AY - 1.15, END), vec3(1.15, AY + 1.15, SRC)); float t0 = max(h.x, 0.0), t1 = h.y;',
-      '  for (int i = 0; i < 6; i++){ vec2 b = slab(ro, inv, bmin[i], bmax[i]); if (b.y > b.x && b.x > 0.0) t1 = min(t1, b.x); }',
+      '  for (int i = 0; i < 6; i++){ vec2 b = i == 0 ? lampCyl(ro, rd) : slab(ro, inv, bmin[i], bmax[i]); if (b.y > b.x && b.x > 0.0) t1 = min(t1, b.x); }',
       '  float tp = (partZ - ro.z) * inv.z; if (tp > 0.0 && open_((ro + rd * tp).xy - vec2(0.0, AY)) < 0.5) t1 = min(t1, tp);',
       '  if (t1 <= t0) discard;',
       '  float dt = (t1 - t0) / 56.0, t = t0 + dt * hash(vec3(gl_FragCoord.xy, 1.0)), acc = 0.0, core = 0.0;',
@@ -472,7 +479,7 @@
     if (S.mark){ $('dDX').textContent = f1(S.x - S.mark.x, S.mm); $('dDY').textContent = f1(S.y - S.mark.y, S.mm); } else { $('dDX').textContent = '—'; $('dDY').textContent = '—'; }
     $('edgeLamp').classList.toggle('on', S.onEdge); $('fFill').style.width = (S.focus * 100).toFixed(0) + '%'; $('fPct').textContent = S.zUnder == null ? '—' : (S.focus * 100).toFixed(0) + '%';
     $('dCir').textContent = S.circle ? f1(S.circle.d, S.mm) : '—'; $('ctrBtn').disabled = !S.circle;
-    $('cirInfo').textContent = S.msg || (S.circle ? 'Center X ' + f1(S.circle.cx - S.o.x, S.mm) + '  Z ' + f1(S.circle.cy - S.o.y, S.mm) : S.pts.length ? 'Point ' + S.pts.length + ' of 3 taken. Move to another spot on the edge.' : '3-point circle: put the crosshair on the edge and press Pt, three times.');
+    $('cirInfo').textContent = S.msg || (S.circle ? 'Center X ' + f1(S.circle.cx - S.o.x, S.mm) + '  Z ' + f1(S.circle.cy - S.o.y, S.mm) : S.pts.length ? 'Point ' + S.pts.length + ' of 3 taken. Move to another spot on the edge.' : '3-point circle: put the crosshair on three points of a round edge (any spot works, the lamp lights on an edge) and press Pt each time.');
     $('magTag').textContent = S.mag + '×'; $('uBtn').textContent = S.mm ? 'mm' : 'in';
     const fov = SCREEN_IN / S.mag; $('fovNote').textContent = 'The screen shows ' + (S.mm ? (fov * 25.4).toFixed(1) + ' mm' : fov.toFixed(3) + ' in') + ' of the part across. Smallest step on the DRO: ' + (S.mm ? '0.001 mm' : '0.0001 in') + '.';
     [...$('afSeg').children].forEach(b => b.classList.toggle('on', (b.dataset.af === '1') === !!S.af));
@@ -492,7 +499,8 @@
 
   /* ---------- the 3-point circle: three points on an edge give the center and the diameter (some DROs do this) ---------- */
   function circleOf(p){ const [a, b, c] = p, d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y)); if (Math.abs(d) < 1e-9) return null; const a2 = a.x * a.x + a.y * a.y, b2 = b.x * b.x + b.y * b.y, c2 = c.x * c.x + c.y * c.y, ux = (a2 * (b.y - c.y) + b2 * (c.y - a.y) + c2 * (a.y - b.y)) / d, uy = (a2 * (c.x - b.x) + b2 * (a.x - c.x) + c2 * (b.x - a.x)) / d; return { cx: ux, cy: uy, d: 2 * Math.hypot(a.x - ux, a.y - uy) }; }
-  function takePoint(){ if (!S.onEdge){ S.msg = 'Not on an edge: put the crosshair on the edge first (the lamp lights).'; render(); return false; } if (S.pts.length >= 3) S.pts = []; S.pts.push({ x: S.x, y: S.y, z: S.zUnder }); S.circle = S.pts.length === 3 ? circleOf(S.pts) : null; S.msg = ''; render(); return true; }
+  function takePoint(){ if (S.pts.length >= 3) S.pts = [];   // (a point is taken wherever the crosshair is, on the edge or not: the lamp only tells you whether it is on one)
+     S.pts.push({ x: S.x, y: S.y, z: S.zUnder }); S.circle = S.pts.length === 3 ? circleOf(S.pts) : null; S.msg = S.circle || S.pts.length < 3 ? '' : 'Those three points are in a straight line, so there is no circle. Clear and try again.'; render(); return true; }
   function clearPoints(){ S.pts = []; S.circle = null; S.msg = ''; render(); }
   /* ---------- the controls ---------- */
   function set(ax, v){
