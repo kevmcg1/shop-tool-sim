@@ -257,7 +257,7 @@
   let tableTop = 0;
   function buildPart(){
     model.remove(dots); empty(model); model.add(dots); empty(table);
-    const b = bbox(part), mx = (b.x0 + b.x1) / 2, ww = Math.max(5.4, b.x1 - b.x0 + 2.4), T0 = Math.max.apply(null, part.faces.map(f => f.z));
+    const b = bbox(part), mx = (b.x0 + b.x1) / 2, ww = Math.max(12, b.x1 - b.x0 + 2.4), T0 = Math.max.apply(null, part.faces.map(f => f.z));
     tableTop = b.y0 - .22;
     // the work platform: a ground table with two T-slots, a dovetail slide under it, and the X micrometer head on its end
     const sec = new T.Shape(); [[-1.6, -.21], [1.6, -.21], [1.6, .17], [1.56, .21], [.99, .21], [.99, .08], [1.07, .08], [1.07, -.06], [.63, -.06], [.63, .08], [.71, .08], [.71, .21], [-.71, .21], [-.71, .08], [-.63, .08], [-.63, -.06], [-1.07, -.06], [-1.07, .08], [-.99, .08], [-.99, .21], [-1.56, .21], [-1.6, .17]].forEach((q, i) => i ? sec.lineTo(q[0], q[1]) : sec.moveTo(q[0], q[1]));
@@ -382,7 +382,7 @@
     sideBeams.forEach(b => { b.beam.visible = b.glow.visible = top; }); faceLight.visible = top;
     beamMat.uniforms.partZ.value = partZ;
     // the solid things that can stand between the eye and the beam
-    const b = bbox(part), mx = (b.x0 + b.x1) / 2, ww = Math.max(5.4, b.x1 - b.x0 + 2.4), T0 = Math.max.apply(null, part.faces.map(f => f.z)), yt = AY - S.y + tableTop, cx = S.x - mx, cz = S.z - T0 / 2;
+    const b = bbox(part), mx = (b.x0 + b.x1) / 2, ww = Math.max(12, b.x1 - b.x0 + 2.4), T0 = Math.max.apply(null, part.faces.map(f => f.z)), yt = AY - S.y + tableTop, cx = S.x - mx, cz = S.z - T0 / 2;
     setBox(4, cx - ww / 2, yt - 1.05, cz - 1.6, cx + ww / 2, yt - .02, cz + 1.6); setBox(5, -1.45, BASE, S.z - 1.2, 1.45, Math.max(BASE + .1, yt - 1.05), S.z + 1.2);
     const k = [S.key, S.x.toFixed(3), S.y.toFixed(3), S.z.toFixed(3), part.faces.length].join('|'); if (k === hitKey) return; hitKey = k;
     // a point (x, height) across the beam at the part is the part point (S.x - x, S.y + height)
