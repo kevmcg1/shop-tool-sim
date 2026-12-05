@@ -83,3 +83,13 @@ button:active:not(:disabled){transform:scale(.94)}
 .br,.nm{font-weight:800}
 @media (min-width:901px){.cmp3d #gl{bottom:48px}}
 
+
+/* practice (js/practice3.js) */
+.pr3-sec{padding-top:0}.pr3-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;transition:background .25s ease,color .25s ease,border-color .25s ease,transform .2s ease}.pr3-btn[aria-pressed=true]{background:var(--ac);color:#0b0e14;border-color:var(--ac)}
+.pr3{display:block;max-height:0;overflow:hidden;opacity:0;margin-top:0;background:#0b0e14e6;border:1px solid #283044;border-radius:16px;padding:0 12px;transition:max-height .45s ease,opacity .35s ease,margin .35s ease,padding .35s ease}
+body.practice .pr3{max-height:460px;opacity:1;margin-top:10px;padding:12px}
+.pr3-q{font-size:13px;line-height:1.45;color:var(--tx)}.pr3-u{color:var(--mu)}
+.pr3-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pr3-row input{flex:1 1 100%;min-width:0;background:#131824;border:1px solid #283044;border-radius:10px;color:var(--tx);padding:8px 10px;font:600 14px Inter,sans-serif;transition:border-color .2s ease,box-shadow .2s ease}.pr3-row input:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px #c8ff3d22}
+.pr3-row button{flex:1;border-radius:10px;border:1px solid #283044;background:#131824;color:var(--tx);padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer;transition:background .2s ease,color .2s ease,transform .15s ease}.pr3-row button:hover{background:#1c2332}.pr3-row .primary{background:var(--ac);border-color:var(--ac);color:#0b0e14}.pr3-row .primary:hover{background:#d6ff6b}.pr3-row button:active{transform:scale(.97)}
+.pr3-fb{font-size:12.5px;line-height:1.45;margin-top:0;max-height:0;overflow:hidden;opacity:0;color:var(--mu);transition:max-height .35s ease,opacity .3s ease,margin .3s ease}.pr3-fb:not(:empty){max-height:140px;opacity:1;margin-top:10px}.pr3-fb.ok{color:var(--ok)}.pr3-fb.bad{color:var(--wr)}.pr3-fb.warn{color:var(--warn)}
+body.practice #cards,body.practice #actual,body.practice #graphBox,body.practice #revBtn{display:none!important}
