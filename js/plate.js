@@ -53,7 +53,7 @@ window.__plate = function(T){
   function stamp(){
     const c = document.createElement('canvas'); c.width = 1024; c.height = 96;
     const g = c.getContext('2d');
-    g.font = '600 38px Inter, Arial, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(15,17,20,.78)';
+    g.font = '600 38px Inter,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(15,17,20,.78)';
     g.fillText('SURFACE PLATE   ·   GRADE AA   ·   FLAT TO 0.00001″', 14, 48);
     g.fillStyle = 'rgba(255,255,255,.16)'; g.fillText('SURFACE PLATE   ·   GRADE AA   ·   FLAT TO 0.00001″', 14, 51);
     const t = new T.CanvasTexture(c); t.anisotropy = 8;

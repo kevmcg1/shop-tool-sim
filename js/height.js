@@ -319,7 +319,7 @@ let atlas = null;
 function makeAtlas(strings){
   const px = 96, pad = 10, maxW = 1024, cellH = Math.round(px*1.2);
   const c = document.createElement('canvas'), g = c.getContext('2d');
-  const font = `600 ${px}px Arial, Helvetica, sans-serif`; g.font = font;
+  const font = `600 ${px}px Inter,sans-serif`; g.font = font;
   let x = 0, y = 0;
   const items = [...new Set(strings)].map(s => ({ s, w: Math.ceil(g.measureText(s).width) + pad*2 }));
   items.forEach(it => { if (x + it.w > maxW){ x = 0; y += cellH + 4; } it.x = x; it.y = y; x += it.w + 4; });
@@ -357,7 +357,7 @@ TextBatch.prototype.geo = function(){
 };
 // a free-standing printed label (canvas text on a plane)
 function label(lines, w, h, opts){
-  const o = Object.assign({ bg: null, color: '#101113', font: 'Arial, Helvetica, sans-serif' }, opts || {});
+  const o = Object.assign({ bg: null, color: '#101113', font: 'Inter, sans-serif' }, opts || {});
   const ppm = 24, c = document.createElement('canvas'); c.width = Math.round(w*ppm); c.height = Math.round(h*ppm);
   const g = c.getContext('2d');
   if (o.bg){ g.fillStyle = o.bg; g.fillRect(0, 0, c.width, c.height); }
@@ -608,6 +608,41 @@ const PARTS = {
       const h = jitter(252, 3);
       return { solids: [boxS(0, 60, -25, 25, h, 'top')], feats: [{ id: 'top', label: 'Top of the riser', value: h }],
         targets: { top: [52, 0] } };
+    } },
+  tiers: { name: 'Three-tier shaft', mat: 'turned',
+    make(){
+      const hs = [jitter(30, 1.5), jitter(72, 2), jitter(125, 2.5)], rs = [34, 24, 14];
+      return { solids: [cylS(0, 0, rs[0], hs[0], 't0'), cylS(0, 0, rs[1], hs[1], 't1'), cylS(0, 0, rs[2], hs[2], 't2')],
+        feats: hs.map((h, i) => ({ id: 't' + i, label: ['Wide collar', 'Middle tier', 'Top tier'][i], value: h })),
+        targets: { t0: [29, 0], t1: [19, 0], t2: [7, 0] } };
+    } },
+  stairs: { name: 'Stair block (six steps)', mat: 'ground',
+    make(){
+      const hs = [0, 1, 2, 3, 4, 5].map(i => jitter(30 + i*20, 1.5));
+      const solids = hs.map((h, i) => boxS(i*16, i*16 + 16, -18, 18, h, 'k' + i));
+      return { solids, feats: hs.map((h, i) => ({ id: 'k' + i, label: 'Stair ' + (i + 1), value: h })),
+        targets: Object.fromEntries(hs.map((h, i) => ['k' + i, [i*16 + 10, 0]])) };
+    } },
+  tower: { name: 'Tower and ledge', mat: 'ground',
+    make(){
+      const tw = jitter(205, 4), lg = jitter(58, 2);
+      return { solids: [boxS(0, 30, -22, 22, tw, 'tw'), boxS(30, 80, -22, 22, lg, 'lg')],
+        feats: [{ id: 'tw', label: 'Top of the tower', value: tw }, { id: 'lg', label: 'Ledge', value: lg }],
+        targets: { tw: [20, 0], lg: [62, 0] } };
+    } },
+  mixed: { name: 'Mixed set: block, pin, bar', mat: 'turned',
+    make(){
+      const b = jitter(36, 1.5), p = jitter(112, 2.5), r = jitter(158, 3);
+      return { solids: [boxS(0, 24, -18, 18, b, 'bk'), cylS(48, 0, 12, p, 'pn'), boxS(70, 100, -18, 18, r, 'br')],
+        feats: [{ id: 'bk', label: 'Low block', value: b }, { id: 'pn', label: 'Pin', value: p }, { id: 'br', label: 'Tall bar', value: r }],
+        targets: { bk: [16, 0], pn: [48, 0], br: [88, 0] } };
+    } },
+  inchstep: { name: 'Inch step block (0.500 steps)', mat: 'ground',
+    make(){
+      const hs = [0.75, 1.25, 1.75, 2.25].map(v => jitter(v*IN, 0.4));
+      const solids = hs.map((h, i) => boxS(i*20, i*20 + 20, -20, 20, h, 'n' + i));
+      return { solids, feats: hs.map((h, i) => ({ id: 'n' + i, label: 'Step ' + (i + 1) + ', about ' + (0.75 + i*0.5).toFixed(3) + ' in', value: h })),
+        targets: Object.fromEntries(hs.map((h, i) => ['n' + i, [i*20 + 13, 0]])) };
     } },
   plate: { name: 'Surface plate (zero check)', ref: true,
     make(){ return { solids: [], feats: [{ id: 'z', label: 'Surface plate', value: 0 }], targets: { z: [0, 0] } }; } }
@@ -1005,7 +1040,8 @@ function renderFeats(){
 
 /* ---------- practice ---------- */
 window.__partInfo = () => state.part && PARTS[state.part.key] ? { mats: [PARTS[state.part.key].mat] } : null;   // (the guide's cleaning advice depends on what the part is made of)
-window.__inPractice = () => !!state.practice;   // (js/seeyou.js: the "I see you!" note is for practice only)
+window.__inPractice = () => !!state.practice;
+window.__hgt = { get state(){ return state; }, PARTS };   // (test handle)   // (js/seeyou.js: the "I see you!" note is for practice only)
 function setPractice(on){
   state.practice = on; state.pRevealed = false;
   document.body.classList.toggle('practice', on);
@@ -1031,7 +1067,7 @@ const VZ = { ok: '#5fcf8a', bad: '#ff7a6e', ink: '#e4e6ea', mute: '#8a8f97', met
 let _mctx = null;
 function textW(t, size, weight){
   if (!_mctx) _mctx = document.createElement('canvas').getContext('2d');
-  _mctx.font = `${weight || 600} ${size}px Inter, Arial, sans-serif`;
+  _mctx.font = `${weight || 600} ${size}px Inter,sans-serif`;
   return _mctx.measureText(String(t)).width;
 }
 const boxHit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -1074,7 +1110,7 @@ Viz.prototype.render = function(){
   }
   const halo = L => L.noHalo ? '' : ` stroke="${L.halo || '#0c0d0f'}" stroke-opacity=".72" stroke-width="3" stroke-linejoin="round" paint-order="stroke"`;
   const texts = txt.map(({ L, x, y, size, anchor, weight }) =>
-    `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${L.col || VZ.ink}" font-size="${size.toFixed(1)}" font-family="Inter,Arial,sans-serif" font-weight="${weight}" text-anchor="${anchor}" dominant-baseline="central"${halo(L)}>${L.t}</text>`).join('');
+    `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${L.col || VZ.ink}" font-size="${size.toFixed(1)}" font-family="Inter,sans-serif" font-weight="${weight}" text-anchor="${anchor}" dominant-baseline="central"${halo(L)}>${L.t}</text>`).join('');
   const clip = 'vzclip' + (Viz.n = (Viz.n || 0) + 1);
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-hidden="true"><defs><clipPath id="${clip}"><rect width="${W}" height="${H}" rx="4"/></clipPath></defs><g clip-path="url(#${clip})">${this.out.join('')}</g>${texts}</svg>`;
 };
@@ -1984,7 +2020,7 @@ function cornerText(g, s, x, y, o){
   o = o || {};
   const size = o.size || 10, align = o.align || 'left', cv = g.canvas;
   g.save();
-  g.font = (o.weight || 600) + ' ' + size + 'px Inter, Arial, sans-serif';
+  g.font = (o.weight || 600) + ' ' + size + 'px Inter,sans-serif';
   g.textAlign = align; g.textBaseline = 'middle';
   const w = g.measureText(s).width, h = size + 2, pad = 3;
   const T = g.getTransform();
@@ -2037,7 +2073,7 @@ function drawFlatHG(){
   const K = 3.5, y0 = H - 16, X0 = 72, X1 = 188;            // px per mm, vernier zero, the beam's two edges
   const Y = v => y0 - (v - R)*K;
   const seg = (x0, y, x1, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); };
-  const txt = (t, x, y, size, c, align) => { g.font = '600 ' + size + 'px Inter, Arial, sans-serif'; g.fillStyle = c; g.textAlign = align || 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y); };
+  const txt = (t, x, y, size, c, align) => { g.font = '600 ' + size + 'px Inter,sans-serif'; g.fillStyle = c; g.textAlign = align || 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y); };
   g.fillStyle = '#0b0c0e'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#d7dadd'; g.fillRect(X0, 0, X1 - X0, H);            // beam with both main scales
   g.fillStyle = '#aeb3b9'; g.fillRect(0, 18, X0, H - 18); g.fillRect(X1, 18, W - X1, H - 18);   // vernier plates
@@ -2082,7 +2118,7 @@ function drawFlatHG(){
     // metric one steps up above the inch one so they never overlap
     const tags = [], boxes = [];
     const tag = (t, right) => {
-      g.save(); g.font = '700 10px Inter, Arial, sans-serif';
+      g.save(); g.font = '700 10px Inter,sans-serif';
       const w = g.measureText(t).width + 12, h = 16; let x = right ? W - 3 - w : 3, y = H - 3 - h;
       if (noteTop){ x = 3; y = 20 + boxes.length*(h + 4); }   // (just under the Inch corner label, the second note under the first)
       else if (right && boxes.length){ const o = boxes[0]; if (x < o[2] + 4 && o[0] < x + w + 4) y = o[1] + 2 - h - 6; }
@@ -2116,7 +2152,7 @@ function drawLoupeHG(R, I, Mm, show, C){
   ];
   const seg = (x, y0, y1, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); };
   const pill = (s, x, y, align, bg, fg) => {
-    g.font = '700 9px Inter, Arial, sans-serif'; const w = g.measureText(s).width + 10, x0 = align === 'right' ? x - w : x;
+    g.font = '700 9px Inter,sans-serif'; const w = g.measureText(s).width + 10, x0 = align === 'right' ? x - w : x;
     g.fillStyle = bg || 'rgba(11,12,14,.82)'; g.fillRect(x0, y - 7, w, 14);
     g.fillStyle = fg || '#e4e6ea'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(s, x0 + 5, y + 0.5);
   };
@@ -2140,7 +2176,7 @@ function drawLoupeHG(R, I, Mm, show, C){
       seg(x, mid, mid + 11, 1.5, on ? r.col : '#111');
       // the lit line is labeled with what it adds: thousandths on the inch vernier, mm on the metric one
       const t = on ? (r.name === 'Metric' ? (v*0.02).toFixed(2) : String(v)) : r.lab(v);
-      if (t){ g.font = (on ? '700 11px' : '600 9.5px') + ' Inter, Arial, sans-serif'; g.fillStyle = on ? r.col : '#1a1a1a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, mid + 16.5); }
+      if (t){ g.font = (on ? '700 11px' : '600 9.5px') + ' Inter, sans-serif'; g.fillStyle = on ? r.col : '#1a1a1a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, mid + 16.5); }
     }
     pill(r.name + ' · ' + r.step, 4, top + 8);
     if (hot) pill('Line ' + r.k + ' meets a main line', W - 4, top + 8, 'right', r.col, '#fff');
@@ -2453,6 +2489,31 @@ async function start(){
   Dissolve.tool(root, { frame: () => invalidate(1000) });   // builds in now, and goes and comes back as tools are switched
   requestAnimationFrame(tick);
 }
+/* ---------- the CAM part from Flowpath's "Measure this part": its flat levels, laid out as steps ---------- */
+// The scriber needs lower material to its right, so the part's real heights stand as a step block, tallest on the left. Heights are exact (no jitter).
+window.__setCamPart = function(j){
+  if (!j) return false;
+  // the page may still be building: wait until the first part is on the plate, so the list is not written over
+  if (!state.part || !$('partSel').options.length){ setTimeout(() => window.__setCamPart(j), 250); return true; }
+  const k = j.units === 'mm' ? 1 : IN;
+  const raw = (j.faces && j.faces.length ? j.faces.map(f => f.z) : [j.thickness]).map(z => Math.round(z*k*10000)/10000);
+  const hs = [...new Set(raw)].filter(z => z > 0.5 && z < RANGE - 5).sort((a, b) => b - a).slice(0, 8);
+  if (!hs.length) return false;
+  PARTS.cam = { name: 'CAM part heights (as steps)', mat: 'ground',
+    make(){
+      return { solids: hs.map((z, i) => boxS(i*22, i*22 + 22, -20, 20, z, 'c' + i)),
+        feats: hs.map((z, i) => ({ id: 'c' + i, label: i ? 'Level ' + (i + 1) : 'Top level', value: z })),
+        targets: Object.fromEntries(hs.map((z, i) => ['c' + i, [i*22 + 15, 0]])) };
+    } };
+  const sel = $('partSel');
+  let o = [...sel.options].find(x => x.value === 'cam');
+  if (!o){ o = document.createElement('option'); o.value = 'cam'; sel.appendChild(o); }
+  o.textContent = PARTS.cam.name;
+  sel.value = 'cam'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+};
+// a gauge opened after the part was sent picks it up by itself
+setTimeout(() => { try { if (window.parent !== window && window.parent.__camPart) window.__setCamPart(window.parent.__camPart); } catch (e) {} }, 400);
 const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
 window.__load && window.__load.set(0.8, 'Loading fonts…');
 Promise.race([fontsReady, new Promise(r => setTimeout(r, 2000))]).then(start);

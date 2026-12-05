@@ -161,7 +161,7 @@ window.__TG = (function(){
     const c = document.createElement('canvas'); c.width = 96; c.height = 640;
     const x = c.getContext('2d');
     x.translate(48, 320); x.rotate(-Math.PI/2); x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = '700 62px Inter, Arial, sans-serif'; x.fillStyle = 'rgba(255,255,255,.34)'; x.fillText(g.name + '   ' + g.lab.replace('″', ''), 0, 4);
+    x.font = '700 62px Inter,sans-serif'; x.fillStyle = 'rgba(255,255,255,.34)'; x.fillText(g.name + '   ' + g.lab.replace('″', ''), 0, 4);
     x.fillStyle = 'rgba(16,18,22,.92)'; x.fillText(g.name + '   ' + g.lab.replace('″', ''), 0, 0);
     const t = new T.CanvasTexture(c); t.anisotropy = 4;
     if ('sRGBEncoding' in T) t.encoding = T.sRGBEncoding; else if (T.SRGBColorSpace) t.colorSpace = T.SRGBColorSpace;

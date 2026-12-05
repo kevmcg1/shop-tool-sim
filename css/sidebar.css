@@ -1,0 +1,60 @@
+/* One left sidebar for all nine tools: the same name plate at the top, and (for the comparator, tri-mic and indicator) the same
+   colored bands, headings and buttons as the other six. Loaded after each tool's own stylesheet. */
+
+/* ---------- the name plate, as on the website: tall Bebas Neue, the second word slanted and outlined, between gold brackets ----------
+   (the six older tools bring these rules in their own stylesheet; only their end-of-file bold override is undone here) */
+.logo .logo-mark{font-weight:400}
+#panel .logo-new{padding:6px 0 2px;margin:0;text-align:center}
+.logo-new .logo-mark{margin:0;font-size:2.35rem;letter-spacing:.055em;line-height:.9;color:#e4e6ea;display:flex;align-items:center;justify-content:center;gap:.28em}
+.logo-new .logo-stack{display:flex;flex-direction:column;align-items:center;gap:.06em;min-width:0}
+.logo-new .logo-top{display:block;white-space:nowrap}
+.logo-new .logo-bot{display:block;font-style:italic;text-transform:uppercase;letter-spacing:.1em;text-indent:.1em;color:#6d737c;white-space:nowrap}
+@supports (-webkit-text-stroke:1px black){ .logo-new .logo-bot{color:transparent;-webkit-text-stroke:1.4px #e4e6ea} }
+.logo-new .logo-brk{display:block;flex:none;font-size:1.55em;line-height:.78;color:#e8c547;opacity:.85}
+.logo-new .stable-row{display:flex;justify-content:center;margin:9px 0 0}
+.logo-new .stable-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 8px;border:1px solid rgba(91,147,234,.5);border-radius:999px;background:rgba(91,147,234,.1);color:#8db6f5;font:800 11px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.logo-new .stable-tag::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+.logo-new .logo-rule{width:100%;max-width:210px;height:1.5px;margin:12px auto 8px;background:linear-gradient(90deg,transparent 0%,#e4e6ea 50%,transparent 100%);opacity:.35}
+.logo-new .logo-foot{display:flex;flex-direction:column;align-items:center;gap:12px;margin:4px 0 16px;position:relative;min-height:26px}
+.logo-new .logo-range{color:#6d737c;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+
+/* ---------- comparator, tri-mic, indicator: the panel ---------- */
+@media (min-width:901px){ #panel{width:310px} }
+#panel{padding:20px 18px 40px;background:#131416;border-right-color:#222428;color-scheme:dark;scrollbar-width:thin;scrollbar-color:#3a3e44 transparent}
+#panel .about{margin:0 0 14px;background:#1b1d20;border-color:#2a2d31;border-left:3px solid #5b93ea}
+
+#panel .sec{--sc:#5b93ea;margin:0 -18px;padding:16px 18px;border:0;border-bottom:1px solid #222428;border-radius:0;background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 22%,transparent) 0%,color-mix(in srgb,var(--sc) 8%,transparent) 45%,transparent 100%);box-shadow:inset 3px 0 0 color-mix(in srgb,var(--sc) 75%,transparent)}
+#panel .sec[data-k="grad"],#panel .sec[data-k="stage"],#panel .sec[data-k="thimble"]{--sc:#5fcf8a}
+#panel .sec[data-k="work"],#panel .sec[data-k="meas"],#panel .sec[data-k="part"]{--sc:#e8b547}
+#panel .sec[data-k="run"],#panel .sec[data-k="depth"]{--sc:#a78bfa}
+#panel .sec[data-k="light"],#panel .sec[data-k="bezel"],#panel .sec[data-k="set"],#panel .sec[data-k="ang"]{--sc:#fb923c}
+#panel .sec[data-k="pre"],#panel .sec[data-k="z"]{--sc:#2dd4bf}
+#panel .sec[data-k="sty"]{--sc:#f472b6}
+#panel .sec h2{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px;padding:0 0 9px;font:italic 700 13px/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--sc) 55%,#fff)}
+#panel .sec h2::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--sc) 0%,color-mix(in srgb,var(--sc) 45%,#5b93ea) 42%,transparent 100%)}
+#panel .sec h2 .u{margin-left:auto;font-style:normal;color:#cfe0fb;border-color:#38507a}
+#panel .sec.folded > :not(h2){display:none}
+#panel .sec.folded h2{margin-bottom:0}
+#panel .sec h2.sec-toggle{cursor:pointer;user-select:none;padding-right:24px}
+#panel .sec h2.sec-toggle::before{content:"";position:absolute;right:5px;top:2px;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s ease}
+#panel .sec.folded h2.sec-toggle::before{transform:rotate(-45deg);top:4px}
+#panel .sec > :last-child{margin-bottom:0}
+
+/* buttons, lists and sliders as on the other six */
+#panel .seg button,#panel .nudge button,#panel .wide,#panel .z{background:#1b1d20;border:1px solid #2a2d31;border-radius:6px;color:#ececee;min-height:40px;font:500 13px/1.25 Inter,sans-serif}
+#panel .seg button:hover,#panel .nudge button:hover,#panel .wide:hover:not(:disabled),#panel .z:hover{background:#24272b;border-color:#5b93ea}
+#panel .seg button.on,#panel .wide.on,#panel #runBtn.on,#panel #cutBtn.on{background:color-mix(in srgb,#5b93ea 16%,#1b1d20);border-color:#5b93ea;color:#7fabf0}
+#panel .nudge{grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+#panel .nudge button{padding:0 4px;font-variant-numeric:tabular-nums}
+/* two rows: down on top, up underneath, the same step size in each column */
+#panel .nudge button:nth-child(4):nth-last-child(3){order:3}
+#panel .nudge button:nth-child(5):nth-last-child(2){order:2}
+#panel .nudge button:nth-child(6):nth-last-child(1){order:1}
+#panel select{background:#1b1d20;border-color:#2a2d31;border-radius:6px;min-height:38px}
+#panel input[type=range]{accent-color:#5b93ea}
+#panel .note{line-height:1.45}
+
+/* nothing on the page can be selected by dragging over it, only what you type in a box */
+*,*::before,*::after{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}
+input,textarea,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text!important;user-select:text!important}
+img,svg{-webkit-user-drag:none}

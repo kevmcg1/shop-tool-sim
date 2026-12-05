@@ -34,10 +34,10 @@
 #view{isolation:isolate}
 .bgfx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #view,.loading{background:radial-gradient(120% 90% at 50% 38%,var(--vg0) 0%,var(--vg1) 55%,var(--vg2) 100%)!important}
-.bg-set{margin:14px 0 0;font-family:"Inter",system-ui,sans-serif}
+.bg-set{margin:14px 0 0;font-family:Inter,sans-serif}
 .bg-set .bg-l{display:block;margin:0 0 8px;font-size:12px;font-weight:600;color:#c9ced4}
 .bg-sw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.bg-sw button{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:transparent;color:#ececee;border:1px solid #3d4147;font:500 12px/1.2 "Inter",system-ui,sans-serif;cursor:pointer;transition:border-color .2s ease,background-color .2s ease,color .2s ease}
+.bg-sw button{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:transparent;color:#ececee;border:1px solid #3d4147;font:500 12px/1.2 Inter,sans-serif;cursor:pointer;transition:border-color .2s ease,background-color .2s ease,color .2s ease}
 .bg-sw button:hover{border-color:#8a8f97}
 .bg-sw button[aria-pressed="true"]{border-color:#fff;background:rgba(255,255,255,.06)}
 .bg-sw i{flex:none;width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:radial-gradient(circle at 50% 38%,var(--a),var(--b))}

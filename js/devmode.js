@@ -40,7 +40,7 @@
   const until = async (fn, ms) => { const t0 = Date.now(); while (!fn() && Date.now() - t0 < ms) await sleep(100); return !!fn(); };
   const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; };
   const SH = () => window.__shell;
-  const TOOLS = [['caliper', 'Dial caliper'], ['vernier', 'Vernier caliper'], ['micrometer', 'Outside micrometer'], ['depth', 'Depth micrometer'], ['height', 'Height gage'], ['telescopic', 'Telescopic gauge'], ['page', 'Page & panel (flows)']];
+  const TOOLS = [['caliper', 'Dial caliper'], ['vernier', 'Vernier caliper'], ['micrometer', 'Outside micrometer'], ['depth', 'Depth micrometer'], ['height', 'Height gage'], ['telescopic', 'Telescopic gauge'], ['comparator', 'Optical comparator'], ['bore', 'Tri-mic bore gauge'], ['indicator', 'Lever and plunger indicators'], ['page', 'Page & panel (flows)']];
   const NAME = Object.fromEntries(TOOLS);
   let RATE = 10;   // steps a second (Aim for mistakes goes faster, so one control lands while the last is still moving)
   const MODES = {
@@ -242,7 +242,7 @@
   /* ---------------- the panel ---------------- */
   const css = document.createElement('style');
   css.textContent = `
-.dev{position:fixed;left:14px;bottom:14px;width:min(520px,calc(100vw - 28px));max-height:calc(100vh - 120px);z-index:3000;display:flex;flex-direction:column;background:#131416;color:#ececee;border:1px solid #3d4147;border-radius:12px;font:13px/1.45 "Inter",system-ui,sans-serif;box-shadow:0 18px 44px rgba(0,0,0,.55);opacity:1;transform:none;transition:opacity .25s ease,transform .3s cubic-bezier(.22,.8,.25,1),visibility 0s}
+.dev{position:fixed;left:14px;bottom:14px;width:min(520px,calc(100vw - 28px));max-height:calc(100vh - 120px);z-index:3000;display:flex;flex-direction:column;background:#131416;color:#ececee;border:1px solid #3d4147;border-radius:12px;font:13px/1.45 Inter,sans-serif;box-shadow:0 18px 44px rgba(0,0,0,.55);opacity:1;transform:none;transition:opacity .25s ease,transform .3s cubic-bezier(.22,.8,.25,1),visibility 0s}
 .dev[hidden]{display:flex;opacity:0;visibility:hidden;transform:translateY(14px);pointer-events:none;transition:opacity .2s ease,transform .25s ease,visibility 0s linear .25s}
 .dev h3{margin:0;font-size:14px;font-weight:600;padding:12px 14px 4px;display:flex;justify-content:space-between;align-items:center}
 .dev h3 small{font-weight:400;color:#8a8f97;font-size:11.5px}
@@ -250,7 +250,7 @@
 .dev label{display:flex;gap:6px;align-items:center;margin:3px 0;font-size:12.5px;cursor:pointer}
 .dev .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .dev select,.dev input[type=text],.dev input[type=number]{background:#1b1d20;color:#ececee;border:1px solid #3d4147;border-radius:6px;padding:5px 7px;font:inherit;width:100%}
-.dev button{font:600 12.5px "Inter",system-ui,sans-serif;color:#ececee;background:transparent;border:1px solid #3d4147;border-radius:7px;padding:6px 11px;cursor:pointer;transition:border-color .2s,background-color .2s,color .2s}
+.dev button{font:600 12.5px Inter,sans-serif;color:#ececee;background:transparent;border:1px solid #3d4147;border-radius:7px;padding:6px 11px;cursor:pointer;transition:border-color .2s,background-color .2s,color .2s}
 .dev button:hover{border-color:#8a8f97;background:rgba(255,255,255,.06)}
 .dev button.go{border-color:#5b93ea;color:#5b93ea}
 .dev .row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
@@ -262,7 +262,7 @@
 .dev .sum th{color:#8a8f97;font-weight:600}
 .dev .ok{color:#5fcf8a}.dev .bad{color:#ff7a6e}.dev .warn{color:#e8c547}
 .dev .find{border:1px solid #3d4147;border-radius:8px;padding:7px 9px;margin:6px 0;font-size:12px}
-.dev .find b{display:block;font-size:12.5px}.dev .find code{display:block;color:#8a8f97;font:11px/1.45 ui-monospace,Consolas,monospace;margin-top:3px;white-space:pre-wrap;word-break:break-word}
+.dev .find b{display:block;font-size:12.5px}.dev .find code{display:block;color:#8a8f97;font:11px/1.45 Inter,sans-serif;margin-top:3px;white-space:pre-wrap;word-break:break-word}
 .dev .find.bad{border-color:#ff7a6e}.dev .find.warn{border-color:#e8c547}
 .dev details{border:1px solid #2a2d31;border-radius:8px;margin:6px 0;padding:0 9px}
 .dev details[open]{padding-bottom:8px}
@@ -279,7 +279,7 @@
 .dev .con h4 small{font-weight:400;color:#8a8f97;font-size:11.5px}
 .dev .con .row{margin-top:4px;align-items:center}.dev .con .row button{padding:3px 9px;font-size:11.5px}
 .dev .con .row .chk{margin:0 6px 0 0;font-size:11.5px}
-.dev .conlog{margin-top:6px;max-height:240px;overflow:auto;background:#0d0e10;border:1px solid #2a2d31;border-radius:8px;padding:4px 0;font:11px/1.5 ui-monospace,Consolas,monospace;user-select:text}
+.dev .conlog{margin-top:6px;max-height:240px;overflow:auto;background:#0d0e10;border:1px solid #2a2d31;border-radius:8px;padding:4px 0;font:11px/1.5 Inter,sans-serif;user-select:text}
 .dev .conlog div{padding:1px 8px;white-space:pre-wrap;word-break:break-word;border-left:3px solid transparent;color:#c9ccd1;user-select:text}
 .dev .conlog .t{color:#6b7078}.dev .conlog .w{color:#8a8f97}
 .dev .conlog .warn{border-left-color:#e8c547;color:#f1dc8a}.dev .conlog .error{border-left-color:#ff7a6e;color:#ffa79e}
@@ -344,7 +344,7 @@
   conScan(); setInterval(conScan, 250);
   panel.querySelectorAll('input[data-lv]').forEach(b => b.addEventListener('change', conDraw));
   $d('conClear').addEventListener('click', () => { con.rows.length = 0; conDraw(); });
-  $d('conCopy').addEventListener('click', () => { const t = con.rows.filter(conShown).map(r => r.t + ' [' + r.src + '] ' + r.level + ': ' + r.msg).join(String.fromCharCode(10)); try { navigator.clipboard.writeText(t); $d('devNow').textContent = 'Console copied.'; } catch (e) { $d('devNow').textContent = 'Could not copy.'; } });
+  $d('conCopy').addEventListener('click', () => { const t = con.rows.filter(conShown).map(r => r.t + ' [' + r.src + '] ' + r.level + ': ' + r.msg).join(String.fromCharCode(10)); try { navigator.clipboard.writeText(t).then(() => { $d('devNow').textContent = 'Console copied.'; }, () => { $d('devNow').textContent = 'Could not copy.'; }); } catch (e) { $d('devNow').textContent = 'Could not copy.'; } });
   new MutationObserver(() => { if (!panel.hidden) conDraw(); }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
 
   /* ---------------- the run ---------------- */
@@ -1268,7 +1268,7 @@
   $d('devGo').addEventListener('click', start);
   $d('devStop').addEventListener('click', () => { run.stop = true; $d('devSub').textContent = 'stopping…'; });
   const text = () => JSON.stringify(run.report || {}, (k, v) => (k === 'k' || k === 'sample') ? undefined : v, 2);
-  const copy = (s, ok) => { try { navigator.clipboard.writeText(s); $d('devNow').textContent = ok; } catch (e) { $d('devNow').textContent = 'Could not copy. Use Download.'; } };
+  const copy = (s, ok) => { try { navigator.clipboard.writeText(s).then(() => { $d('devNow').textContent = ok; }, () => { $d('devNow').textContent = 'Could not copy. Use Download.'; }); } catch (e) { $d('devNow').textContent = 'Could not copy. Use Download.'; } };
   $d('devCopy').addEventListener('click', () => copy(text(), 'Report copied.'));
   $d('devSummary').addEventListener('click', () => copy(summaryText(), 'Summary copied.'));
   $d('devSave').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text()], { type: 'application/json' })); a.download = 'shop-tool-sim-dev-report.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });

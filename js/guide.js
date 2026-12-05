@@ -12,16 +12,16 @@
 
   /* ---------- which tool this is, and its walkthrough ---------- */
   const tool = $('bezelRange') ? (window.__INST === 'vern' ? 'vern' : 'dial')
-    : $('zeroAdj') ? 'height' : $('cutT') ? 'depth' : $('coachChk') ? 'mic' : null;
+    : $('zeroAdj') ? 'height' : $('cutT') ? 'depth' : $('coachChk') ? 'mic' : $('lensSeg') ? 'cmp' : $('headSel') ? 'bore' : $('gradSeg') ? 'ind' : null;
   if (!tool) return;
   const val = id => { const e = $(id); return e ? e.textContent.trim() : ''; };
-  const now = (id, pre) => val(id) ? `\n${pre || 'Here that’s'} <b>${val(id)}${/mm|″/.test(val(id)) ? '' : '″'}</b>.` : '';
+  const now = (id, pre) => val(id) ? `\n\u200c${pre || 'Here that’s'} <b>${val(id)}${/mm|″/.test(val(id)) ? '' : '″'}</b>.` : '';
   // how many marks past the last number: 27 on a dial numbered every 10 is "7 marks past the 20", so 20 + 7 = 27 thou
   const past = (id, every, what) => {
     const v = parseFloat(val(id)); if (isNaN(v)) return '';
     const m = Math.round(v * 1000), base = Math.floor(m / every) * every, n = m - base;
-    return n === 0 ? `\n${what} is right on the <b>${base}</b>, so that’s <b>${m} thou</b>.`
-      : `\n${what} is <b>${n} mark${n === 1 ? '' : 's'} past the ${base}</b>: ${base} + ${n} = <b>${m} thou</b>.`;
+    return n === 0 ? `\n\u200c${what} is right on the <b>${base}</b>, so that’s <b>${m} thou</b>.`
+      : `\n\u200c${what} is <b>${n} mark${n === 1 ? '' : 's'} past the ${base}</b>: ${base} + ${n} = <b>${m} thou</b>.`;
   };
   // depth mic: the covered hundred thou and 25-thou lines, from the reading cards (null until there is a reading)
   const depA = () => { const v = parseFloat(val('vA')); return isNaN(v) ? null : Math.round(v * 10); };
@@ -34,7 +34,7 @@
 
   // said where each tool's minimap (the flat view) first comes up
   const MINIMAP_NOTE = 'This corner view is the <b>flat view</b>, a minimap of the scales.\nYou won’t have one in real life. It’s only here to make the marks easier to see.\nHide it, or enlarge it for a closer look, whenever you like.';
-  const INTRO = name => ({ title: 'Let’s measure with the ' + name, text: () => (window.__quip ? window.__quip.cur : 'Hi, and welcome.\nI’ll walk you through it.') + '\nWe’ll do one real measurement, one small step at a time. Everything except what you need right now gets dimmed.\nPress <b>Exit</b> or <b>Esc</b> whenever you like.' });
+  const INTRO = (name, hello) => ({ title: 'Let’s measure with the ' + name, text: () => (hello || (window.__quip ? window.__quip.cur : 'Hi, and welcome.\nI’ll walk you through it.')) + '\nWe’ll do one real measurement, one small step at a time. Everything except what you need right now gets dimmed.\nPress <b>Exit</b> or <b>Esc</b> whenever you like.' });
   // Every walkthrough starts with the habit that matters most: clean the contact points (a cloth, then the slip of paper), then
   // check that the lowest value really reads the lowest value. `wipe` says what to clean and `zero` what the closed tool should
   // read. The part comes off first, so nothing is in the way of closing up.
@@ -50,12 +50,13 @@
     else if ($('lowerBtn')){ at('lowerBtn', 700); at('zeroBtn', 3800); }
   };
   const CLEAN = (wipe, zero, extra) => Object.assign({ target: '#closeQuick, #view', title: 'First, clean and check zero',
-    enter: () => { const l = $('sampleSel') || $('partSel'); if (l && l.value !== 'none' && [...l.options].some(o => o.value === 'none')){ l.value = 'none'; l.dispatchEvent(new Event('change')); STEPS.forEach(x => { if (x.part) x.done = false; }); }   // (the part is gone, so "Pick a part" has to be shown again)
+    enter: s0 => {
+      zeroArmed = false; if (s0) s0.armed = false; const l = $('sampleSel') || $('partSel'); if (l && l.value !== 'none' && [...l.options].some(o => o.value === 'none')){ l.value = 'none'; l.dispatchEvent(new Event('change')); STEPS.forEach(x => { if (x.part) x.done = false; }); }   // (the part is gone, so "Pick a part" has to be shown again)
       // the paper between the contact faces (js/paper.js) where the tool can show it; then the tool closes right up for the zero check
       const nav = navId, alive = () => !!root && navId === nav;
-      Promise.resolve(window.__paperRun ? window.__paperRun(alive) : false).then(ok => { if (!alive()) return; if (!ok && card && window.__gdRich) window.__gdRich.paper(card, true, tool); closeUp(); });
+      Promise.resolve(window.__paperRun ? window.__paperRun(alive) : false).then(ok => { if (!alive()) return; if (!ok && card && window.__gdRich) window.__gdRich.paper(card, true, tool); });
     },
-    paper: true, paper3d: !!window.__paperRun, text: () => { return wipe + (window.__gdRich ? window.__gdRich.paperText(tool) : '') + '\n' + (typeof zero === 'function' ? zero() : zero); } }, extra);
+    paper: true, paper3d: !!window.__paperRun, text: () => { return wipe + (window.__gdRich ? window.__gdRich.paperText(tool) : '') + '\n' + (zero === '' ? '' : '\n' + (typeof zero === 'function' ? zero() : zero)); } }, extra);
   // "Pick a part" waits for a part to be picked from the list while the step is showing (the walkthrough
   // clears the part first, where the tool has a "no part" choice), and once one is picked, Back passes over it
   const partList = $('sampleSel') || $('partSel');
@@ -114,7 +115,7 @@
   // the vernier caliper and height gage read inches or millimeters, so their walkthrough starts by asking
   // which; the other tools read inches, and the walkthrough simply switches them to inches
   const CHOOSE = { choose: [['in', 'Inches'], ['mm', 'Millimeters']], title: 'Inches or millimeters?', text: 'Which scale do you want to learn?\nPick one. You can run <b>How do I use it?</b> again for the other any time.' };
-  const nowMM = (id, pre) => val(id) ? `\n${pre || 'Here that’s'} <b>${val(id)} mm</b>.` : '';
+  const nowMM = (id, pre) => val(id) ? `\n\u200c${pre || 'Here that’s'} <b>${val(id)} mm</b>.` : '';
   // once the walkthrough is done: the quicker ways, next time (dragging the part in and out, Auto measure),
   // pointing at the Auto measure button where the tool has one
   const SHORTCUTS = {
@@ -137,10 +138,86 @@
     waitFor: () => touching[tool]() };
 
   // is the lowest value really the lowest value? (the caliper reads 0, the micrometer its frame size)
-  const zeroNote = () => {
-    const v = parseFloat(val('lcd')), base = $('vBase') ? parseFloat(val('vBase')) : 0;
-    if (isNaN(v)) return '';
-    return Math.abs(v - base) < 1e-9 ? '\n<b>It reads ' + val('lcd') + ' with nothing in it. Perfect, you’re good to go.</b>' : '\nRight now it reads <b>' + val('lcd') + '</b>. That’s the most common slip: it isn’t quite closed yet. Close it up and see if it lands on the lowest value.';
+  // Only the line that fits right now is shown: at zero it says so (no "not on 0?" tip), a long way off it says to close up,
+  // and only a hair off does the fix-it tip (the `hint`) appear. zeroBad also keeps the cheerful closing line off while it is not at zero.
+  let zeroBad = false;
+  const zeroNote = hint => {
+    zeroBad = false;
+    const lcd = val('lcd'), v = parseFloat(lcd), base = $('vBase') ? parseFloat(val('vBase')) : 0, tip = hint ? '\n\u200c' + hint : '';
+    if (isNaN(v)) return tip;
+    if (Math.abs(v - base) < 1e-9) return '\n\u200c<b>It reads ' + lcd + ' with nothing in it. Perfect, you’re good to go.</b>';
+    zeroBad = true;
+    return Math.abs(v - base) > (/mm/.test(lcd) ? 0.5 : 0.02)
+      ? '\n\u200cRight now it reads <b>' + lcd + '</b>: it isn’t closed all the way yet. Close it up and see if it lands on the lowest value.'
+      : '\n\u200cRight now it reads <b>' + lcd + '</b>, a hair off the lowest value.' + (tip || ' Close it up gently and check again.');
+  };
+
+  // ---- Zero check by hand (dial, vernier, micrometer, depth micrometer): after the paper check the tool is opened a little, and the person has to
+  // slide it back to its lowest value. A big green arrow runs from the slider's handle to the left end, a ring pulses round the slider, the card says
+  // "Your turn" with the live reading, and "Show me how" slides it for them. Skipping the step closes it for them.
+  let zeroArmed = false, slideArrow = null;
+  const hasSlide = () => !!($('slider') && $('closeBtn'));
+  const setSlider = v => { const sl = $('slider'); if (!sl) return; sl.value = v; sl.dispatchEvent(new Event('input', { bubbles: true })); sl.dispatchEvent(new Event('change', { bubbles: true })); };
+  const openForZero = (s, alive) => {
+    const sl = $('slider'); if (!sl){ zeroArmed = true; s.armed = true; return; }
+    setSlider(Math.round((+sl.max || 1000) * 0.17));
+    setTimeout(() => { if (alive()){ zeroArmed = true; s.armed = true; } }, 900);
+  };
+  // (the hint is on the 3D tool only: the hand-drag demo on its thumb wheel or ratchet stop, and, once it is closed, a green check right there on the tool)
+  const hideSlideArrow = () => { if (slideArrow){ slideArrow.remove(); slideArrow = null; } };
+  const syncSlideArrow = () => {
+    const s = STEPS[stepI], sp = s && s.zeroWait && s.armed && (s.zeroTest ? s.zeroTest() : isClosed()) && window.__guideSpot ? window.__guideSpot(s.spot) : null;
+    if (!root || !sp) return hideSlideArrow();
+    if (!slideArrow){
+      slideArrow = document.createElement('div'); slideArrow.className = 'gd-zerook'; slideArrow.setAttribute('aria-hidden', 'true');
+      slideArrow.style.cssText = 'position:fixed;z-index:2147482000;pointer-events:none;white-space:nowrap;padding:5px 13px;border-radius:999px;background:#14301f;color:#9be8b6;font:700 13px/1.3 Inter,sans-serif;border:2px solid #5fcf8a;box-shadow:0 0 14px rgba(95,207,138,.55)';
+      root.appendChild(slideArrow);
+    }
+    slideArrow.textContent = s.zeroTest && $('lowerBtn') ? '✓ On the plate: it reads 0' : '✓ Closed: it reads ' + val('lcd');
+    slideArrow.style.left = Math.round(sp.x - slideArrow.offsetWidth / 2) + 'px'; slideArrow.style.top = Math.round(sp.y - 64) + 'px';
+  };
+  // "Show me how": it slides it closed for them, slowly, while the arrow shows the way
+  const showSlide = () => {
+    const sl = $('slider'); if (!sl) return;
+    const job = ++howJob, nav = navId, alive = () => root && navId === nav && howJob === job;
+    const doEl = card.querySelector('.gd-do'), say = t => { doEl.hidden = false; doEl.querySelector('span').textContent = t; };
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    (async () => {
+      if (isClosed()){ say('Let’s open it a little first, so there is something to close…'); setSlider(Math.round((+sl.max || 1000) * 0.17)); await wait(1000); if (!alive()) return; }
+      const v0 = +sl.value; say('Watch the tool: it closes all the way, down to its lowest value.');
+      await wait(900); if (!alive()) return;
+      for (let i = 1; i <= 30; i++){ setSlider(Math.round(v0 * (1 - i / 30))); await wait(55); if (!alive()) return; }
+      setSlider(0);
+    })();
+  };
+  // The zero check, by hand, on the 3D tool: it is opened a little, the hand shows where to press and which way to drag (the caliper's thumb wheel, or
+  // the micrometer's ratchet stop), and the step waits until it really is closed. Only the lines that fit right now show: nothing while it opens, then the
+  // instruction with the live reading, then "Closed: that is the zero".
+  const ZERO_HAND = (kind, slide, fact, u) => {
+    const hg = kind === 'height', tot = () => (u === 'mm' ? 'mTot' : 'iTot'), read = () => val(hg ? tot() : 'lcd'),
+      done = () => hg ? Math.abs(parseFloat(val(tot()))) < 1e-9 : isClosed(),
+      near = () => hg && Math.abs(parseFloat(val(tot()))) < (u === 'mm' ? 1.3 : 0.05);
+    return Object.assign(
+      kind === 'wheel' ? { spot: 'Thumb wheel', box: [300, 200], view: 'iso', dir: 'left', drag: true }
+        : hg ? { spot: 'Slider', box: [260, 240], view: 'iso', refit: true, dir: 'y', drag: true }
+        : { spot: 'Ratchet stop', box: [280, 220], view: 'iso', arrow3d: true, drag: true },
+      { title: hg ? 'Bring it down to zero by hand' : 'Close it to zero by hand', zeroWait: true, holdMs: 2600, zeroTest: done,
+        enter: s => {
+          zeroArmed = false; s.armed = false; const nav = navId, alive = () => !!root && navId === nav;
+          if (!hg) return openForZero(s, alive);
+          const up = document.querySelector('[data-move="25.4"]'); if (up && done()) up.click();   // (the scriber goes up an inch, so there is something to bring down)
+          setTimeout(() => { if (alive()){ zeroArmed = true; s.armed = true; } }, 900);
+        },
+        waitFor: s => !!s.armed && done(),
+        how: () => { if (!hg) return showSlide();
+          const nav = navId, wait = ms => new Promise(r => setTimeout(r, ms));
+          (async () => { const lb = $('lowerBtn'); if (lb && !lb.disabled) lb.click(); let last = null, still = 0; for (let i = 0; i < 70 && root && navId === nav; i++){ await wait(400); const v = val(tot()); if (done()) return; still = v === last ? still + 1 : 0; last = v; if (still >= 3) break; } if (root && navId === nav && !done() && $('zeroBtn')) $('zeroBtn').click(); })(); },
+        text: () => {
+          if (!zeroArmed) return slide;
+          if (done()) return '\u200c<b>On the plate. It reads ' + read() + ': that’s the zero.</b>\n' + fact;
+          zeroBad = true;
+          return slide + '\n\u200cRight now it reads <b>' + read() + '</b>.' + (near() ? '\n\u200cOn the plate but not on 0? Use the zero adjustment.' : '') + '\n' + fact;
+        } });
   };
 
   // "Show me how" for "Not on 0?": the bezel is turned by its own slider, so the face turns round until the needle is on 0.
@@ -157,7 +234,7 @@
     bezArrow.style.cssText = 'position:fixed;z-index:2147482000;pointer-events:none;left:' + (sp.x - r - 6) + 'px;top:' + (sp.y - r - 6) + 'px;width:' + (2*r + 12) + 'px;height:' + (2*r + 12) + 'px';
     const c = r + 6, a0 = -2.2, a1 = 0.9, ex = c + r*Math.cos(a1), ey = c + r*Math.sin(a1), tx = -Math.sin(a1), ty = Math.cos(a1);   // (an arc that runs clockwise on screen, its head at the end)
     bezArrow.innerHTML = '<svg width="100%" height="100%" viewBox="0 0 ' + (2*c) + ' ' + (2*c) + '" style="overflow:visible;' + (cw ? '' : 'transform:scaleX(-1)') + '"><path d="M' + (c + r*Math.cos(a0)) + ' ' + (c + r*Math.sin(a0)) + ' A' + r + ' ' + r + ' 0 0 1 ' + ex + ' ' + ey + '" fill="none" stroke="#5fcf8a" stroke-width="5" stroke-linecap="round" opacity=".95"/><polygon points="' + (ex + tx*12) + ',' + (ey + ty*12) + ' ' + (ex - ty*9 - tx*4) + ',' + (ey + tx*9 - ty*4) + ' ' + (ex + ty*9 - tx*4) + ',' + (ey - tx*9 - ty*4) + '" fill="#5fcf8a"/></svg>'
-      + '<span style="position:absolute;left:50%;top:100%;transform:translate(-50%,6px);white-space:nowrap;padding:3px 9px;border-radius:999px;background:#14301f;color:#9be8b6;font:600 12px/1.3 system-ui,sans-serif;border:1px solid #2f7a4d">' + text + '</span>';
+      + '<span style="position:absolute;left:50%;top:100%;transform:translate(-50%,6px);white-space:nowrap;padding:3px 9px;border-radius:999px;background:#14301f;color:#9be8b6;font:600 12px/1.3 Inter,sans-serif;border:1px solid #2f7a4d">' + text + '</span>';
     root.appendChild(bezArrow);
   };
   // "Show me how" for the dial: it looks at the dial, says which way to turn the bezel and how far (an arrow round the dial says it too), and then
@@ -222,7 +299,8 @@
     dial: [
       INTRO('dial caliper'),
       CLEAN('Start with a habit worth keeping: wipe the jaws’ contact points with a clean cloth.\nA little grit or oil there throws every reading off.',
-        () => 'Now watch the jaws close all the way.\nAt the lowest value, the dial should read exactly 0.\nNot on 0? That’s a common one. Just turn the bezel until it is.' + zeroNote(), { how: showBezel }),
+        ''),
+      ZERO_HAND('wheel', 'Now close it yourself, right here on the tool.\nWatch the hand: press on the thumb wheel where the ring pulses.\nHold the button and drag left along the arrow until the jaws are shut.', 'At the lowest value, the dial should read exactly 0.'),
       BEZEL,
       { spot: 'inch', view: 'scale', hl: 'inch', title: 'Zero on the beam', text: () => 'Jaws closed, so the slider edge sits right on the beam’s 0.\nNot a single inch number has been passed, so that’s zero whole inches.' + now('vA') },
       { spot: 'tenth', view: 'scale', hl: 'tenth', title: 'Zero on the hundred-thou lines', text: () => 'Not a single hundred-thou line has been passed either.\nZero lines means zero hundred thou.' + now('vB') },
@@ -245,7 +323,8 @@
       CHOOSE,
       INTRO('vernier caliper'),
       CLEAN('Start with a habit worth keeping: wipe the jaws’ contact points with a clean cloth.\nA little grit or oil there throws every reading off.',
-        () => 'Now watch the jaws close all the way.\nAt the lowest value, the vernier’s 0 should sit right on the beam’s 0.\nThe reading should be 0 and nothing else.' + zeroNote()),
+        ''),
+      ZERO_HAND('wheel', 'Now close it yourself, right here on the tool.\nWatch the hand: press on the thumb wheel where the ring pulses.\nHold the button and drag left along the arrow until the jaws are shut.', 'At the lowest value, the vernier’s 0 should sit right on the beam’s 0.\nThe reading should be 0 and nothing else.'),
       { spot: 'inch', view: 'scale', hl: 'inch', title: 'Zero on the beam', text: () => 'Jaws closed, so the vernier’s 0 sits right on the beam’s 0.\nNot a single ' + (u === 'mm' ? 'centimeter' : 'inch') + ' number has been passed.' + (u === 'mm' ? nowMM : now)('vA') },
       { spot: 'vern', view: 'dial', hl: 'vern', title: 'Zero on the vernier', text: () => 'Up close, its 0 line meets the beam’s 0 line exactly.\nThat’s the line that lines up, so there is nothing to add from the vernier.' + (u === 'mm' ? nowMM : now)('vV') },
       { target: '#flat', title: 'Zero on the flat view', text: MINIMAP_NOTE + '\nIt agrees with the tool: the vernier’s 0 sits right on the beam’s 0, and the magnifier shows it up close.' },
@@ -273,7 +352,8 @@
     mic: [
       INTRO('outside micrometer'),
       CLEAN('Start with a habit worth keeping: wipe the two contact points, the anvil and spindle faces, with a clean cloth.\nEven a speck of grit changes the reading.',
-        () => 'Now watch the spindle close all the way.\nAt the lowest value, it should read exactly the frame size.\nThat’s 0.0000″ on the 0–1″ micrometer.' + zeroNote()),
+        ''),
+      ZERO_HAND('ratchet', 'Now close it yourself, right here on the tool.\nWatch the hand: press on the ratchet stop where the ring pulses.\nHold the button and circle the way the arrow goes until the spindle is shut and the ratchet clicks.', 'Closed, it should read exactly the start of its range.\nThat’s 0.0000″ on the 0–1″ micrometer. A bigger frame is closed on its setting standard instead, and should read that standard’s size.'),
       { spot: 'a', view: 'scale', hl: 'num', title: 'Zero on the sleeve', text: () => 'Spindle closed, so the thimble’s edge sits right at the start of the sleeve.\nNothing on the sleeve has been uncovered yet.' + now('vA') },
       { spot: 'c', view: 'scale', hl: 'thimble', title: 'Zero on the thimble', text: () => 'Its 0 line sits right on the index line.\nThat’s the zero.' + now('vC') },
       { spot: 'vernSpan', flatKey: 'd', view: 'vernier', frame: ['d'], refit: true, hl: 'vernier', title: 'Zero on the vernier', text: () => 'Its 0 line lines up with a thimble line.\nThat’s zero tenths to add.' + now('vD') },
@@ -301,7 +381,8 @@
     depth: [
       INTRO('depth micrometer'),
       CLEAN('Start with a habit worth keeping: wipe the base and the rod’s end face, the two contact points, with a clean cloth.\nA little grit there throws every reading off.',
-        'Set the base flat on a clean surface.\nNow watch the rod wind in until its end sits flush with the base.\nAt that lowest value, it should read exactly 0.'),
+        ''),
+      ZERO_HAND('ratchet', 'Now wind the rod in yourself, right here on the tool.\nWatch the hand: press on the ratchet stop where the ring pulses.\nHold the button and circle the way the arrow goes until the rod sits flush with the base.', 'Set the base flat on a clean surface.\nAt that lowest value, it should read exactly 0.'),
       { spot: 'c', view: 'scale', hl: 'thimble', title: 'Zero on the thimble', text: () => 'The rod is flush with the base, so the thimble’s 0 line sits right on the center line.\nThat’s the zero.' + now('vC') },
       { target: '#flat', title: 'Zero on the flat view', text: MINIMAP_NOTE + '\nIt agrees with the tool: the thimble’s 0 line sits right on the center line.' },
       { target: '#reading .bd', title: 'Zero all the way round', text: () => 'Every card reads zero as well.' + now('vT', 'The reading is') + '\nThat’s a tool you can trust.\nNow you’re ready to measure.' },
@@ -332,7 +413,8 @@
       CHOOSE,
       INTRO('height gage'),
       CLEAN('Start with a habit worth keeping: wipe the scriber, the base and the plate with a clean cloth.\nA little grit under either one throws the zero off.',
-        'Now watch the scriber come down onto the plate.\nAt the lowest value, it should read exactly 0.\nNot on 0? That’s a common one. Use the zero adjustment.', { target: '#view', view: 'iso', refit: true }),   // (the camera follows the scriber down to the plate)
+        '', { target: '#view', view: 'iso', refit: true }),
+      ZERO_HAND('height', 'Now bring it down yourself, right here on the tool.\nWatch the hand: press on the slider where the ring pulses.\nHold the button and drag down the beam along the arrow until the scriber rests on the plate.', 'At the lowest value, it should read exactly 0.\nNot on 0? That’s a common one. Use the zero adjustment.', u),
       ...(u === 'mm' ? [
         { spot: 'mvernLine', side: 'left', box: [180, 90], frame: ['mvernZero', 'mvernEnd', 'mvernLine'], hl: 'mvern', title: 'Zero on the vernier', text: () => 'Scriber on the plate, so the vernier’s 0 line meets the main scale’s 0 line.\nThat’s the zero.' + nowMM('mVern') },
         { target: '#flat', title: 'Zero on the flat view', text: MINIMAP_NOTE + '\nIt agrees with the tool: the vernier’s 0 sits right on the main scale’s 0.' },
@@ -421,6 +503,156 @@
   const LOUPE = s => ({ flatSpot: s.loupe, target: '#flat', hl: s.hl, flatStep: true, title: tool === 'height' ? 'The close-up' : 'The magnifier', text: () => LOUPES[s.loupe]() });
   const STEPS = [];
   let curUnit = 'in';
+  // <<NEWTOURS
+  // ---- the optical comparator and the tri-mic (src-tools/): their walkthroughs. Lines that start with a zero-width mark always show on the short card.
+  const live = t => '\n‌' + t;
+  const pick = (id, v) => { const e = $(id); if (e){ e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } };
+  const press = sel => { const e = document.querySelector(sel); if (e) e.click(); };
+  TOURS.cmp = [
+    INTRO('optical comparator', 'Hi, and welcome.\nThere is no ratchet on this one: your eyes do the touching, and I will show you how to use them well.'),
+    { target: '#panel .about', title: 'Every comparator is different', next: 'Next', text: 'No two comparators are alike. Screens, lenses, lighting and DRO features change a lot from machine to machine.\nThis one is a simple example, just to give you a feel for X, Y and Z.\nSome DROs can do more, like finding a circle’s center from 3 points. You will try that near the end.' },
+    { target: '#glass', title: 'What the screen shows', enter: () => { const c = window.__cmp; c.usePart('bracket'); }, text: 'This is the part’s shadow, magnified on a glass screen.\nThe red crosshair stays put, and the part moves behind it.\nDark is metal. Bright is air, or a hole.\nThe light runs level from the lamp, past the part, into the lens. Many horizontal projectors show the picture upside down and reversed: try the <b>Inverted</b> switch under Lens.' },
+    { target: '#imgSeg', also: ['#glass'], title: 'Is the picture backwards?', point: '#imgSeg [data-i="inv"]', next: 'Next',
+      text: 'The picture on the screen can be a <b>backwards, upside-down</b> version of the part, or the right way round. It depends on the kind of comparator.\nA simple lens turns the image <b>upside down and reversed</b>, left for right, the way a camera lens does. Many horizontal projectors show exactly that, a backwards version of the part, unless they have <b>erecting optics</b> that turn it back. Many newer bench-top units do, so their screen shows the part the right way round.\nSo it depends on the machine. To find out which you have, move the platform and watch the part: on a reversed screen it moves the opposite way, left for right and up for down.\nPress <b>Inverted</b> to see what a reversed picture looks like, and <b>Upright image</b> to turn it back. Moves, edges and angles still read true either way, you just have to think in the screen\u2019s direction.' },
+    { target: '#glass', title: 'Judged by eye, not by touch', next: 'Next', text: 'A comparator is not perfect: it is a visual estimate. Nothing touches the part.\nA micrometer feels the part with its contacts and a set pressure from the ratchet. Here, <b>you</b> decide where the shadow’s edge is.\nFocus, lighting, burrs, dirt, a rounded edge and where you lay the crosshair can all change the number, and two people may not agree to the last tenth.\nThe <b>On edge</b> lamp in this sim is a helper. Many machines leave that call to your eye.\nIt shines for shapes, angles and small or soft features. For a tight size, confirm it with a contact tool or a CMM.' },
+    { target: '#lensSeg', title: 'Pick a lens', point: '#lensSeg [data-m="20"]', enter: () => { press('#lensSeg [data-m="10"]'); window.__cmp.usePart('bracket'); },
+      text: () => 'The lens sets the magnification: 10×, 20×, 50× or 100×.\nTry <b>20×</b>.' + (window.__cmp.S.mag === 20 ? live('That’s 20×. The screen shows 0.700 in of the part across.') : live('It is on ' + window.__cmp.S.mag + '× right now. Press 20×.')),
+      waitFor: () => window.__cmp.S.mag === 20 },
+    { target: '#panel .sec[data-k="stage"]', also: ['#glass'], title: 'Touch the edge', point: '#xR', enter: () => { const c = window.__cmp; c.set('x', 2.85); c.set('y', 1); c.set('z', .25); },
+      text: () => 'The plate’s right edge is just to the right.\nDrag the screen, move the <b>X</b> slider, or tap the <b>← →</b> keys until the crosshair touches the edge.\nThe <b>On edge</b> lamp lights when you are within about a thousandth.' + (window.__cmp.S.onEdge ? live('On the edge. The lamp is lit.') : live('Not on the edge yet.')),
+      waitFor: () => window.__cmp.S.onEdge },
+    { target: '#dro', also: ['#glass'], title: 'Zero the reading here', point: () => window.__cmp.S.onEdge ? '#dro [data-z="x"]' : '#xR', text: () => 'The DRO shows where the crosshair is on the part.\nPress the <b>0</b> next to X to zero it on this edge.' + (window.__cmp.S.onEdge ? (Math.abs(window.__cmp.S.x - window.__cmp.S.o.x) < 1e-6 ? live('X reads 0.0000 on the edge.') : live('X reads ' + $('dX').textContent + '. Press its 0.')) : live('You slid off the edge. Move back onto it first.')),
+      waitFor: () => window.__cmp.S.onEdge && Math.abs(window.__cmp.S.x - window.__cmp.S.o.x) < 1e-6 },
+    { target: '#panel .sec[data-k="stage"]', also: ['#glass'], title: 'Travel to the other edge', point: '#xR', text: () => 'Now move along X to the plate’s opposite edge, the one on the left.\nThe plate is 3 in wide, so the DRO should read about 3.' + (window.__cmp.S.onEdge && Math.abs(Math.abs(window.__cmp.S.x - window.__cmp.S.o.x) - 3) < .0015 ? live('On the far edge. The DRO reads ' + $('dX').textContent + ': the width is ' + $('dX').textContent.replace(/^[-−]/, '') + ' (a minus only means you traveled left).') : live('X reads ' + $('dX').textContent + ' right now.')),
+      waitFor: () => window.__cmp.S.onEdge && Math.abs(Math.abs(window.__cmp.S.x - window.__cmp.S.o.x) - 3) < .0015 },
+    { target: '#panel .sec[data-k="z"]', also: ['#glass', '#dro'], title: 'Focus with Y', point: '#zR', enter: () => { const c = window.__cmp; c.set('x', 3); c.set('y', 1); c.set('z', .6); },
+      text: () => 'An edge looks sharp only at its own height.\nTurn the <b>Y</b> focus, forward and back (or tap <b>Page Up / Page Down</b>) until the edge goes sharp.\nThe focus bar shows how sharp it is.' + (window.__cmp.S.focus > .9 ? live('Sharp. The edge is at Y ' + $('dZ').textContent + '.') : live('Focus is at ' + Math.round(window.__cmp.S.focus * 100) + '%.')),
+      waitFor: () => window.__cmp.S.focus > .9 },
+    { target: '#panel .sec[data-k="light"]', also: ['#glass', '#panel .sec[data-k="z"]', '#dro'], title: 'Surface light', point: () => Math.abs(window.__cmp.S.zUnder - .25) < 1e-6 && window.__cmp.S.focus > .9 ? '#dro [data-z="z"]' : '#zR', enter: () => { press('#lightSeg [data-l="surface"]'); const c = window.__cmp; c.set('x', 2.6); c.set('y', .3); c.set('z', .6); },
+      text: () => 'Surface light shows the top faces, like a flashlight from above.\nFocus on the plate’s top face. When it is sharp, press the <b>0</b> next to Y.' + (Math.abs(window.__cmp.S.zUnder - .25) < 1e-6 && window.__cmp.S.focus > .9 ? (Math.abs(window.__cmp.S.z - window.__cmp.S.o.z) < 1e-6 ? live('Y reads 0.0000 on the plate’s face.') : live('Sharp on the face. Now press the Y 0.')) : live('Not sharp on a face yet.')),
+      waitFor: () => Math.abs(window.__cmp.S.zUnder - .25) < 1e-6 && window.__cmp.S.focus > .9 && Math.abs(window.__cmp.S.z - window.__cmp.S.o.z) < 1e-6 },
+    { target: '#panel .sec[data-k="z"]', also: ['#glass', '#dro'], title: 'A depth from Y', point: '#zR', enter: () => { const c = window.__cmp; c.set('x', 1.5); c.set('y', 1.6); },
+      text: () => 'The crosshair is on the raised boss now, so the plate face is blurred.\nRefocus on the boss’s top face and read Y.' + (Math.abs(window.__cmp.S.zUnder - .5) < 1e-6 && window.__cmp.S.focus > .9 ? live('Sharp on the boss. Y reads ' + $('dZ').textContent + ': that is how far the boss stands out from the plate.') : live('Focus is at ' + Math.round(window.__cmp.S.focus * 100) + '%.')),
+      waitFor: () => Math.abs(window.__cmp.S.zUnder - .5) < 1e-6 && window.__cmp.S.focus > .9 },
+    { target: '#panel .sec[data-k="ang"]', also: ['#glass', '#dro'], title: 'Angles: turn the screen', next: 'Next', enter: () => { press('#lightSeg [data-l="contour"]'); press('#lensSeg [data-m="10"]'); const c = window.__cmp; c.set('a', 0); c.S.o.a = 0; c.set('x', 1.2); c.set('y', 2); c.set('z', .25); },
+      text: () => 'A comparator measures an angle by <b>turning the crosshair</b>.\nThe ring around the screen is a protractor: it turns with the crosshair, and the DRO shows the angle as degrees and minutes (60′ = 1°).\nThe idea is always the same: lie a line along one edge, zero, turn to the other edge, read.' },
+    { target: '#dro', also: ['#glass', '#panel .sec[data-k="ang"]'], title: 'Zero on the reference edge', point: '#dro [data-z="a"]', enter: s => { const c = window.__cmp; c.set('a', 0); c.S.o.a = 7; c.set('x', 1.2); c.set('y', 2); s.z = false; },
+      text: () => 'The plate’s <b>top edge</b> is the reference, and the level crosshair line already lies along it.\nPress the <b>0</b> next to <b>∠</b> so the angle counts from this edge.' + (Math.abs(window.__cmp.S.a - window.__cmp.S.o.a) < 1e-6 ? live('The angle reads 0° 00′ on the top edge.') : live('The angle reads ' + $('dA').textContent + '. Press its 0.')),
+      waitFor: () => Math.abs(window.__cmp.S.a - window.__cmp.S.o.a) < 1e-6 },
+    { target: '#panel .sec[data-k="ang"]', also: ['#glass', '#dro', '#panel .sec[data-k="stage"]'], title: 'Move to the angled edge', point: '#aR', enter: () => { const c = window.__cmp; c.set('x', 2.8125); c.set('y', 1.8125); },
+      text: () => 'The crosshair is now on the cut corner (the chamfer).\n<b>Take hold of the ring around the screen and turn it</b>, or use the Angle slider and buttons. Hold <b>Shift</b> while dragging for fine turning.\nStop when one crosshair line lies flat along the slope, with no wedge of light between them.' + (() => { const a = ((window.__cmp.S.a - window.__cmp.S.o.a) % 90 + 90) % 90, off = Math.abs(a - 45); return off < .25 ? live('The line lies along the chamfer.') : off < 3 ? live('Close: ' + off.toFixed(1) + '° to go. Finish with the small buttons.') : live('Still ' + off.toFixed(0) + '° from the slope.'); })(),
+      waitFor: () => { const a = ((window.__cmp.S.a - window.__cmp.S.o.a) % 90 + 90) % 90; return Math.abs(a - 45) < .25; } },
+    { target: '#dro', also: ['#glass', '#panel .sec[data-k="ang"]'], title: 'Read the angle', next: 'Next', text: () => 'The DRO reads <b>' + $('dA').textContent + '</b> from the top edge: this is a <b>45° chamfer</b>.\nThe line that matched may be the level one or the upright one. They are 90° apart, so if the number is over 90, subtract 90 (135° is the same 45° slope).\nOn the print, check which edge the angle is called from, and zero on that edge.' },
+    { target: '#dro', also: ['#glass', '#panel .sec[data-k="stage"]'], title: 'Find a circle from 3 points', point: () => window.__cmp.S.onEdge ? '#ptBtn' : '#glass', enter: () => { press('#lensSeg [data-m="10"]'); const c = window.__cmp; c.clearPoints(); c.set('a', 0); c.set('x', 1.5 + .4375); c.set('y', 1); c.set('z', .5); },
+      text: () => { const c = window.__cmp, S = c.S; return 'Some DROs find a circle’s center from 3 points.\nTouch the edge of the big hole with the crosshair (the <b>On edge</b> lamp lights), press <b>Pt</b>, and do it again at two more spots around the hole.' + (S.circle ? live('Done. The hole is Ø' + $('dCir').textContent + ' and its center is ' + $('cirInfo').textContent.replace('Center ', '') + '.') : live(S.msg || ('Points taken: ' + S.pts.length + ' of 3.' + (S.onEdge ? ' You are on the edge: press Pt.' : ' Not on the edge yet.')))); },
+      waitFor: () => !!window.__cmp.S.circle },
+    { target: '#dro', also: ['#glass', '#panel .sec[data-k="stage"]'], title: 'Mark and measure between points', point: '#mark', text: () => 'To measure between two spots, press <b>Mark</b>, move to the other spot and read ΔX and ΔZ.' + (window.__cmp.S.mark ? live('Marked. Move the platform and watch ΔX and ΔZ change.') : live('Press Mark to leave a mark here.')), waitFor: () => !!window.__cmp.S.mark },
+    { target: '#panel .sec[data-k="auto"]', also: ['#glass'], title: 'Let the machine find the edge', point: '#aeBtn', enter: () => { const c = window.__cmp; c.usePart('bracket'); c.set('a', 0); c.set('x', 1.5); c.set('y', .2); window.__cmp.S.lastEdge = null; },
+      text: () => 'Some comparators have <b>edge detection</b>: the machine finds the edge for you, which saves hunting for it by eye.\nPress <b>Find the nearest edge</b>.' + (window.__cmp.S.onEdge && window.__cmp.S.lastEdge ? live('The crosshair jumped onto the nearest edge and the On edge lamp lit. Now zero here, move, and measure as before.') : ''),
+      waitFor: () => !!(window.__cmp.S.onEdge && window.__cmp.S.lastEdge) },
+    { target: '#panel .sec[data-k="auto"]', also: ['#glass', '#panel .sec[data-k="z"]', '#panel .sec[data-k="ang"]'], title: 'Auto angle, auto circle, auto focus', next: 'Next', text: 'The other buttons in <b>Auto measure</b> do the same kind of job:\n<b>Auto angle</b> finds the nearest edge and turns the crosshair along it, so the angle reads straight off the DRO.\n<b>Auto circle</b> finds the nearest hole or boss, takes the 3 points for you and moves to its center.\nIn the <b>Focus</b> section, <b>Auto focus</b> keeps whatever is under the crosshair sharp. Turn the focus by hand and it gives control back to you.\nThe machine is only as good as its picture: check that the edge it found is the one you meant.' },
+    { title: 'You can measure with it now', text: 'You found edges, zeroed, measured a width, focused for a depth and read an angle.\nThe DRO shows tenths, but your eye on the edge is the real limit: use a higher lens, take a reading more than once, and compare.\nIn Flowpath, the Measure this part button loads your own CAM part here.' }
+  ];
+
+  TOURS.bore = [
+    INTRO('tri-mic'),
+    { target: '#stage', title: 'Meet the tri-mic', text: 'Three contacts, 120° apart, spread as the thimble turns. They center themselves in the bore.\nYou read a sleeve, a thimble and a vernier, down to 0.0001.\nThe sleeve is numbered with the real size, but backwards from an outside micrometer: the numbers grow toward the head, and the thimble <b>covers</b> them as it opens.' },
+    { target: '#stage', title: 'Fair warning: it’s finicky', text: 'A tri-mic can be finicky. The reading depends on <b>orientation</b> (the head has to sit square in the bore) and <b>contact pressure</b> (use the ratchet, the same few clicks every time).\nA tri-mic gives the more accurate reading, but a <b>telescopic gauge</b> is generally easier to use for measuring inside bores.' },
+    { target: '#stage', title: 'Why a setting ring?', text: 'The two things on the table are the <b>setting ring</b> (left) and the part with the bore (right).\nA tri-mic is a comparator, not an absolute gauge. The ring is ground to a known size, so you set the micrometer to it and then trust its reading on the part.\nChange the head, and you set it in the ring again.' },
+    { target: '#panel .sec[data-k="head"]', title: 'Pick the head', point: '#headSel', enter: () => { pick('headSel', 1); },
+      text: () => 'Today you measure a bearing bore of about Ø1.5 in.\nA head covers only 0.250 in, so pick the one that includes it: <b>1.500 – 1.750</b>.' + (window.__bore.S.head === 5 ? live('Right: 1.500 – 1.750 covers a Ø1.5 bore.') : live('This head covers ' + window.__bore.HEADS[window.__bore.S.head].toFixed(3) + ' – ' + (window.__bore.HEADS[window.__bore.S.head] + .25).toFixed(3) + '. Pick another.')),
+      waitFor: () => window.__bore.S.head === 5 },
+    { target: '#panel .sec[data-k="thimble"], #stage', title: 'Into the setting ring', point: () => window.__bore.S.inBore ? '#ratBtn' : '#insBtn', enter: () => { press('#modeSeg [data-m="ring"]'); const b = window.__bore; if (b.S.inBore) press('#insBtn'); b.setT(.1); pick('holeSel', 2); },
+      text: () => 'Always set the micrometer first, with the head you will use.\nPress <b>Put it in</b>, then <b>Ratchet to snug</b> (or open the thimble yourself until the head is snug).' + live(window.__bore.status()[0] + '.'),
+      waitFor: () => window.__bore.S.inBore && window.__bore.S.mode === 'ring' && window.__bore.status()[1] === 'ok' },
+    { target: '#panel .sec[data-k="set"], #cards', title: 'Set it to the ring', point: '#nR', text: () => { const b = window.__bore, ok = Math.abs(b.Eeff()) < .00005; return 'The ring is marked <b>' + (b.HEADS[b.S.head] + .125).toFixed(4) + '</b>.\nThe micrometer should read exactly that. If it does not, turn the <b>setting nut</b> until it does.' + (ok ? live('It reads ' + $('cR').textContent + ': set.') : live('It reads ' + $('cR').textContent + '. Turn the setting nut.')); },
+      waitFor: () => Math.abs(window.__bore.Eeff()) < .00005 && window.__bore.S.inBore },
+    { target: '#panel .sec[data-k="meas"]', title: 'Now the part’s bore', point: () => window.__bore.S.inBore ? '#insBtn' : '#modeSeg [data-m="hole"]', enter: () => { if (window.__bore.S.inBore) press('#insBtn'); },
+      text: () => 'The micrometer is set. Take it out and switch to the <b>Part bore</b>.' + (window.__bore.S.mode === 'hole' ? live('Measuring the part bore.') : live('Still on the setting ring.')),
+      waitFor: () => window.__bore.S.mode === 'hole' && !window.__bore.S.inBore },
+    { target: '#panel .sec[data-k="thimble"], #stage', title: 'Snug in the bore', point: () => window.__bore.S.inBore ? '#ratBtn' : '#insBtn', enter: () => { window.__bore.setT(0); },
+      text: () => 'Put it in the bore, square to the hole, and ratchet to snug.\nThe ratchet clicks when the contacts touch. Stop there: do not force it.' + live(window.__bore.status()[0] + '.'),
+      waitFor: () => window.__bore.S.inBore && window.__bore.S.mode === 'hole' && window.__bore.status()[1] === 'ok' },
+    { target: '#cards', also: ['#flatBox'], title: 'Read it', next: 'Next', text: () => { const b = window.__bore, p = b.split(); return 'Sleeve first: the <b>last line the thimble covered</b>. Then add the thimble and the vernier.\nSleeve <b>' + (b.HEADS[b.S.head] + p.n * .025).toFixed(3) + '</b> + thimble <b>' + (p.k * .001).toFixed(3) + '</b> + vernier <b>' + (p.j * .0001).toFixed(4) + '</b>' + live('That is ' + $('cR').textContent + ' in.'); } },
+    { target: '#panel .sec[data-k="depth"], #stage', title: 'Keep it square', text: () => { const b = window.__bore; return 'A cocked head reads long. Tilt the head with the <b>Tilt</b> slider, watch the reading grow, then square it up again.' + live(Math.abs(b.S.tilt) >= 1 ? 'Tilted ' + b.S.tilt.toFixed(1) + '°: it reads ' + $('cR').textContent + '.' : 'Square to the bore.'); },
+      waitFor: s => { const b = window.__bore; if (Math.abs(b.S.tilt) >= 1) s.seen = true; return !!s.seen && Math.abs(b.S.tilt) < .05 && b.S.inBore; } },
+    { target: '#panel .sec[data-k="depth"], #stage', title: 'Check the taper', text: () => { const b = window.__bore; return 'Bores are rarely perfect. Move the head deeper with the <b>Depth</b> slider and ratchet to snug again.\nIf the reading changes, the bore tapers.' + live('Depth ' + Math.round(b.S.depth * 100) + '%. It reads ' + $('cR').textContent + '.'); },
+      waitFor: () => { const b = window.__bore; return b.S.depth >= .8 && b.S.inBore && b.status()[1] === 'ok'; } },
+    { target: '#rdSeg', also: ['#cards'], title: 'Analog or digital', enter: s => { s.seen = false; },
+      text: () => 'Many tri-mics have a digital display instead of scales. It shows the same number, so you read it straight off.\nEither way the reading is only as good as your setting and your feel for the ratchet. A digital one can be fooled just like an analog one.\nSwitch to <b>Digital display</b>, then back to <b>Analog scales</b>.' + live(window.__bore.S.digital ? 'Digital: the display reads ' + $('cR').textContent + '.' : 'Analog scales.'),
+      waitFor: s => { const b = window.__bore; if (b.S.digital) s.seen = true; return !!s.seen && !b.S.digital; } },
+    { target: '#autoBtn', also: ['#stage'], title: 'Let the machine measure it', enter: () => { const n = $('autoN'); if (n) n.textContent = ''; },
+      text: () => 'Press <b>Auto measure</b> and watch. It picks the head, backs the contacts off, goes in, and ratchets to snug near the mouth, in the middle and deep.\nIn the setting ring it also turns the setting nut for you, so it reads the ring.' + live(/^Done/.test($('autoN').textContent) ? 'Done: ' + $('autoN').textContent.slice(5, 120) : 'Press the button.'),
+      waitFor: () => /^Done/.test($('autoN').textContent) },
+    { title: 'You can measure bores now', text: 'You picked a head, set the micrometer in its ring, measured a bore, kept the head square and checked for taper.\nPress <b>Show actual</b> to compare your reading with the true size.\nIn Flowpath, the Measure this part button loads your own CAM part holes here.' }
+  ];
+
+  const nearZero = () => Math.abs(window.__ind.signed()) < window.__ind.S.grad * .6;
+  const turns = () => window.__ind.p() / window.__ind.perRev();
+  const preSay = (i, rv) => !i.touching() ? 'Not touching yet.' : rv <= .25 ? 'Touching, but only ' + rv.toFixed(2) + ' turn: lower it a bit more.' : rv >= .85 ? 'Pushed in ' + rv.toFixed(2) + ' turn: raise it a little.' : 'Good preload, ' + rv.toFixed(2) + ' turn. ' + (Math.abs(i.signed()) < i.S.grad * .6 ? 'The needle is on 0.' : 'Now zero the bezel.');
+  // a plunger on a shaft is preloaded one full turn: the needle goes once around and comes back to the top, so after the bezel is zeroed the dial numbers stand upright (at half a turn the needle is at the bottom and the numbers end up upside down)
+  const preSayFull = (i, rv) => !i.touching() ? 'Not touching yet.' : rv <= .85 ? 'Touching, but only ' + rv.toFixed(2) + ' turn: lower it until the needle has gone once around.' : rv >= 1.3 ? 'Pushed in ' + rv.toFixed(2) + ' turns: raise it a little.' : 'Good preload, ' + rv.toFixed(2) + ' turn, the needle is back at the top. ' + (Math.abs(i.signed()) < i.S.grad * .6 ? 'The needle is on 0.' : 'Now zero the bezel.');
+  const I = () => window.__ind, pickSel = (id, v) => pick(id, v);
+  // a skipped step must not leave the lever lessons on the wrong type or on a flat block
+  const onShaft = () => { if (I().WORKS[I().S.work].type !== 'cyl') pickSel('workSel', 3); };
+  const leverOnShaft = () => { if (I().S.type !== 'lever') press('#typeSeg [data-t="lever"]'); onShaft(); };
+  TOURS.ind = [
+    INTRO('dial indicator', 'Hi, and welcome.\nAn indicator shows tiny changes, and by the end of this you will trust what its needle tells you.'),
+    { target: '#gl', title: 'Just the indicator', next: 'Next', text: 'This is the indicator on its own. In a shop it hangs on an arm or a magnetic stand, which we leave out to keep it simple.\nYou will use it two ways: dragging across a flat surface, and riding a spinning shaft to read runout.' },
+    { target: '#gradSeg', title: 'Pick the graduation', point: '#gradSeg [data-g="0.0001"]', enter: () => { press('#gradSeg [data-g="0.0005"]'); },
+      text: () => 'Indicators come in different graduations. A <b>0.0005</b> one has marks 0.0005 in apart, so one turn of the needle is 0.050 in.\nA <b>0.0001</b> one reads finer: one turn is only 0.010 in.\nSwitch to <b>0.0001</b> for the finer work.' + live(I().S.grad === .0001 ? 'That’s 0.0001: one turn is 0.010 in.' : 'It is on 0.0005 right now.'),
+      waitFor: () => I().S.grad === .0001 },
+    { target: '#zeroBtn', also: ['#gl'], title: 'Zero it before it touches', point: '#zeroBtn', enter: () => { press('#typeSeg [data-t="plunger"]'); pickSel('workSel', 0); const i = I(); i.S.spin = false; i.set('x', 0); i.set('pre', -.01); i.set('bz', 47); i.reset(); },
+      text: () => 'Start with <b>nothing touching</b>. The 0 has been left turned away from the needle.\nPress <b>Zero here</b> (or turn the bezel) so the 0 sits right under the needle.' + live(I().touching() ? 'It is touching: raise it first.' : nearZero() ? 'Zeroed, and nothing is touching.' : 'The needle is ' + Math.abs(I().signed() / I().S.grad).toFixed(0) + ' marks from 0.'),
+      waitFor: () => !I().touching() && nearZero() },
+    { target: '#hR', also: ['#panel .sec[data-k="pre"] .nudge', '#gl'], title: 'A light touch', point: '#hR', enter: s => { s.z = I().S.bz; },
+      text: () => { const i = I(), rv = turns(); return 'Drag the <b>Indicator height</b> slider to the right until the needle just moves: a <b>light contact</b>, no more than about a quarter turn.' + live(!i.touching() ? 'Not touching yet.' : rv <= .05 ? 'Barely touching: a hair more.' : rv > .3 ? 'That is ' + rv.toFixed(2) + ' turn, too heavy: back it off.' : 'Light contact, ' + rv.toFixed(2) + ' turn. Good.'); },
+      waitFor: () => I().touching() && turns() > .05 && turns() <= .3 },
+    { target: '#zeroBtn', also: ['#gl'], title: 'Zero again on the contact', point: '#zeroBtn', enter: s => { s.bz0 = I().S.bz; },
+      text: s => 'The needle moved off 0 when it touched. Press <b>Zero here</b> again.\nNow every reading is measured from this contact.' + live(nearZero() && I().S.bz !== s.bz0 ? 'The needle is on 0.' : 'Needle at ' + (I().signed() / I().S.grad).toFixed(1) + ' marks from 0.'),
+      waitFor: s => I().touching() && nearZero() && I().S.bz !== s.bz0 },
+    { target: '#tapBtn', also: ['#gl'], title: 'Tap it: does it come back?', point: '#tapBtn', enter: s => { s.n = I().S.taps || 0; },
+      text: s => 'Before you trust it, press <b>Tap the plunger</b>. The needle jumps, then it must drop <b>straight back to 0</b>.\nIf it comes back somewhere else, something is loose or sticking: fix that before you measure anything.' + live((I().S.taps || 0) > s.n && !I().tapping() ? (nearZero() ? 'Back on 0. It repeats: now you can trust it.' : 'It is not on 0: zero it and tap again.') : I().tapping() ? 'Watch the needle…' : 'Not tapped yet.'),
+      waitFor: s => (I().S.taps || 0) > s.n && !I().tapping() && nearZero() },
+    { target: '#panel .sec[data-k="work"], #gl', title: 'Drag across the surface', point: '#xR', enter: s => { s.mn = 9; s.mx = -9; const i = I(); if (!i.touching()){ i.set('pre', .0022); i.set('bz', i.p() / i.perRev() * 360); } i.reset(); },
+      text: s => 'Slide the work under the plunger with the <b>Along the work</b> slider, from one end of the block to the other. Watch the needle.\nThe readings under the picture keep the highest and lowest it reached.' + live('The needle has been between ' + (I().S.lo == null ? '—' : (I().S.lo / I().S.grad).toFixed(1).replace(/^-(0\.0)$/, '$1')) + ' and ' + (I().S.hi == null ? '—' : (I().S.hi / I().S.grad).toFixed(1).replace(/^-(0\.0)$/, '$1')) + ' marks.'),
+      waitFor: s => { const x = I().S.x; s.mn = Math.min(s.mn, x); s.mx = Math.max(s.mx, x); return s.mn < -1 && s.mx > 1; } },
+    { target: '#cards', title: 'How flat is it', next: 'Next', text: () => { const i = I(), S = i.S; return 'High minus low is the swing of the needle along the block: <b>' + (S.hi == null ? '—' : (S.hi - S.lo).toFixed(4)) + ' in</b>.\nA block that is tilted also shows a drift one way, so look at the pattern as well as the number.\nPress <b>Show actual</b> to compare with the true flatness.'; } },
+    { target: '#panel .sec[data-k="work"]', also: ['#cards', '#graphBox'], title: 'Let the machine sweep it', point: '#sweepBtn', enter: () => { I().S.sweepMsg = ''; },
+      text: () => 'You do not have to slide the block by hand. Press <b>Auto sweep the block</b>: the machine lowers the tip to a good preload, runs the whole block under it at a steady speed, and works out the high, low and swing for you.'+(I().S.sweep ? live('Sweeping now. Watch the needle and the graph fill in.') : /^Done/.test(I().S.sweepMsg || '') ? live(I().S.sweepMsg) : '')+'\nA lever indicator only works dragged one way, so for a lever the machine starts at the far end and sweeps toward you.',
+      waitFor: () => /^Done/.test(I().S.sweepMsg || '') },
+    { target: '#workSel', title: 'Now a spinning shaft', point: '#workSel', enter: () => { I().S.spin = false; },
+      text: () => 'The second way: a shaft turning on its centers or in a chuck.\nPick one of the <b>Shaft</b> choices in the Work list.' + live(I().WORKS[I().S.work].type === 'cyl' ? 'Shaft chosen: ' + I().WORKS[I().S.work].name + '.' : 'Still on a block.'),
+      waitFor: () => I().WORKS[I().S.work].type === 'cyl' },
+    { target: '#panel .sec[data-k="pre"], #gl', also: ['#panel .sec[data-k="bezel"]'], title: 'Preload and zero on the shaft', point: () => window.__ind.touching() && turns() > .85 ? '#zeroBtn' : '#hR', enter: s => { const i = I(); i.set('x', 0); i.set('pre', -.01); i.reset(); s.bz0 = i.S.bz; },
+      text: () => { const i = I(), rv = i.p() / i.perRev(); return 'Zero, touch, zero again, tap, just as before. A shaft needs more preload, about <b>one full turn</b>: the needle goes once around and comes back to the top, so the tip can follow the low side and the dial numbers stay upright.\nThen zero the bezel.' + live(preSayFull(i, rv)); },
+      waitFor: s => { const i = I(), rv = i.p() / i.perRev(); return i.touching() && rv > .85 && rv < 1.3 && Math.abs(i.signed()) < i.S.grad * .6 && i.S.bz !== s.bz0; } },
+    { target: '#spinRow, #gl', title: 'Spin it', point: '#spinBtn', enter: () => { onShaft(); I().reset(); },
+      text: () => 'Press <b>Spin it</b>. The needle swings once every turn of the shaft if it does not run true.' + live(I().S.spin ? 'Spinning. The needle swings between ' + (I().S.lo == null ? '—' : (I().S.lo / I().S.grad).toFixed(1).replace(/^-(0\.0)$/, '$1')) + ' and ' + (I().S.hi == null ? '—' : (I().S.hi / I().S.grad).toFixed(1).replace(/^-(0\.0)$/, '$1')) + ' marks.' : 'Not spinning yet.'),
+      waitFor: () => I().S.spin && I().S.hi != null && (I().S.hi - I().S.lo) > .0002 },
+    { target: '#cards', title: 'Read the runout', next: 'Next', text: () => { const S = I().S; return 'Runout, also called total indicator reading (TIR), is high minus low over one full turn: <b>' + (S.hi == null ? '—' : (S.hi - S.lo).toFixed(4)) + ' in</b>.\nThe shaft is off-center by half that.\nPress <b>Show actual</b> to check it.'; } },
+    { target: '#panel .sec[data-k="run"]', also: ['#gl', '#cards'], title: 'Runout mode', point: () => window.__ind.S.run ? null : '#runBtn', enter: () => { onShaft(); const i = I(); if (i.S.run) press('#runBtn'); i.S.spin = true; },
+      text: () => { const i = I(), S = i.S, R = S.run ? i.runInfo() : null; return 'Turn on <b>Runout mode</b> while the shaft spins. Every mark the needle reaches turns orange. The <b>blue</b> line is the low end and the <b>green</b> line is the high end, so you can see the runout on the dial itself.\nLet the shaft make one full turn.' + live(!S.run ? 'Runout mode is off.' : !R ? 'Waiting for the tip to touch.' : S.runDeg < 359.5 ? 'Turned ' + Math.round(S.runDeg) + '° of 360°.' : 'Full turn done: total runout ' + R.tir.toFixed(4) + ' in, about ' + (R.tir / S.grad).toFixed(1) + ' marks of color.'); },
+      waitFor: () => { const S = I().S; return S.run && S.runDeg >= 359.5 && S.pLo != null; } },
+    { target: '#panel .sec[data-k="work"], #gl', also: ['#panel .sec[data-k="bezel"]'], title: 'Check along the shaft', point: '#xR', enter: () => { I().reset(); },
+      text: () => 'Runout is not the same everywhere on a shaft that is cocked or bent.\nMove the plunger along the shaft with <b>Along the work</b>, to near either end, press <b>Reset peaks</b>, and read the swing again.' + live('Position ' + I().S.x.toFixed(3) + ' in, swing ' + (I().S.hi == null ? '—' : (I().S.hi - I().S.lo).toFixed(4)) + ' in.'),
+      waitFor: () => I().S.spin && Math.abs(I().S.x) > 1.2 && I().S.hi != null && (I().S.hi - I().S.lo) > .0004 },
+    { target: '#panel .sec[data-k="work"]', also: ['#cards', '#graphBox'], title: 'Let the machine turn the shaft', point: '#sweepBtn', enter: () => { I().S.spin = false; I().S.sweepMsg = ''; },
+      text: () => 'With a shaft the button reads <b>Auto sweep: one full turn</b>. The machine lowers the tip, turns the shaft exactly once at a steady speed, and reports the high, low and total runout (TIR) at that spot.'+(I().S.sweep ? live('Turning the shaft once&') : /^Done/.test(I().S.sweepMsg || '') ? live(I().S.sweepMsg) : '')+'\nIt checks one spot only. Slide along the shaft and sweep again to see how the runout changes.',
+      waitFor: () => /^Done/.test(I().S.sweepMsg || '') },
+    { target: '#typeSeg', title: 'The lever (test) type', point: '#typeSeg [data-t="lever"]', enter: () => { I().S.spin = false; },
+      text: () => 'So far you used a <b>plunger</b> indicator: it moves straight in and out.\nThe other kind is a <b>lever</b> (test) indicator, with a stylus on a pivot. Pick <b>Lever (test)</b>.' + live(I().S.type === 'lever' ? 'Lever type chosen.' : 'Still on the plunger type.'),
+      waitFor: () => I().S.type === 'lever' },
+    { target: '#panel .sec[data-k="pre"], #gl', also: ['#panel .sec[data-k="bezel"]'], title: 'Preload and zero the lever', point: () => window.__ind.touching() && turns() > .25 ? '#zeroBtn' : '#hR', enter: s => { leverOnShaft(); const i = I(); i.set('x', 0); i.set('pre', -.01); i.S.dir = -1; i.reset(); s.bz0 = i.S.bz; },
+      text: () => { const i = I(), rv = i.p() / i.perRev(); return 'Same routine for the lever: lower it about half a turn, zero the bezel, and press <b>Tap the stylus</b> to see it come back.' + live(preSay(i, rv)); },
+      waitFor: s => { const i = I(), rv = i.p() / i.perRev(); return i.touching() && rv > .25 && rv < .85 && Math.abs(i.signed()) < i.S.grad * .6 && i.S.bz !== s.bz0; } },
+    { target: '#spinRow, #gl', title: 'A lever drags one way only', point: () => window.__ind.S.spin ? '#dirBtn' : '#spinBtn', enter: s => { leverOnShaft(); I().S.dir = -1; I().S.sawDig = false; s.seen = false; },
+      text: s => 'Press <b>Spin it</b>. The shaft is turning the wrong way for a lever indicator, so the stylus digs in.\nPress <b>Turn</b> to reverse the direction until it runs smoothly, and read the runout again.' + live(I().digging() ? 'Digging in: the stylus is being pushed. Press Turn to reverse it.' : I().S.spin && I().S.dir === 1 ? 'Running smoothly.' : 'Not spinning yet.'),
+      waitFor: s => { const i = I(); if (i.S.spin && i.digging()) s.seen = true; return !!s.seen && i.S.spin && i.S.dir === 1 && !i.digging() && i.S.hi != null && (i.S.hi - i.S.lo) > .0002; } },
+    { target: '#cards', title: 'Compare with the plunger', next: 'Next', text: () => { const S = I().S; return 'The lever reads <b>' + (S.hi == null ? '—' : (S.hi - S.lo).toFixed(4)) + ' in</b> of runout here.\nThe plunger and the lever should agree. The lever is handy where a plunger cannot reach, but remember: it only drags one way.'; } },
+    { title: 'You can use an indicator now', text: 'You picked a graduation, set the preload, zeroed the bezel, dragged across a surface and read the runout of a spinning shaft.\nIn the shop the indicator hangs on a magnetic base or an arm, and runout is checked at a few places along the shaft.' }
+  ];
+  // NEWTOURS>>
   const build = u => {
     curUnit = u;
     const t = TOURS[tool], list = (typeof t === 'function' ? t(u) : t).filter(s => !s.hands || window.__hands);   // (the 3D hands are switched off unless js/hands.js is loaded)
@@ -586,7 +818,11 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
       }
     }
     const t = targetOf(s);
-    return t ? t.getBoundingClientRect() : null;
+    if (!t) return null;
+    let r = t.getBoundingClientRect();
+    // (s.also: more things this step has you touch; the window opens round all of them, or they would be dimmed and locked)
+    if (s.also) for (const q of s.also){ const e = document.querySelector(q); if (!visible(e)) continue; const b = e.getBoundingClientRect(); r = { left: Math.min(r.left, b.left), top: Math.min(r.top, b.top), right: Math.max(r.right, b.right), bottom: Math.max(r.bottom, b.bottom) }; }
+    return r;
   }
   // make sure what a step points at is showing: the side panel, the reading panel, the flat view
   function reveal(e){
@@ -704,6 +940,8 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
       <button type="button" class="gd-hands" hidden aria-pressed="false"><i class="fa-solid fa-eye ic-eye"></i><i class="fa-solid fa-eye-slash ic-eyeoff"></i><span>Hide the hands</span></button>
       <div class="gd-foot"><span class="gd-count"></span><button type="button" class="gd-back">Back</button><button type="button" class="gd-next primary">Next</button></div>`;
     card.querySelector('.gd-x').addEventListener('click', stop);
+    if (window.__guideBot) window.__guideBot.mount(card);
+    card._gdForce = () => { lastText = null; };
     // picking a unit sets the tool to it, builds the steps for it, and moves on
     card.querySelector('.gd-choose').addEventListener('click', e => {
       const b = e.target.closest('[data-u]'); if (!b) return;
@@ -753,7 +991,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     window.removeEventListener('pointermove', onMove, true);
     window.removeEventListener('pointerup', onRelease, true);
     window.removeEventListener('pointercancel', onRelease, true);
-    hideBezArrow(); const gone = root; root = null; navId++;
+    hideBezArrow(); hideSlideArrow(); const gone = root; root = null; navId++;
     dodgeFlat(null);
     const fl = $('flat');
     if ($('flatMaxBtn') && flatIsMax() !== flatMax0) $('flatMaxBtn').click();   // back to the size it had
@@ -801,7 +1039,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     stepI = i; navId++;
     const s = STEPS[i];
     if (clickOff) { clickOff(); clickOff = null; }
-    hideBezArrow(); waitDone = false; lastText = ''; lastR = null; lastSide = -1; lastCard = null;
+    hideBezArrow(); hideSlideArrow(); waitDone = false; lastText = ''; lastR = null; lastSide = -1; lastCard = null;
     if (s.enter) s.enter(s);
     // a "by hand" step says the part slides in for you: so it always does, whatever happened since the part was picked (the tool moved, the
     // frame changed, the part wiped off, or the part step skipped), and the spindle stops just short of it, ready to be closed by hand
@@ -815,7 +1053,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     if (!(s.frame && window.__guideFrame && window.__guideFrame(s.frame, !!s.zoom)) && vb) vb.click();
     setNoteTop(false);   // (a flat-view step sets it again, in flatBox, while it shows)
     const t = targetOf(s);
-    if (!s.spot) reveal(t);
+    if (!s.spot) reveal(t); if (s.also) for (const q of s.also){ const e = document.querySelector(q); if (visible(e) && e.closest('aside')) e.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }
     // a flat-view step brings the flat view out (opened, grown or scrolled to), and it goes back when the walkthrough ends
     if (s.flatStep) showFlat();
     card.querySelector('h4').textContent = friendly(s.title); card.querySelector('h4').dataset.step = s.title;
@@ -864,7 +1102,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
   // it, and the steps after it say so and carry on from where the tool really is. A by-hand step that is skipped is done for the person, so
   // the readings that follow still have the tool on the part.
   // How a step's name is worded on the card: warm and unhurried. (The plain name stays on the card as data-step, for anything that looks a step up.)
-  const FRIENDLY = { 'Add them up': 'Let’s add it all up', 'Bring the scriber down by hand': 'Gently bring the scriber down', 'Check its range': 'Take a quick look at its range',
+  const FRIENDLY = { 'Add them up': 'Let’s add it all up', 'Bring the scriber down by hand': 'Gently bring the scriber down', 'Bring it down to zero by hand': 'Bring it down to zero, gently', 'Check its range': 'Take a quick look at its range',
     'Clean the part too': 'A little wipe for the part, too', 'Close it on the part by hand': 'Gently close it on the part', 'Run the rod down by hand': 'Gently run the rod down',
     'First, clean and check zero': 'First, a little clean and a zero check', 'How to hold it': 'A comfortable way to hold it', 'Inches or millimeters?': 'Which would you like: inches or millimeters?',
     'Look around': 'Take a little look around', 'Moving the slider': 'Moving the slider, gently', 'Now try one yourself': 'Now, when you’re ready, try one', 'Pick a part': 'Pick a part whenever you like',
@@ -878,11 +1116,15 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     const s = STEPS[stepI];
     if (waitDone || s.done || !(s.waitFor || s.waitClick || s.part || (s.drag && s.drag !== 'look'))) return;
     s.skipped = true;
+    if (s.zeroWait && !(s.zeroTest ? s.zeroTest() : isClosed())){ closeUp(); s.settled = true; }   // (skipping the zero check closes it for them, so the next steps read zero)
     if (s.byHand && !touching[tool]()){ const b = $(SETTLE[tool]); if (b && !b.disabled){ b.click(); s.settled = true; } }
   }
   function skipNote(){
     const run = []; for (let k = stepI - 1; k >= 0 && STEPS[k].skipped; k--) run.unshift(STEPS[k]);
-    return run.map(x => x.skipSay ? fn(x.skipSay, x) : x.settled ? 'You skipped “' + friendly(x.title) + '”, so I did it for you.' : 'You skipped “' + friendly(x.title) + '”, so we carry on from where the tool is now.').join('\n') + (run.length ? '\n' : '');
+    const say = x => x.skipSay ? fn(x.skipSay, x) : x.settled ? 'You skipped “' + friendly(x.title) + '”, so I did it for you.' : 'You skipped “' + friendly(x.title) + '”, so we carry on from where the tool is now.';
+    const own = run.filter(x => x.skipSay), rest = run.filter(x => !x.skipSay);
+    const lines = own.map(say).concat(rest.length < 2 ? rest.map(say) : ['You skipped ' + rest.length + ' steps, so we carry on from where the tool is now' + (rest.some(x => x.settled) ? ' (I finished some of them for you).' : '.')]);
+    return lines.join('\n') + (lines.length ? '\n' : '');
   }
   function advance(){
     let j = stepI + 1;
@@ -917,7 +1159,10 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
   function tick(){
     if (!root) return;
     const s = STEPS[stepI];
-    const base = soften(skipNote() + fn(s.text, s)), up = lift(s);
+    zeroBad = false;
+    syncSlideArrow();
+    const raw = fn(s.text, s), bot = window.__guideBot, shown = bot ? bot.text(card, raw, s.short != null ? fn(s.short, s) : null, s.title, !!(s.waitFor || s.waitClick)) : raw;
+    const base = soften(skipNote() + shown), up = (!bot || bot.isOpen(card)) && !zeroBad ? lift(s) : '';
     const text = base + (up ? '\n\u200b' + up : '');
     if (text !== lastText){
       card.querySelector('p').innerHTML = window.__gdRich ? window.__gdRich.lines(String(text)) : String(text).split('\n').map(l => '<span class="gd-l">' + l.replace(/^\u200b/, '') + '</span>').join('');
@@ -929,7 +1174,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     if (s.waitFor && !waitDone && s.waitFor(s)){
       waitDone = true; s.done = true; s.skipped = false;
       card.querySelector('.gd-do span').textContent = 'Nice! On to the next step…';
-      const id = navId; setTimeout(() => { if (root && navId === id) advance(); }, 900);
+      const id = navId; setTimeout(() => { if (root && navId === id) advance(); }, s.holdMs || 900);
     }
     place();
   }
@@ -996,9 +1241,12 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
         : { side, x: r.x + r.w / 2 - cw / 2, y: A.y - gap - ch, room: A.y - gap - ch - 12 };
       const order = [fn(s.side, s), 'right', 'left', 'below', 'above'].filter((x, i, a) => x && a.indexOf(x) === i);
       const opts = order.map(x => at(x, g));
+      // the control the gold ring points at is something else the card must not sit on
+      const pr = window.__gdRich && window.__gdRich.pointRect && window.__gdRich.pointRect();
+      const onPr = o => { if (!pr) return false; const x = Math.max(12, Math.min(W - cw - 12, o.x)), y = Math.max(12, Math.min(H - ch - 12, o.y)); return x < pr.x + pr.w && pr.x < x + cw && y < pr.y + pr.h && pr.y < y + ch; };
       // it keeps its side while that side still has room, instead of hopping as the window moves
-      const kept = opts.find(o => o.side === lastSide && o.room >= 0);
-      let fit = kept || opts.find(o => o.room >= 0);
+      const kept = opts.find(o => o.side === lastSide && o.room >= 0 && !onPr(o));
+      let fit = kept || opts.find(o => o.room >= 0 && !onPr(o)) || opts.find(o => o.room >= 0);
       if (!fit){
         // no side has room for the card and its arrow: the place that covers least of what is shown, with only a
         // small gap (the window is big enough to need no arrow then), else a corner of the page
@@ -1006,9 +1254,11 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
         const cover = o => {
           const x = Math.max(12, Math.min(W - cw - 12, o.x)), y = Math.max(12, Math.min(H - ch - 12, o.y));
           const hit = q => Math.max(0, Math.min(x + cw, q.x + q.w) - Math.max(x, q.x)) * Math.max(0, Math.min(y + ch, q.y + q.h) - Math.max(y, q.y));
-          return hit(r) * 4 + hit(A) + Math.hypot(x + cw / 2 - (r.x + r.w / 2), y + ch / 2 - (r.y + r.h / 2)) * 0.01;
+          return hit(r) * 4 + hit(A) + (pr ? hit(pr) * 40 : 0) + Math.hypot(x + cw / 2 - (r.x + r.w / 2), y + ch / 2 - (r.y + r.h / 2)) * 0.01;
         };
-        fit = cands.reduce((a, o) => cover(o) < cover(a) ? o : a);
+        const clear = cands.filter(o => !onPr(o));   // (a place that leaves the pointed-at control free beats any place that covers it)
+        const pool = clear.length ? clear : cands;
+        fit = pool.reduce((a, o) => cover(o) < cover(a) ? o : a);
       }
       lastSide = fit.side;
       cx = fit.x; cy = fit.y;
@@ -1132,7 +1382,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     // what to do, in a label by the start: off the far side of the path from where it goes, or above a turn
     const lbl = dg.look ? 'Press, hold & drag to turn the view' : dg.turn ? 'Press, hold & circle round' : 'Press, hold & drag';
     if (lbl !== lastLbl){ lastLbl = lbl; dragLbl.innerHTML = '<i class="fa-solid fa-computer-mouse"></i><span>' + lbl + '</span>'; dragLbl._w = 0; }
-    if (!dragLbl._w){ dragLbl._w = dragLbl.offsetWidth; dragLbl._h = dragLbl.offsetHeight; }
+    { const ow = dragLbl.offsetWidth; if (ow){ dragLbl._w = ow; dragLbl._h = dragLbl.offsetHeight; } }   // (measured every frame: the icon font or a new size can change its width after the first look)
     const lw = dragLbl._w || 150, lh = dragLbl._h || 26;
     let lx, ly;
     if (dg.turn || dg.look){

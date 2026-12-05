@@ -1,0 +1,18 @@
+#cards{bottom:30px}.card:nth-of-type(n){border-color:#283044}.card:nth-of-type(1){border-color:#7a5f1c}.card:nth-of-type(2){border-color:#2f7a4d}.card:nth-of-type(3){border-color:#2f4f8a}
+#rpmLbl[hidden],#angLbl[hidden],#spinRow[hidden]{display:none}
+
+#runBtn.on{background:#1e2d08;border-color:var(--ac);color:var(--ac)}#runRst:disabled{opacity:.4;cursor:default}
+
+/* the indication graph has its own space at the bottom right: the picture stops above it and the cards stand beside it, so nothing covers anything */
+#stage{bottom:212px}
+#graphBox{position:absolute;right:12px;bottom:32px;width:clamp(260px,31%,350px);height:174px;background:#0b0e14;border:1px solid #283044;border-radius:12px;overflow:hidden;z-index:2}#graphBox canvas{width:100%;height:100%;display:block}
+#cards{left:12px;right:calc(clamp(260px,31%,350px) + 24px);bottom:32px;height:174px;align-content:center}
+@media (max-width:900px){#stage{bottom:166px}#graphBox{width:250px;height:132px;bottom:30px}#cards{right:270px;left:8px;height:132px;bottom:30px;gap:5px}#cards .card{min-width:96px;padding:3px 8px}#cards .card b{font-size:16px}#cards .card.big b{font-size:19px}}
+@media (max-width:620px){#stage{bottom:236px}#graphBox{left:8px;right:8px;width:auto;height:104px;bottom:30px}#cards{right:8px;bottom:138px;height:auto}#cards .card{min-width:0;flex:1}}
+
+/* the high and low spots, tagged on the part itself */
+#mkLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}#mkLines line{stroke-width:1.5}#mkLines line.hi{stroke:#49d17d}#mkLines line.lo{stroke:#6a9bff}
+.mk{position:absolute;left:0;top:0;z-index:2;pointer-events:none;background:#0b0e14;border:1px solid;border-radius:8px;padding:3px 8px;white-space:nowrap;text-align:center;line-height:1.35}.mk[hidden]{display:none}
+.mk b{display:block;font-size:12px}.mk span{display:block;font-size:10.5px;color:#aeb6c6}.mk.hi{border-color:#49d17d}.mk.hi b{color:#49d17d}.mk.lo{border-color:#6a9bff}.mk.lo b{color:#6a9bff}.mk.behind{border-style:dashed}
+@media (max-width:620px){.mk{padding:2px 5px}.mk b{font-size:10.5px}.mk span{font-size:9.5px}}
+@media (max-width:620px){#stage{bottom:252px}#graphBox{bottom:46px}#cards{bottom:154px}}

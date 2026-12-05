@@ -15,7 +15,7 @@ body.js-tips [data-tip]::after{content:none!important}
 .tipl.on{visibility:visible;transition:visibility 0s}
 .tipl-in{position:relative;padding:9px 11px 10px;border-radius:10px;background:#15171d;color:#e6e9ef;border:1px solid rgba(255,255,255,.15);
   box-shadow:0 12px 30px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06);
-  font-family:"Inter",system-ui,sans-serif;font-size:12px;font-weight:500;line-height:1.45;text-align:left;
+  font-family:Inter,sans-serif;font-size:12px;font-weight:500;line-height:1.45;text-align:left;
   opacity:0;transform:translateY(var(--dy,4px)) scale(.97);transform-origin:var(--ax,50%) var(--oy,100%);
   transition:opacity .14s ease,transform .16s cubic-bezier(.2,.8,.2,1)}
 .tipl.on .tipl-in{opacity:1;transform:none}
@@ -27,7 +27,7 @@ body.js-tips [data-tip]::after{content:none!important}
 .tipl-b p{margin:0}
 .tipl-b p+p{margin-top:5px}
 .tipl kbd{display:inline-block;padding:2px 5px 1px;margin:0 1px;border-radius:4px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-bottom-width:2px;
-  color:#fff;font:600 10.5px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  color:#fff;font:600 10.5px/1.2 Inter,sans-serif}
 .tipl-a{position:absolute;left:var(--ax,50%);width:9px;height:9px;margin-left:-4.5px;background:#15171d;border:1px solid rgba(255,255,255,.15);transform:rotate(45deg)}
 .tipl[data-side=top] .tipl-a{bottom:-5px;border-top:0;border-left:0}
 .tipl[data-side=bottom] .tipl-a{top:-5px;border-bottom:0;border-right:0}

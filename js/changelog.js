@@ -6,10 +6,10 @@
   const css = document.createElement('style');
   css.textContent = `
 .shop-vrow{display:flex;justify-content:center;margin:8px 0 2px}
-.shop-vchip{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;font:600 11px/1.3 "Inter",system-ui,sans-serif;letter-spacing:.03em;color:var(--muted,#8a8f97);background:transparent;border:1px solid var(--line,#2a2d31);border-radius:999px;cursor:pointer}
+.shop-vchip{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;font:600 11px/1.3 Inter,sans-serif;letter-spacing:.03em;color:var(--muted,#8a8f97);background:transparent;border:1px solid var(--line,#2a2d31);border-radius:999px;cursor:pointer}
 .shop-vchip:hover,.shop-vchip:focus-visible{color:var(--ink,#ececee);border-color:var(--muted,#8a8f97);background:transparent}
 .reset-wrap .shop-vchip{margin:0;height:32px;padding:0 13px;font-size:12px}
-.bmc{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,213,88,.45);color:#f6d56b;background:transparent;font:600 12px/1 "Inter",system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;transition:border-color .22s ease,background-color .22s ease,color .22s ease}
+.bmc{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,213,88,.45);color:#f6d56b;background:transparent;font:600 12px/1 Inter,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;transition:border-color .22s ease,background-color .22s ease,color .22s ease}
 .bmc:hover,.bmc:focus-visible{border-color:#ffd558;background:rgba(255,213,88,.1);color:#ffe28f;outline:none}
 .bmc svg{width:17px;height:17px;overflow:visible;flex:none}
 .bmc .cup{transform-origin:12px 20px}
@@ -20,7 +20,7 @@
 @keyframes bmc-steam{0%{stroke-dashoffset:7;opacity:0;transform:translateY(3px)}35%{opacity:.95}100%{stroke-dashoffset:-7;opacity:0;transform:translateY(-4px)}}
 @keyframes bmc-tilt{0%,100%{transform:rotate(0)}35%{transform:rotate(-13deg)}70%{transform:rotate(6deg)}}
 @media (prefers-reduced-motion: reduce){.bmc,.bmc .cup,.bmc .steam path{animation:none!important;transition:none}}
-.shop-cl{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);display:flex;justify-content:center;overflow-y:auto;overscroll-behavior:contain;padding:16px;font-family:"Inter",system-ui,sans-serif}
+.shop-cl{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);display:flex;justify-content:center;overflow-y:auto;overscroll-behavior:contain;padding:16px;font-family:Inter,sans-serif}
 .shop-cl{opacity:1;visibility:visible;transition:opacity .28s ease,visibility 0s linear 0s}
 .shop-cl[hidden]{display:flex;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility 0s linear .22s}
 .shop-cl-card{transform:none;transition:transform .34s cubic-bezier(.22,.8,.25,1)}

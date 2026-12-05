@@ -14,9 +14,13 @@ const SAMPLES=[
  {id:'slot',name:'Slot block',nom:22,H:36,shape:'slot',len:60,w:52,d:84,tag:'Slot width',taper:0},
  {id:'sleeve',name:'Worn cylinder',nom:42,H:50,shape:'round',wall:6,tag:'Tapered bore',taper:.09},
  {id:'flange',name:'Pipe flange',nom:62,H:30,shape:'round',wall:12,bolts:6,tag:'Large bore',taper:0},
- {id:'cyl',name:'Cylinder block',nom:96,H:60,shape:'round',wall:10,tag:'Big bore',taper:0}
+ {id:'cyl',name:'Cylinder block',nom:96,H:60,shape:'round',wall:10,tag:'Big bore',taper:0},
+ {id:'seal',name:'Oil seal housing',nom:38,H:22,shape:'round',wall:8,tag:'Seal bore',taper:0},
+ {id:'clevis',name:'Clevis',nom:28,H:40,shape:'slot',len:66,w:54,d:86,tag:'Slot width',taper:0},
+ {id:'press',name:'Press sleeve',nom:60,H:45,shape:'round',wall:8,tag:'Tapered bore',taper:.15},
+ {id:'whub',name:'Wheel hub',nom:76,H:36,shape:'round',wall:12,bolts:5,tag:'Large bore',taper:0}
 ];
-function reroll(){SAMPLES.forEach(s=>{s.actual=+(s.nom+(Math.random()-.5)*.24).toFixed(2);});}
+function reroll(){SAMPLES.forEach(s=>{if(s.exact){s.actual=s.nom;return;}s.actual=+(s.nom+(Math.random()-.5)*.24).toFixed(2);});}
 reroll();
 const pickGauge=D=>TG.pick(D);
 
@@ -614,7 +618,7 @@ function update(dt){
   S.minSeen=Math.min(S.minSeen,S.curL);
   if(S.tilt>2.5*D2R)S.seenPos=true;if(S.tilt<-2.5*D2R)S.seenNeg=true;
  }
- $('tiltOut').textContent=(S.tilt/D2R).toFixed(1)+'°';
+ $('tiltOut').textContent=(S.tilt/D2R).toFixed(1).replace(/^-0.0$/,'0.0')+'°';
 }
 let lastRenderT=0;const perf=[];
 function adaptResolution(now){
@@ -815,6 +819,8 @@ function refreshBubble(){
  let x=p[0]+10,y=p[1]-bh-24,side='r';
  if(x+bw>w-8){_v.set(-S.curL/2-g.rr*9,0,0);pivot.localToWorld(_v);const q=toScr(_v,w,h);x=q[0]-bw-10;side='l';}   // not enough room on the right: the left head's side
  x=clamp(x,8,Math.max(8,w-bw-8));y=clamp(y,8,Math.max(8,h-bh-8));
+ // while the walkthrough lights one window, the bubble stays inside it (half in the dimmed part would read as cut off)
+ if(G.on&&gdHole&&!gdHole.classList.contains('none')){const sr=stage.getBoundingClientRect(),hr=gdHole.getBoundingClientRect();if(hr.width>40&&hr.height>40){const lo=hr.left-sr.left+8,hi=hr.right-sr.left-bw-8,tlo=hr.top-sr.top+8,thi=hr.bottom-sr.top-bh-8;if(hi>=lo)x=clamp(x,lo,hi);if(thi>=tlo)y=clamp(y,tlo,thi);}}
  bubEl.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)';bubEl.dataset.side=side;
  bubEl.classList.toggle('on',now-b.t0<b.ms-180);   // it fades out over its last moments, so it is gone at BUBBLE_MS
 }
@@ -1211,7 +1217,7 @@ function guideBuild(){
  gdRoot=document.createElement('div');gdRoot.className='gd';gdRoot.hidden=true;
  gdRoot.innerHTML='<div class="gd-hole none"></div><svg class="gd-svg" aria-hidden="true" style="display:none"><path/><polygon/></svg><div class="gd-card" role="dialog" aria-label="How do I use it?"><button class="gd-x" type="button" aria-label="Exit">✕</button><h4></h4><p aria-live="polite"></p><div class="gd-do" hidden></div><div class="gd-choose" hidden></div><div class="gd-foot"><span class="gd-count"></span><button type="button" class="gd-back">Back</button><button type="button" class="gd-next primary">Next</button></div></div>';
  document.body.appendChild(gdRoot);
- gdHole=gdRoot.querySelector('.gd-hole');gdArrow=gdRoot.querySelector('.gd-svg');gdCard=gdRoot.querySelector('.gd-card');gdTitle=gdCard.querySelector('h4');gdText=gdCard.querySelector('p');
+ gdHole=gdRoot.querySelector('.gd-hole');gdArrow=gdRoot.querySelector('.gd-svg');gdCard=gdRoot.querySelector('.gd-card');gdTitle=gdCard.querySelector('h4');gdText=gdCard.querySelector('p');if(window.__guideBot){window.__guideBot.mount(gdCard);gdCard._gdForce=()=>guideTick(true);}
  gdDo=gdCard.querySelector('.gd-do');gdChoose=gdCard.querySelector('.gd-choose');gdCount=gdCard.querySelector('.gd-count');gdBack=gdCard.querySelector('.gd-back');gdNext=gdCard.querySelector('.gd-next');
  gdCard.querySelector('.gd-x').onclick=guideStop;gdBack.onclick=()=>guideGo(G.i-1);gdNext.onclick=()=>{if(G.i>=GSTEPS.length-1)guideStop();else guideGo(G.i+1);};
  gdChoose.innerHTML=CHOICES.map(c=>'<button type="button" data-tool="'+c[0]+'">'+c[1]+'<small>'+c[2]+'</small></button>').join('');
@@ -1236,6 +1242,8 @@ function guideGo(i){
  const s=GSTEPS[i];S.zeroCheck=!!s.zero;
  if(s.enter)s.enter();
  if(s.view)camGo(s.view);
+ // what the step points at is brought into sight: the sidebar opens, and a list scrolls it to the middle (as on the other tools)
+ {const te=typeof s.target==='string'?document.querySelector(s.target):(s.target?cv:null);if(te){if(te.closest('aside')&&document.body.classList.contains('side-off')&&$('sideBtn'))$('sideBtn').click();if(window.__expandFor)window.__expandFor(te);te.scrollIntoView({block:te.closest('aside')?'center':'nearest',behavior:'auto'});}}
  if(s.paper){const my=i;labPaper(my).then(ok=>{if(window.__gdRich&&G.on&&G.i===my)window.__gdRich.paper(gdCard,!ok);});}
  gdTitle.textContent=({'Pick a part':'Pick a part whenever you like','Compress and lock':'Gently compress and lock','Insert at an angle':'Slip it in at an angle','Release the plungers':'Let the plungers go','Center and rock the gauge':'Center it and give it a gentle rock','Snug and lock':'Snug it up and lock','Take it out':'Carefully take it out','First, clean and check the gauge':'First, a little clean and a gauge check','Off it goes':'Off it goes, nice and easy'})[s.title]||s.title;gdTitle.dataset.step=s.title;
  gdChoose.hidden=!s.choose;gdNext.hidden=!!s.choose;
@@ -1263,13 +1271,13 @@ function guideTick(force){
  // a step that waits for you: it ticks over by itself a moment after you've done it
  if(s.done&&!G.done&&s.done()){G.done=true;G.t=performance.now();gdNext.textContent=G.i===GSTEPS.length-1?'Done':'Next';gdNext.classList.add('primary');}
  if(G.done&&s.done&&performance.now()-G.t>1100&&G.i<GSTEPS.length-1){guideGo(G.i+1);return;}
- const text=s.text();
+ const raw=s.text(),text=window.__guideBot?window.__guideBot.text(gdCard,raw,s.short!=null?(typeof s.short==='function'?s.short():s.short):null,s.title):raw;
  if(force||text!==G.lastText){G.lastText=text;gdText.innerHTML=window.__gdRich?window.__gdRich.lines(text):text.split('\n').map(l=>'<span class="gd-l">'+l+'</span>').join('');if(window.__gdRich)window.__gdRich.shortcuts(gdCard,'gauge',text);}
  if(s.done){gdDo.hidden=false;gdDo.className='gd-do'+(G.done?' ok':'');gdDo.textContent=G.done?'Nice! On to the next step…':((typeof s.hint==='function'?s.hint():s.hint)||'Give it a go…');}else gdDo.hidden=true;
  // the dimmed window and the card beside it
  const r=targetRect(s),pad=6;
  if(r){gdHole.className='gd-hole';gdHole.style.left=(r.x-pad)+'px';gdHole.style.top=(r.y-pad)+'px';gdHole.style.width=(r.w+pad*2)+'px';gdHole.style.height=(r.h+pad*2)+'px';}
- else gdHole.className='gd-hole none';
+ else{gdHole.className='gd-hole none';gdHole.style.width='0px';gdHole.style.height='0px';}   // (no target: no leftover lit box from the step before)
  placeCard(r,s);
 }
 function placeCard(r,s){
@@ -1279,9 +1287,18 @@ function placeCard(r,s){
  if(!r){x=(W-cw)/2;y=(H-ch)/2;}
  else{
   const A=pv?{x:Math.min(r.x,pv.x),y:Math.min(r.y,pv.y),w:Math.max(r.x+r.w,pv.x+pv.w)-Math.min(r.x,pv.x),h:Math.max(r.y+r.h,pv.y+pv.h)-Math.min(r.y,pv.y)}:r;
-  const g=20,opts=[[A.x+A.w+g,r.y+r.h/2-ch/2],[A.x-cw-g,r.y+r.h/2-ch/2],[r.x+r.w/2-cw/2,A.y+A.h+g],[r.x+r.w/2-cw/2,A.y-ch-g]];
-  let best=opts.find(o=>o[0]>=m&&o[0]+cw<=W-m&&o[1]>=m&&o[1]+ch<=H-m);
-  if(!best)best=[r.x+r.w-cw-m,r.y+r.h-ch-m];
+  // the card goes on the first side with room for it and an arrow between (46 px), then with a small gap (12), and where nothing fits, to
+  // the place that covers least of the lit window; it never sits on what it points at unless the screen leaves no other way
+  const sides=g=>[[A.x+A.w+g,r.y+r.h/2-ch/2],[A.x-cw-g,r.y+r.h/2-ch/2],[r.x+r.w/2-cw/2,A.y+A.h+g],[r.x+r.w/2-cw/2,A.y-ch-g]];
+  const pr=window.__gdRich&&window.__gdRich.pointRect&&window.__gdRich.pointRect();   // (the control the gold ring points at: the card keeps off it too)
+  const onPr=o=>pr&&o[0]<pr.x+pr.w&&pr.x<o[0]+cw&&o[1]<pr.y+pr.h&&pr.y<o[1]+ch;
+  const fits=o=>o[0]>=m&&o[0]+cw<=W-m&&o[1]>=m&&o[1]+ch<=H-m&&!onPr(o);
+  let best=sides(46).find(fits)||sides(12).find(fits);
+  if(!best){
+   const cands=sides(12).concat([[m,m],[W-cw-m,m],[m,H-ch-m],[W-cw-m,H-ch-m]]);
+   const hit=(o,q)=>{const cx=clamp(o[0],m,Math.max(m,W-cw-m)),cy=clamp(o[1],m,Math.max(m,H-ch-m));return Math.max(0,Math.min(cx+cw,q.x+q.w)-Math.max(cx,q.x))*Math.max(0,Math.min(cy+ch,q.y+q.h)-Math.max(cy,q.y));};
+   const sc=o=>hit(o,r)*4+hit(o,A)+(pr?hit(o,pr)*40:0);const clear=cands.filter(o=>!onPr(o)),pool=clear.length?clear:cands;best=pool.reduce((p,o)=>sc(o)<sc(p)?o:p);
+  }
   x=best[0];y=best[1];
  }
  x=clamp(x,m,Math.max(m,W-cw-m));y=clamp(y,m,Math.max(m,H-ch-m));
@@ -1289,6 +1306,15 @@ function placeCard(r,s){
  // an arrow from the card to the Part list that goes round the preview while it is up, never across it
  const pvUp=pv&&window.__holo.area(te,true),pad=6;
  aim=pv&&window.__holo.arrow({x:Math.round(x),y:Math.round(y),w:cw,h:ch},{x:r.x-pad,y:r.y-pad,w:r.w+pad*2,h:r.h+pad*2},pvUp);
+ if(!aim&&r&&!pv){
+  const hr={x:r.x-pad,y:r.y-pad,w:r.w+pad*2,h:r.h+pad*2},cx=Math.round(x),cy=Math.round(y);
+  if(!(cx<hr.x+hr.w&&hr.x<cx+cw&&cy<hr.y+hr.h&&hr.y<cy+ch)){
+   const k=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),tc={x:hr.x+hr.w/2,y:hr.y+hr.h/2},p0={x:k(tc.x,cx,cx+cw),y:k(tc.y,cy,cy+ch)},p1={x:k(p0.x,hr.x,hr.x+hr.w),y:k(p0.y,hr.y,hr.y+hr.h)};
+   const dx=p1.x-p0.x,dy=p1.y-p0.y,L=Math.hypot(dx,dy);
+   if(L>14){const ux=dx/L,uy=dy/L,en={x:p1.x-ux*6,y:p1.y-uy*6},bend=Math.min(40,L*.25),mx=(p0.x+en.x)/2-uy*bend,my=(p0.y+en.y)/2+ux*bend,hx=en.x-mx,hy=en.y-my,hl=Math.hypot(hx,hy)||1,ax=hx/hl,ay=hy/hl,f=v=>v.toFixed(1);
+    aim={d:'M'+f(p0.x)+','+f(p0.y)+' Q'+f(mx)+','+f(my)+' '+f(en.x-ax*8)+','+f(en.y-ay*8),pts:f(en.x)+','+f(en.y)+' '+f(en.x-ax*13-ay*7)+','+f(en.y-ay*13+ax*7)+' '+f(en.x-ax*13+ay*7)+','+f(en.y-ay*13-ax*7)};}
+  }
+ }
  gdArrow.style.display=aim?'':'none';
  if(aim){gdArrow.firstChild.setAttribute('d',aim.d);gdArrow.lastChild.setAttribute('points',aim.pts);}
 }
@@ -1317,7 +1343,8 @@ function setExam(on){
  }
 }
 // Practice: the readings are hidden and a hole is picked for you. Lock the gauge in it, measure the gauge with a tool, and type the hole's size.
-window.__inPractice=()=>!!S.practice;   // (js/seeyou.js: the "I see you!" note is for practice only)
+window.__inPractice=()=>!!S.practice;
+window.__tel={get S(){return S;},holeD,GAUGES,SAMPLES};   // (test handle)   // (js/seeyou.js: the "I see you!" note is for practice only)
 function setPractice(on){
  if(on===!!S.practice)return;
  if(on){
@@ -1520,6 +1547,23 @@ if(window.__holo)window.__holo.attach({THREE,select:$('sampleSel'),
  caption:v=>{const s=SAMPLES[+v];return s?[s.name,s.tag]:['',''];},
  build:v=>{const s=SAMPLES[+v];if(!s)return null;const g=new THREE.Group();g.add(new THREE.Mesh(partShapeGeo(s).geo));return g;}});
 window.__lab={nativeShown:()=>{if(FLY.fadeWait)fadeFly();},gp:()=>GP,PV,FLY,toolFacing,fly:()=>({waiting:FLY.waiting,attached:FLY.attached,native:FLY.native,swapping:FLY.swapping,on:FLY.on,clip:FLY.clip,t:AW.t,dir:AW.dir,pivotVisible:pivot.visible,sx:FLY.shown.x,sy:FLY.shown.y}),landed:()=>{},toolReady,swapping,overlay,pending,gaugeBack,AW,camera,pivot,cam,autoMeasure,runAuto,AM,update,S,GAUGES,SAMPLES,toggleLock,toggleInsert,measure,send,setTiltCmd,selectSample,selectGauge,limits,guideStart,guideGo,guideIndex:t=>GSTEPS.findIndex(x=>x.title===t),PINCH_MS,BUBBLE_MS};
+/* ---------- the CAM part from Flowpath's "Measure this part": its holes, at their exact size, as bores to gauge ---------- */
+// The gauge set covers 5/16" to 6" (8 to 150 mm), so smaller holes are left out. Millimeters inside, like the other samples.
+window.__setCamPart=function(j){
+ if(!j||!j.holes||!j.holes.length)return false;
+ if($('loading')){setTimeout(()=>window.__setCamPart(j),300);return true;}
+ const k=j.units==='mm'?1:25.4,list=[];
+ j.holes.forEach(o=>{const d=Math.round(o.d*k*10000)/10000;if(d>=8&&d<=150&&!list.some(x=>Math.abs(x.d-d)<.005))list.push({d,depth:(o.depth||0)*k});});
+ if(!list.length){toast('The holes in your CAM part are smaller than 5/16 inch (8 mm), too small for any telescopic gauge.');return false;}
+ list.sort((a,b)=>a.d-b.d);
+ for(let i=SAMPLES.length-1;i>=0;i--)if(SAMPLES[i].exact)SAMPLES.splice(i,1);
+ const first=SAMPLES.length;
+ list.slice(0,6).forEach((x,i)=>SAMPLES.push({id:'cam'+i,name:'CAM part hole '+(i+1),nom:x.d,actual:x.d,exact:true,H:Math.round(Math.max(24,Math.min(60,x.depth||30))),shape:'round',wall:9,tag:'From your part',taper:0}));
+ selectSample(first);
+ return true;
+};
+// a gauge opened after the part was sent picks it up by itself
+setTimeout(()=>{try{if(window.parent!==window&&window.parent.__camPart)window.__setCamPart(window.parent.__camPart);}catch(e){}},400);
 requestAnimationFrame(tick);   // draws behind the loading screen
 // Like the other tools: nothing builds in until everything is ready. The shaders are compiled first, the dissolve's own
 // cut-away versions included (one short throwaway sweep, hidden behind the loading screen), so the build-in that follows

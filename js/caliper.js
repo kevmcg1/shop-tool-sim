@@ -348,14 +348,14 @@ beam.add(screw(8.62, -0.06, BT + 0.03, 0.035));
     const up = major ? 0.09 : 0, w = major ? 0.013 : 0.01;
     g.fillRect(bx(x) - w / 2 * S, by(-0.103 + up), w * S, (0.187 + up) * S);
     g.textAlign = 'right'; g.textBaseline = 'alphabetic';
-    g.font = major ? `700 ${0.125 * S}px Arial, Helvetica, sans-serif` : `600 ${0.092 * S}px Arial, Helvetica, sans-serif`;
+    g.font = major ? `700 ${0.125 * S}px Inter,sans-serif` : `600 ${0.092 * S}px Inter,sans-serif`;
     // the inch numbers sit on top of the line the lines hang from; the 0.100″ digits sit below it
     g.fillText(major ? String(i / 10) : String(i % 10), bx(x) - 0.016 * S, by(major ? -0.103 + 0.02 : -0.248));
   }
   g.textAlign = 'left';
-  g.font = `italic 600 ${0.1 * S}px Arial, Helvetica, sans-serif`;
+  g.font = `italic 600 ${0.1 * S}px Inter,sans-serif`;
   g.fillText('in', bx(6.035), by(-0.103 + 0.02));
-  g.font = `${0.058 * S}px Arial, Helvetica, sans-serif`;
+  g.font = `${0.058 * S}px Inter,sans-serif`;
   if ('letterSpacing' in g) g.letterSpacing = `${0.012 * S}px`;
   g.fillText('STAINLESS   HARDENED', bx(6.95), by(-0.035));
   const t = new THREE.CanvasTexture(c);
@@ -431,7 +431,7 @@ decal(beamVern, XL, XR, -0.31, 0.31, BT + 0.0008, 800, 2, (g, bx, by, S) => {
     const x = VZ0 + m * MM, w = (m % 5 === 0 ? 0.005 : 0.004) * S;
     g.fillRect(bx(x) - w / 2, by(M_ROOT), w, (M_ROOT - mLineBot(m)) * S);
     if (m % 10 === 0) {
-      g.font = `600 ${0.072 * S}px Arial, Helvetica, sans-serif`;
+      g.font = `600 ${0.072 * S}px Inter,sans-serif`;
       g.fillText(String(m / 10), bx(x), by(0.08));
     }
   }
@@ -439,18 +439,18 @@ decal(beamVern, XL, XR, -0.31, 0.31, BT + 0.0008, 800, 2, (g, bx, by, S) => {
     const x = VZ0 + i * VDIV, w = (i % 4 === 0 ? 0.0055 : 0.0045) * S;
     g.fillRect(bx(x) - w / 2, by(vLineTop(i)), w, (vLineTop(i) - V_ROOT) * S);
     if (i % 40 === 0) {
-      g.font = `700 ${0.1 * S}px Arial, Helvetica, sans-serif`;
+      g.font = `700 ${0.1 * S}px Inter,sans-serif`;
       g.fillText(String(i / 40), bx(x), by(-0.03));
     } else if (i % 4 === 0) {
-      g.font = `600 ${0.058 * S}px Arial, Helvetica, sans-serif`;
+      g.font = `600 ${0.058 * S}px Inter,sans-serif`;
       g.fillText(String((i / 4) % 10), bx(x), by(-0.088));
     }
   }
   g.textAlign = 'left';
-  g.font = `italic 600 ${0.07 * S}px Arial, Helvetica, sans-serif`;
+  g.font = `italic 600 ${0.07 * S}px Inter,sans-serif`;
   g.fillText('mm', bx(VZ0 + 181 * MM), by(0.08));
   g.fillText('in', bx(VZ0 + 7.05), by(-0.03));
-  g.font = `${0.052 * S}px Arial, Helvetica, sans-serif`;
+  g.font = `${0.052 * S}px Inter,sans-serif`;
   if ('letterSpacing' in g) g.letterSpacing = `${0.012 * S}px`;
   g.fillText('STAINLESS   HARDENED', bx(7.55), by(0.02));
   g.fillText('0.05 mm · 0.001 in', bx(7.55), by(-0.075));
@@ -500,12 +500,12 @@ drapeDecal(sliderVern, 0, VPOST, UP_PROF, 1600, (g, bx, by, S) => {
     const x = VZ0 + k * MDIV, L = k % 2 === 0 ? 0.06 : 0.04, w = 0.0045 * S;
     g.fillRect(bx(x) - w / 2, by(MEDGE + L), w, L * S);
     if (k % 2 === 0) {
-      g.font = `600 ${0.05 * S}px Arial, Helvetica, sans-serif`;
+      g.font = `600 ${0.05 * S}px Inter,sans-serif`;
       g.fillText(String(k / 2), bx(x), by(0.285));
     }
   }
   g.textAlign = 'left';
-  g.font = `600 ${0.042 * S}px Arial, Helvetica, sans-serif`;
+  g.font = `600 ${0.042 * S}px Inter,sans-serif`;
   g.fillText('0.05mm', bx(VZ0 + 20 * MDIV + 0.07), by(0.285));
 });
 // inch vernier: 25 lines of 0.001″, running down from its reading edge
@@ -515,12 +515,12 @@ drapeDecal(sliderVern, 0.004, VWIN, LO_PROF, 1600, (g, bx, by, S) => {
     const x = VZ0 + i * VSTEP, L = i % 5 === 0 ? 0.075 : 0.05, w = 0.0045 * S;
     g.fillRect(bx(x) - w / 2, by(VEDGE), w, L * S);
     if (i % 5 === 0) {
-      g.font = `600 ${0.055 * S}px Arial, Helvetica, sans-serif`;
+      g.font = `600 ${0.055 * S}px Inter,sans-serif`;
       g.fillText(String(i), bx(x), by(-0.33));
     }
   }
   g.textAlign = 'left';
-  g.font = `600 ${0.042 * S}px Arial, Helvetica, sans-serif`;
+  g.font = `600 ${0.042 * S}px Inter,sans-serif`;
   g.fillText('0.001in', bx(VZ0 + 0.66), by(-0.33));
 });
 slider.add(box(0, 2.1, -0.62, 0.42, -0.18, -BT - 0.002, steelSlider));                                  // back plate
@@ -560,7 +560,7 @@ const bezel = new THREE.Group(); dial.add(bezel);
     g.beginPath(); g.moveTo(...P(r0 * Math.sin(a), r0 * Math.cos(a))); g.lineTo(...P(r1 * Math.sin(a), r1 * Math.cos(a))); g.stroke();
   }
   g.fillStyle = '#0f1012'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `${0.1 * px}px Arial, Helvetica, sans-serif`;
+  g.font = `${0.1 * px}px Inter,sans-serif`;
   for (let v = 0; v < 100; v += 10) {
     const a = v / 100 * TAU, r = 0.455;
     g.fillText(String(v), ...P(r * Math.sin(a), r * Math.cos(a)));
@@ -573,9 +573,9 @@ const bezel = new THREE.Group(); dial.add(bezel);
     g.fillRect(x - 1.3 * s, y - s * 0.9, s * 0.22, s * 1.8);
     g.beginPath(); g.moveTo(x - 0.1 * s, y - s * 0.6); g.lineTo(x - 1.1 * s, y); g.lineTo(x - 0.1 * s, y + s * 0.6); g.fill();
   })(-0.03, -0.205);
-  g.textAlign = 'left'; g.font = `${0.058 * px}px Arial, Helvetica, sans-serif`;
+  g.textAlign = 'left'; g.font = `${0.058 * px}px Inter,sans-serif`;
   g.fillText('0.001"', ...P(0.02, -0.205));
-  g.textAlign = 'center'; g.font = `${0.056 * px}px Arial, Helvetica, sans-serif`;
+  g.textAlign = 'center'; g.font = `${0.056 * px}px Inter,sans-serif`;
   g.fillText('SHOCK-PROOF', ...P(0, -0.3));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO;
   // tinted down so the white face sits in the light like the steel instead of glowing
@@ -748,7 +748,7 @@ const PARTS = {
       g.add(mesh(zAxis(new THREE.CylinderGeometry(r, r, 0.9, 6)), M.steelBar));
       return { obj: g, ext: 2 * r };
     } },
-  block: { tool: 'od', label: 'Gauge block', what: 'length', range: [0.1, 4.0], hint: 'Close the outside jaws on the block ends.',
+  block: { tool: 'od', label: 'Gage block', what: 'length', range: [0.1, 4.0], hint: 'Close the outside jaws on the block ends.',
     build(L) {
       const g = new THREE.Group();
       g.add(mesh(new THREE.BoxGeometry(L, 0.35, 1.2), M.ground));
@@ -1345,7 +1345,7 @@ function buildSample(type) {
   sample = { type, tool: null, size: 0, obj: null };
   const def = PARTS[type];
   if (!def) { refreshPartCard(); return; }
-  const size = forcedSize != null && type === 'tgauge' ? forcedSize : rnd(...def.range);
+  const size = forcedSize != null && type === 'tgauge' ? forcedSize : def.exact ? def.range[0] : rnd(...def.range);
   forcedSize = null;
   const { obj, ext } = def.build(size);
   // a part made of several pieces is merged into one solid (one mesh, one finish)
@@ -2288,7 +2288,7 @@ function drawFlat() {
   const cv = $('flatCv'), g = cv.getContext('2d'), W = 260, H = 280, dpr = Math.min(4, (window.devicePixelRatio || 1)*Math.max(1, ($('flatCv').clientWidth || 260)/260));
   if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const txt = (s, x, y, size, col, align) => { g.font = `600 ${size}px Inter, Arial, sans-serif`; g.fillStyle = col; g.textAlign = align || 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); };
+  const txt = (s, x, y, size, col, align) => { g.font = `600 ${size}px Inter,sans-serif`; g.fillStyle = col; g.textAlign = align || 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); };
   const seg = (x0, y0, x1, y1, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
   g.fillStyle = '#0b0c0e'; g.fillRect(0, 0, W, H);
   if (metric()) { drawFlatVernMM(g, W, H, splitMM(), show, txt, seg); return; }
@@ -2319,7 +2319,7 @@ function drawFlat() {
   if (show && hl.inch && A.inch < pos - 0.47) {
     hintBox = cornerText(g, `← “${A.inch}” is ${(pos - A.inch).toFixed(1)}″ left`, 6, bt + 12, { size: 11, col: '#6b5300', region: { x: 0, y: bt, w: W, h: bh - 16 } });
   }
-  g.fillStyle = 'rgba(0,0,0,.6)'; g.font = '600 9.5px Inter, Arial, sans-serif'; g.textAlign = 'left';
+  g.fillStyle = 'rgba(0,0,0,.6)'; g.font = '600 9.5px Inter,sans-serif'; g.textAlign = 'left';
   g.fillText('Beam', 6, bt + bh - 5); g.fillText('Slider', ex + 6, bt + bh - 5);
 
   // ---- dial
@@ -2341,7 +2341,7 @@ function drawFlat() {
   g.beginPath(); g.moveTo(cx - (R - 50) * Math.sin(nAng), cy + (R - 50) * Math.cos(nAng)); g.lineTo(cx + (R - 8) * Math.sin(nAng), cy - (R - 8) * Math.cos(nAng)); g.stroke();
   g.lineCap = 'butt';
   g.fillStyle = '#0c0c0d'; g.beginPath(); g.arc(cx, cy, 5, 0, TAU); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '600 9.5px Inter, Arial, sans-serif'; g.textAlign = 'left';
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '600 9.5px Inter,sans-serif'; g.textAlign = 'left';
   g.fillText('Dial', 6, bt + bh + 16);
 
   // where each reading mark sits, for "Show me" (js/guide.js): a box round it, in flat-view units
@@ -2379,7 +2379,7 @@ function cornerText(g, s, x, y, o){
   o = o || {};
   const size = o.size || 10, align = o.align || 'left', cv = g.canvas;
   g.save();
-  g.font = (o.weight || 600) + ' ' + size + 'px Inter, Arial, sans-serif';
+  g.font = (o.weight || 600) + ' ' + size + 'px Inter,sans-serif';
   g.textAlign = align; g.textBaseline = 'middle';
   const w = g.measureText(s).width, h = size + 2, pad = 3;
   const T = g.getTransform();
@@ -2422,7 +2422,7 @@ function cornerText(g, s, x, y, o){
 }
 function flatArrow(g, W, H, tx, ty, dx, dy, col, lab, placed, region, avoid) {
   const L = 28, h = 14, R = region || { x: 2, y: 2, w: W - 4, h: H - 4 };
-  g.font = '700 10px Inter, Arial, sans-serif'; const w = g.measureText(lab).width + 8;
+  g.font = '700 10px Inter,sans-serif'; const w = g.measureText(lab).width + 8;
   const fit = (x, y) => ({ x: clamp(x, R.x, Math.max(R.x, R.x + R.w - w)), y: clamp(y, R.y, Math.max(R.y, R.y + R.h - h)) });
   const others = (placed || []).concat([{ x: tx - 4, y: ty - 4, w: 8, h: 8 }]);
   const inCircle = b => avoid && Math.hypot(clamp(avoid.x, b.x, b.x + w) - avoid.x, clamp(avoid.y, b.y, b.y + h) - avoid.y) < avoid.r + 2;
@@ -2466,7 +2466,7 @@ function flatArrow(g, W, H, tx, ty, dx, dy, col, lab, placed, region, avoid) {
   g.fillStyle = col; g.strokeStyle = '#000'; g.lineWidth = 1.5;
   g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx - Math.cos(ang + 0.5) * 11, ty - Math.sin(ang + 0.5) * 11); g.lineTo(tx - Math.cos(ang - 0.5) * 11, ty - Math.sin(ang - 0.5) * 11); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = '#000'; g.fillRect(box.x, box.y, w, h); g.strokeStyle = col; g.lineWidth = 1.2; g.strokeRect(box.x, box.y, w, h);
-  g.font = '700 10px Inter, Arial, sans-serif'; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(lab, box.x + 4, box.y + 7.5);
+  g.font = '700 10px Inter,sans-serif'; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(lab, box.x + 4, box.y + 7.5);
   g.lineCap = 'butt';
 }
 // vernier flat view: the beam + vernier plate around the vernier zero, and a magnified loupe
@@ -2501,7 +2501,7 @@ function drawFlatVernMM(g, W, H, M, show, txt, seg) {
   const vx = ex + M.vern * 1.95 * k, tagV = show && hl.vern && M.vern % 2 !== 0;
   if (tagV) {
     const s = (M.vern * 0.05).toFixed(2);
-    g.font = '700 10px Inter, Arial, sans-serif'; const w = g.measureText(s).width + 8;
+    g.font = '700 10px Inter,sans-serif'; const w = g.measureText(s).width + 8;
     g.fillStyle = HLC.vern; g.fillRect(vx - w / 2, yE - 51, w, 13);
     txt(s, vx, yE - 44.5, 10, '#fff');
     seg(vx, yE - 12, vx, yE - 38, 1.4, HLC.vern);
@@ -2513,7 +2513,7 @@ function drawFlatVernMM(g, W, H, M, show, txt, seg) {
     const b = cornerText(g, `← “${M.cm}” is ${(P - M.cm * 10).toFixed(1)} mm left`, 6, bot - 9, { size: 11, col: '#6b5300', up: true, region: { x: 0, y: yE, w: W, h: bot - yE } });
     if (b) { flatSpots.inch = [b.x - 4, b.y - 4, b.x + b.w + 4, b.y + b.h + 4]; flatSpots.inchNote = true; }
   }
-  g.fillStyle = 'rgba(0,0,0,.55)'; g.font = '600 9.5px Inter, Arial, sans-serif'; g.textBaseline = 'alphabetic';
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.font = '600 9.5px Inter,sans-serif'; g.textBaseline = 'alphabetic';
   const labRight = !tagV || vx < W / 2;
   g.textAlign = labRight ? 'right' : 'left';
   g.fillText('Vernier · 0.05 mm', labRight ? W - 6 : 6, top + 11);
@@ -2543,7 +2543,7 @@ function drawFlatVernMM(g, W, H, M, show, txt, seg) {
     txt(q % 2 === 0 ? String(q / 2) : '·', x, lm - 38, hot ? 13 : 12, hot ? HLC.vern : '#111');
   }
   const pill = (s, x, y, align) => {
-    g.font = '700 9px Inter, Arial, sans-serif'; const w = g.measureText(s).width + 10, x0 = align === 'right' ? x - w : x;
+    g.font = '700 9px Inter,sans-serif'; const w = g.measureText(s).width + 10, x0 = align === 'right' ? x - w : x;
     g.fillStyle = 'rgba(11,12,14,.82)'; g.fillRect(x0, y - 7, w, 14);
     g.fillStyle = '#e4e6ea'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(s, x0 + 5, y + 0.5);
   };
@@ -2599,7 +2599,7 @@ function drawFlatVern(g, W, H, A, show, txt, seg) {
   { const xi = clamp(Xv(A.inch), 14, W - 14), xt = Xv(tenthV), xs = Xv(subV);   // for "Show me": boxes round each reading mark
     flatSpots = { inch: [xi - 16, yE - 76, xi + 16, yE - 42], tenth: [xt - 12, yE - 54, xt + 12, yE + 4], sub: [xs - 12, yE - 38, xs + 12, yE + 4], vern: [vx - 16, yE - 34, vx + 16, yE + 26] }; }
   if (tagV) {
-    g.font = '700 10.5px Inter, Arial, sans-serif'; const w = g.measureText(String(A.vern)).width + 8;
+    g.font = '700 10.5px Inter,sans-serif'; const w = g.measureText(String(A.vern)).width + 8;
     g.fillStyle = HLC.vern; g.fillRect(vx - w / 2, yE + 38, w, 13);
     txt(String(A.vern), vx, yE + 45, 10.5, '#fff');
     seg(vx, yE + 12, vx, yE + 38, 1.4, HLC.vern);
@@ -2609,7 +2609,7 @@ function drawFlatVern(g, W, H, A, show, txt, seg) {
     const b = cornerText(g, `← “${A.inch}” is ${(pos - A.inch).toFixed(1)}″ left`, 6, top + 11, { size: 11, col: '#6b5300', region: { x: 0, y: top, w: W, h: yE - top } });
     if (b) { flatSpots.inch = [b.x - 4, b.y - 4, b.x + b.w + 4, b.y + b.h + 4]; flatSpots.inchNote = true; }
   }
-  g.fillStyle = 'rgba(0,0,0,.55)'; g.font = '600 9.5px Inter, Arial, sans-serif'; g.textBaseline = 'alphabetic';
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.font = '600 9.5px Inter,sans-serif'; g.textBaseline = 'alphabetic';
   const labRight = !tagV || vx < W / 2;
   g.textAlign = labRight ? 'right' : 'left';
   g.fillText('Vernier', labRight ? W - 6 : 6, bot - 5);
@@ -2644,7 +2644,7 @@ function drawFlatVern(g, W, H, A, show, txt, seg) {
   }
   // labels on dark pills so the lines behind them never make them hard to read
   const pill = (s, x, y, align) => {
-    g.font = '700 9px Inter, Arial, sans-serif'; const w = g.measureText(s).width + 10, x0 = align === 'right' ? x - w : x;
+    g.font = '700 9px Inter,sans-serif'; const w = g.measureText(s).width + 10, x0 = align === 'right' ? x - w : x;
     g.fillStyle = 'rgba(11,12,14,.82)'; g.fillRect(x0, y - 7, w, 14);
     g.fillStyle = '#e4e6ea'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(s, x0 + 5, y + 0.5);
   };
@@ -2935,7 +2935,7 @@ function explain(you, ans) {
 let _mctx = null;
 function textW(t, size, weight){
   if (!_mctx) _mctx = document.createElement('canvas').getContext('2d');
-  _mctx.font = `${weight || 600} ${size}px Inter, Arial, sans-serif`;
+  _mctx.font = `${weight || 600} ${size}px Inter,sans-serif`;
   return _mctx.measureText(String(t)).width;
 }
 const boxHit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -2980,7 +2980,7 @@ Viz.prototype.render = function(){
   Viz.last = { placed, obs: this.obs, labs: txt, dropped, W, H };
   const halo = L => L.noHalo ? '' : ` stroke="${L.halo || '#0c0d0f'}" stroke-opacity=".72" stroke-width="3" stroke-linejoin="round" paint-order="stroke"`;
   const texts = txt.map(({ L, x, y, size, anchor, weight }) =>
-    `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${L.col || VZ.ink}" font-size="${size.toFixed(1)}" font-family="Inter,Arial,sans-serif" font-weight="${weight}" text-anchor="${anchor}" dominant-baseline="central"${halo(L)}>${L.t}</text>`).join('');
+    `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${L.col || VZ.ink}" font-size="${size.toFixed(1)}" font-family="Inter,sans-serif" font-weight="${weight}" text-anchor="${anchor}" dominant-baseline="central"${halo(L)}>${L.t}</text>`).join('');
   const clip = 'vzclip' + (Viz.n = (Viz.n || 0) + 1);
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-hidden="true"><defs><clipPath id="${clip}"><rect width="${W}" height="${H}" rx="4"/></clipPath></defs><g clip-path="url(#${clip})">${this.out.join('')}</g>${texts}</svg>`;
 };
@@ -3759,6 +3759,41 @@ async function start() {
   window.__caliper = { state, camera, controls, setView, newSample, setPractice, checkPractice, setInst, setPos };
   renderer.setAnimationLoop(loop);
 }
+/* ---------- the CAM part from Flowpath's "Measure this part": each size on the jaws that would take it ---------- */
+// Outside sizes go on the outside jaws as blocks, holes on the inside jaws as rings, depths on the rod as pockets. Sizes are exact.
+window.__setCamPart = function(j){
+  if (!j) return false;
+  if (!window.__caliper){ setTimeout(() => window.__setCamPart(j), 250); return true; }
+  const k = j.units === 'mm' ? 1/25.4 : 1, round = v => Math.round(v*k*10000)/10000, list = [];
+  const add = (base, label, what, v, lo, hi) => { const d = round(v); if (d >= lo && d <= hi && !list.some(x => x.base === base && Math.abs(x.d - d) < 5e-4)) list.push({ base, label, what, d }); };
+  if (j.thickness) add('block', 'overall thickness', 'overall thickness', j.thickness, 0.05, 5.9);
+  if (j.outline && j.outline.length > 2){
+    const xs = j.outline.map(p => p[0]), ys = j.outline.map(p => p[1]);
+    add('block', 'overall width, X', 'overall width', Math.max(...xs) - Math.min(...xs), 0.05, 5.9);
+    add('block', 'overall length, Y', 'overall length', Math.max(...ys) - Math.min(...ys), 0.05, 5.9);
+  }
+  const faces = j.faces || [], top = Math.max(j.thickness || 0, ...faces.map(f => f.z));
+  faces.forEach(f => { if (top - f.z > 1e-3) add('block', 'step thickness', 'step thickness', f.z, 0.05, 5.9); });
+  (j.holes || []).forEach(o => add('ring', 'hole', 'hole diameter', o.d, 0.25, 5.5));
+  faces.forEach(f => add('pocket', 'depth', 'depth below the top', top - f.z, 0.1, 5.5));
+  if (!list.length) return false;
+  const sel = $('sampleSel');
+  sel.querySelectorAll('[data-cam]').forEach(e => e.remove());
+  Object.keys(PARTS).filter(x => /^cam\d/.test(x)).forEach(x => delete PARTS[x]);
+  const group = document.createElement('optgroup'); group.label = 'CAM part'; group.dataset.cam = '1';
+  list.slice(0, 12).forEach((x, i) => {
+    const key = 'cam' + i, base = PARTS[x.base];
+    PARTS[key] = Object.assign({}, base, { label: 'CAM part', what: ({ 'overall width, X': 'width, X', 'overall length, Y': 'length, Y', 'overall thickness': 'thickness', 'step thickness': 'step', hole: 'hole', depth: 'depth' })[x.label], range: [x.d, x.d], exact: true });
+    const o = document.createElement('option'); o.value = key;
+    o.textContent = x.label.charAt(0).toUpperCase() + x.label.slice(1) + (base.tool === 'id' ? ' (inside jaws)' : base.tool === 'depth' ? ' (depth rod)' : ' (outside jaws)');
+    group.appendChild(o);
+  });
+  sel.insertBefore(group, sel.querySelector('optgroup'));
+  sel.value = 'cam0'; changePart('cam0');
+  return true;
+};
+// a gauge opened after the part was sent picks it up by itself
+setTimeout(() => { try { if (window.parent !== window && window.parent.__camPart) window.__setCamPart(window.parent.__camPart); } catch (e) {} }, 400);
 const fontsReady = document.fonts && document.fonts.load
   ? Promise.all([document.fonts.load('600 72px "Inter"'), document.fonts.ready]).catch(() => {})
   : Promise.resolve();

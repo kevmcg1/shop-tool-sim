@@ -7,11 +7,11 @@
 :root[data-theme="dark"]{ --bg:#0d0e10; }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.45;overflow:hidden;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"cv11" 1}
+body{background:var(--bg);color:var(--ink);font-family:Inter,sans-serif;font-size:14px;line-height:1.45;overflow:hidden;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"cv11" 1}
 .app{display:grid;grid-template-columns:310px minmax(0,1fr);grid-template-areas:"side main";height:100vh;height:100dvh}
 aside{grid-area:side;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:20px 18px 28px;transition:filter .25s}
 .logo{padding:6px 0 2px;text-align:center}
-.logo-mark{margin:0;font-family:'Bebas Neue','Inter',sans-serif;font-size:2.35rem;font-weight:400;letter-spacing:.055em;line-height:.9;color:#e4e6ea;display:flex;align-items:center;justify-content:center;gap:.28em}
+.logo-mark{margin:0;font-family:Inter,sans-serif;font-size:2.35rem;font-weight:400;letter-spacing:.055em;line-height:.9;color:#e4e6ea;display:flex;align-items:center;justify-content:center;gap:.28em}
 .logo-stack{display:flex;flex-direction:column;align-items:center;gap:.06em}
 .logo-top{display:block;white-space:nowrap}
 .logo-bot{display:block;font-style:italic;text-transform:uppercase;letter-spacing:.1em;text-indent:.1em;color:#6d737c;white-space:nowrap}
@@ -19,7 +19,7 @@ aside{grid-area:side;overflow-y:auto;background:var(--panel);border-right:1px so
 .logo-brk{display:block;font-size:1.55em;line-height:.78;color:#e8c547;opacity:.85}
 .logo-rule{width:100%;max-width:210px;height:1.5px;margin:12px auto 8px;background:linear-gradient(90deg,transparent 0%,#e4e6ea 50%,transparent 100%);opacity:.35}
 .logo-foot{display:flex;align-items:center;justify-content:center;gap:10px;position:relative;min-height:26px}
-.logo-range{color:#6d737c;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.logo-range{color:#6d737c;font-family:Inter,sans-serif;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 .logo-foot button{position:absolute;right:0;padding:4px 9px;font-size:12px}
 .brand{margin:0 0 2px;font-size:16px;font-weight:600;letter-spacing:-.01em}
 .brand-sub{margin:0 0 6px;color:var(--muted);font-size:12.5px}
@@ -272,7 +272,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
 .cine{position:absolute;left:0;right:0;height:0;background:#000;z-index:6;transition:height .45s ease;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;overflow:hidden}
 .cine.top{top:0} .cine.bot{bottom:0;justify-content:center}
 body.exam .cine{height:58px}
-.cine .ct{font-family:'Bebas Neue','Inter',sans-serif;font-size:28px;letter-spacing:.1em;color:#fff}
+.cine .ct{font-family:Inter,sans-serif;font-size:28px;letter-spacing:.1em;color:#fff}
 .cine .cc{display:flex;gap:8px}
 .cine .hint{color:#9ba1aa;font-size:12.5px}
 body.exam .app{grid-template-columns:0 minmax(0,1fr)}
@@ -691,7 +691,7 @@ aside #lockBtn[aria-pressed="true"]:hover,aside #bezelLockBtn[aria-pressed="true
 .pcard .fres{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--ink)}
 
 /* ---- the sidebar's categories: Roboto, upper-case italic, over a thin gradient rule in the section's own color ---- */
-aside h2{position:relative;margin:0 0 14px;padding:0 0 9px;font-family:"Roboto","Inter",system-ui,sans-serif;font-style:italic;font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;line-height:1.2}
+aside h2{position:relative;margin:0 0 14px;padding:0 0 9px;font-family:Inter,sans-serif;font-style:italic;font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;line-height:1.2}
 aside h2::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--sc,#8a8f97) 0%,color-mix(in srgb,var(--sc,#8a8f97) 45%,#5b93ea) 42%,transparent 100%)}
 /* ...and the sidebar's buttons: side by side they are always the same height, whatever their wording */
 aside .row{align-items:stretch}
@@ -729,7 +729,7 @@ aside .row>button,aside .grid2>button,aside .grid3>button,aside .stack>button{di
 .hp-keys>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;align-items:baseline;font-size:12.5px;line-height:1.5}
 .hp-keys dt{display:flex;flex-wrap:wrap;gap:3px;align-items:center;color:var(--muted)}
 .hp-keys dd{margin:0;color:var(--muted)}
-.help kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-bottom-width:2px;color:#fff;font:600 11px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:center}
+.help kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-bottom-width:2px;color:#fff;font:600 11px/1.5 Inter,sans-serif;text-align:center}
 .hp-note{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
 .hp-note b{color:var(--ink);font-weight:600}
 
@@ -748,3 +748,6 @@ aside .row>button,aside .grid2>button,aside .grid3>button,aside .stack>button{di
   .vstack:has(.ms-open){z-index:30}
   .vstack .legend,.vstack .views{position:static!important;flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:6px;right:auto!important;left:auto!important;top:auto!important}
 }
+
+/* heavy headings */
+.logo-mark,.cine .ct{font-weight:800}

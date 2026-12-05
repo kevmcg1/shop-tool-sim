@@ -8,13 +8,13 @@
 // passes its own three.js, so the preview works whichever version that tool uses.
 (function(){
   const CSS = `
-.holo{position:fixed;z-index:60;width:238px;padding:8px 8px 10px;background:rgba(8,13,17,.94);border:1px solid rgba(94,231,255,.42);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.45),inset 0 0 24px rgba(94,231,255,.08);opacity:0;visibility:hidden;pointer-events:none;transform:translateX(-10px) scale(.97);transform-origin:left center;transition:opacity .2s ease,transform .28s cubic-bezier(.22,.8,.25,1),visibility 0s linear .28s;font-family:"Inter",system-ui,sans-serif}
+.holo{position:fixed;z-index:60;width:238px;padding:8px 8px 10px;background:rgba(8,13,17,.94);border:1px solid rgba(94,231,255,.42);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.45),inset 0 0 24px rgba(94,231,255,.08);opacity:0;visibility:hidden;pointer-events:none;transform:translateX(-10px) scale(.97);transform-origin:left center;transition:opacity .2s ease,transform .28s cubic-bezier(.22,.8,.25,1),visibility 0s linear .28s;font-family:Inter,sans-serif}
 .holo.show{opacity:1;visibility:visible;transform:none;transition:opacity .22s ease,transform .3s cubic-bezier(.22,.8,.25,1),visibility 0s}
 .holo canvas{display:block;width:214px;height:172px;margin:0 auto}
 .holo-cap{padding:2px 6px 0}
 .holo-cap b{display:block;font-size:13px;font-weight:600;color:#cdf6ff}
 .holo-cap small{display:block;font-size:11.5px;color:#8a8f97}
-.holo-pill{position:absolute;top:10px;left:12px;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5ee7ff;border:1px solid rgba(94,231,255,.55);border-radius:999px;padding:1px 7px}
+.holo-pill{position:absolute;top:10px;left:12px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5ee7ff;border:1px solid rgba(94,231,255,.55);border-radius:999px;padding:1px 7px}
 body.guiding .holo{z-index:940}
 @media (prefers-reduced-motion: reduce){.holo,.holo.show{transition:none}}
 @media (max-width:860px){.holo{display:none}}`;

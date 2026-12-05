@@ -3,6 +3,7 @@
       (function(){
         var fill = document.getElementById('ldFill'), bar = fill.parentNode, pct = document.getElementById('ldP'), txt = document.getElementById('ldT');
         var p = 0.03, cap = 0.5, done = false;
+        try { var from = window.parent !== window && window.parent.__skipPct; if (from){ p = Math.min(0.95, from); cap = Math.max(cap, Math.min(0.97, p + 0.3)); window.parent.__skipPct = 0; } } catch (e) {}   // (the opening screen was skipped: carry on from its number, never back)
         // "12 / 31 assets": the shell lists the files this tool needs (window.__ASSETS); each one counts once the browser reports it fetched
         var cEl = document.getElementById('ldC'), want = {}, total = 0, got = 0;
         (window.__ASSETS || []).forEach(function(u){ try { u = new URL(u, document.baseURI).href; } catch (e) {} if (!want[u]){ want[u] = 1; total++; } });

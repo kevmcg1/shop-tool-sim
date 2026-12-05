@@ -105,6 +105,47 @@ const CORE = (function(){
           geo: { sh: { region: body, floor: H - v.sh, ref: H }, fl: { region: flange, floor: H - v.fl, ref: H } },
           targets: { sh: [(0.3 + rb)/2, 0], fl: [(rb + rf)/2, 0] } };
       } },
+    twoslot: { name: 'Double-slot block',
+      feats: B => [['sa', 'slot', 'Left slot depth', B + 0.40], ['sb', 'slot', 'Right slot depth', B + 0.75]],
+      make(v, B){
+        const H = B + 1.25, S = 1 + B*0.16, w = 0.3;
+        const landL = box(-2.6, -1.25 - w, -0.75*S, 0.75*S, H), landM = box(-1.25 + w, 1.25 - w, -0.75*S, 0.75*S, H), landR = box(1.25 + w, 2.6, -0.75*S, 0.75*S, H);
+        const fa = box(-1.25 - w, -1.25 + w, -0.75*S, 0.75*S, H - v.sa), fb = box(1.25 - w, 1.25 + w, -0.75*S, 0.75*S, H - v.sb);
+        return { solids: [landL, landM, landR, fa, fb], cuts: [], mat: 'milled', top: H,
+          geo: { sa: { region: fa, floor: H - v.sa, ref: H }, sb: { region: fb, floor: H - v.sb, ref: H } },
+          targets: { sa: [-1.25, 0], sb: [1.25, 0] } };
+      } },
+    drilled: { name: 'Triple-drilled plate',
+      feats: B => [['d1', 'hole', 'Left hole depth', B + 0.30], ['d2', 'hole', 'Middle hole depth', B + 0.60], ['d3', 'hole', 'Right hole depth', B + 0.90]],
+      make(v, B){
+        const H = B + 1.25, S = 1 + B*0.16;
+        const plate = box(-2.1, 2.1, -0.9*S, 0.9*S, H);
+        const h1 = cutCyl(-1.1, 0, 0.1875, H - v.d1), h2 = cutCyl(0, 0, 0.1563, H - v.d2), h3 = cutCyl(1.1, 0, 0.125, H - v.d3);
+        return { solids: [plate], cuts: [h1, h2, h3], mat: 'milledAlu', top: H,
+          geo: { d1: { region: h1, floor: H - v.d1, ref: H }, d2: { region: h2, floor: H - v.d2, ref: H }, d3: { region: h3, floor: H - v.d3, ref: H } },
+          targets: { d1: [-1.1, 0], d2: [0, 0], d3: [1.1, 0] } };
+      } },
+    fourfeat: { name: 'Four-feature plate',
+      feats: B => [['pa', 'pocket', 'Left pocket depth', B + 0.35], ['pb', 'pocket', 'Right pocket depth', B + 0.65], ['cb', 'counterbore', 'Counterbore depth', B + 0.20], ['bh', 'hole', 'Hole depth', B + 0.85]],
+      make(v, B){
+        const H = B + 1.25, S = 1 + B*0.16;
+        const plate = box(-2.4, 2.4, -1*S, 1*S, H);
+        const pa = cutBox(-1.75, -0.75, -0.4, 0.4, H - v.pa), pb = cutBox(0.75, 1.75, -0.4, 0.4, H - v.pb);
+        const cb = cutCyl(0, 0, 0.45, H - v.cb), bh = cutCyl(0, 0, 0.15, H - v.bh);
+        return { solids: [plate], cuts: [pa, pb, cb, bh], mat: 'milledAlu', top: H,
+          geo: { pa: { region: pa, floor: H - v.pa, ref: H }, pb: { region: pb, floor: H - v.pb, ref: H }, cb: { region: cb, floor: H - v.cb, ref: H }, bh: { region: bh, floor: H - v.bh, ref: H } },
+          targets: { pa: [-1.25, 0], pb: [1.25, 0], cb: [0.3, 0], bh: [0, 0] } };
+      } },
+    flange: { name: 'Round flange',
+      feats: B => [['fc', 'counterbore', 'Counterbore depth', B + 0.35], ['fh', 'hole', 'Through-bore depth', B + 0.80]],
+      make(v, B){
+        const H = B + 1.25, R = 1.7 + B*0.12;
+        const disc = cyl(0, 0, R, H);
+        const fc = cutCyl(0, 0, 0.7, H - v.fc), fh = cutCyl(0, 0, 0.22, H - v.fh);
+        return { solids: [disc], cuts: [fc, fh], mat: 'turned', top: H,
+          geo: { fc: { region: fc, floor: H - v.fc, ref: H }, fh: { region: fh, floor: H - v.fh, ref: H } },
+          targets: { fc: [0.46, 0], fh: [0, 0] } };
+      } },
     master: { name: 'Depth master', ref: true, avail: B => B >= 1,
       feats: B => [['m', 'reference', `${B}.000″ depth master`, B]],
       make(v, B){
@@ -133,7 +174,7 @@ const CORE = (function(){
       valid: !!D.ref || (nom >= B + 0.03 && nom <= B + 0.97) }));
     const vals = {};
     // real depths land on a thousandth: this micrometer can only read that far
-    feats.forEach(f => { vals[f.id] = D.ref ? f.nom : Math.round((f.nom + (Math.floor(rnd()*21) - 10)/1000)*1000)/1000; });
+    feats.forEach(f => { vals[f.id] = D.ref || D.exact ? f.nom : Math.round((f.nom + (Math.floor(rnd()*21) - 10)/1000)*1000)/1000; });
     const m = D.make(vals, B);
     let halfX = 1.2, halfZ = 0.9, bx = [0, 0], bz = [0, 0];
     for (const s of m.solids){
@@ -621,7 +662,7 @@ let atlas = null;
 function makeAtlas(strings){
   const px = 72, pad = 10, maxW = 512, cellH = Math.round(px*1.25);
   const c = document.createElement('canvas'), g = c.getContext('2d');
-  const font = `600 ${px}px "Inter", Arial, sans-serif`; g.font = font;
+  const font = `600 ${px}px Inter,sans-serif`; g.font = font;
   let x = 0, y = 0;
   const items = [...new Set(strings)].map(s => ({ s, w: Math.ceil(g.measureText(s).width) + pad*2 }));
   items.forEach(it => { if (x + it.w > maxW){ x = 0; y += cellH + 4; } it.x = x; it.y = y; x += it.w + 4; });
@@ -663,7 +704,7 @@ function cylMtx(y, r, t, rotZ){
 }
 function label(text, h, color, bg){
   const px = 72, c = document.createElement('canvas'), g = c.getContext('2d');
-  const font = `600 ${px}px "Inter", Arial, sans-serif`; g.font = font;
+  const font = `600 ${px}px Inter,sans-serif`; g.font = font;
   const w = Math.ceil(g.measureText(text).width) + 24;
   c.width = w; c.height = Math.round(px*1.25);
   if (bg){ g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); }
@@ -684,7 +725,7 @@ function baseDecal(){
   const g = c.getContext('2d');
   const P = (x, y) => [(x + BASE_W/2)*ppi, (BASE_H - y)*ppi];
   g.fillStyle = '#101113'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `600 ${0.095*ppi}px Arial, sans-serif`; g.fillText('.001in', ...P(0, 0.45));
+  g.font = `600 ${0.095*ppi}px Inter,sans-serif`; g.fillText('.001in', ...P(0, 0.45));
   const tex = new T.CanvasTexture(c); tex.encoding = T.sRGBEncoding; tex.anisotropy = MAX_ANISO;
   const m = new T.Mesh(new T.PlaneGeometry(BASE_W, BASE_H), new T.MeshBasicMaterial({
     map: tex, color: 0xffffff, transparent: true, depthWrite: false, toneMapped: false,
@@ -2300,6 +2341,8 @@ function endCoach(restore){ if (!state.coach) return; state.coach = false; docum
 const showAns = () => !state.practice || state.pRevealed;
 let lastPracticeKey = '';
 window.__partInfo = () => state.sample ? { mats: [state.sample.mat].concat((state.sample.prims || []).map(q => q.mat)) } : null;   // (the guide's cleaning advice depends on what the part is made of)
+window.__depthCore = { CORE, get state(){ return state; } };   // (test handle)
+window.__pose = () => ({ ty: thG.position.y, want: Y_ZERO - state.reading, B, reading: state.reading });   // (for the dev tools)
 window.__inPractice = () => !!state.practice;   // (js/seeyou.js: the "I see you!" note is for practice only)
 function setPractice(on){
   setTimeout(autoFrame, 400);   // the answer panel changes the size of the view
@@ -2389,7 +2432,7 @@ const VZ = { ok: '#5fcf8a', bad: '#ff7a6e', ink: '#e4e6ea', mute: '#8a8f97', met
 let _mctx = null;
 function textW(t, size, weight){
   if (!_mctx) _mctx = document.createElement('canvas').getContext('2d');
-  _mctx.font = `${weight || 600} ${size}px Inter, Arial, sans-serif`;
+  _mctx.font = `${weight || 600} ${size}px Inter,sans-serif`;
   return _mctx.measureText(String(t)).width;
 }
 const boxHit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -2432,7 +2475,7 @@ Viz.prototype.render = function(){
   }
   const halo = L => L.noHalo ? '' : ` stroke="${L.halo || '#0c0d0f'}" stroke-opacity=".72" stroke-width="3" stroke-linejoin="round" paint-order="stroke"`;
   const texts = txt.map(({ L, x, y, size, anchor, weight }) =>
-    `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${L.col || VZ.ink}" font-size="${size.toFixed(1)}" font-family="Inter,Arial,sans-serif" font-weight="${weight}" text-anchor="${anchor}" dominant-baseline="central"${halo(L)}>${L.t}</text>`).join('');
+    `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${L.col || VZ.ink}" font-size="${size.toFixed(1)}" font-family="Inter,sans-serif" font-weight="${weight}" text-anchor="${anchor}" dominant-baseline="central"${halo(L)}>${L.t}</text>`).join('');
   const clip = 'vzclip' + (Viz.n = (Viz.n || 0) + 1);
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-hidden="true"><defs><clipPath id="${clip}"><rect width="${W}" height="${H}" rx="4"/></clipPath></defs><g clip-path="url(#${clip})">${this.out.join('')}</g>${texts}</svg>`;
 };
@@ -2710,7 +2753,7 @@ function cornerText(g, s, x, y, o){
   o = o || {};
   const size = o.size || 10, align = o.align || 'left', cv = g.canvas;
   g.save();
-  g.font = (o.weight || 600) + ' ' + size + 'px Inter, Arial, sans-serif';
+  g.font = (o.weight || 600) + ' ' + size + 'px Inter,sans-serif';
   g.textAlign = align; g.textBaseline = 'middle';
   const w = g.measureText(s).width, h = size + 2, pad = 3;
   const T = g.getTransform();
@@ -2753,7 +2796,7 @@ function cornerText(g, s, x, y, o){
 }
 function flatArrow(g, W, H, tx, ty, dx, dy, col, lab, placed, region) {
   const L = 28, h = 14, R = region || { x: 2, y: 2, w: W - 4, h: H - 4 };
-  g.font = '700 10px Inter, Arial, sans-serif'; const w = g.measureText(lab).width + 8;
+  g.font = '700 10px Inter,sans-serif'; const w = g.measureText(lab).width + 8;
   const fit = (x, y) => ({ x: clamp(x, R.x, Math.max(R.x, R.x + R.w - w)), y: clamp(y, R.y, Math.max(R.y, R.y + R.h - h)) });
   const others = (placed || []).concat([{ x: tx - 4, y: ty - 4, w: 8, h: 8 }]);
   const hits = b => others.some(q => b.x < q.x + q.w + 3 && q.x < b.x + w + 3 && b.y < q.y + q.h + 3 && q.y < b.y + h + 3);
@@ -2786,7 +2829,7 @@ function flatArrow(g, W, H, tx, ty, dx, dy, col, lab, placed, region) {
   g.fillStyle = col; g.strokeStyle = '#000'; g.lineWidth = 1.5;
   g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx - Math.cos(ang + 0.5) * 11, ty - Math.sin(ang + 0.5) * 11); g.lineTo(tx - Math.cos(ang - 0.5) * 11, ty - Math.sin(ang - 0.5) * 11); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = '#000'; g.fillRect(box.x, box.y, w, h); g.strokeStyle = col; g.lineWidth = 1.2; g.strokeRect(box.x, box.y, w, h);
-  g.font = '700 10px Inter, Arial, sans-serif'; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(lab, box.x + 4, box.y + 7.5);
+  g.font = '700 10px Inter,sans-serif'; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(lab, box.x + 4, box.y + 7.5);
   g.lineCap = 'butt';
 }
 function drawFlat(){
@@ -2809,7 +2852,7 @@ function drawFlat(){
     g.save(); if (dash) g.setLineDash(dash);
     g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore();
   };
-  const txt = (s, x, y, size, col) => { g.font = `600 ${size}px Inter, Arial, sans-serif`; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); };
+  const txt = (s, x, y, size, col) => { g.font = `600 ${size}px Inter,sans-serif`; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); };
   // index line and the sleeve scale (the covered part is drawn too, then veiled by the thimble)
   seg(ix, 0, ix, H, 1.4, '#111');
   for (let i = 0; i <= 40; i++){
@@ -2829,7 +2872,7 @@ function drawFlat(){
   }
   if (show && hl.num){
     const y = Y(a*0.1), L = 58, x = ix - L - 13;
-    g.font = '600 12px Inter, Arial, sans-serif';
+    g.font = '600 12px Inter,sans-serif';
     const w = g.measureText(String(a)).width + 10;
     g.fillStyle = '#000'; g.fillRect(x - w/2, y - 9, w, 18);
     g.strokeStyle = HLC.num; g.lineWidth = 2; g.strokeRect(x - w/2, y - 9, w, 18);
@@ -2846,7 +2889,7 @@ function drawFlat(){
     seg(x, ey - 2, x, ey - L, 1.2, on ? HLC.thimble : '#111');
     if (v % 5 === 0) txt(String(v), x, ey - L - 11, 12, '#111');
   }
-  g.fillStyle = 'rgba(0,0,0,.6)'; g.font = '600 9.5px Inter, Arial, sans-serif'; g.textAlign = 'left';
+  g.fillStyle = 'rgba(0,0,0,.6)'; g.font = '600 9.5px Inter,sans-serif'; g.textAlign = 'left';
   g.fillText('Sleeve — numbers run toward the base ↓', 5, H - 7);
   const topBox = cornerText(g, 'Thimble — covers the reading', 5, 8, { size: 9.5, col: 'rgba(0,0,0,.6)' });
   // where each reading mark sits, for "Show me" (js/guide.js): a box round it, in flat-view units. The first
@@ -2973,7 +3016,9 @@ function isoColumn(){
   const W = el.clientWidth, H = el.clientHeight;
   let rr = W - 8;
   for (const r of labelObstacles()) if (r.h > H*0.4 && r.x > W*0.5) rr = Math.min(rr, r.x - 10);
-  return [{ x: 8, y: 8, w: rr - 8, h: H - 16 }];
+  // (the standing tool is framed in the open area between the top and bottom button bands, so no button sits on it; if that area is too short the full-height column is the fallback)
+  const fr = freeRects(W, H)[0];
+  return [fr && fr.h > H*0.5 && fr.w > W*0.25 ? { x: fr.x, y: fr.y, w: Math.min(fr.w, rr - fr.x), h: fr.h } : { x: 8, y: 8, w: rr - 8, h: H - 16 }];
 }
 let camUser = false;
 // re-fit whichever fitted view is showing (iso or front) as things change size; a close-up is left where it is
@@ -3278,7 +3323,7 @@ function hover(e){
 let lastKey = '', hlKey = '';
 function updateAll(){ lastKey = ''; hlKey = ''; invalidate(); }
 function updateUI(){
-  const ev = state.ev, I = B + state.reading;
+  const ev = state.ev, I = B + Math.round(state.reading*1000)/1000;
   const k = [B, state.reading, state.locked, state.lifted, Math.round(state.micY*1e4), state.practice,
     ev ? [ev.hb, ev.hr, ev.feat] : '', state.sample && state.sample.key].join('|');
   if (k === lastKey) return; lastKey = k;
@@ -3341,7 +3386,7 @@ function swapRange(nb, then){
   if (rangeSwap){ rangeSwap.nb = nb; rangeSwap.then = then; return; }
   if (!fx || noMotion()){ setRange(nb); if (then) then(); return; }
   rangeSwap = { nb, then };
-  fx.out().then(() => { const w = rangeSwap; rangeSwap = null; setRange(w.nb); if (w.then) w.then(); fx.in(); });
+  fx.out().then(() => { const w = rangeSwap; rangeSwap = null; setRange(w.nb); const inP = fx.in(); if (w.then) w.then(); inP.then(() => { if (viewName === 'iso' || viewName === 'front') setView(viewName, true); }); });   // (and framed once more when it has finished building, from the whole finished tool)   // (the new rod is visible before it is framed, so the framing measures all of it)
 }
 function setRange(nb){
   B = nb; stopAnim(); endCoach(); state.seq = null; state.coachArmed = true;
@@ -3354,6 +3399,7 @@ function setRange(nb){
   const w = partWait; partWait = null;
   if (w) state.sampleKey = w.key;
   build();
+  lastSig = '';   // (the rebuilt tool starts at its build spot: pose it again now, not only when the reading next changes)
   fillSampleOptions();
   newSample(state.sampleKey);
   if (w) partReady.then(w.ready);
@@ -3804,6 +3850,32 @@ async function start(){
   if (S){ const f = S.feats.find(x => x.valid); if (f) goToFeature(f.id, true); }
   requestAnimationFrame(tick);
 }
+/* ---------- the CAM part from Flowpath's "Measure this part": each depth below its top face, as a pocket ---------- */
+// The depths are exact (no jitter). Each stands as its own round pocket in a block, so the base always rests on the top face.
+window.__setCamPart = function(j){
+  if (!j || !j.faces || !j.faces.length) return false;
+  if (!started){ setTimeout(() => window.__setCamPart(j), 250); return true; }
+  const k = j.units === 'mm' ? 1/25.4 : 1, top = Math.max(j.thickness || 0, ...j.faces.map(f => f.z));
+  const ds = [...new Set(j.faces.map(f => Math.round((top - f.z)*k*10000)/10000))].filter(d => d >= 0.03 && d <= 5.97).sort((a, b) => a - b).slice(0, 5);
+  if (!ds.length) return false;   // a flat part has no depth to measure
+  const n = ds.length, half = Math.max(1.6, (n - 1)/2 + 1.4), H = ds[n - 1] + 0.5;
+  CORE.DEFS.cam = { name: 'CAM part depths (as pockets)', exact: true,
+    feats: () => ds.map((d, i) => ['c' + i, 'step', 'Depth ' + (i + 1), d]),
+    make(v){
+      const block = { t: 'box', x0: -half, x1: half, z0: -0.7, z1: 0.7, y1: H };
+      const geo = {}, targets = {}, cuts = ds.map((d, i) => { const x = i - (n - 1)/2, c = { t: 'cyl', cx: x, cz: 0, r: 0.3, floor: H - v['c' + i] };
+        geo['c' + i] = { region: c, floor: H - v['c' + i], ref: H }; targets['c' + i] = [x, 0]; return c; });
+      return { solids: [block], cuts, mat: 'milled', top: H, geo, targets };
+    } };
+  // the rod range that holds the shallowest depth
+  const nb = Math.max(0, Math.min(5, Math.floor(ds[0] - 0.03)));
+  state.sampleKey = 'cam';
+  if (nb !== B) swapRange(nb);
+  else { fillSampleOptions(); $('sampleSel').value = 'cam'; changePart('cam'); }
+  return true;
+};
+// a gauge opened after the part was sent picks it up by itself
+setTimeout(() => { try { if (window.parent !== window && window.parent.__camPart) window.__setCamPart(window.parent.__camPart); } catch (e) {} }, 400);
 const fontsReady = document.fonts && document.fonts.load
   ? Promise.all([document.fonts.load('600 72px "Inter"'), document.fonts.ready]).catch(() => {})
   : Promise.resolve();

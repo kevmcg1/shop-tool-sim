@@ -13,7 +13,7 @@
 (function(){
   const PHASES = [
     { id: 'prep',  name: 'Getting ready', c: '#5b93ea' },
-    { id: 'do',    name: 'Your turn, nice and easy', c: '#5fcf8a' },
+    { id: 'do',    name: 'Your move', c: '#5fcf8a' },
     { id: 'read',  name: 'Reading it together',   c: '#e8c547' },
     { id: 'check', name: 'A gentle look back',  c: '#a78bfa' }
   ];
@@ -98,7 +98,7 @@
 .gd-keys[hidden]{display:none}
 .gd-keys span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted,#9aa0a8)}
 .gd-keys .caps{display:inline-flex;gap:3px}
-kbd.gd-k{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:6px;background:linear-gradient(#2b2f35,#1c1f24);border:1px solid rgba(255,255,255,.22);border-bottom-width:3px;box-shadow:0 1px 0 rgba(0,0,0,.6);color:#fff;font:700 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;vertical-align:middle;margin:0 1px}
+kbd.gd-k{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:6px;background:linear-gradient(#2b2f35,#1c1f24);border:1px solid rgba(255,255,255,.22);border-bottom-width:3px;box-shadow:0 1px 0 rgba(0,0,0,.6);color:#fff;font:700 12px/1 Inter,sans-serif;vertical-align:middle;margin:0 1px}
 kbd.gd-k.wide{padding:0 8px;font-size:11px;letter-spacing:.02em}
 kbd.gd-k.arr{font-size:13px;color:var(--ph)}
 .gd-keys kbd.gd-k{height:22px;min-width:22px}
@@ -112,7 +112,8 @@ kbd.gd-k.arr{font-size:13px;color:var(--ph)}
     if (root) root.style.setProperty('--accent', ph.c);
     let head = card.querySelector('.gd-head');
     if (!head){ head = document.createElement('div'); head.className = 'gd-head'; const h4 = card.querySelector('h4'); h4.parentNode.insertBefore(head, h4); head.innerHTML = '<span class="gd-badge"><b></b><span></span></span>'; }
-    head.querySelector('b').textContent = i + 1; head.querySelector('.gd-badge span').textContent = ph.name;
+    head.querySelector('b').textContent = i + 1; head.querySelector('.gd-badge span').textContent = funName(steps[i]);
+    follow(root, card, steps[i]);
     // the bar: one segment per step, in its phase's color
     let bar = card.querySelector('.gd-seg');
     if (!bar){ bar = document.createElement('div'); bar.className = 'gd-seg'; bar.setAttribute('aria-hidden', 'true'); const foot = card.querySelector('.gd-foot'); foot.parentNode.insertBefore(bar, foot); }
@@ -181,5 +182,71 @@ kbd.gd-k.arr{font-size:13px;color:var(--ph)}
 @keyframes gd-dirt{0%,16%{opacity:1}34%,92%{opacity:.12}100%{opacity:1}}
 @keyframes gd-spk{0%,18%{opacity:0}36%,92%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.gd-paper .pd circle,.gd-paper .pp,.gd-paper .ps circle{animation:none}.gd-paper .pp{transform:translateX(262px)}.gd-paper .pd circle{opacity:.12}.gd-paper .ps circle{opacity:1}}`;
-  window.__gdRich = { lines, paint, shortcuts, paper, PAPER, paperText, phaseOf, PHASES, cap };
+  // the badge: a short fun name for the instruction in hand
+  const FUN = {"A depth from Y":"Deep dive","A lever drags one way only":"One-way street","A light touch":"Feather touch","Add them up":"Math time","Angles: turn the screen":"Twist the view","Bring the scriber down by hand":"Easy landing","Check along the shaft":"End to end","Check its range":"Size check","Check the taper":"Taper hunt","Clean the part too":"Wipe it down","Close it on the part by hand":"Gentle squeeze","Compare with the plunger":"Face-off","Count the 25-thou lines":"Little lines","Count the hundred-thou lines":"Big lines","Count the lines you can see":"Line count","Count the millimeter lines":"Tick tally","Count the sleeve lines":"Sleeve tally","Drag across the surface":"Sweep it","Every comparator is different":"No two alike","Fair warning: it’s finicky":"Heads up","Find a circle from 3 points":"Three-dot magic","Find the centimeter mark":"Spot the cm","Find the first number you can see":"First clue","Find the inch mark":"Spot the inch","Find the line that lines up":"Perfect match","Find the main-scale line":"Main clue","Find the vernier line":"Line detective","First, clean and check zero":"Spotless first","Focus with Y":"Sharpen up","How flat is it":"Flatness verdict","How to hold it":"Get a grip","Inches or millimeters?":"Pick your units","Into the setting ring":"Ring time","Judged by eye, not by touch":"Eagle eye","Just the indicator":"Say hello","Keep it square":"Stay square","Look around":"Take a tour","Mark and measure between points":"Connect the dots","Meet the fine-feed clamp":"New friend","Meet the fine-feed nut":"Tiny steps","Meet the slider clamp":"Hold tight","Meet the tri-mic":"Say hello","Move to the angled edge":"Off to the slope","Moving the slider":"Slide time","Now a spinning shaft":"Round we go","Now the part’s bore":"The real thing","Now try one yourself":"Solo run","Perfect isn’t the goal":"Breathe easy","Pick a lens":"Zoom pick","Pick a part":"Pick your part","Pick the graduation":"Choose your marks","Pick the head":"Right-size it","Preload and zero on the shaft":"Settle in","Preload and zero the lever":"Settle in","Read it":"Crunch time","Read the angle":"Angle reveal","Read the centimeter number":"Big number","Read the dial":"Dial detective","Read the hundred-thou digit":"Digit hunt","Read the inch number":"Whole inches","Read the runout":"Wobble report","Read the sleeve number":"Sleeve secret","Read the thimble":"Thimble talk","Run the rod down by hand":"Easy does it","Runout mode":"Paint the swing","Set it to the ring":"Dial it in","Snug in the bore":"Click it snug","Spin it":"Give it a whirl","Surface light":"Lights on top","Tap it: does it come back?":"Tap test","The lever (test) type":"Meet the lever","Touch the edge":"Find the edge","Travel to the other edge":"Road trip","Turn the bezel to zero":"Zero hero","What the screen shows":"Shadow show","You can measure bores now":"Victory lap","You can measure with it now":"Victory lap","You can use an indicator now":"Victory lap","Zero again on the contact":"Zero encore","Zero all the way round":"Full-circle check","Zero it before it touches":"Zero hero","Zero on the beam":"Zero hero","Zero on the dial":"Zero hero","Zero on the flat view":"Zero close-up","Zero on the hundred-thou lines":"Line them up","Zero on the reference edge":"Set the baseline","Zero on the sleeve":"Sleeve zero","Zero on the thimble":"Thimble zero","Zero on the vernier":"Vernier zero","Zero the reading here":"Zero hero"};
+  function funName(s){ const t = (s && s.title) || ''; if (FUN[t]) return FUN[t]; if (/^Let’s measure/.test(t)) return 'Here we go'; return /zero/i.test(t) ? 'Zero hero' : /read|count|find/i.test(t) ? 'Detective time' : /clean|wipe/i.test(t) ? 'Spotless first' : s && (s.waitFor || s.waitClick || s.drag) ? 'Your move' : 'Good to know'; }
+
+  /* ---- point at the exact thing: a pulsing ring round the control a step asks for, and a bouncing tag saying what to do to it ---- */
+  let cur = null, raf = 0;
+  function follow(root, card, step){ if (cur && cur.ring){ cur.ring.remove(); cur.tag.remove(); } cur = { root, card, step, el: null }; if (!raf) raf = requestAnimationFrame(frame); }
+  const shown = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const clean = x => String(x || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const CTL = 'button,select,input,summary,[role="button"]';
+  const pressed = e => e.classList.contains('on') || e.getAttribute('aria-pressed') === 'true';
+  function wanted(){
+    const s = cur.step, card = cur.card, doEl = card.querySelector('.gd-do');
+    if (!s || s.drag || !(s.point || s.waitFor || s.waitClick) || (doEl && /^Nice/.test(doEl.textContent.trim()))) return null;
+    if (s.point){ let q = null; try { q = typeof s.point === 'function' ? s.point(s) : s.point; } catch (e) {} const e = q && document.querySelector(q); return shown(e) ? e : null; }
+    const scopes = [s.target].concat(s.also || []).filter(Boolean).map(q => String(q).split(',').map(x => document.querySelector(x.trim())).find(shown)).filter(Boolean);
+    const list = scopes.flatMap(e => (e.matches(CTL) ? [e] : []).concat([...e.querySelectorAll(CTL + ',label')])).filter(e => shown(e) && !e.disabled);
+    for (const b of card.querySelectorAll('p b')){
+      const w = clean(b.textContent); if (!w) continue;
+      const hit = list.find(e => e.tagName !== 'LABEL' && !pressed(e) && (clean(e.textContent) === w || (w.length > 2 && clean(e.textContent).startsWith(w))));
+      if (hit) return hit;
+      const lab = w.length > 0 && list.find(e => e.tagName === 'LABEL' && e.querySelector('input,select') && (clean(e.textContent) === w || clean(e.textContent).startsWith(w + ' ') || (w.length > 3 && clean(e.textContent).startsWith(w))));
+      if (lab) return lab.querySelector('input,select');
+    }
+    const own = scopes.find(e => e.matches(CTL) && !pressed(e)); if (own) return own;
+    return list.find(e => e.type === 'range') || list.find(e => e.tagName === 'SELECT') || null;
+  }
+  function words(e){
+    if (e.type === 'range') return 'DRAG THIS SLIDER';
+    if (e.tagName === 'SELECT' || e.classList.contains('dd-btn')) return 'PICK FROM THIS LIST';
+    if (e.type === 'checkbox') return 'TICK THIS BOX';
+    const t = (e.textContent || '').replace(/\s+/g, ' ').trim(); return t && t.length <= 22 ? 'PRESS “' + t + '”' : 'PRESS THIS';
+  }
+  function frame(){
+    raf = 0;
+    if (!cur || !cur.root.isConnected){ cur = null; return; }
+    raf = requestAnimationFrame(frame);
+    const e = wanted();
+    if (!cur.ring){ cur.ring = document.createElement('div'); cur.ring.className = 'gd-pt'; cur.tag = document.createElement('div'); cur.tag.className = 'gd-chip'; cur.tag.innerHTML = '<i></i><span></span>'; cur.root.append(cur.ring, cur.tag); }
+    cur.ring.hidden = cur.tag.hidden = !e;
+    if (!e) return;
+    if (e !== cur.el){ cur.el = e; const a = e.closest('aside'); if (a){ if (window.__expandFor) window.__expandFor(e); e.scrollIntoView({ block: 'center', behavior: 'auto' }); } }
+    const r = e.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+    const px = v => Math.round(v) + 'px';
+    Object.assign(cur.ring.style, { left: px(r.left - 5), top: px(r.top - 5), width: px(r.width + 10), height: px(r.height + 10) });
+    const say = words(e), span = cur.tag.querySelector('span'); if (span.textContent !== say) span.textContent = say;
+    const tw = cur.tag.offsetWidth, th = cur.tag.offsetHeight, c = cur.card.getBoundingClientRect(), mx = r.left + r.width / 2, my = r.top + r.height / 2;
+    const spots = [['right', r.right + 12, my - th / 2], ['left', r.left - tw - 12, my - th / 2], ['below', mx - tw / 2, r.bottom + 12], ['above', mx - tw / 2, r.top - th - 12]]
+      .map(([side, x, y]) => ({ side, x: side === 'below' || side === 'above' ? Math.max(6, Math.min(W - tw - 6, x)) : x, y }));
+    const free = q => q.x >= 4 && q.y >= 4 && q.x + tw <= W - 4 && q.y + th <= H - 4 && !(q.x < c.right && c.left < q.x + tw && q.y < c.bottom && c.top < q.y + th);
+    // the label should not sit on another control or its words either (the neighbor of the one it points at)
+    const clash = p => [[p.x + 4, p.y + 4], [p.x + tw - 4, p.y + 4], [p.x + 4, p.y + th - 4], [p.x + tw - 4, p.y + th - 4], [p.x + tw / 2, p.y + th / 2]].some(([x, y]) => { if (x < 0 || y < 0 || x >= W || y >= H) return false; const n = document.elementsFromPoint(x, y).find(m => !m.closest('.gd')); return !!n && n !== e && !e.contains(n) && !!n.closest('button,input,select,a,label,.dd,[role=button]'); });
+    const q = spots.find(p => free(p) && !clash(p)) || spots.find(free) || spots[3];
+    cur.tag.dataset.side = q.side; cur.tag.style.left = px(q.x); cur.tag.style.top = px(Math.max(4, q.y));
+    cur.tag.querySelector('i').textContent = q.side === 'right' ? '◀' : q.side === 'left' ? '▶' : q.side === 'below' ? '▲' : '▼';
+  }
+  const ptCss = document.createElement('style');
+  ptCss.textContent = '.gd-pt{position:fixed;z-index:3;pointer-events:none;border:3px solid #ffd23f;border-radius:10px;box-shadow:0 0 0 3px rgba(255,210,63,.35),0 0 22px 6px rgba(255,210,63,.55);animation:gdPt .9s ease-in-out infinite}.gd-pt[hidden],.gd-chip[hidden]{display:none}' +
+    '.gd-chip{position:fixed;z-index:4;pointer-events:none;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:#ffd23f;color:#14100a;font:800 13px/1.1 Inter,sans-serif;letter-spacing:.03em;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.55)}.gd-chip i{font-style:normal;font-size:12px}' +
+    '.gd-chip[data-side="right"]{animation:gdL .7s ease-in-out infinite}.gd-chip[data-side="left"]{flex-direction:row-reverse;animation:gdR .7s ease-in-out infinite}.gd-chip[data-side="below"]{animation:gdU .7s ease-in-out infinite}.gd-chip[data-side="above"]{animation:gdD .7s ease-in-out infinite}' +
+    '@keyframes gdPt{50%{box-shadow:0 0 0 9px rgba(255,210,63,.12),0 0 30px 12px rgba(255,210,63,.35)}}@keyframes gdL{50%{transform:translateX(7px)}}@keyframes gdR{50%{transform:translateX(-7px)}}@keyframes gdU{50%{transform:translateY(7px)}}@keyframes gdD{50%{transform:translateY(-7px)}}' +
+    '@media (prefers-reduced-motion:reduce){.gd-pt,.gd-chip{animation:none!important}}';
+  document.head.appendChild(ptCss);
+
+  // where the gold ring is just now (the control the step asks you to use), so a card can keep off it
+  const pointRect = () => { if (!cur || !cur.el || !cur.ring || cur.ring.hidden || !cur.el.isConnected) return null; const r = cur.el.getBoundingClientRect(); return r.width ? { x: r.left - 8, y: r.top - 8, w: r.width + 16, h: r.height + 16 } : null; };
+  window.__gdRich = { pointRect, funName, lines, paint, shortcuts, paper, PAPER, paperText, phaseOf, PHASES, cap };
 })();
