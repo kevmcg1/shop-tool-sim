@@ -287,10 +287,10 @@
     $('holeSel').disabled = S.mode !== 'hole';
     $('holeNote').textContent = S.mode === 'ring' ? 'The ring is marked ' + unit(ringD()) + '. Set the micrometer to it first.' : (S.holes[S.hole] && S.holes[S.hole].d < HEADS[0] ? 'This hole is smaller than the smallest head (' + unit(HEADS[0]) + '). A bore micrometer cannot reach it: check it with pin gauges.' : S.holes[S.hole] ? 'Depth of this bore: ' + unit(S.holes[S.hole].depth) + '. Measure near the mouth and deeper in, and across two directions.' : '');
     const cal = Math.abs(Eeff()) < .00005; $('setNote').textContent = cal ? 'Set: it reads the ring size exactly.' : 'Put it in the setting ring and turn until snug. The reading must match the size marked on the ring. If not, turn the setting nut.';
-    $('hint').textContent = s[1] === 'ok' ? (S.digital ? 'Snug. Read the number on the display.' : 'Snug. Read the last sleeve line the thimble covered, then add the thimble and the vernier.') : 'Spread the contacts until they touch the bore, then read the scales. Drag to orbit, scroll to zoom.';
+    $('hint').textContent = s[1] === 'ok' ? (S.digital ? 'Snug. Read the number on the display.' : 'Snug. Read the last sleeve line the thimble covered, then add the thimble and the vernier.') : 'Spread the contacts until they touch the bore, then read the scales. Drag the thimble up or down to spread the contacts; drag anywhere else to orbit, scroll to zoom.';
     document.getElementById('view').classList.toggle('digi', S.digital); [...$('rdSeg').children].forEach(x => x.classList.toggle('on', (x.dataset.r === 'd') === S.digital));
     $('autoBtn').textContent = S.auto ? 'Stop the auto measure' : (S.mode === 'ring' ? 'Auto measure and set' : 'Auto measure the bore'); $('autoBtn').classList.toggle('on', !!S.auto);
-    $('cutBtn').textContent = S.cut ? 'Close the head' : 'Cut the head open'; $('cutBtn').classList.toggle('on', S.cut); $('cutBtn').setAttribute('aria-pressed', S.cut);
+    $('cutBtn').textContent = S.cut ? 'Close the head' : 'Cut the head open'; $('cutBtn').classList.toggle('on', S.cut); { const ch = document.getElementById('cutHud'); if (ch) ch.setAttribute('aria-pressed', String(S.cut)); } $('cutBtn').setAttribute('aria-pressed', S.cut);
     $('revBtn').classList.toggle('on', S.reveal); $('actual').textContent = S.reveal ? 'Actual size: ' + unit(S.mode === 'ring' ? ringD() : holeAt()) : '';
   }
   const render = () => { ui(); sync3d(); flatDirty = true; };
@@ -341,6 +341,20 @@
   /* ---------- the controls ---------- */
   function setT(v){ let t = lim(v, 0, SPAN); if (S.inBore){ t = Math.min(t, Math.max(0, tMax())); S.click = t >= tMax() - 1e-9; } S.t = Math.round(t / MIN_STEP) * MIN_STEP; render(); }
   $('tR').addEventListener('input', e => setT(+e.target.value * MIN_STEP));
+  // take hold of the thimble and drag it along its own length: down opens the head (the three contacts spread), up closes it, just as turning it by hand
+  {
+    const el = renderer.domElement, ray = new T.Raycaster(), nd = new T.Vector2(), up = new T.Vector3(), a0 = new T.Vector3(), a1 = new T.Vector3();
+    let grab = null;
+    const onThimble = e => { const r = el.getBoundingClientRect(); nd.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(nd, camera); const h = ray.intersectObject(thimble, true)[0]; return !!h && h.object.visible !== false; };
+    const pxPerIn = () => { thimble.getWorldPosition(a0); a1.copy(a0).add(up.set(0, 1, 0)); const r = el.getBoundingClientRect(); a0.project(camera); a1.project(camera); return Math.abs(a1.y - a0.y) / 2 * r.height * PER_IN; };
+    el.addEventListener('pointerdown', e => { if (e.button !== 0 || !onThimble(e)) return; grab = { y: e.clientY, t: S.t, id: e.pointerId, k: pxPerIn() }; controls.enabled = false; el.style.cursor = 'ns-resize'; try { el.setPointerCapture(e.pointerId); } catch (x) {} e.stopPropagation(); }, true);
+    el.addEventListener('pointermove', e => {
+      if (grab && e.pointerId === grab.id){ if (grab.k > 1) setT(grab.t + (e.clientY - grab.y) / grab.k); return; }
+      if (!e.buttons) el.style.cursor = onThimble(e) ? 'ns-resize' : '';
+    });
+    const drop = e => { if (!grab || (e && e.pointerId !== grab.id)) return; grab = null; controls.enabled = true; el.style.cursor = ''; };
+    el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
+  }
   document.querySelector('.nudge').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setT(S.t + (+b.dataset.d) * MIN_STEP); });
   $('nR').addEventListener('input', e => { S.nut = +e.target.value * MIN_STEP; render(); });
   $('dR').addEventListener('input', e => { S.depth = +e.target.value / 1000; if (S.inBore) setT(S.t); else render(); });
@@ -356,6 +370,7 @@
   $('headSel').addEventListener('change', e => { S.head = +e.target.value; S.inBore = false; S.t = .125; render(); });
   $('rdSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.digital = b.dataset.r === 'd'; render(); });
   $('cutBtn').addEventListener('click', () => { S.cut = !S.cut; render(); });
+  { const ch = document.getElementById('cutHud'); if (ch) ch.addEventListener('click', () => $('cutBtn').click()); }   // (the same section view, from the HUD)
   $('revBtn').addEventListener('click', () => { S.reveal = !S.reveal; render(); });
   const tu = () => { S.mm = !S.mm; $('uBtn').textContent = S.mm ? 'mm' : 'in'; render(); };
   $('uBtn').addEventListener('click', tu); $('uBtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tu(); } });

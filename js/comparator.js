@@ -213,6 +213,7 @@
   const focMat = new T.MeshBasicMaterial({ color: 0xe0a050, transparent: true, opacity: .95, toneMapped: false }), focRing = new T.Mesh(new T.TorusGeometry(.3, .012, 8, 64), focMat); focRing.position.set(0, AY, 0); scene.add(focRing);
   const mark3 = new T.Group(), redMat = new T.MeshBasicMaterial({ color: 0xff3b30, toneMapped: false }); scene.add(mark3);
   box(.6, .018, .006, redMat, 0, 0, 0, mark3); box(.018, .6, .006, redMat, 0, 0, 0, mark3);
+  focRing.visible = false; mark3.visible = false;   // (no ring or cross lying on the part: the crosshair is on the screen)
   // the platform: it moves the part left / right (X), up / down (Z, on the bellows column) and forward / back for focus (Y)
   const stage = new T.Group(), model = new T.Group(), table = new T.Group(), dots = new T.Group(), knee = new T.Group();
   model.rotation.y = Math.PI;                                    // the part stands up with its faces toward the lens
@@ -241,8 +242,9 @@
   const topPlate = new T.Group(); carriage.add(topPlate); block3(3.2, .14, 2.65, .05, satin, topPlate, 0, 0, 0); [[-1.35, -1.05], [1.35, -1.05], [-1.35, 1.05], [1.35, 1.05]].forEach(q => socketScrew(.065, topPlate, q[0], .08, q[1], 'y'));
   const column = cyl(.55, .55, 1, gloss, 0, 0, 0, topPlate, 40);
   // the elevating handwheel on the side of the carriage
-  block3(.95, .66, .9, .09, paint, carriage, 1.92, BASE + 1.14, 0); socketScrew(.05, carriage, 2.2, BASE + 1.14, .46, 'z'); socketScrew(.05, carriage, 2.2, BASE + 1.14, -.46, 'z');   // (the gear housing: bolted down on the carriage, the handwheel shaft goes into it)
-  const wheel = new T.Group(); wheel.position.set(2.95, BASE + 1.25, 0); carriage.add(wheel);
+  const hw = new T.Group(); hw.rotation.y = -Math.PI / 2; carriage.add(hw);   // the handwheel faces the front (toward the operator), not the end
+  block3(.95, .66, .9, .09, paint, hw, 1.75, BASE + 1.14, 0); socketScrew(.05, hw, 2.03, BASE + 1.14, .46, 'z'); socketScrew(.05, hw, 2.03, BASE + 1.14, -.46, 'z'); block3(.8, .5, .85, .05, paint, hw, 1.85, BASE + .58, 0);   // (the housing hangs over the front edge of the carriage, on a small bracket)   // (the gear housing: bolted down on the carriage, the handwheel shaft goes into it)
+  const wheel = new T.Group(); wheel.position.set(2.78, BASE + 1.25, 0); hw.add(wheel);
   xcyl(.12, .75, gloss, -.2, 0, 0, wheel); turned([[0, 0], [.3, 0], [.3, .16], [.2, .22], [0, .22]], satin, wheel, .1, 0, 0, 'x');
   const rimW = add(new T.TorusGeometry(.62, .095, 16, 64), blackOx, wheel, .22, 0, 0); rimW.rotation.y = Math.PI / 2;
   for (let i = 0; i < 3; i++){ const sp = new T.Group(); sp.rotation.x = i * Math.PI * 2 / 3; wheel.add(sp); cyl(.05, .06, .6, satin, .22, .31, 0, sp, 14); }

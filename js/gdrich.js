@@ -248,5 +248,5 @@ kbd.gd-k.arr{font-size:13px;color:var(--ph)}
 
   // where the gold ring is just now (the control the step asks you to use), so a card can keep off it
   const pointRect = () => { if (!cur || !cur.el || !cur.ring || cur.ring.hidden || !cur.el.isConnected) return null; const r = cur.el.getBoundingClientRect(); return r.width ? { x: r.left - 8, y: r.top - 8, w: r.width + 16, h: r.height + 16 } : null; };
-  window.__gdRich = { pointRect, funName, lines, paint, shortcuts, paper, PAPER, paperText, phaseOf, PHASES, cap };
+  window.__gdRich = { pointEl: () => (cur && cur.el && cur.ring && !cur.ring.hidden && cur.el.isConnected ? cur.el : null), pointRect, funName, lines, paint, shortcuts, paper, PAPER, paperText, phaseOf, PHASES, cap };
 })();

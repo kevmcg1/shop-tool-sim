@@ -528,7 +528,7 @@
     { target: '#panel .sec[data-k="z"]', also: ['#glass', '#dro'], title: 'Focus with Y', point: '#zR', enter: () => { const c = window.__cmp; c.set('x', 3); c.set('y', 1); c.set('z', .6); },
       text: () => 'An edge looks sharp only at its own height.\nTurn the <b>Y</b> focus, forward and back (or tap <b>Page Up / Page Down</b>) until the edge goes sharp.\nThe focus bar shows how sharp it is.' + (window.__cmp.S.focus > .9 ? live('Sharp. The edge is at Y ' + $('dZ').textContent + '.') : live('Focus is at ' + Math.round(window.__cmp.S.focus * 100) + '%.')),
       waitFor: () => window.__cmp.S.focus > .9 },
-    { target: '#panel .sec[data-k="light"]', also: ['#glass', '#panel .sec[data-k="z"]', '#dro'], title: 'Surface light', point: () => Math.abs(window.__cmp.S.zUnder - .25) < 1e-6 && window.__cmp.S.focus > .9 ? '#dro [data-z="z"]' : '#zR', enter: () => { press('#lightSeg [data-l="surface"]'); const c = window.__cmp; c.set('x', 2.6); c.set('y', .3); c.set('z', .6); },
+    { target: '#panel .sec[data-k="light"]', also: ['#glass', '#panel .sec[data-k="z"]', '#dro'], pre: ['#lightSeg [data-l="surface"]'], title: 'Surface light', point: () => Math.abs(window.__cmp.S.zUnder - .25) < 1e-6 && window.__cmp.S.focus > .9 ? '#dro [data-z="z"]' : '#zR', enter: () => { press('#lightSeg [data-l="surface"]'); const c = window.__cmp; c.set('x', 2.6); c.set('y', .3); c.set('z', .6); },
       text: () => 'Surface light shows the top faces, like a flashlight from above.\nFocus on the plate’s top face. When it is sharp, press the <b>0</b> next to Y.' + (Math.abs(window.__cmp.S.zUnder - .25) < 1e-6 && window.__cmp.S.focus > .9 ? (Math.abs(window.__cmp.S.z - window.__cmp.S.o.z) < 1e-6 ? live('Y reads 0.0000 on the plate’s face.') : live('Sharp on the face. Now press the Y 0.')) : live('Not sharp on a face yet.')),
       waitFor: () => Math.abs(window.__cmp.S.zUnder - .25) < 1e-6 && window.__cmp.S.focus > .9 && Math.abs(window.__cmp.S.z - window.__cmp.S.o.z) < 1e-6 },
     { target: '#panel .sec[data-k="z"]', also: ['#glass', '#dro'], title: 'A depth from Y', point: '#zR', enter: () => { const c = window.__cmp; c.set('x', 1.5); c.set('y', 1.6); },
@@ -543,7 +543,7 @@
       text: () => 'The crosshair is now on the cut corner (the chamfer).\n<b>Take hold of the ring around the screen and turn it</b>, or use the Angle slider and buttons. Hold <b>Shift</b> while dragging for fine turning.\nStop when one crosshair line lies flat along the slope, with no wedge of light between them.' + (() => { const a = ((window.__cmp.S.a - window.__cmp.S.o.a) % 90 + 90) % 90, off = Math.abs(a - 45); return off < .25 ? live('The line lies along the chamfer.') : off < 3 ? live('Close: ' + off.toFixed(1) + '° to go. Finish with the small buttons.') : live('Still ' + off.toFixed(0) + '° from the slope.'); })(),
       waitFor: () => { const a = ((window.__cmp.S.a - window.__cmp.S.o.a) % 90 + 90) % 90; return Math.abs(a - 45) < .25; } },
     { target: '#dro', also: ['#glass', '#panel .sec[data-k="ang"]'], title: 'Read the angle', next: 'Next', text: () => 'The DRO reads <b>' + $('dA').textContent + '</b> from the top edge: this is a <b>45° chamfer</b>.\nThe line that matched may be the level one or the upright one. They are 90° apart, so if the number is over 90, subtract 90 (135° is the same 45° slope).\nOn the print, check which edge the angle is called from, and zero on that edge.' },
-    { target: '#dro', also: ['#glass', '#panel .sec[data-k="stage"]'], title: 'Find a circle from 3 points', point: () => window.__cmp.S.onEdge ? '#ptBtn' : '#glass', enter: () => { press('#lensSeg [data-m="10"]'); const c = window.__cmp; c.clearPoints(); c.set('a', 0); c.set('x', 1.5 + .4375); c.set('y', 1); c.set('z', .5); },
+    { target: '#dro', also: ['#glass', '#panel .sec[data-k="stage"]'], howLabel: 'Do it for me', how: () => doItForMe(async alive => { const c = window.__cmp; for (const a of [0, 120, 240]){ if (!alive()) return; const t = a * Math.PI / 180; c.set('x', 1.5 + .4375 * Math.cos(t)); c.set('y', 1 + .4375 * Math.sin(t)); await dhWait(450); const b = document.querySelector('#ptBtn'); if (b) await dhStep({}, b, alive); await dhWait(350); } }), title: 'Find a circle from 3 points', point: () => window.__cmp.S.onEdge ? '#ptBtn' : '#glass', enter: () => { press('#lensSeg [data-m="10"]'); const c = window.__cmp; c.clearPoints(); c.set('a', 0); c.set('x', 1.5 + .4375); c.set('y', 1); c.set('z', .5); },
       text: () => { const c = window.__cmp, S = c.S; return 'Some DROs find a circle’s center from 3 points.\nTouch the edge of the big hole with the crosshair (the <b>On edge</b> lamp lights), press <b>Pt</b>, and do it again at two more spots around the hole.' + (S.circle ? live('Done. The hole is Ø' + $('dCir').textContent + ' and its center is ' + $('cirInfo').textContent.replace('Center ', '') + '.') : live(S.msg || ('Points taken: ' + S.pts.length + ' of 3.' + (S.onEdge ? ' You are on the edge: press Pt.' : ' Not on the edge yet.')))); },
       waitFor: () => !!window.__cmp.S.circle },
     { target: '#dro', also: ['#glass', '#panel .sec[data-k="stage"]'], title: 'Mark and measure between points', point: '#mark', text: () => 'To measure between two spots, press <b>Mark</b>, move to the other spot and read ΔX and ΔZ.' + (window.__cmp.S.mark ? live('Marked. Move the platform and watch ΔX and ΔZ change.') : live('Press Mark to leave a mark here.')), waitFor: () => !!window.__cmp.S.mark },
@@ -721,6 +721,13 @@
 .gd-card .gd-max[hidden]{display:none}
 .gd-card .gd-how{display:block;width:100%;margin-top:10px;padding:7px 10px;font-weight:600}
 .gd-card .gd-how[hidden]{display:none}
+.gd-cursor{position:fixed;left:0;top:0;z-index:100000;pointer-events:none;opacity:0;transition:opacity .25s ease}
+.gd-cursor.on{opacity:1}
+.gd-cursor svg{position:absolute;left:-3px;top:-2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));transition:transform .15s ease;transform-origin:3px 2px}
+.gd-cursor.grab svg{transform:scale(.82)}
+.gd-cursor i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:2px solid var(--accent);opacity:0}
+.gd-cursor.click i{animation:gdRip .5s ease-out}
+@keyframes gdRip{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
 .gd-card .gd-hands{display:flex;width:100%;margin-top:10px;padding:7px 10px;gap:7px;align-items:center;justify-content:center;font-weight:600}
 .gd-card .gd-hands[hidden]{display:none}
 .gd-hands.off .ic-eye,.gd-hands:not(.off) .ic-eyeoff{display:none}
@@ -950,7 +957,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
       go(1);
     });
     card.querySelector('.gd-back').addEventListener('click', () => go(stepI - 1));
-    card.querySelector('.gd-how').addEventListener('click', () => { const h = STEPS[stepI].how; if (h) h(); });
+    card.querySelector('.gd-how').addEventListener('click', () => { const s = STEPS[stepI]; if (s.how) s.how(); else doItForMe(); });
     // "Expand the minimap" / "Shrink the minimap back": the flat view grows to full height or goes back to its
     // corner; whichever size it had before the walkthrough comes back when it ends
     card.querySelector('.gd-max').addEventListener('click', () => {
@@ -981,6 +988,83 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     STEPS.forEach(x => { x.skipped = false; x.settled = false; });
     go(0);
   }
+  // "Do it for me": a hand glides to the control, shows the move, and the tool does it. A step can give its own how(); every other step that waits
+    // for something (a click, a slider, a list, a hold) is worked out here from the control the gold ring points at.
+    const DH = { busy: false, el: null, x: 0, y: 0 };
+    const dhCur = () => { if (DH.el) return DH.el; const d = document.createElement('div'); d.className = 'gd-cursor'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<i></i><svg width="26" height="30" viewBox="0 0 26 30"><path d="M3 2 L3 22 L8.5 17.5 L12 26 L16 24.3 L12.5 16 L20 15.5 Z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>'; document.body.appendChild(d); DH.el = d; return d; };
+    const dhPut = (x, y) => { DH.x = x; DH.y = y; dhCur().style.transform = 'translate(' + x + 'px,' + y + 'px)'; };
+    const dhFrame = () => new Promise(r => requestAnimationFrame(r));
+    const dhWait = ms => new Promise(r => setTimeout(r, ms));
+    async function dhGo(x, y, ms, alive){ const c = dhCur(); c.classList.add('on'); const x0 = DH.x, y0 = DH.y, t0 = performance.now(); for (;;){ if (!alive()) return false; const k = Math.min(1, (performance.now() - t0) / ms), e = k * k * (3 - 2 * k); dhPut(x0 + (x - x0) * e, y0 + (y - y0) * e); if (k >= 1) return true; await dhFrame(); } }
+    const dhRip = () => { const c = dhCur(); c.classList.remove('click'); void c.offsetWidth; c.classList.add('click'); };
+    const dhCenter = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    const dhOk = s => { try { return !!(s.waitFor && s.waitFor(s)); } catch (e) { return false; } };
+    const dhCanvas = () => document.querySelector('#gl canvas, #view canvas, canvas.gl');
+    const dhSet = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
+    // the slider value that makes the step's goal true: tried over the whole range, coarse first and then finer
+    function dhSolve(el, s){
+      const min = +el.min, max = +el.max, st = +el.step || 1, v0 = el.value;
+      const pq = () => { try { return typeof s.point === 'function' ? s.point(s) : null; } catch (e) { return null; } }, q0 = pq();   // (a step whose goal needs a later press counts as reached once its pointer moves on)
+      const goal = () => dhOk(s) || (q0 != null && pq() !== q0);
+      for (const N of [400, 2400, 12000]){
+        const d = Math.max(st, (max - min) / N);
+        for (let v = min; v <= max + 1e-9; v += d){ dhSet(el, Math.round(v / st) * st); if (goal()){ const f = el.value; dhSet(el, v0); return +f; } }
+      }
+      dhSet(el, v0); return null;
+    }
+    async function dhSlide(el, to, alive){
+      const r = el.getBoundingClientRect(), min = +el.min, max = +el.max, at = v => ({ x: r.left + 9 + (r.width - 18) * ((v - min) / (max - min || 1)), y: r.top + r.height / 2 });
+      let p = at(+el.value); if (!await dhGo(p.x, p.y, 650, alive)) return false; dhCur().classList.add('grab'); await dhWait(150);
+      const v0 = +el.value, t0 = performance.now(), ms = 900 + Math.min(900, Math.abs(to - v0) / (max - min || 1) * 1500);
+      for (;;){ if (!alive()) return false; const k = Math.min(1, (performance.now() - t0) / ms), e = k * k * (3 - 2 * k); dhSet(el, v0 + (to - v0) * e); p = at(+el.value); dhPut(p.x, p.y); if (k >= 1) break; await dhFrame(); }
+      dhSet(el, to); dhCur().classList.remove('grab'); return true;
+    }
+    async function dhOrbit(alive){
+      const cv = dhCanvas(); if (!cv) return; const r = cv.getBoundingClientRect(), cx = r.left + r.width * .5, cy = r.top + r.height * .5, ev = (t, x, y, b) => cv.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'mouse', isPrimary: true, clientX: x, clientY: y, button: 0, buttons: b })), mv = (t, x, y, b) => cv.dispatchEvent(new MouseEvent(t, { bubbles: true, clientX: x, clientY: y, button: 0, buttons: b }));
+      if (!await dhGo(cx, cy, 700, alive)) return; dhCur().classList.add('grab'); ev('pointerdown', cx, cy, 1); mv('mousedown', cx, cy, 1);
+      const t0 = performance.now(); for (;;){ if (!alive()) break; const k = Math.min(1, (performance.now() - t0) / 1100), x = cx + Math.sin(k * Math.PI) * 90 + k * 60, y = cy + Math.sin(k * Math.PI * 2) * 16; dhPut(x, y); ev('pointermove', x, y, 1); mv('mousemove', x, y, 1); if (k >= 1) break; await dhFrame(); }
+      ev('pointerup', DH.x, DH.y, 0); mv('mouseup', DH.x, DH.y, 0); dhCur().classList.remove('grab');
+    }
+    async function dhStep(s, el, alive){
+      if (el.matches('input[type=range]')){ const to = dhSolve(el, s); if (to == null) return false; return dhSlide(el, to, alive); }
+      if (el.tagName === 'SELECT'){
+        const opts = [...el.options].map(o => o.value), v0 = el.value; let pick = null;
+        for (const v of opts){ if (v === v0) continue; el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); if (s.part || dhOk(s)){ pick = v; break; } }
+        el.value = v0; el.dispatchEvent(new Event('change', { bubbles: true }));
+        if (pick == null) pick = opts.find(v => v !== v0); if (pick == null) return false;
+        const dd = el.closest('.dd'), vis = (dd && dd.querySelector('.dd-btn')) || el, c = dhCenter(vis);
+        if (!await dhGo(c.x, c.y, 750, alive)) return false; dhRip(); await dhWait(350);
+        el.value = pick; el.dispatchEvent(new Event('change', { bubbles: true })); return true;
+      }
+      const c = dhCenter(el); if (!await dhGo(c.x, c.y, 750, alive)) return false; dhRip(); await dhWait(350); if (!alive()) return false; el.click(); return true;
+    }
+    function dhTargetEl(s){
+      if (s.byHand){ const b = $(SETTLE[tool]); if (b && !b.disabled) return b; }
+      const g = window.__gdRich && window.__gdRich.pointEl && window.__gdRich.pointEl(); if (g) return g;
+      let q = null; try { q = typeof s.point === 'function' ? s.point(s) : s.point; } catch (e) {} if (q){ const e = document.querySelector(q); if (e) return e; }
+      if (s.part){ const e = document.querySelector(String(s.target).split(',')[0]); if (e) return e; }
+      return null;
+    }
+    const dhCan = s => !!(s && !s.how && (s.waitFor || s.waitClick || s.part || s.byHand || s.drag === 'look'));
+    async function doItForMe(custom){
+      const s = STEPS[stepI]; if (!s || DH.busy) return; const nav = navId, id = {}; DH.busy = id; const alive = () => DH.busy === id && navId === nav && !!root;
+      const btn = card.querySelector('.gd-how'); btn.disabled = true; btn.textContent = 'Showing you…';
+      try {
+        const b = btn.getBoundingClientRect(); dhPut(b.left + b.width / 2, b.top + b.height / 2); dhCur().classList.add('on'); await dhWait(250);
+        if (custom) await custom(alive);
+        else if (s.drag === 'look') await dhOrbit(alive);
+        else { for (const q of [].concat(s.pre || [])){ const pe = document.querySelector(q); if (pe && pe.getAttribute('aria-pressed') !== 'true' && alive()){ await dhStep(s, pe, alive); await dhWait(500); } } for (let n = 0; n < 6 && alive() && !(s.waitFor && dhOk(s) && !s.part); n++){
+          const el = dhTargetEl(s); if (!el) break; if (!await dhStep(s, el, alive)) break; await dhWait(600);
+          if (s.part || s.waitClick) break;
+          // a press that starts a slow move (the head going in, a sweep): give it time, and never press the same control twice
+          for (let w = 0; w < 25 && alive() && !dhOk(s) && dhTargetEl(s) === el; w++) await dhWait(200);
+          if (!alive() || dhOk(s)) break; if (dhTargetEl(s) === el && !el.matches('input[type=range]')) break;
+        } }
+        if (alive()) await dhWait(500);
+      } catch (e) { try { console.warn(e); } catch (x) {} }
+      if (DH.el) DH.el.classList.remove('on', 'grab', 'click');
+      if (DH.busy === id){ DH.busy = false; btn.disabled = false; if (root && STEPS[stepI] === s) btn.textContent = s.howLabel || 'Do it for me'; }
+    }
   function stop(){
     if (!root) return;
     clearInterval(timer); timer = 0;
@@ -1068,7 +1152,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     ch.innerHTML = s.choose ? s.choose.map(([u, label]) => `<button type="button" data-u="${u}">${label}</button>`).join('') : '';
     // on a flat-view step, a button to expand the flat view, or shrink it back once it is expanded
     syncMax(); syncHands();
-    card.querySelector('.gd-how').hidden = !s.how; card.querySelector('.gd-how').textContent = s.howLabel || 'Show me how';   // "Show me how": a step that can act out its advice
+    card.querySelector('.gd-how').hidden = !(s.how || dhCan(s)); card.querySelector('.gd-how').disabled = false; card.querySelector('.gd-how').textContent = s.howLabel || (s.how ? 'Show me how' : 'Do it for me');   // "Show me how": a step that can act out its advice
     const doEl = card.querySelector('.gd-do');
     doEl.hidden = !(s.waitClick || s.waitFor || s.drag);
     doEl.querySelector('span').textContent = s.drag === 'look' ? 'Follow the hand: press on empty space, hold, and drag.'
