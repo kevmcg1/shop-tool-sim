@@ -11,6 +11,11 @@ const APPS = [
   { id: 'bore', ic: '<rect x="4" y="23" width="30" height="7" rx="2"/><path d="M34 26.5h12"/><circle cx="52" cy="26.5" r="8"/><circle cx="52" cy="18.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="45" cy="30.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="59" cy="30.5" r="1.6" fill="currentColor" stroke="none"/><rect x="10" y="12" width="12" height="9" rx="2"/>', name: 'Tri-mic', page: 'bore', badge: 'New' },
   { id: 'indicator', ic: '<circle cx="32" cy="14" r="11"/><path d="M32 14l5-7M32 3v3M21 14h3M43 14h-3"/><path d="M32 25v7"/><circle cx="32" cy="34" r="1.8" fill="currentColor" stroke="none"/>', name: 'Dial indicator', page: 'indicator', badge: 'New' },
 ];
+// On the public site (github.io) the three newest tools are shown as "Coming soon": a greyed tab that does not open. Flowpath, a local copy and the tests keep them
+// (add ?soon=1 to see the public look anywhere, ?soon=0 to switch it off).
+(function(){ const q = location.search, on = /[?&]soon=0/.test(q) ? false : /[?&]soon=1/.test(q) || /github.io$/.test(location.hostname);
+  if (on) ['comparator', 'bore', 'indicator'].forEach(id => { const a = APPS.find(x => x.id === id); if (a){ a.soon = true; a.badge = 'Coming soon'; } }); })();
+const firstOpen = () => APPS.find(x => !x.soon) || APPS[0];
 // links inside a tool that open another tool switch tabs instead
 const LINKS = { 'depth-micrometer.html': 'depth', 'depth-micrometer-trainer.html': 'depth', 'height-gage.html': 'height', 'micrometer.html': 'micrometer', 'dial-caliper-trainer.html': 'caliper' };
 // a tool's page as text, ready for its frame (relative css/ and js/ paths resolve against this page)
@@ -85,12 +90,12 @@ lockDown(window);
   let current = null;
   APPS.forEach(a => {
     const b = document.createElement('a');
-    b.className = 'tab'; b.href = '#' + a.id; b.setAttribute('role', 'tab'); b.id = 'tab-' + a.id;
+    b.className = 'tab' + (a.soon ? ' soon' : ''); b.href = '#' + a.id; if (a.soon) b.setAttribute('aria-disabled', 'true'); b.setAttribute('role', 'tab'); b.id = 'tab-' + a.id;
     b.setAttribute('aria-label', a.name);
     if (a.badge){ const n = document.createElement('span'); n.className = 'tab-new'; n.textContent = a.badge; n.setAttribute('aria-hidden', 'true'); b.appendChild(n); }   // (a small label on the left of the name)
     if (a.ic){ const ic = document.createElement('span'); ic.className = 'tab-ic'; ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = '<svg viewBox="0 0 64 36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + a.ic + '</svg>'; b.appendChild(ic); }   // (a small line drawing of the tool above its name)
     const tx = document.createElement('span'); tx.textContent = a.name; b.appendChild(tx); b.setAttribute('aria-selected', 'false'); b.setAttribute('aria-controls', 'app-' + a.id);
-    b.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); show(a.id); });
+    b.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); if (a.soon) return; show(a.id); });
     tabs.appendChild(b);
   });
   tabs.appendChild(ink);
@@ -138,7 +143,7 @@ lockDown(window);
   const QUICK_OUT = { ms: 320 }, QUICK_IN = { ms: 480 };   // (a tool changed by its tab dissolves out and in quickly, with no wait for anything to load)
   let pend = null;
   function show(id){
-    const a = APPS.find(x => x.id === id) || APPS[0];
+    let a = APPS.find(x => x.id === id) || APPS[0]; if (a.soon) a = firstOpen();
     if (pend){ pend.id = a.id; mark(a); return; }
     if (current === a.id) return;
     // the phase tracker (js/bubbles.js): a tool is being changed, which the tool's page reads to arrive gently rather than as the page loading
@@ -365,8 +370,8 @@ lockDown(window);
   });
   tabs.addEventListener('keydown', e => {
     if (!/^Arrow(Right|Left|Up|Down)$/.test(e.key)) return;
-    const i = APPS.findIndex(a => a.id === current), n = APPS.length;
-    const next = APPS[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : n - 1)) % n];
+    const n = APPS.length, dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : n - 1;
+    let i = APPS.findIndex(a => a.id === current), next; do { i = (i + dir) % n; next = APPS[i]; } while (next.soon);
     show(next.id); document.getElementById('tab-' + next.id).focus(); e.preventDefault();
   });
   window.addEventListener('hashchange', () => show(location.hash.slice(1)));
@@ -415,7 +420,7 @@ lockDown(window);
       setTimeout(() => whenCalm(go, t00), 400);
     };
     const next = () => {
-      const a = APPS.find(x => !frames[x.id]);
+      const a = APPS.find(x => !frames[x.id] && !x.soon);
       if (!a) return;
       whenCalm(() => build(a), Date.now());
     };
@@ -470,6 +475,7 @@ lockDown(window);
   reveal: () => { try { const f = dock.frames[dock.tool]; if (f && f.contentWindow.__tgReveal) f.contentWindow.__tgReveal(); } catch (err) {} } };
   let start = location.hash.slice(1);
   if (!APPS.some(a => a.id === start)){ try { start = localStorage.getItem('precision-tools-last'); } catch (e) {} }
+  if ((APPS.find(a => a.id === start) || {}).soon) start = firstOpen().id;
   // the first tool's heavy start-up (its 3D scene) waits for the opening animation to finish, so nothing busy shares the page with it and it stays at 60 fps
   const first = () => show(APPS.some(a => a.id === start) ? start : APPS[0].id);
   // While the opening animation plays the page is idle, so the first tool's scripts are fetched now (not after it): when the animation ends
