@@ -769,13 +769,13 @@ $('micX').addEventListener('click',()=>$('mic').classList.add('hidden'));
 // the ones on the cross-bar (col) line up in a column just outside its ends, clear of the metal. The hub's name goes straight below it.
 const rrOf=()=>S.g.rr;
 const LABS=[
- {t:'Lock knob',s:1,p:()=>[S.g.rk,S.g.hl-S.g.kl/2,0]},
+ {t:'Locking screw',s:1,p:()=>[S.g.rk,S.g.hl-S.g.kl/2,0]},
  {t:'Handle',s:-1,p:()=>[S.g.rh,S.g.hl*.45,0]},
- {t:'Hub',below:true,p:()=>[0,-S.g.rb*.7,S.g.rb*.7]},
- {t:'Tube',s:-1,col:true,p:()=>[-(S.g.tubeStart+GP.tubeLen/2),S.g.rt,0]},
- {t:'Contact head',s:-1,col:true,p:()=>[-S.curL/2+S.g.rr*.4,S.g.rr*.7,0]},
+ {t:'Head',below:true,p:()=>[0,-S.g.rb*.7,S.g.rb*.7]},
+ {t:'Casing',s:-1,col:true,p:()=>[-(S.g.tubeStart+GP.tubeLen/2),S.g.rt,0]},
+ {t:'Contact tip',s:-1,col:true,p:()=>[-S.curL/2+S.g.rr*.4,S.g.rr*.7,0]},
  {t:'Telescoping rod',s:1,col:true,p:()=>[(S.g.tubeOut+S.curL/2-S.g.hd)/2,S.g.rr,0]},
- {t:'Contact head',s:1,col:true,p:()=>[S.curL/2-S.g.rr*.4,-S.g.rr*.7,0]}
+ {t:'Contact tip',s:1,col:true,p:()=>[S.curL/2-S.g.rr*.4,-S.g.rr*.7,0]}
 ];
 LABS.forEach(l=>{const e=document.createElement('div');e.className='lab';
  e.innerHTML='<b></b><i></i><span>'+l.t+'</span>';
@@ -1168,23 +1168,24 @@ const GSTEPS=[
  {title:'First, clean and check the gauge',paper:true,view:'gauge',zero:true,target:'#view',labels:false,
   text:()=>'Start with a habit worth keeping: wipe both pistons with a clean cloth.\nThe pistons are the two spring-loaded rods that slide out of the tubes, each ending in a contact head. Wipe each one, head and rod.\nChips, coolant or a speck of grit can throw the reading off by thousandths.'+(window.__gdRich?window.__gdRich.PAPER:'')+'\nA telescopic gauge has no zero to set. What you check is that it moves freely.\nSlowly push each piston in, then let it spring back out. Do it for both: each should move smoothly and never feel sticky or gritty.\nWatch it close up all the way here, the way both pistons should move.'},
  {title:'Where its range begins',view:'gauge',zero:true,target:'#reading .value',
-  text:()=>'Now the number.\nWith the gauge closed, the bottom bar reads <b>'+fmtLen(S.g.min)+'</b>.\nThat’s gauge '+S.g.name+'’s shortest length, the bottom of its range.\nIt can measure holes from there up to <b>'+fmtLen(S.g.max)+'</b>.\nHoles smaller than the shortest length won’t take this gauge, and holes bigger than the top size are out of its reach.\nNice, it’s ready to go.'},
+  text:()=>'Now the number.\nWith the gauge closed, the bottom bar reads <b>'+fmtLen(S.g.min)+'</b>.\nThat’s gauge '+S.g.name+'’s shortest length, the bottom of its range.\nIt can measure holes from there up to <b>'+fmtLen(S.g.max)+'</b>.\nHoles smaller than the shortest length won’t take this gauge, and holes bigger than the top size are out of its reach.\nA real telescopic gauge has <b>no display</b>, so it never shows a number like this. The sim prints it only to help you learn. That’s fine: in the shop you lock the gauge and measure across the heads with calipers or a micrometer, and the <b>Measure</b> buttons here do the same.\nNice, it’s ready to go.'},
  {title:'Pick a part',target:'#sampleSel',done:()=>S.partChanged,text:()=>'The part with the hole comes next.\nOpen the <b>Part</b> list and choose one.\nPoint at a name to see a preview of the part.\nThe hole’s size is hidden, just like on a real job.',hint:'Waiting for you to pick a part…'},
  {title:'Clean the bore too',view:'overview',target:'#view',next:'Next',
   text:()=>'Same habit for the hole, where the heads will touch the wall.\nA chip, oil or a burr on the wall sits between the head and the metal, so the hole reads smaller than it is.\nThen check roughly how big the hole is, with a scale or a caliper. That tells you which gauge to reach for.'},
  {title:'Meet the gauge',view:'gauge',target:gaugeBoxL,labels:true,
-  text:()=>'This is a T-handle telescopic gauge.\nYou hold it by the knurled handle.\nThe small knob on the very end of the handle locks the rods.\nA short round hub joins the handle to the cross-bar.\nA spring-loaded rod slides out of each tube.\nThe rod ends are the contact heads. They look flat, but they’re slightly domed, so only a small spot touches the wall.'},
+  text:()=>'This is a telescopic gauge, a handle with a head that makes a T.\nYou hold it by the knurled handle.\nThe locking screw on the very end of the handle locks the rods (some makers call it the lock knob).\nThe head joins the handle to the two telescopic rods.\nA spring-loaded rod slides out of each casing.\nThe rod ends are the contact tips. They look flat, but they’re slightly domed (a radius edge), so only a small spot touches the wall.\nNames follow the common maker and shop usage (Starrett, Mitutoyo, tool suppliers): handle, locking screw, telescopic rods, contact tips.'},
  {title:'Choose the size',target:'#gset',view:'gauge',
   text:()=>'A set has six gauges, A to F.\nPick the one whose range holds your hole, ideally somewhere in the middle of that range.\nNearly closed, there’s no room to rock. Nearly fully out, the rods run long and lose their feel.\nThis hole is about '+apHole()+'.\nSo auto-pick chose gauge '+apGauge(S.g)+', which covers '+apRange(S.g)+'.\nIn the shop you’d size the hole with a scale or caliper first. Auto-pick does that estimate for you.'},
  {title:'Compress and lock',view:'gauge',zero:true,target:gaugeBoxL,labels:true,
   enter:()=>{if(S.inserted||S.unlocked||S.lockInfo)resetGauge();S.lockedL=S.g.min;showBubble('Both plungers pushed in and the knob locked.',BUBBLE_MS,'in');},   // (it starts from wherever it was left and eases closed, then stays locked there)
-  text:()=>'First, push both spring-loaded plungers in until the gauge is narrower than the hole.\nOn a real gauge, you push both ends in yourself, with two fingers on each side.\nThen lightly snug the locking knob at the end of the handle to hold them in.\nThey’re compressed now, each head right at the end of its tube, with the knob locked.\nThat’s the closed position, the bottom of this gauge’s range.'},
+  text:()=>'First, <b>unlock</b> the gauge: turn the locking screw at the end of the handle counterclockwise until the plungers move freely.\nNext, push both spring-loaded heads in with your fingers, one on each head, until the gauge is narrower than the hole.\nThen, <b>keep them pressed together</b> and turn the locking screw clockwise until it is snug. Do not let go of the heads before it holds.\nTheyre compressed now, each head right at the end of its tube, with the screw locked.\nThats the closed position, the bottom of this gauges range. (The sim does these three moves for you here.)'},
  {title:'Insert at an angle',view:'travel',target:'#btnInsert',done:()=>S.inserted&&S.insertT>.9,
   text:()=>'The gauge is still compressed and locked, so it’s narrower than the hole.\nPress <b>Insert in hole</b> and watch: the gauge slides in at a slight angle, one head first, not straight down.\nIn your hand you’d tilt it, put one head in, then the other.\nOnce the head is in, keep the handle in line with the hole, not leaning sideways.',hint:'Waiting for you to insert it…'},
  {title:'Release the plungers',view:'hole',target:'#btnLock',done:()=>S.inserted&&S.unlocked&&S.insertT>.9,
   text:()=>'The head is inside the bore, ready to copy the hole.\nLoosen the locking knob: press the lit <b>Unlock knob</b> button, or click the knurled knob on the gauge itself.\nThe spring inside pushes both plungers out until they touch the opposite walls of the hole.\nThat’s how the gauge copies the hole.',hint:'Waiting for you to unlock it…'},
- {title:'Center and rock the gauge',view:'hole',target:'#rockWrap',done:()=>S.seenPos&&S.seenNeg,
-  text:()=>'Hold the gauge square to the bore, at 90° to its axis.\nRock the handle gently back and forth across the center line.\nDrag the gauge, use the slider, or tap the arrow keys.\nThat lets the rounded tips find the true diameter, not a chord that’s too short.\nLet the springs do the work, and don’t push the gauge or hold it off to one side.\nTilted, the heads span a longer chord, so swing past square to both sides: the shortest point is the one in the middle.',hint:'Rock it a little to each side…'},
+ {title:'Center and rock the gauge',view:'hole',target:gaugeBoxL,square:true,done:()=>S.seenPos&&S.seenNeg&&Math.abs(S.tilt)<=SQUARE_TOL,
+  text:()=>'Hold the gauge square to the bore, at 90° to its axis.\nRock the handle gently back and forth across the center line.\n<b>Grab the gauge in the 3D view and drag it left and right</b> to rock it.\nThat lets the rounded tips find the true diameter, not a chord that’s too short.\nLet the springs do the work, and don’t push the gauge or hold it off to one side.\nTilted, the heads span a longer chord, so swing past square to both sides, then <b>settle it back to straight, 0.0°</b>: the shortest point is the one in the middle.',
+  hint:()=>{if(!(S.seenPos&&S.seenNeg))return'Drag the gauge left and right in the 3D view'+(S.seenPos?' (now the other side)':S.seenNeg?' (now the other side)':'')+'…';return'Now settle it back to straight, '+(S.tilt/D2R).toFixed(1)+'° to 0.0°…';}},
  {title:'Snug and lock',view:'hole',target:'#btnLock',square:true,
   done:()=>!!(S.lockInfo&&S.lockInfo.inHole)&&!S.unlocked&&Math.abs(S.lockInfo.tilt)<=SQUARE_TOL,
   text:()=>{const li=S.lockInfo,d=li&&li.inHole?Math.abs(li.tilt/D2R):null;
@@ -1210,15 +1211,60 @@ const GSTEPS=[
  {title:'You won’t get this number for free',target:'#reading .value',next:'Next',
   text:()=>'The number on the left is a perk of the simulator, there so you can check your work.\nA real telescopic gauge has no scale and no display.\nYou won’t know the size until you take it out and measure it with another tool, like the '+toolName()+' here.\nThat’s the whole job: the gauge copies the hole, and the other tool reads it.\nWhen you’re done looking, close the panel on the right and the gauge comes home.\nEven though you can practice with this, I recommend you also get a feel for what it’s like to use a telescopic gauge in real life.\nThis will give you an idea, but using the tools in real life will give you the experience.'}
 ];
+/* ================= "DO IT FOR ME": a hand shows the move, then the sim does it ================= */
+const DM={id:0,busy:false,els:[],pos:[{x:0,y:0},{x:0,y:0}]};
+function dmCur(n){if(DM.els[n])return DM.els[n];const d=document.createElement('div');d.className='gd-cursor';d.innerHTML='<i></i><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17.5 L12 26 L16 24.3 L12.5 16 L20 15.5 Z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>';document.body.appendChild(d);DM.els[n]=d;return d;}
+function dmPut(x,y,n){n=n||0;DM.pos[n]={x,y};dmCur(n).style.transform='translate('+x+'px,'+y+'px)';}
+function dmStop(){DM.id++;DM.busy=false;DM.els.forEach(e=>e&&e.classList.remove('on','grab','click'));if(gdMeB){gdMeB.disabled=false;gdMeB.textContent='Do it for me';}}
+const dmWait=(ms,id)=>new Promise(r=>setTimeout(()=>r(DM.id===id),ms));
+async function dmGo(x,y,ms,id,n){n=n||0;const c=dmCur(n);c.classList.add('on');const p0=DM.pos[n],t0=performance.now();
+ while(DM.id===id){const k=Math.min(1,(performance.now()-t0)/ms),e=k*k*(3-2*k);dmPut(p0.x+(x-p0.x)*e,p0.y+(y-p0.y)*e,n);if(k>=1)break;await nextFrame();}
+ return DM.id===id;}
+function dmRip(n){const c=dmCur(n||0);c.classList.remove('click');void c.offsetWidth;c.classList.add('click');}
+const dmRect=sel=>{const e=document.querySelector(sel);if(!e)return null;const dd=e.closest('.dd'),b=(dd&&dd.querySelector('.dd-btn'))||e,r=b.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};};
+const gp3=(x,y)=>{_v.set(x,y,0);pivot.localToWorld(_v);_v.project(camera);const b=cv.getBoundingClientRect();return{x:b.left+(_v.x*.5+.5)*b.width,y:b.top+(-_v.y*.5+.5)*b.height};};
+async function dmPress(sel,id){const r=dmRect(sel);if(!r)return false;if(!await dmGo(r.x,r.y,750,id))return false;dmRip();return dmWait(380,id);}
+async function dmTilt(deg,ms,id){const a=S.tiltCmd,b=deg*D2R,t0=performance.now();
+ while(DM.id===id){const k=Math.min(1,(performance.now()-t0)/ms),e=k*k*(3-2*k);setTiltCmd(a+(b-a)*e);const h=gp3(0,S.g.hl*.6);dmPut(h.x,h.y);if(k>=1)break;await nextFrame();}
+ return DM.id===id;}
+async function dmUntil(cond,ms,id){const t0=performance.now();while(DM.id===id&&!cond()&&performance.now()-t0<ms)await nextFrame();return DM.id===id;}
+async function dmIn(id){if(S.inserted&&S.insertT>.9)return true;if(!S.inserted){if(!await dmPress('#btnInsert',id))return false;$('btnInsert').click();}return dmUntil(()=>S.inserted&&S.insertT>.9,7000,id)&&await dmWait(300,id);}
+async function dmUnlocked(id){if(S.unlocked)return true;if(!await dmPress('#btnLock',id))return false;$('btnLock').click();return dmWait(1000,id);}
+async function dmHandle(id){const h=gp3(0,S.g.hl*.6);if(!await dmGo(h.x,h.y,700,id))return false;dmCur(0).classList.add('grab');return true;}
+const DEMOS={
+ 'Pick a part':async id=>{if(!await dmPress('#sampleSel',id))return;const sel=$('sampleSel'),o=[...sel.options].map(x=>x.value);sel.value=o[(o.indexOf(sel.value)+1)%o.length];sel.dispatchEvent(new Event('change',{bubbles:true}));},
+ 'Compress and lock':async id=>{
+  const k=gp3(0,S.g.hl);if(!await dmGo(k.x,k.y,800,id))return;dmRip();if(!await dmWait(350,id))return;
+  S.zeroCheck=false;if(!S.unlocked)toggleLock();showBubble('Unlocked: the heads spring out.',2200,null);   // 1. unlock the locking screw
+  if(!await dmWait(1300,id))return;
+  const l=gp3(-S.curL/2,0),r=gp3(S.curL/2,0);   // 2. push both heads in, one finger on each
+  await Promise.all([dmGo(l.x-16,l.y,700,id,0),dmGo(r.x+16,r.y,700,id,1)]);dmCur(0).classList.add('grab');dmCur(1).classList.add('grab');
+  S.zeroCheck=true;showBubble('Push both heads in.',2200,null);
+  const t0=performance.now();while(DM.id===id&&performance.now()-t0<1100){const a=gp3(-S.curL/2,0),b=gp3(S.curL/2,0);dmPut(a.x-16,a.y,0);dmPut(b.x+16,b.y,1);await nextFrame();}
+  if(DM.id!==id)return;showBubble('Keep them pressed in while you lock the screw.',2400,null);if(!await dmWait(900,id))return;
+  toggleLock();dmRip(0);dmRip(1);await dmWait(600,id);},   // 3. lock it while they are still pushed together
+ 'Insert at an angle':async id=>{if(S.inserted)return;if(!await dmPress('#btnInsert',id))return;$('btnInsert').click();},
+ 'Release the plungers':async id=>{if(!await dmIn(id))return;if(S.unlocked)return;if(!await dmPress('#btnLock',id))return;$('btnLock').click();},
+ 'Center and rock the gauge':async id=>{if(!await dmIn(id)||!await dmUnlocked(id)||!await dmHandle(id))return;await dmTilt(5,700,id)&&await dmTilt(-5,1100,id)&&await dmTilt(0,800,id);},
+ 'Snug and lock':async id=>{if(!await dmIn(id))return;if(S.lockInfo&&S.lockInfo.inHole&&!S.unlocked&&Math.abs(S.lockInfo.tilt)<=SQUARE_TOL)return;
+  if(!await dmUnlocked(id)||!await dmHandle(id))return;if(!await dmTilt(0,800,id))return;dmCur(0).classList.remove('grab');
+  if(!await dmPress('#btnLock',id))return;$('btnLock').click();},
+ 'Take it out':async id=>{if(!S.inserted)return;if(S.unlocked||!(S.lockInfo&&S.lockInfo.inHole)){await DEMOS['Snug and lock'](id);if(DM.id!==id||!await dmWait(500,id))return;}
+  if(!await dmPress('#btnInsert',id))return;$('btnInsert').click();}
+};
+async function runDemo(){const s=GSTEPS[G.i],f=DEMOS[s.title];if(!f||DM.busy)return;const id=++DM.id;DM.busy=true;gdMeB.disabled=true;gdMeB.textContent='Showing you…';
+ const r=gdMeB.getBoundingClientRect();dmPut(r.left+r.width/2,r.top+r.height/2);dmCur(0).classList.add('on');
+ try{if(await dmWait(250,id))await f(id);}catch(e){console.warn(e);}
+ if(DM.id===id){await dmWait(500,id);if(DM.id===id)dmStop();}}
 const toolName=()=>(TOOL_NAME[S.mTool]||'other tool').toLowerCase();
 const CHOICES=[['micrometer','Outside micrometer','reads to 0.001″'],['caliper','Dial caliper','reads to 0.001″'],['vernier','Vernier caliper','reads to 0.001″']];
-let gdRoot=null,gdArrow,gdHole,gdCard,gdTitle,gdText,gdDo,gdChoose,gdCount,gdBack,gdNext;
+let gdRoot=null,gdArrow,gdHole,gdCard,gdTitle,gdText,gdDo,gdMe,gdMeB,gdChoose,gdCount,gdBack,gdNext;
 function guideBuild(){
  gdRoot=document.createElement('div');gdRoot.className='gd';gdRoot.hidden=true;
- gdRoot.innerHTML='<div class="gd-hole none"></div><svg class="gd-svg" aria-hidden="true" style="display:none"><path/><polygon/></svg><div class="gd-card" role="dialog" aria-label="How do I use it?"><button class="gd-x" type="button" aria-label="Exit">✕</button><h4></h4><p aria-live="polite"></p><div class="gd-do" hidden></div><div class="gd-choose" hidden></div><div class="gd-foot"><span class="gd-count"></span><button type="button" class="gd-back">Back</button><button type="button" class="gd-next primary">Next</button></div></div>';
+ gdRoot.innerHTML='<div class="gd-hole none"></div><svg class="gd-svg" aria-hidden="true" style="display:none"><path/><polygon/></svg><div class="gd-card" role="dialog" aria-label="How do I use it?"><button class="gd-x" type="button" aria-label="Exit">✕</button><h4></h4><p aria-live="polite"></p><div class="gd-do" hidden></div><div class="gd-me" hidden><button type="button" class="gd-me-b">Do it for me</button></div><div class="gd-choose" hidden></div><div class="gd-foot"><span class="gd-count"></span><button type="button" class="gd-back">Back</button><button type="button" class="gd-next primary">Next</button></div></div>';
  document.body.appendChild(gdRoot);
  gdHole=gdRoot.querySelector('.gd-hole');gdArrow=gdRoot.querySelector('.gd-svg');gdCard=gdRoot.querySelector('.gd-card');gdTitle=gdCard.querySelector('h4');gdText=gdCard.querySelector('p');if(window.__guideBot){window.__guideBot.mount(gdCard);gdCard._gdForce=()=>guideTick(true);}
- gdDo=gdCard.querySelector('.gd-do');gdChoose=gdCard.querySelector('.gd-choose');gdCount=gdCard.querySelector('.gd-count');gdBack=gdCard.querySelector('.gd-back');gdNext=gdCard.querySelector('.gd-next');
+ gdDo=gdCard.querySelector('.gd-do');gdMe=gdCard.querySelector('.gd-me');gdMeB=gdCard.querySelector('.gd-me-b');gdMeB.onclick=runDemo;gdChoose=gdCard.querySelector('.gd-choose');gdCount=gdCard.querySelector('.gd-count');gdBack=gdCard.querySelector('.gd-back');gdNext=gdCard.querySelector('.gd-next');
  gdCard.querySelector('.gd-x').onclick=guideStop;gdBack.onclick=()=>guideGo(G.i-1);gdNext.onclick=()=>{if(G.i>=GSTEPS.length-1)guideStop();else guideGo(G.i+1);};
  gdChoose.innerHTML=CHOICES.map(c=>'<button type="button" data-tool="'+c[0]+'">'+c[1]+'<small>'+c[2]+'</small></button>').join('');
  gdChoose.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(send(b.dataset.tool))guideGo(G.i+1);};
@@ -1231,14 +1277,14 @@ function guideStart(){
  guideGo(0);
 }
 function guideStop(){
- if(!G.on)return;G.on=false;gdRoot.hidden=true;document.body.classList.remove('guiding');
+ dmStop();if(!G.on)return;G.on=false;gdRoot.hidden=true;document.body.classList.remove('guiding');
  S.zeroCheck=false;
  if(G.saved){S.labels=G.saved.labels;$('lblTgl').checked=S.labels;}
  $('guideBtn').focus({preventScroll:true});
 }
 function guideGo(i){
  if(i<0||i>=GSTEPS.length)return;
- G.i=i;G.done=false;G.nav++;G.lastText=null;
+ G.i=i;G.done=false;G.nav++;G.lastText=null;dmStop();
  const s=GSTEPS[i];S.zeroCheck=!!s.zero;
  if(s.enter)s.enter();
  if(s.view)camGo(s.view);
@@ -1274,6 +1320,7 @@ function guideTick(force){
  const raw=s.text(),text=window.__guideBot?window.__guideBot.text(gdCard,raw,s.short!=null?(typeof s.short==='function'?s.short():s.short):null,s.title):raw;
  if(force||text!==G.lastText){G.lastText=text;gdText.innerHTML=window.__gdRich?window.__gdRich.lines(text):text.split('\n').map(l=>'<span class="gd-l">'+l+'</span>').join('');if(window.__gdRich)window.__gdRich.shortcuts(gdCard,'gauge',text);}
  if(s.done){gdDo.hidden=false;gdDo.className='gd-do'+(G.done?' ok':'');gdDo.textContent=G.done?'Nice! On to the next step…':((typeof s.hint==='function'?s.hint():s.hint)||'Give it a go…');}else gdDo.hidden=true;
+ gdMe.hidden=!DEMOS[s.title];
  // the dimmed window and the card beside it
  const r=targetRect(s),pad=6;
  if(r){gdHole.className='gd-hole';gdHole.style.left=(r.x-pad)+'px';gdHole.style.top=(r.y-pad)+'px';gdHole.style.width=(r.w+pad*2)+'px';gdHole.style.height=(r.h+pad*2)+'px';}
@@ -1546,7 +1593,7 @@ resize();selectSample(0);camGo('overview',true);shopApply();
 if(window.__holo)window.__holo.attach({THREE,select:$('sampleSel'),
  caption:v=>{const s=SAMPLES[+v];return s?[s.name,s.tag]:['',''];},
  build:v=>{const s=SAMPLES[+v];if(!s)return null;const g=new THREE.Group();g.add(new THREE.Mesh(partShapeGeo(s).geo));return g;}});
-window.__lab={nativeShown:()=>{if(FLY.fadeWait)fadeFly();},gp:()=>GP,PV,FLY,toolFacing,fly:()=>({waiting:FLY.waiting,attached:FLY.attached,native:FLY.native,swapping:FLY.swapping,on:FLY.on,clip:FLY.clip,t:AW.t,dir:AW.dir,pivotVisible:pivot.visible,sx:FLY.shown.x,sy:FLY.shown.y}),landed:()=>{},toolReady,swapping,overlay,pending,gaugeBack,AW,camera,pivot,cam,autoMeasure,runAuto,AM,update,S,GAUGES,SAMPLES,toggleLock,toggleInsert,measure,send,setTiltCmd,selectSample,selectGauge,limits,guideStart,guideGo,guideIndex:t=>GSTEPS.findIndex(x=>x.title===t),PINCH_MS,BUBBLE_MS};
+window.__lab={setTool:t=>{if(t&&TOOL_NAME[t])S.mTool=t;},nativeShown:()=>{if(FLY.fadeWait)fadeFly();},gp:()=>GP,PV,FLY,toolFacing,fly:()=>({waiting:FLY.waiting,attached:FLY.attached,native:FLY.native,swapping:FLY.swapping,on:FLY.on,clip:FLY.clip,t:AW.t,dir:AW.dir,pivotVisible:pivot.visible,sx:FLY.shown.x,sy:FLY.shown.y}),landed:()=>{},toolReady,swapping,overlay,pending,gaugeBack,AW,camera,pivot,cam,autoMeasure,runAuto,AM,update,S,GAUGES,SAMPLES,toggleLock,toggleInsert,measure,send,setTiltCmd,selectSample,selectGauge,limits,guideStart,guideGo,guideIndex:t=>GSTEPS.findIndex(x=>x.title===t),PINCH_MS,BUBBLE_MS};
 /* ---------- the CAM part from Flowpath's "Measure this part": its holes, at their exact size, as bores to gauge ---------- */
 // The gauge set covers 5/16" to 6" (8 to 150 mm), so smaller holes are left out. Millimeters inside, like the other samples.
 window.__setCamPart=function(j){
