@@ -114,6 +114,8 @@
   renderer.domElement.className = 'gl'; renderer.domElement.tabIndex = 0; gl.appendChild(renderer.domElement);
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1, .5, 300);
   const controls = new T.OrbitControls(camera, renderer.domElement);
+  if (window.__orbitPivot) window.__orbitPivot(T, controls, camera, scene, renderer.domElement);   // turn round what is under the pointer, and the cog that picks the mouse buttons (js/pivot.js)
+  const sv = window.__smoothView ? window.__smoothView({ camera, controls, el: renderer.domElement, wake: () => {} }) : null;   // the wheel glides (js/smooth.js)
   const VIEW = { pos: [40, 27, 48.5], at: [1.8, 11, -1.5] };
   camera.position.set(VIEW.pos[0], VIEW.pos[1], VIEW.pos[2]); controls.target.set(VIEW.at[0], VIEW.at[1], VIEW.at[2]);
   controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 5; controls.maxDistance = 110; controls.maxPolarAngle = Math.PI * .52; controls.update();
@@ -418,7 +420,7 @@
     camera.fov = w / h < .95 ? lim(30 * .95 / (w / h), 30, 52) : 30; camera.updateProjectionMatrix();
   }
   let flatDirty = true;
-  function frame(){ if (flatDirty){ flatDirty = false; draw(); scrTex.needsUpdate = true; } controls.update(); lightTick(); renderer.render(scene, camera); }
+  function frame(){ if (flatDirty){ flatDirty = false; draw(); scrTex.needsUpdate = true; } controls.update(); if (sv) sv.step(); lightTick(); renderer.render(scene, camera); }
   let glide = null, drag = null, turn = null;
   function loop(){
     glide = glide || window.__glide(S, { x: 'lin', y: 'lin', z: 'lin', a: 'lin', mag: 'log' }, { skip: () => !!drag || !!turn });   // (a drag on the screen follows the hand exactly)
@@ -426,7 +428,18 @@
     probe();   // (the lamp and the focus go back to the true position)
     requestAnimationFrame(loop);
   }
-  $('viewBtn').addEventListener('click', () => { camera.position.set(VIEW.pos[0], VIEW.pos[1], VIEW.pos[2]); controls.target.set(VIEW.at[0], VIEW.at[1], VIEW.at[2]); controls.update(); });
+  // the camera views glide to their place (a drag on the machine takes the camera back at once)
+  const VIEWS = { iso: VIEW, side: { pos: [78, 11, -1], at: [0, 9, -1] }, stage: { pos: [8, 13, 12], at: [0, 8.5, 1] }, lamp: { pos: [9, 11, 24], at: [0, 8, 8] }, lens: { pos: [13, 20, 6], at: [0, 17, -8] } };
+  let vTw = null;
+  const vBtns = [...document.querySelectorAll('.cvs [data-view]')], vMark = k => vBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === k)));
+  function goView(k){
+    const v = VIEWS[k]; if (!v) return; vMark(k);
+    const p0 = camera.position.clone(), a0 = controls.target.clone(), p1 = new T.Vector3(v.pos[0], v.pos[1], v.pos[2]), a1 = new T.Vector3(v.at[0], v.at[1], v.at[2]), t0 = performance.now(), my = {}; vTw = my;
+    (function step(){ if (vTw !== my) return; const q = Math.min(1, (performance.now() - t0) / 700), e = q * q * (3 - 2 * q); camera.position.lerpVectors(p0, p1, e); controls.target.lerpVectors(a0, a1, e); controls.update(); if (q < 1) requestAnimationFrame(step); })();
+  }
+  vBtns.forEach(b => b.addEventListener('click', () => goView(b.dataset.view)));
+  controls.addEventListener('start', () => { vTw = null; vMark(''); });
+  $('viewBtn').addEventListener('click', () => goView('iso'));
 
   /* ---------- measuring what is under the crosshair ---------- */
   function probe(){
