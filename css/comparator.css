@@ -173,3 +173,6 @@ body.cmp-full.cmp3d #dro{left:calc(var(--g) + 60px);right:auto;bottom:auto;top:5
 .cmp3d #view .hud-strip{left:calc(var(--g) + 34px);top:12px;bottom:12px}
 .cmp3d #view .hud-strip > .cvs.std-row{margin-top:auto}
 @media (max-width:900px){.cmp3d #view .hud-strip{left:auto;right:8px}}
+
+/* Examine (js/examine.js): the machine fills the view between the black bars */
+body.exam #view #gl{left:0!important;right:0!important;top:58px!important;bottom:58px!important}

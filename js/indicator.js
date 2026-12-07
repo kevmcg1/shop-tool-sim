@@ -45,8 +45,9 @@
   function tap(){ if (tapping()) return; tapAt = performance.now(); tapSeen = false; }
   // no real indicator reads perfectly steady on a turning shaft: the tip chatters a little (the plunger, the bearing, the surface finish). While the work spins the needle wobbles a
   // fraction of one mark, and now and then a short burst a little bigger, then settles back to the true runout. It is always small, so the reading stays as close as it can.
+  /* in Practice the needle holds steady, so the exact reading is the same one every time and the answer can be judged exact */
   const JT = { v: 0, tgt: 0, t: 0, bEnd: 0, bAmp: 0 };
-  function jitter(){ const n = performance.now(); if (!S.spin || W().type !== "cyl"){ JT.v += (0 - JT.v) * .3; return JT.v; }
+  function jitter(){ const n = performance.now(); if (!S.spin || W().type !== "cyl" || document.body.classList.contains("practice")){ JT.v += (0 - JT.v) * .3; return JT.v; }
     if (n - JT.t >= 33){ JT.t = n; if (n > JT.bEnd && Math.random() < .015){ JT.bEnd = n + 160 + Math.random() * 280; JT.bAmp = S.grad * (.45 + Math.random() * .4); }
       const amp = n < JT.bEnd ? JT.bAmp : S.grad * .2; JT.tgt = (Math.random() * 2 - 1) * amp; JT.v += (JT.tgt - JT.v) * .4; }
     return JT.v; }
@@ -842,16 +843,16 @@
   const glowOf = () => { const m = new T.Mesh(new T.CircleGeometry(.3, 48), new T.MeshBasicMaterial({ color: 0xffc21a, transparent: true, opacity: .26, depthTest: false, toneMapped: false })); m.renderOrder = 996; return m; };
   let ptr = null, ptrMarks = [], ptrT0 = 0, ptrRaf = 0;
   function ptrBuild(){
-    const g = new T.Group(), amber = new T.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 1, depthTest: false, toneMapped: false });
-    const ring = new T.Mesh(new T.RingGeometry(.075, .125, 48), amber), cone = new T.Mesh(new T.ConeGeometry(.19, .46, 28), amber), stem = new T.Mesh(new T.CylinderGeometry(.06, .06, .8, 18), amber), arrow = new T.Group(), glow = glowOf();
-    cone.rotation.z = Math.PI; cone.position.y = .23; stem.position.y = .86;   // the tip points down (toward the mark) at the arrow's origin, the stem goes up and out
-    arrow.add(cone, stem); outlineOf(arrow, cone); outlineOf(arrow, stem); arrow.position.y = .13; [ring, cone, stem].forEach(m => { m.renderOrder = 999; }); g.add(glow); outlineOf(g, ring); g.add(ring, arrow); g.userData = { ring, arrow, glow }; return g;
+    const g = new T.Group(), amber = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1, depthTest: false, toneMapped: false });
+    const ring = new T.Mesh(new T.RingGeometry(.09, .105, 48), amber), cone = new T.Mesh(new T.ConeGeometry(.08, .2, 24), amber), stem = new T.Mesh(new T.CylinderGeometry(.016, .016, .6, 12), amber), arrow = new T.Group(), glow = glowOf();
+    cone.rotation.z = Math.PI; cone.position.y = .1; stem.position.y = .5;   // the tip points down (toward the mark) at the arrow's origin, the stem goes up and out
+    arrow.add(cone, stem); arrow.position.y = .13; [ring, cone, stem].forEach(m => { m.renderOrder = 999; }); g.add(ring, arrow); g.userData = { ring, arrow, glow }; return g;
   }
   function ptrAt(i){ const th = i / 100 * TAU, R0 = .89; ptr.position.set(Math.sin(th) * R0, Math.cos(th) * R0, .16); ptr.rotation.z = -th; }
   function ptrTick(){
     if (!ptr || !ptrMarks.length){ ptrRaf = 0; return; }
     const t = (performance.now() - ptrT0) / 1000, idx = ptrMarks.length > 1 ? Math.floor(t / 2.6) % ptrMarks.length : 0; ptrAt(ptrMarks[idx]);
-    const k = 1 + .18 * Math.sin(t * 6); ptr.userData.ring.scale.setScalar(k); ptr.userData.ring.material.opacity = .8 + .2 * Math.sin(t * 6); ptr.userData.glow.scale.setScalar(1 + .45 * Math.abs(Math.sin(t * 3))); ptr.userData.arrow.position.y = .13 + .06 * Math.abs(Math.sin(t * 4.5));
+    ptr.userData.arrow.position.y = .13 + .025 * Math.abs(Math.sin(t * 3));
     ptrRaf = requestAnimationFrame(ptrTick);
   }
   window.__dialPoint = marks => {
@@ -874,23 +875,23 @@
     knob: () => hw.locks.fine.k.getWorldPosition(new V3()), post: () => hw.locks.post.k.getWorldPosition(new V3()), base: () => hw.locks.base.k.getWorldPosition(new V3()), clamp: () => hw.locks.clamp.k.getWorldPosition(new V3()), stem: () => stem.getWorldPosition(new V3()) };
   let ip = null, ipList = [], ipT0 = 0, ipRaf = 0;
   function ipBuild(){
-    const g = new T.Group(), amber = () => new T.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 1, depthTest: false, toneMapped: false });
-    const ring = new T.Mesh(new T.RingGeometry(.06, .095, 48), amber()), cone = new T.Mesh(new T.ConeGeometry(.12, .32, 28), amber()), stem0 = new T.Mesh(new T.CylinderGeometry(.032, .032, .5, 18), amber()), arrow = new T.Group(), glow = glowOf();
-    cone.rotation.z = Math.PI; cone.position.y = .16; stem0.position.y = .57; arrow.add(cone, stem0); outlineOf(arrow, cone); outlineOf(arrow, stem0); outlineOf(g, ring); g.add(glow); arrow.position.y = .1;
+    const g = new T.Group(), amber = () => new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1, depthTest: false, toneMapped: false });
+    const ring = new T.Mesh(new T.RingGeometry(.075, .09, 48), amber()), cone = new T.Mesh(new T.ConeGeometry(.06, .17, 24), amber()), stem0 = new T.Mesh(new T.CylinderGeometry(.012, .012, .5, 12), amber()), arrow = new T.Group(), glow = glowOf();
+    cone.rotation.z = Math.PI; cone.position.y = .085; stem0.position.y = .42; arrow.add(cone, stem0); arrow.position.y = .1;
     const cv = document.createElement('canvas'); cv.width = 640; cv.height = 130; const tex = new T.CanvasTexture(cv), tag = new T.Mesh(new T.PlaneGeometry(1.8, .366), new T.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, toneMapped: false }));
     [ring, cone, stem0, tag].forEach(m => { m.renderOrder = 999; }); g.add(ring, arrow, tag); g.userData = { ring, arrow, tag, cv, tex, glow, text: '' }; return g;
   }
   function ipText(t){
-    const u = ip.userData; if (u.text === t) return; u.text = t; const g = u.cv.getContext('2d'); g.clearRect(0, 0, 640, 130); g.fillStyle = 'rgba(14,16,22,.94)'; g.strokeStyle = '#ffb020'; g.lineWidth = 6; g.beginPath(); g.roundRect(6, 6, 628, 118, 34); g.fill(); g.stroke();
-    g.fillStyle = '#ffd37a'; g.font = '800 54px Inter,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 320, 68, 590); u.tex.needsUpdate = true;
+    const u = ip.userData; if (u.text === t) return; u.text = t; const g = u.cv.getContext('2d'); g.clearRect(0, 0, 640, 130); g.fillStyle = 'rgba(9,10,12,.9)'; g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 4; g.beginPath(); g.roundRect(6, 6, 628, 118, 22); g.fill(); g.stroke();
+    g.fillStyle = '#fff'; g.font = '600 52px Inter,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 320, 68, 590); u.tex.needsUpdate = true;
   }
   function ipTick(){
     if (!ip || !ipList.length){ ipRaf = 0; if (ip) ip.visible = false; return; }
     const t = (performance.now() - ipT0) / 1000, it = ipList[ipList.length > 1 ? Math.floor(t / 3) % ipList.length : 0], fn = partPos[it.p]; if (!fn){ ipRaf = requestAnimationFrame(ipTick); return; }
     const w = fn(), d = camera.position.distanceTo(w), s = d * .11; ip.visible = true; ip.position.copy(w); ip.quaternion.copy(camera.quaternion); ip.scale.setScalar(s);
     const n = w.clone().project(camera); let dx = n.x, dy = n.y, L = Math.hypot(dx, dy); if (L < .25){ dx = .7; dy = .7; L = 1; } dx /= L; dy /= L; if (Math.abs(n.x) > .62 || Math.abs(n.y) > .62){ dx = -dx; dy = -dy; }   if (n.y < -.3){ dy = 1; dx = Math.max(-.5, Math.min(.5, n.x)); L = Math.hypot(dx, dy); dx /= L; dy /= L; }   // a point in the lower part of the view: the tag goes above it, never down onto the readout cards
-    const u = ip.userData; const bob = .08 * Math.abs(Math.sin(t * 4.5)); u.arrow.rotation.z = Math.atan2(-dx, dy); u.arrow.position.set(dx * (.1 + bob), dy * (.1 + bob), 0); { const hw0 = Math.tan(camera.fov * Math.PI / 360) / .11, hh = hw0, wx = hw0 * camera.aspect; let tx = dx * 1.3 + (Math.abs(dx) > .3 ? Math.sign(dx) * .75 : 0), ty = dy * 1.0 + dy * .45; ty = Math.max((-.9 - n.y) * hh + .2, Math.min((.9 - n.y) * hh - .2, ty)); const xr = (n.y + ty / hh) < .46 ? .54 : .84; tx = Math.max((-.84 - n.x) * wx + .9, Math.min((xr - n.x) * wx - .9, tx)); u.tag.position.set(tx, ty, 0); }   // the tag always stays inside the picture; the right side below the top holds the dial close-up and the graph
-    ipText(it.t || ''); const k = 1 + .15 * Math.sin(t * 6); u.ring.scale.setScalar(k); u.glow.scale.setScalar(.6 + .3 * Math.abs(Math.sin(t * 3)));
+    const u = ip.userData; const bob = .03 * Math.abs(Math.sin(t * 3)); u.arrow.rotation.z = Math.atan2(-dx, dy); u.arrow.position.set(dx * (.1 + bob), dy * (.1 + bob), 0); { const hw0 = Math.tan(camera.fov * Math.PI / 360) / .11, hh = hw0, wx = hw0 * camera.aspect; let tx = dx * 1.3 + (Math.abs(dx) > .3 ? Math.sign(dx) * .75 : 0), ty = dy * 1.0 + dy * .45; ty = Math.max((-.9 - n.y) * hh + .2, Math.min((.9 - n.y) * hh - .2, ty)); const xr = (n.y + ty / hh) < .46 ? .54 : .84; tx = Math.max((-.84 - n.x) * wx + .9, Math.min((xr - n.x) * wx - .9, tx)); u.tag.position.set(tx, ty, 0); }   // the tag always stays inside the picture; the right side below the top holds the dial close-up and the graph
+    ipText(it.t || ''); u.ring.scale.setScalar(1);
     ipRaf = requestAnimationFrame(ipTick);
   }
   window.__indShow = (list, view, keep) => {
