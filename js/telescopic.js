@@ -739,7 +739,7 @@ function showMic(){
  else{
   const err=Lq-m.truth,ae=Math.abs(err),deg=Math.abs(m.li.tilt/D2R);
   rows+='<dt>Actual hole (at that depth)</dt><dd>'+(inch?(m.truth/25.4).toFixed(4)+' in':m.truth.toFixed(3)+' mm')+'</dd><dt>Error</dt><dd>'+(err>=0?'+':'')+(inch?(err/25.4).toFixed(4)+' in':err.toFixed(3)+' mm')+'</dd>';
-  if(ae<=.02){v='Excellent. Within two hundredths of a millimetre, which is shop-grade for a telescopic gauge.';vc='ok';}
+  if(ae<=.02){v='Excellent. Within two hundredths of a millimeter, which is shop-grade for a telescopic gauge.';vc='ok';}
   else if(ae<=.05){v='Good. Within five hundredths. Squarer rocking would tighten it.';vc='warn';}
   else if(deg>1.2){v='Locked '+deg.toFixed(1)+'° off square. The heads span D ÷ cos θ, so the reading runs long. Reset and lock at the shortest point.';vc='bad';}
   else{v='Off by '+fmtLen(ae,2)+'. Check you locked at the shortest point and read the micrometer carefully.';vc='bad';}

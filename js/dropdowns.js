@@ -102,7 +102,7 @@
   const sync = () => {
     const on = chk.checked;
     b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', 'Shop graphics: ' + (on ? 'on' : 'off'));
-    b.dataset.tip = 'Shop graphics: ' + (on ? 'on' : 'off') + (on ? '\nThe real machine-shop look. Click for plain solid colours.' : '\nMakes everything look like the real thing in a machine shop.');
+    b.dataset.tip = 'Shop graphics: ' + (on ? 'on' : 'off') + (on ? '\nThe real machine-shop look. Click for plain solid colors.' : '\nMakes everything look like the real thing in a machine shop.');
   };
   b.addEventListener('click', () => { chk.checked = !chk.checked; chk.dispatchEvent(new Event('change', { bubbles: true })); sync(); });
   chk.addEventListener('change', sync);
