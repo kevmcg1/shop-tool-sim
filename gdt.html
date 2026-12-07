@@ -61,11 +61,40 @@ aside p{color:#c9d3e8}
  aside{grid-column:2;border-left:0;border-top:1px solid var(--ln)}
  h1{font-size:26px}.hsub{display:none}
 }
-@media (max-width:700px){
+/* phones and short landscape screens: the page scrolls, the model gets a tall stage, the symbol list is a swipe row */
+@media (max-width:700px),(max-height:520px){
+ html,body{height:auto;min-height:100%}
  body{overflow:auto}main{display:block;overflow:visible}
- nav{display:flex;overflow-x:auto;border:0;padding:6px}nav h2{display:none}nav button{width:auto;white-space:nowrap}nav small{display:none}
- .stage{height:60vh}aside{border:0}
+ header{gap:10px;padding:8px 12px;position:sticky;top:0;z-index:5}
+ h1{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;letter-spacing:.04em}
+ header a{white-space:nowrap;padding:6px 11px;font-size:12.5px}
+ nav{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;border:0;border-bottom:1px solid var(--ln);padding:6px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:none}
+ nav::-webkit-scrollbar{display:none}
+ nav h2{display:none}nav button{width:auto;flex:none;white-space:nowrap;scroll-snap-align:start}nav small{display:none}
+ .stage{height:64vh;height:64dvh;min-height:340px;max-height:640px}
+ aside{border:0;border-top:1px solid var(--ln);overflow:visible;padding:14px 14px 28px}
+ aside h3{font-size:30px}
+ .tbar{left:8px;top:8px;gap:6px;max-width:calc(100% - 16px)}
+ .tbar label,.tbar button{padding:5px 10px;font-size:11.5px;gap:6px}
+ .bot{padding:8px;gap:8px}
+ .sl{grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;padding:8px 12px;flex:1 1 100%}
+ .sl output{min-width:64px}
+ #status{flex:1 1 100%;font-size:12.5px;padding:8px 12px}
+ .fcf{max-width:100%;flex-wrap:wrap}
+ aside p,aside h4,.leg{overflow-wrap:anywhere}
 }
+/* very short landscape phones: a wider stage so the model is not squeezed */
+@media (max-height:520px) and (min-width:560px){
+ .stage{height:calc(100vh - 56px);height:calc(100dvh - 56px);min-height:430px}
+}
+/* touch screens: bigger targets for fingers */
+@media (pointer:coarse){
+ nav button{padding:10px 10px}
+ .tbar label,.tbar button{padding:8px 12px}
+ .sl input[type=range]{height:30px}
+ header a{padding:9px 13px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -316,6 +345,7 @@ renderer.setClearColor(0x0c1019);
 const scene = new T.Scene();
 const camera = new T.PerspectiveCamera(34, 1, .1, 100);
 const controls = new T.OrbitControls(camera, canvas);
+controls.addEventListener('start', () => { moved = true; });
 controls.enableDamping = true; controls.dampingFactor = .12; controls.screenSpacePanning = true;
 controls.addEventListener('change', want);
 scene.add(new T.HemisphereLight(0xdfe9ff, 0x2a2f3a, .62));
@@ -684,7 +714,10 @@ function build() {
 function applyVis() { gZone.visible = $('tZone').checked; gAct.visible = $('tAct').checked; gDat.visible = $('tDat').checked; }
 ['tZone', 'tAct', 'tDat'].forEach(id => $(id).addEventListener('change', () => { applyVis(); want(); }));
 const home = { p: new T.Vector3(4.5, 3.1, 5.4), t: new T.Vector3(0, .2, 0) };
-function resetView() { camera.position.copy(home.p); controls.target.copy(home.t); controls.update(); want(); }
+// tall, narrow screens (a phone held upright) get the same model by pulling the camera back, so nothing is cropped at the sides
+let moved = false;
+function fitK() { return camera.aspect >= 1.1 ? 1 : Math.min(2.6, 1 + (1.1 - Math.max(.2, camera.aspect)) * 2); }
+function resetView() { const k = fitK(); camera.position.copy(home.t).addScaledVector(home.p.clone().sub(home.t), k); controls.target.copy(home.t); controls.update(); moved = false; want(); }
 $('bReset').addEventListener('click', resetView);
 function select(i, noHash) {
   cur = i; const s = S[i];
@@ -694,7 +727,7 @@ function select(i, noHash) {
   if (!noHash) history.replaceState(null, '', '#' + s.id);
   const on = nav.querySelector('button.on'); if (on) on.scrollIntoView({ block: 'nearest' });
 }
-function size() { const r = canvas.getBoundingClientRect(); if (r.width < 2) return; renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); want(); }
+function size() { const r = canvas.getBoundingClientRect(); if (r.width < 2) return; renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); if (!moved && typeof home !== 'undefined') resetView(); want(); }
 new ResizeObserver(size).observe(canvas);
 let t0 = performance.now(), run = true;
 document.addEventListener('visibilitychange', () => { run = !document.hidden; });
