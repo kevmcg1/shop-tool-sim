@@ -51,7 +51,7 @@
     modal = document.createElement('div');
     modal.className = 'shop-cl'; modal.hidden = true;
     modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Changelog');
-    modal.innerHTML = '<div class="shop-cl-card"><button type="button" class="shop-cl-x" aria-label="Close">✕</button>' +
+    modal.innerHTML = '<div class="shop-cl-card"><button type="button" class="shop-cl-x" aria-label="Close"><svg viewBox="0 0 384 512" aria-hidden="true" focusable="false" style="width:1em;height:1em;vertical-align:-.125em;fill:currentColor"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></svg></button>' +
       '<h3>What’s new</h3><p class="shop-cl-sub">Shop Tool Sim · version ' + esc(V.version) + '</p>' +
       V.changelog.map((e, i) => '<h4>v' + esc(e.v) + (e.date ? ' <small>' + esc(e.date) + '</small>' : '') + (i === 0 ? ' <em>current</em>' : '') + '</h4>' +
         '<p class="t">' + esc(e.title) + '</p><ul>' + e.items.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>').join('') + '</div>';
@@ -71,7 +71,7 @@
     cModal = document.createElement('div');
     cModal.className = 'shop-cl'; cModal.hidden = true;
     cModal.setAttribute('role', 'dialog'); cModal.setAttribute('aria-modal', 'true'); cModal.setAttribute('aria-label', 'Buy me a coffee');
-    cModal.innerHTML = '<div class="shop-cl-card shop-coffee"><button type="button" class="shop-cl-x" aria-label="Close">✕</button>' +
+    cModal.innerHTML = '<div class="shop-cl-card shop-coffee"><button type="button" class="shop-cl-x" aria-label="Close"><svg viewBox="0 0 384 512" aria-hidden="true" focusable="false" style="width:1em;height:1em;vertical-align:-.125em;fill:currentColor"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></svg></button>' +
       '<p class="shop-coffee-t">I have no plans to make this a paid webpage of any kind. This was just my way to give back to those who may need it. If you’d like to give back or make a donation, you’re more than welcome to below.</p>' +
       '<a class="bmc bmc-big" href="' + COFFEE_URL + '" target="_blank" rel="noopener noreferrer">' + COFFEE_SVG + '<span>Buy me a coffee</span></a></div>';
     cModal.addEventListener('click', e => { if (e.target === cModal || e.target.closest('.shop-cl-x')) closeCoffee(); });
