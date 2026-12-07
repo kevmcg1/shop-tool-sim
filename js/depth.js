@@ -239,6 +239,9 @@ function toast(msg){
   if (msg === lastToastMsg && now - lastToastAt < 900) return;
   lastToastMsg = msg; lastToastAt = now;
   const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  // keep the note clear of the view buttons: when it would run under them, slide it left of them
+  el.style.left = ''; const vs = document.querySelector('.vstack'), pr = el.parentElement.getBoundingClientRect(), vr = vs ? vs.getBoundingClientRect() : null;
+  if (vr && vr.width){ const w = el.offsetWidth, lim = vr.left - pr.left - 12; if (pr.width / 2 + w / 2 > lim) el.style.left = Math.max(w / 2 + 8, lim - w / 2) + 'px'; }
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 // sound effects are off unless switched on in Settings; the choice is shared by every tool
