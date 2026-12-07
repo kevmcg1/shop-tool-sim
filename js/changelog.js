@@ -58,7 +58,8 @@
     modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('.shop-cl-x')) close(); });
     document.body.appendChild(modal);
   }
-  function open(){ if (!modal) build(); modal.hidden = false; modal.querySelector('.shop-cl-x').focus({ preventScroll: true }); }
+  function open(){ if (!modal) build(); void getComputedStyle(modal).opacity; void modal.offsetWidth; modal.hidden = false;   // (flush the hidden look first: a card built a moment ago must fade in like it fades out)
+    modal.querySelector('.shop-cl-x').focus({ preventScroll: true }); }
   function close(){ if (modal) modal.hidden = true; }
   document.addEventListener('keydown', e => { if (modal && !modal.hidden && e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); } }, true);
 
@@ -77,7 +78,8 @@
     cModal.querySelector('.bmc').addEventListener('click', () => setTimeout(closeCoffee, 150));
     document.body.appendChild(cModal);
   }
-  function openCoffee(){ if (!cModal) buildCoffee(); cModal.hidden = false; cModal.querySelector('.bmc').focus({ preventScroll: true }); }
+  function openCoffee(){ if (!cModal) buildCoffee(); void getComputedStyle(cModal).opacity; void cModal.offsetWidth; cModal.hidden = false;   // (flush the hidden look first: the card was just built, so without this it would pop in with no fade)
+    cModal.querySelector('.bmc').focus({ preventScroll: true }); }
   function closeCoffee(){ if (cModal) cModal.hidden = true; }
   document.addEventListener('keydown', e => { if (cModal && !cModal.hidden && e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); closeCoffee(); } }, true);
 
@@ -96,8 +98,13 @@
       coffee.setAttribute('aria-label', 'Buy me a coffee (opens a short note first)');
       coffee.addEventListener('click', openCoffee);
       coffee.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="steam" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M8.5 7.5c-1.1-1.2 1.1-2.3 0-3.7"/><path d="M12.5 7.5c-1.1-1.2 1.1-2.3 0-3.7"/></g><g class="cup"><path d="M5 10h11.5v4.6A5.4 5.4 0 0 1 11.1 20H10.4A5.4 5.4 0 0 1 5 14.6z" fill="currentColor" opacity=".92"/><path d="M16.5 11.2h1.3a2.6 2.6 0 0 1 0 5.2h-1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g></svg><span>Buy me a coffee</span>';
+      const clg = document.createElement('button');   // the changelog: a plate just left of Buy me a coffee
+      clg.type = 'button'; clg.className = 'bmc clg'; clg.setAttribute('aria-label', 'Changelog: what is new in version ' + V.version);
+      clg.addEventListener('click', open);
+      clg.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l4 4V20a.5.5 0 0 1-.5.5h-12.5a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/><path d="M15 3.5V8h4"/><path d="M8.5 12h7M8.5 15.5h7M8.5 8.5h3"/></g></svg><span>Changelog</span>';
       const before = document.getElementById('resetAll') || reset.firstChild;
-      reset.insertBefore(coffee, before);   // (the changelog button no longer sits in the top bar: it is under the logo in each tool's side panel)
+      reset.insertBefore(coffee, before);
+      reset.insertBefore(clg, coffee);   // (the changelog button no longer sits in the top bar: it is under the logo in each tool's side panel)
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();

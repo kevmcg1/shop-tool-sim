@@ -47,7 +47,7 @@ body.guiding .holo{z-index:940}
         if (r) return;
         r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
         r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.setSize(W, H, false); r.setClearColor(0x000000, 0);
-        scene = new T.Scene(); cam = new T.PerspectiveCamera(30, W/H, 0.01, 5000);
+        scene = new T.Scene(); cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 5000);   // parallel view (no perspective), as everywhere in the sim
         mat = new T.ShaderMaterial({
           transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
           uniforms: { uT: { value: 0 }, uC: { value: new T.Color(0x5ee7ff) }, uS: { value: 1 } },
@@ -97,7 +97,7 @@ body.guiding .holo{z-index:940}
         // scale the scan bands to the part, so a small part and a big one look alike
         mat.uniforms.uS.value = 30/R;
         const d = R/Math.sin(15*rad)*1.08;
-        cam.near = d/100; cam.far = d*10; cam.updateProjectionMatrix();
+        cam.near = d/100; cam.far = d*10; { const hh = d*Math.tan(15*Math.PI/180), hw = hh*W/H; cam.left = -hw; cam.right = hw; cam.top = hh; cam.bottom = -hh; } cam.updateProjectionMatrix();
         cam.position.set(0, d*.42, d*.91); cam.lookAt(0, 0, 0);
         st.pop = .82;
         return true;

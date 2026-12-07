@@ -65,8 +65,8 @@
   cover.innerHTML = '<div class="stab-in"><div class="stab-brand"><span class="brk">[</span><span class="stk"><span class="top">Shop Tool</span><span class="bot">Sim</span></span><span class="brk">]</span></div>' +
     '<div class="stab-bar" role="progressbar" aria-label="Getting ready" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="stabF"></i></div>' +
     '<div class="stab-below"><div class="stab-stat" aria-hidden="true"><b id="stabP">0%</b><span id="stabE">Estimating time left…</span></div>' +
-    '<button type="button" class="stab-skip" id="stabSkip" aria-describedby="stabQ">Skip</button>' +
-    '<p class="stab-q" id="stabQ" aria-live="off"></p></div>' +
+    '<button type="button" class="stab-skip" id="stabSkip">Skip</button>' +
+    '</div>' +
     '<p class="stab-t" id="stabT"></p><p class="stab-s" id="stabS"></p></div></div>';
   root.appendChild(cover);
   var elT = cover.querySelector('#stabT'), elS = cover.querySelector('#stabS'), elF = cover.querySelector('#stabF'), elP = cover.querySelector('#stabP'), elE = cover.querySelector('#stabE'), bar = cover.querySelector('.stab-bar'), skip = cover.querySelector('#stabSkip');
@@ -242,7 +242,7 @@
       : !ready ? 'Skip now and the tool is not ready: you would watch it load for about ' + secsOf(f && f.left ? f.ms + e.buildLeft : e.buildLeft) + '.'
       : steadyFor < need ? (P.troubled ? 'Skip now and expect some stutter at first.' : 'Skip now and you miss the smoothness check, so the first moments may stutter.')
       : 'Skip now and you miss nothing.';
-    var q = cover.querySelector('#stabQ'); if (q.textContent !== s) q.textContent = s;
+    
   }
   // tools that build later (the ones loading in the background) ask for the tier as they start; give it to them as soon as there is a guess
   P.tier = (cores <= 2 || mem <= 2) ? 'low' : null;

@@ -18,7 +18,15 @@ const SAMPLES=[
  {id:'seal',name:'Oil seal housing',nom:38,H:22,shape:'round',wall:8,tag:'Seal bore',taper:0},
  {id:'clevis',name:'Clevis',nom:28,H:40,shape:'slot',len:66,w:54,d:86,tag:'Slot width',taper:0},
  {id:'press',name:'Press sleeve',nom:60,H:45,shape:'round',wall:8,tag:'Tapered bore',taper:.15},
- {id:'whub',name:'Wheel hub',nom:76,H:36,shape:'round',wall:12,bolts:5,tag:'Large bore',taper:0}
+ {id:'whub',name:'Wheel hub',nom:76,H:36,shape:'round',wall:12,bolts:5,tag:'Large bore',taper:0},
+ {id:'dowel',name:'Dowel block',nom:9.5,H:20,shape:'round',wall:6,tag:'Small bore',taper:0},
+ {id:'vguide',name:'Valve guide',nom:10,H:40,shape:'round',wall:5,tag:'Long small bore',taper:.05},
+ {id:'keyseat',name:'Keyseat block',nom:12,H:34,shape:'slot',len:50,w:40,d:60,tag:'Slot width',taper:0},
+ {id:'gcover',name:'Gearbox cover',nom:47,H:18,shape:'round',wall:7,tag:'Bearing seat',taper:0},
+ {id:'caliper',name:'Brake caliper body',nom:54,H:36,shape:'round',wall:9,tag:'Piston bore',taper:.03},
+ {id:'pump',name:'Pump housing',nom:72,H:44,shape:'round',wall:10,bolts:4,tag:'Large bore',taper:0},
+ {id:'liner',name:'Engine liner',nom:86,H:70,shape:'round',wall:6,tag:'Tapered bore',taper:.12},
+ {id:'chuck',name:'Chuck body',nom:120,H:40,shape:'round',wall:14,bolts:6,tag:'Big bore',taper:0}
 ];
 function reroll(){SAMPLES.forEach(s=>{if(s.exact){s.actual=s.nom;return;}s.actual=+(s.nom+(Math.random()-.5)*.24).toFixed(2);});}
 reroll();
@@ -28,7 +36,7 @@ const pickGauge=D=>TG.pick(D);
 const S={unit:'in',dragY:true,dragR:true,mTool:'micrometer',view:'cut',aids:true,auto:true,labels:false,si:0,gi:0,g:GAUGES[0],sample:SAMPLES[0],
  unlocked:false,lockedL:10,inserted:false,insertT:0,tilt:0,tiltCmd:0,depth:14,curL:10,
  minSeen:Infinity,seenPos:false,seenNeg:false,knob:0,lockInfo:null,measured:null,orbited:false,revealed:false,partChanged:false};
-const holeD=d=>{const s=S.sample;return s.actual+s.taper*(1-clamp(d,0,s.H)/s.H);};
+const holeD=d=>{const s=S.sample;return s.actual+s.taper*(1-clamp(d,0,s.H)/s.H)+(S.spot||0)*25.4;};   // (S.spot, inches: this auto measure's own spot on the wall)
 // where the gauge waits before it goes in: just an inch (25.4 mm) above the part, right over the hole
 const HOVER=25.4;
 // getting in: the heads are pushed in and the knob locked, and the gauge waits this long over the hole (arrows and a bubble say so) before it goes down
@@ -52,7 +60,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.
 renderer.localClippingEnabled=true;
 renderer.setClearColor(0x000000,0);
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(32,1,1,4000);
+const LK=24,camera=new THREE.PerspectiveCamera(2*Math.atan(Math.tan(16*Math.PI/180)/LK)*180/Math.PI,1,1,4000);   // (orthographic look: a long lens from LK times as far; cam.r stays the virtual distance)
 const hemi=new THREE.HemisphereLight(0xcfe0ff,0x1b2026,.45);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,1.5);sun.position.set(90,170,130);scene.add(sun);
 const rim=new THREE.DirectionalLight(0x8fb8ff,.6);rim.position.set(-120,60,-80);scene.add(rim);
@@ -286,7 +294,7 @@ function partShapeGeo(s){
  else hole.absarc(0,0,Dm/2,0,Math.PI*2,true);
  sh.holes.push(hole);
  const bh=(x,y,r)=>{const b=new THREE.Path();b.absarc(x,y,r,0,Math.PI*2,true);sh.holes.push(b);};
- if(s.bolts){for(let k=0;k<s.bolts;k++){const a=k/s.bolts*Math.PI*2+Math.PI/6,rr=D/2+s.wall-6;bh(Math.cos(a)*rr,Math.sin(a)*rr,3.4);}}
+ if(s.bolts){for(let k=0;k<s.bolts;k++){const a=k/s.bolts*Math.PI*2+Math.PI/6,rr=D/2+s.wall/2;bh(Math.cos(a)*rr,Math.sin(a)*rr,3.4);}}
  else if(s.shape==='rect'){bh(halfW-7,0,3);bh(-halfW+7,0,3);}
  else if(s.shape==='slot'){[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(q=>bh(q[0]*(halfW-7),q[1]*((s.d||s.w)/2-9),3));}
  const geo=new THREE.ExtrudeGeometry(sh,{depth:H,bevelEnabled:false,curveSegments:72});geo.rotateX(Math.PI/2);
@@ -391,12 +399,12 @@ function toggleInsert(){
 function trySetDepth(v){
  const old=S.depth;S.depth=v;
  if(S.inserted&&!limits().ok){S.depth=old;$('depth').value=old;toast(S.unlocked?'The handle would hit the bore edge.':'Jammed! The bore is tighter down there, and the gauge is locked wider.');return;}
- $('depthOut').textContent=v+' mm';
+ $('depthOut').textContent=fmtDepth(v);
 }
 // the handle has to stand clear of the hole, so a short gauge can't go as deep
 function setDepthMax(){
  const dmax=Math.max(6,Math.min(40,S.sample.H-5,S.g.hl-10));
- $('depth').max=dmax;S.depth=Math.min(S.depth,dmax,14);$('depth').value=S.depth;$('depthOut').textContent=S.depth+' mm';
+ $('depth').max=dmax;S.depth=Math.min(S.depth,dmax,14);$('depth').value=S.depth;$('depthOut').textContent=fmtDepth(S.depth);
 }
 function statusInfo(){
  const g=S.g,D=holeD(S.depth),deg=Math.abs(S.tilt/D2R);
@@ -421,7 +429,7 @@ function statusInfo(){
 // drag swings the view a little and it settles back to facing the gauge when you let go.
 const cam={th:0,ph:1.45,r:140,t:new THREE.Vector3(0,-8,0),off:new THREE.Vector3(),dth:0,dph:0,zoom:1,zs:1,speed:5,snap:true,fixed:false,orb:false,auto:null};
 const EX={on:false,spin:false,saved:false};   // Examine
-const TANF=Math.tan(camera.fov*D2R/2);
+const TANF=Math.tan(16*D2R);   // (the lens the maths below is written for; the camera itself sits LK times farther with an LK times narrower lens)
 const _anc=new THREE.Vector3();
 // the point the camera keeps hold of: the middle of the cross-bar, wherever the gauge is right now (each view then aims a little up the handle)
 function gaugeAnchor(out){const e=S.insertT,ee=e*e*(3-2*e),my=-S.depth+(1-ee)*(S.depth+HOVER);return out.set(0,my,0);}
@@ -465,7 +473,7 @@ function stepCam(dt){
  if(EX.on&&EX.spin&&!cam.orb)cam.dth+=dt*.45;
  // (a view picked by hand, Hole or Top, stays where you turn it to; the others settle back to facing the gauge)
  if(!cam.orb&&!EX.on&&!(!cam.auto&&(S.camName==='hole'||S.camName==='top'))){const d=Math.exp(-dt*4.5);cam.dth*=d;cam.dph*=d;if(Math.abs(cam.dth)<1e-4)cam.dth=0;if(Math.abs(cam.dph)<1e-4)cam.dph=0;}
- const sp=Math.sin(cam.ph);camera.position.set(cam.t.x+cam.r*sp*Math.sin(cam.th),cam.t.y+cam.r*Math.cos(cam.ph),cam.t.z+cam.r*sp*Math.cos(cam.th));
+ const sp=Math.sin(cam.ph);camera.position.set(cam.t.x+LK*cam.r*sp*Math.sin(cam.th),cam.t.y+LK*cam.r*Math.cos(cam.ph),cam.t.z+LK*cam.r*sp*Math.cos(cam.th));{const dd=LK*cam.r,nn=Math.max(1,dd-900),ff=dd+1500;if(Math.abs(nn-camera.near)>1||Math.abs(ff-camera.far)>1){camera.near=nn;camera.far=ff;camera.updateProjectionMatrix();}}
  camera.lookAt(cam.t);
  // (hole and top views stay where they are turned to; the others settle back, and that settling turns about the same point)
  const settles=!EX.on&&!(!cam.auto&&(S.camName==='hole'||S.camName==='top'))&&(Math.abs(cam.dth)>1e-4||Math.abs(cam.dph)>1e-4);
@@ -504,7 +512,7 @@ function pvHold(){
  const dx=_pvv.x-PV.nx,dy=_pvv.y-PV.ny;
  if(Math.abs(dx)+Math.abs(dy)<1e-5)return;
  camera.matrixWorld.extractBasis(_pvr,_pvu,_pvf);
- const depth=Math.max(1,-_pvd.copy(PV.p).applyMatrix4(camera.matrixWorldInverse).z),hh=depth*TANF,hw=hh*camera.aspect;
+ const depth=Math.max(1,-_pvd.copy(PV.p).applyMatrix4(camera.matrixWorldInverse).z),hh=depth*TANF/LK,hw=hh*camera.aspect;
  _pvd.set(0,0,0).addScaledVector(_pvr,dx*hw).addScaledVector(_pvu,dy*hh);
  cam.off.add(_pvd);cam.t.add(_pvd);camera.position.add(_pvd);camera.lookAt(cam.t);
 }
@@ -734,7 +742,7 @@ function showMic(){
   if(ae<=.02){v='Excellent. Within two hundredths of a millimetre, which is shop-grade for a telescopic gauge.';vc='ok';}
   else if(ae<=.05){v='Good. Within five hundredths. Squarer rocking would tighten it.';vc='warn';}
   else if(deg>1.2){v='Locked '+deg.toFixed(1)+'° off square. The heads span D ÷ cos θ, so the reading runs long. Reset and lock at the shortest point.';vc='bad';}
-  else{v='Off by '+ae.toFixed(2)+' mm. Check you locked at the shortest point and read the micrometer carefully.';vc='bad';}
+  else{v='Off by '+fmtLen(ae,2)+'. Check you locked at the shortest point and read the micrometer carefully.';vc='bad';}
   if(S.sample.taper&&vc!=='bad')v+=' This bore is tapered: try the depth slider and compare readings top vs bottom.';
   m.err=err;
  }
@@ -984,7 +992,7 @@ function flyPose(){
  // the flight camera is this view's camera, widened to the whole window: same place and angle, the picture offset to where this canvas sits
  const fr=FLY.frame.getBoundingClientRect(),cr=cv.getBoundingClientRect(),rw=cr.width,rh=cr.height;
  if(W<2||H<2||rw<2||rh<2)return;   // nothing is laid out (a hidden window): leave the gauge where it is
- c2.position.copy(camera.position);c2.quaternion.copy(camera.quaternion);c2.fov=camera.fov;c2.near=camera.near;c2.far=camera.far;c2.aspect=rw/rh;
+ c2.position.copy(camera.position);c2.quaternion.copy(camera.quaternion);c2.fov=camera.fov;c2.near=1;c2.far=camera.far;c2.aspect=rw/rh;
  c2.setViewOffset(rw,rh,-(fr.left+cr.left),-(fr.top+cr.top),W,H);c2.updateMatrixWorld(true);
  const labF=rh/(2*Math.tan(camera.fov*D2R/2));
  // home: where the gauge is on screen right now
@@ -1120,6 +1128,7 @@ function autoMeasure(){
 function askClose(){$('ask').hidden=true;}
 async function runAuto(tool){
  const id=++AM.id;AM.on=true;
+ S.spot=window.__spot?__spot('telescopic',.0001):0;
  const alive=()=>AM.id===id;
  try{
   if(AW.t>0||AW.dir!==0||FLY.waiting){await new Promise(r=>ensureHome(r));if(!alive())return;}
@@ -1189,7 +1198,7 @@ const GSTEPS=[
  {title:'Snug and lock',view:'hole',target:'#btnLock',square:true,
   done:()=>!!(S.lockInfo&&S.lockInfo.inHole)&&!S.unlocked&&Math.abs(S.lockInfo.tilt)<=SQUARE_TOL,
   text:()=>{const li=S.lockInfo,d=li&&li.inHole?Math.abs(li.tilt/D2R):null;
-   return 'Hold the gauge steady at that center-most point, with the handle perfectly straight, 0.0°.\nThen lightly tighten the locking knob while the gauge is still in the hole.\nLock while tilted and you freeze a too-long reading.\nSnug is enough, but a weak lock lets the plungers creep after you take it out.\nThis step moves on once it’s locked dead square.'+(d==null?'':d<=SQUARE_TOL/D2R?'\n<b>Locked perfectly square. Nice work.</b>':'\nThat one’s '+d.toFixed(1)+'° off, so it reads long. That’s the most common slip with these gauges, and it’s easy to fix. Unlock the knob, straighten the handle to 0.0° and lock it again.');},
+   return 'Hold the gauge steady at that center-most point, with the handle perfectly straight, 0.0°.\nThen lightly tighten the locking knob while the gauge is still in the hole.\nLock while tilted and you freeze a too-long reading.\nSnug is enough, but a weak lock lets the plungers creep after you take it out.\nMany machinists do it another way: snug the knob only slightly, then rock the handle once through square, so the drag leaves the rods at the true diameter.\nThis step moves on once it’s locked dead square.'+(d==null?'':d<=SQUARE_TOL/D2R?'\n<b>Locked perfectly square. Nice work.</b>':'\nThat one’s '+d.toFixed(1)+'° off, so it reads long. That’s the most common slip with these gauges, and it’s easy to fix. Unlock the knob, straighten the handle to 0.0° and lock it again.');},
   hint:()=>{const li=S.lockInfo,dl=Math.abs(S.tilt/D2R);
    if(li&&li.inHole&&!S.unlocked)return'Locked '+Math.abs(li.tilt/D2R).toFixed(1)+'° off square. Unlock it, straighten the handle and lock again…';
    if(!S.inserted)return'Waiting for the gauge to be in the hole…';
@@ -1425,12 +1434,12 @@ function practiceCheck(){
  const mm=S.unit==='in'?v*25.4:v,err=mm-li.D,ae=Math.abs(err),deg=Math.abs(li.tilt/D2R);
  const sz=x=>S.unit==='in'?(x/25.4).toFixed(4)+' in':x.toFixed(2)+' mm',diff=(err>=0?'+':'−')+(S.unit==='in'?(ae/25.4).toFixed(4)+' in':ae.toFixed(2)+' mm');
  let msg,cls;
- if(ae<=.03){msg='Spot on.';cls='ok';}
- else if(ae<=.06){msg='Good. That’s as close as a telescopic gauge usually gets.';cls='ok';}
+ if(ae<=.03){msg='Spot on. A beautiful reading.';cls='ok';}
+ else if(ae<=.06){msg='Well done. That’s as close as a telescopic gauge usually gets, and you should be proud of it.';cls='ok';}
  else{
   cls='bad';
-  msg=err>0?(deg>1.2?'You read long, and the gauge was locked '+deg.toFixed(1)+'° off square, which makes it read long. Lock it at the shortest point.':'You read long. Check the lock was square, and that the tool read right.')
-   :'You read short. Closing the tool too hard squeezes the heads in, or the gauge slipped when it came out.';
+  msg=err>0?(deg>1.2?'You read long, and the gauge was locked '+deg.toFixed(1)+'° off square, which makes it read long. Lock it at the shortest point.':'You read a little long. Check the lock was square and the tool read true, then try once more: you are close.')
+   :'You read a little short. Closing the tool too hard squeezes the heads in, or the gauge slipped when it came out. Try once more: you are close.';
  }
  // a right reading is explained too: how the gauge measures a hole
  const how=cls==='ok'?'<p>Here’s why it works: the gauge’s heads spring apart until they touch both sides of the hole, and the lock freezes that width. Measuring the locked gauge with a tool then gives the hole’s size.'+(deg>1.2?' It was locked '+deg.toFixed(1)+'° off square here, which reads a little long, so lock it at the shortest point.':' It was locked square (only '+deg.toFixed(1)+'° off), which is why it reads true.')+'</p>':'';

@@ -19,12 +19,19 @@
       'uniform mat4 uDzInv;',
       'varying vec3 vDzWP;',
       'float dzHash(vec3 q){ q = fract(q*vec3(123.34, 456.21, 789.53)); q += dot(q, q.yzx + 45.32); return fract((q.x + q.y)*q.z); }',
+      'float dzNoise(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f); float a = dzHash(i), b = dzHash(i + vec3(1.,0.,0.)), c = dzHash(i + vec3(0.,1.,0.)), d = dzHash(i + vec3(1.,1.,0.)), e = dzHash(i + vec3(0.,0.,1.)), g = dzHash(i + vec3(1.,0.,1.)), h = dzHash(i + vec3(0.,1.,1.)), k = dzHash(i + vec3(1.,1.,1.)); return mix(mix(mix(a,b,f.x), mix(c,d,f.x), f.y), mix(mix(e,g,f.x), mix(h,k,f.x), f.y), f.z); }',
+      'float dzFbm(vec3 p){ return dzNoise(p)*0.5 + dzNoise(p*2.1 + 7.3)*0.3 + dzNoise(p*4.3 + 3.1)*0.2; }',
       'void dzCut(){',
       '  vec3 lp = (uDzInv*vec4(vDzWP, 1.0)).xyz;                   // on the piece itself, so it can move meanwhile',
       '  float t = dot(lp - uDzA, uDzD);                            // 0 at the starting corner, 1 at the far one',
-      '  t += (dzHash(floor(lp*uDzCell)) - 0.5)*uDzJit;             // cells break the front up',
+      '  t += (dzFbm(lp*uDzCell*0.16) - 0.5)*uDzJit*3.0;           // a smooth, crackling wander, not square cells',
       '  if (uDzIn > 0.5 ? t > uDzFront : t < uDzFront) discard;    // building: shown behind the front; going: ahead of it',
-      '  dzEdge = uDzGlow*(1.0 - smoothstep(0.0, 0.06, abs(t - uDzFront)));   // a bright line along the front (painting only)',
+      '  float dd = abs(t - uDzFront);',
+      '  float core = 1.0 - smoothstep(0.0, 0.014, dd), halo = 1.0 - smoothstep(0.0, 0.11, dd);',
+      '  float rg = 1.0 - abs(dzFbm(lp*uDzCell*0.5 + vec3(uDzFront*11.0, 0.0, uDzFront*7.0))*2.0 - 1.0);   // thin branching arcs that jump off the front',
+      '  float arc = smoothstep(0.90, 0.975, rg)*(1.0 - smoothstep(0.0, 0.26, dd));',
+      '  float fl = 0.75 + 0.25*dzHash(vec3(floor(uDzFront*60.0), 1.0, 2.0));   // a little flicker',
+      '  dzEdge = uDzGlow*fl*(core*2.0 + halo*0.8 + arc*1.6);   // electric: a white-hot core, a blue halo, arcs',
       '}'
     ].join('\n');
     // a copy of a material that leaves out the part of the piece not (yet, or any longer) showing; anything the
@@ -45,10 +52,10 @@
             .replace('#include <project_vertex>', '#include <project_vertex>\nvDzWP = (modelMatrix * vec4(transformed, 1.0)).xyz;')
           : 'varying vec3 vDzWP;\n' + vs.replace(MAIN, h => h + '\nvDzWP = (modelMatrix * vec4(position, 1.0)).xyz;');
         sh.fragmentShader = fs.includes('#include <common>') && fs.includes('#include <clipping_planes_fragment>')
-          ? fs.replace('#include <common>', '#include <common>\n' + FRAG).replace('#include <clipping_planes_fragment>', 'dzCut();\n#include <clipping_planes_fragment>').replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb += dzEdge*vec3(0.20, 0.52, 0.98);')
+          ? fs.replace('#include <common>', '#include <common>\n' + FRAG).replace('#include <clipping_planes_fragment>', 'dzCut();\n#include <clipping_planes_fragment>').replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb += dzEdge*vec3(0.34, 0.66, 1.0);')
           : FRAG + '\n' + fs.replace(MAIN, h => h + '\ndzCut();');
       };
-      m.customProgramCacheKey = () => key + '|dissolve2';
+      m.customProgramCacheKey = () => key + '|dissolve3';
       m.userData = Object.assign({}, m.userData, { dissolve: true });
       return m;
     }
@@ -74,7 +81,7 @@
       // a piece caught mid-sweep and now sent the other way (a part swapped again while it was still building
       // in) runs its sweep back from wherever it has got to, instead of snapping whole and starting over
       if (obj && obj.userData.paintJob) obj.userData.paintJob.cancel();
-      const prevJob = obj && obj.userData.dz;
+      const prevJob = obj && obj.userData.dz && typeof obj.userData.dz.cancel === 'function' ? obj.userData.dz : null;   // (a clone() copies a dead job without its functions: ignore it)
       if (prevJob && prevJob.started && prevJob.show !== show && !reduce){
         const p = prevJob.reverse(opts);
         if (!show) outs = Promise.all([outs, p]);
@@ -93,7 +100,7 @@
       for (let i = 0; i < 8; i++) lb.expandByPoint(new T.Vector3(i & 1 ? wb.max.x : wb.min.x, i & 2 ? wb.max.y : wb.min.y, i & 4 ? wb.max.z : wb.min.z).applyMatrix4(inv0));
       const span = lb.max.clone().sub(lb.min), len2 = Math.max(span.lengthSq(), 1e-9);
       const U = {
-        uDzFront: { value: show ? -BAND - JITTER : -BAND - JITTER }, uDzIn: { value: show ? 1 : 0 }, uDzGlow: { value: 0 },
+        uDzFront: { value: show ? -BAND - JITTER : -BAND - JITTER }, uDzIn: { value: show ? 1 : 0 }, uDzGlow: { value: .9 },
         uDzCell: { value: (opts.cells || 26)/Math.max(span.x, span.y, span.z, 1e-6) }, uDzJit: { value: JITTER },
         uDzA: { value: lb.min.clone() }, uDzD: { value: span.clone().divideScalar(len2) }, uDzInv: { value: inv0 }
       };

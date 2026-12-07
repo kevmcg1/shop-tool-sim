@@ -145,7 +145,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 
 /* the page title: a trapezoid tab hanging from the top rule, always there, holding the silver italic title; nothing about it moves */
 .title-strip{flex:none;display:flex;justify-content:center;background:var(--bar);border-bottom:1px solid var(--line)}
-.title-tab{--cut:18px;position:relative;flex:none;margin:0;min-width:min(270px,86vw);height:34px;display:flex;align-items:center;justify-content:center;padding:0 30px;background:#3c3f46;clip-path:polygon(0 0,100% 0,calc(100% - var(--cut)) 100%,var(--cut) 100%);font-family:Inter,sans-serif;font-size:22px;font-weight:400;line-height:1;letter-spacing:.08em;white-space:nowrap;font-style:italic;color:#c9cdd4}
+.title-tab{--cut:18px;position:relative;flex:none;margin:0;min-width:min(270px,86vw);height:34px;display:flex;align-items:center;justify-content:center;padding:0 30px;background:#3c3f46;clip-path:polygon(0 0,100% 0,calc(100% - var(--cut)) 100%,var(--cut) 100%);font-family:"Bebas Neue",Inter,sans-serif;font-size:27px;font-weight:400;line-height:1;letter-spacing:.08em;white-space:nowrap;font-style:italic;color:#c9cdd4}
 .title-tab::before{content:"";position:absolute;inset:0 1px 1px;background:var(--bar);clip-path:polygon(0 0,100% 0,calc(100% - var(--cut) + .5px) 100%,calc(var(--cut) - .5px) 100%)}
 .title-tab span{position:relative;display:flex;align-items:center;gap:.3em;padding-top:.06em;text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
 .title-tab .tw{display:inline-block;font-weight:400;padding-right:.08em;background:linear-gradient(180deg,#fbfcfd 0%,#e2e5eb 28%,#acb2bb 50%,#c0c5ce 68%,#d2d6dd 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -204,7 +204,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
    The outline is the button's own colour (its background, cut to the slanted shape); ::after is the dark inside. */
 .title-strip .reset-wrap{gap:10px}
 .title-strip .reset-wrap > .bmc,.title-strip .reset-wrap > .reset-all{--c:9px;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:30px;padding:0 24px 0 22px;margin:0;border:0;border-radius:0;overflow:hidden;
-  clip-path:polygon(var(--c) 0,100% 0,calc(100% - var(--c)) 100%,0 100%);font-family:Inter,sans-serif;font-size:15px;font-weight:400;font-style:italic;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;text-decoration:none;cursor:pointer;
+  clip-path:polygon(var(--c) 0,100% 0,calc(100% - var(--c)) 100%,0 100%);font-family:"Bebas Neue",Inter,sans-serif;font-size:19px;font-weight:400;font-style:italic;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;text-decoration:none;cursor:pointer;
   transition:background-color .25s ease,color .25s ease}
 .title-strip .reset-wrap > .bmc::after,.title-strip .reset-wrap > .reset-all::after{content:"";position:absolute;inset:1px;z-index:0;background:#0a0b0d;clip-path:polygon(calc(var(--c) - .4px) 0,100% 0,calc(100% - var(--c) + .4px) 100%,0 100%)}
 .title-strip .reset-wrap > .bmc > *,.title-strip .reset-wrap > .reset-all > *{position:relative;z-index:2}
@@ -241,6 +241,21 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 /* telescopic gauge: the two arms telescope out toward the wall of the hole */
 .tab-ic .tel-l{transform-origin:15px 28px}.tab-ic .tel-r{transform-origin:29px 28px}
 .tab:hover .tab-ic .tel-l,.tab:focus-visible .tab-ic .tel-l,.tab:hover .tab-ic .tel-r,.tab:focus-visible .tab-ic .tel-r{transform:scaleX(1.45)}
+/* the newer tools' drawings move too: the part's edge slides into the crosshair, the three anvils turn, the needle sweeps while the plunger rises, the stylus runs along the surface, the probe slides along the bridge, the arm runs down the column, the tools lift out of the drawer */
+.tab-ic .cmp-dot,.tab-ic .bor-l,.tab-ic .bor-r,.tab-ic .bor-m,.tab-ic .ind-nd,.tab-ic .ind-pl,.tab-ic .prf-st,.tab-ic .cmm-pr,.tab-ic .mhi-arm,.tab-ic .drw-t{transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.tab-ic .cmp-dot{transform:translate(7px,-5px)}
+.tab:hover .tab-ic .cmp-dot,.tab:focus-visible .tab-ic .cmp-dot{transform:translate(0,0)}
+/* tri-mic: the head drops a hair into the ring and its three anvils spread out until they touch the wall */
+.tab:hover .tab-ic .bor-l,.tab:focus-visible .tab-ic .bor-l{transform:translateX(-3.2px)}
+.tab:hover .tab-ic .bor-r,.tab:focus-visible .tab-ic .bor-r{transform:translateX(3.2px)}
+.tab:hover .tab-ic .bor-m,.tab:focus-visible .tab-ic .bor-m{transform:translateY(1px)}
+.tab-ic .ind-nd{transform-origin:32px 14px}
+.tab:hover .tab-ic .ind-nd,.tab:focus-visible .tab-ic .ind-nd{transform:rotate(250deg)}
+.tab:hover .tab-ic .ind-pl,.tab:focus-visible .tab-ic .ind-pl{transform:translateY(-3px)}
+.tab:hover .tab-ic .prf-st,.tab:focus-visible .tab-ic .prf-st{transform:translateX(16px)}
+.tab:hover .tab-ic .cmm-pr,.tab:focus-visible .tab-ic .cmm-pr{transform:translateX(13px)}
+.tab:hover .tab-ic .mhi-arm,.tab:focus-visible .tab-ic .mhi-arm{transform:translateY(9px)}
+.tab:hover .tab-ic .drw-t,.tab:focus-visible .tab-ic .drw-t{transform:translateY(-3px)}
 @keyframes ic-turn{to{transform:translateY(2.5px)}}
 @keyframes ic-roll{to{transform:translateX(3px)}}
 @media (prefers-reduced-motion: reduce){.tab-ic *{transition:none!important;animation:none!important}}
@@ -312,3 +327,41 @@ body .tabs > .tab{border-color:rgba(255,255,255,.07);background-color:rgba(255,2
 /* the rail tabs grow to fit their icon, label and NEW pill (an earlier narrow-window rule pinned them at 68px, so the pill and label stuck out past the tab and into the next one) */
 body .tabs > .tab{height:auto!important;min-height:74px;padding:5px 4px!important;gap:4px!important;white-space:normal!important}
 @media (max-height:700px){body .tabs > .tab{min-height:60px;padding:5px 3px!important}}
+/* category headings in the left rail */
+body .tabs > .tab-cat{flex:none;width:100%;padding:8px 2px 2px;font:700 9.5px/1.2 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:rgba(255,255,255,.42);pointer-events:none;user-select:none}
+body .tabs > .tab-cat:first-child{padding-top:2px}
+@media (max-width:640px){body .tabs > .tab-cat{font-size:6.6px;letter-spacing:0;padding-left:0;padding-right:0}}
+/* the button that folds the tool bar away */
+.rail-btn{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:26px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#cfd6e4;cursor:pointer;transition:background .2s ease,color .2s ease}
+.rail-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+.rail-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body{transition:grid-template-columns .25s ease}
+body.rail-off{grid-template-columns:0 minmax(0,1fr)!important}
+body > .bar{transition:opacity .2s ease}
+body.rail-off > .bar{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .18s ease,visibility 0s linear .25s;padding:0;border-right:0;overflow:hidden}
+/* the logo at the top centre: a little bigger, SIM in the gold of the tool-logo brackets, a soft glow and a thin line under it */
+.title-tab{font-size:27px!important;letter-spacing:.07em}
+.title-tab .tw{filter:drop-shadow(0 0 9px rgba(255,255,255,.16))}
+.title-tab .tw:last-child{background:linear-gradient(180deg,#fff0b8 0%,#f0c24f 50%,#c8962a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 10px rgba(240,194,79,.5))}
+.title-tab::after{content:"";position:absolute;left:6%;right:6%;bottom:-5px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#f0c24f 30%,#f0c24f 70%,transparent);opacity:.75}
+@media (max-width:640px){.title-tab{font-size:20px!important;letter-spacing:.04em}}
+
+/* the title logo is flat: solid white and a solid yellow, no gradient fill, glow or shine line */
+.title-tab .tw{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:currentColor!important;color:#f4f5f7!important;filter:none!important;text-shadow:none!important}
+.title-tab .tw:last-child{color:#f0c24f!important}
+.title-tab::after{display:none!important}
+
+/* 2026-12-06: the top logo is the opening-screen logo (js/stabilize.js .stab-brand) on ONE line: blue brackets, SHOP TOOL solid, SIM outlined italic, Bebas Neue 400 */
+.title-strip .title-tab{display:flex!important;flex-direction:row;align-items:center;justify-content:center;gap:.22em;font:400 26px/.9 "Bebas Neue","Inter",sans-serif!important;letter-spacing:.06em!important;font-style:normal!important;color:#ececee!important;text-transform:uppercase;white-space:nowrap}
+.title-strip .title-tab,.title-strip .title-tab *{font-weight:400!important}
+.title-strip .title-tab .brk{display:inline-block;font-size:1.3em;line-height:.78;color:#5b93ea;opacity:.9;padding:0;gap:0}
+.title-strip .title-tab .top,.title-strip .title-tab .bot{display:inline-block;padding:0;white-space:nowrap}
+.title-strip .title-tab .bot{font-style:normal;letter-spacing:inherit;color:#ececee!important;-webkit-text-fill-color:#ececee;-webkit-text-stroke:0}
+@media (max-width:640px){.title-strip .title-tab{font-size:20px!important}}
+@media (max-height:700px){.title-strip .title-tab{font-size:22px!important}}
+
+/* the changelog plate: same slanted shape as the coffee and reset plates, a cool steel blue, just left of Buy me a coffee */
+.title-strip .reset-wrap > .bmc.clg{background:#3d5378;color:#b3c9ee}
+.title-strip .reset-wrap > .bmc.clg:hover,.title-strip .reset-wrap > .bmc.clg:focus-visible{background:#7fa6e6;color:#e4efff;outline:none}
+.title-strip .reset-wrap > .bmc.clg svg{width:15px;height:15px}
+@media (max-width:1280px){.reset-wrap > .bmc.clg > span{display:none}}

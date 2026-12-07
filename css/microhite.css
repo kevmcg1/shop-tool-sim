@@ -1,0 +1,35 @@
+/* Microhite: the 3D picture gets the top of the page, the big readout and the min/max cards stand in their own row below it, so nothing covers anything */
+#stage{bottom:150px}
+#dro{position:absolute;left:12px;bottom:32px;width:240px;height:106px;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:6px 14px;background:#0f1420;border:1px solid #7a5f1c;border-radius:12px;z-index:2;transition:border-color .3s ease,background-color .3s ease}
+#dro span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
+#dro b{font:600 30px/1.15 Inter,sans-serif;color:var(--tx);white-space:nowrap}
+#dro i{display:flex;align-items:center;gap:7px;font-style:normal;font-size:11px;color:var(--mu);white-space:nowrap}
+#dro i em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+#lamp{flex:none;width:10px;height:10px;border-radius:50%;background:#2a3328;box-shadow:0 0 0 1px #3b4638 inset;transition:background-color .25s ease,box-shadow .25s ease}
+#dro.on{border-color:#2f7a4d;background:#0f1d18}#dro.on #lamp{background:#46e07f;box-shadow:0 0 10px 2px #46e07f88}
+#cards{left:264px;right:12px;bottom:32px;height:106px;align-content:center;justify-content:flex-start;flex-wrap:nowrap}
+#cards .card{flex:1 1 0;min-width:0;padding:6px 8px}
+.card:nth-of-type(n){border-color:#283044}.card:nth-of-type(1){border-color:#2f4f8a}.card:nth-of-type(2){border-color:#2f7a4d}
+.preset{display:flex;gap:6px;margin:6px 0}.preset input{flex:1;min-width:0;background:var(--p2);border:1px solid #283044;border-radius:8px;color:var(--tx);padding:6px 8px;font:600 12px Inter,sans-serif}.preset .wide{flex:none;padding:6px 14px}
+#fwBtn.on,#flipBtn.on{background:#1e2d08;border-color:var(--ac);color:var(--ac)}
+#mhSeg{margin-top:8px}
+.rev{top:12px;right:14px}
+#view .hint{bottom:10px}
+/* small windows (narrow or short): the view buttons become a row along the top of the picture, the mouse legend goes, and the readout and cards take two compact rows at the bottom, so nothing sits on anything else */
+@media (max-width:900px),(max-height:720px){#stage{top:50px}#view .cvs{top:8px;left:8px;transform:none;flex-direction:row;flex-wrap:nowrap}#view .cvs .legend{display:none}#view .hint{display:none}
+#cards{left:8px;right:8px;height:80px;bottom:10px;gap:5px}#cards .card{padding:4px 5px}#cards .card b{font-size:16px}#cards .card.big b{font-size:19px}
+#dro{left:8px;right:8px;width:auto;height:54px;bottom:98px;flex-direction:row;align-items:center;gap:12px;padding:4px 14px}#dro b{font-size:24px}#dro span{display:none}#dro i{margin-left:auto}#stage{bottom:160px}}
+@media (max-width:620px){#cards .card span{font-size:9px;letter-spacing:.04em}#cards .card b{font-size:14px}#cards .card.big b{font-size:16px}#cards .card i{font-size:9.5px}#dro b{font-size:22px}#dro i{font-size:10px}}
+
+/* the HUD sits where the caliper, micrometer, depth and height pages put it: panel buttons top left, camera views left middle, mouse row above the reading cards */
+#view .cvs.std-top{top:12px;left:12px;transform:none;flex-direction:row;align-items:center;gap:8px}
+#view .cvs.std-row{top:auto;bottom:148px;left:12px;transform:none;flex-direction:row;align-items:center;gap:8px}
+#view .cvs.std-row .legend{flex-direction:row;align-items:center;gap:8px}
+#view .cvs.std-row .legend .mk{gap:8px;padding-right:6px}
+#view .cvs.std-row .legend .mk-t{display:inline;font-size:12.5px;font-weight:600;color:#e6e9ef}
+#view .cvs.std-row .legend .ms-panel{left:0;top:auto;bottom:calc(100% + 10px)}
+@media (max-width:900px){#view .cvs.std-row{bottom:190px}}
+@media (max-width:620px){#view .cvs.std-row{display:none}}
+/* bore.css (loaded on this page too) lifts #view #cards to 52 px for the Tri Mic hint line; the Microhite keeps its own rows, so the cards go back to theirs: with 52 px they rose over the big readout */
+#view #cards{bottom:32px}
+@media (max-width:900px),(max-height:720px){#view #cards{bottom:10px}}

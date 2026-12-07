@@ -1237,7 +1237,7 @@ function newSample(key, keepSel, swapped){
   S.guesses = {}; S.results = {}; S.revealed = S.ref;
   const valid = S.feats.filter(f => f.valid);
   S.sel = keepSel && valid.some(f => f.id === prevSel) ? prevSel : valid[0].id;
-  state.sample = S;
+  state.sample = S; state.spot = 0;
   partG = new T.Group(); setupG = new T.Group(); flipG = new T.Group();
   partG.add(setupG); setupG.add(flipG);
   const whole = !S.tgVisual && S.prims.length > 1 ? wholeMesh(S.prims) : null;
@@ -1327,9 +1327,9 @@ function updateHull(){
   invalidate();
 }
 
-const minReading = () => state.ev && state.ev.eff ? state.ev.minFrac : 0;
+const minReading = () => state.ev && state.ev.eff ? Math.max(0, state.ev.minFrac + (state.spot || 0)) : 0;   // (state.spot: this auto measure's own spot on the part)
 const between = () => !!(state.ev && state.ev.eff);
-const isContact = () => between() && Math.abs(state.reading - state.ev.minFrac) < 5e-7;
+const isContact = () => between() && Math.abs(state.reading - minReading()) < 5e-7;
 function slideRange(){ const S = state.sample; return [CORE.restZ(S, state.setup, B, -1), CORE.restZ(S, state.setup, B, 1)]; }
 function openingTo(){ return state.anim && state.anim.type === 'to' && state.anim.target > state.reading ? state.anim.target : state.reading; }
 function okAt(e){ return !e.blocked && (!e.eff || e.minFrac <= openingTo() + 1e-7); }
@@ -1533,6 +1533,8 @@ function bindFolds(){
 function autoMeasure(){
   const S = state.sample;
   if (!S){ toast('Choose a sample first'); return; }
+  state.spot = /^(gauge|std)$/.test(S.key) || !window.__spot ? 0 : __spot('micrometer', .0001);
+  if (between() && !state.locked && state.reading < minReading() + .004) state.reading = Math.min(1, minReading() + .004);   // (back off a few thou, then come in again)
   const det = state.ev && state.ev.feat;
   if (det && Math.abs(state.partZ - (S.targets[det] || {}).z) < 0.003 && S.targets[det].s === state.setup){ S.sel = det; renderFeats(); goToFeature(det, true); return; }
   if (between() && !det){ endCoach(); if (state.locked) setLock(false); ratchetClose(); return; }
@@ -1778,12 +1780,24 @@ function layoutOverlays(){
       const el = it.el; el.classList.remove('ov-hide');
       if (getComputedStyle(el).display === 'none') continue;
       el.style.maxWidth = Math.max(120, fx - pad - gap) + 'px';
-      const w = el.offsetWidth, h = el.offsetHeight, left = it.corner[1] === 'l', topSide = it.corner[0] === 't';
+      let w = el.offsetWidth, h = el.offsetHeight; const left = it.corner[1] === 'l', topSide = it.corner[0] === 't';
       let x = left ? pad : Math.max(pad, fx - gap - w), y = topSide ? pad : H - pad - h;
       for (let k = 0; k < 12; k++){
         const hit = placed.find(r => rectsHit({ x, y, w, h }, r, gap));
         if (!hit) break;
         y = topSide ? hit.y + hit.h + gap : hit.y - h - gap;
+      }
+      if (y < pad - .5 || y + h > H - pad + .5){      // no room above or below what is already there: try beside it, in the free width
+        let found = false;                                           // narrower, left of whatever is in the way, or in the free width to its right
+        for (const side of placed.slice(1)){
+          for (const [nx, mw] of [[x, side.x - gap - x], [side.x + side.w + gap, fx - gap - (side.x + side.w + gap)]]){
+            if (mw < 120) continue; el.style.maxWidth = Math.round(mw) + 'px';
+            const w2 = el.offsetWidth, h2 = el.offsetHeight, y2 = topSide ? pad : H - pad - h2;
+            if (y2 >= pad - .5 && y2 + h2 <= H - pad + .5 && nx + w2 <= fx + .5 && !placed.some(r => rectsHit({ x: nx, y: y2, w: w2, h: h2 }, r, gap))){ x = nx; y = y2; w = w2; h = h2; found = true; break; }
+          }
+          if (found) break;
+        }
+        if (!found) el.style.maxWidth = Math.max(120, fx - pad - gap) + 'px';
       }
       const r = { x, y, w, h }; placed.push(r); result.push({ it, r });
     }
@@ -1824,6 +1838,11 @@ function layoutOverlays(){
     it.el.classList.toggle('ov-left', left); it.el.classList.toggle('ov-right', !left);
     it.el.classList.toggle('ov-top', topSide); it.el.classList.toggle('ov-bottom', !topSide);
     it.r = r; it.topSide = topSide;
+  }
+  for (const { it, r } of result){   // guard: re-measure each bar at its final spot (it can wrap onto a second row once placed) and never let it hang past the view
+    const el = it.el; if (el.classList.contains('ov-hide') || getComputedStyle(el).display === 'none') continue;
+    const h2 = el.offsetHeight; if (h2 > r.h + 1) r.h = h2;
+    if (el.classList.contains('ov-bottom') && r.y + r.h > H - pad + .5){ r.y = Math.max(pad, H - pad - r.h); el.style.top = Math.round(r.y) + 'px'; }
   }
   OVL.rects = result.filter(o => !o.it.el.classList.contains('ov-hide')).map(o => o.r);
   const tops = result.filter(o => o.it.topSide).map(o => o.r), bots = result.filter(o => !o.it.topSide).map(o => o.r);
@@ -1946,7 +1965,7 @@ window.__pose = () => ({ tx: thG.position.x, want: S0 + state.reading, B, readin
 function setPractice(on, keepPart){
   if (on && !rhPracticeSet){
     const mh = document.querySelector('main').clientHeight;
-    RH.practice = Math.max(200, Math.min(380, mh - 400));
+    RH.practice = Math.max(200, Math.min(380, mh - 440));
   }
   state.practice = on; state.pRevealed = false; state.pErr = []; flatKey = '';
   document.body.classList.toggle('practice', on);

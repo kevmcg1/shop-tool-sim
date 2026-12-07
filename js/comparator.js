@@ -8,6 +8,7 @@
   const slotP = (x1, x2, y, r) => { const p = []; for (let i = 0; i <= 18; i++){ const a = -Math.PI / 2 + i / 18 * Math.PI; p.push([x2 + r * Math.cos(a), y + r * Math.sin(a)]); } for (let i = 0; i <= 18; i++){ const a = Math.PI / 2 + i / 18 * Math.PI; p.push([x1 + r * Math.cos(a), y + r * Math.sin(a)]); } return p; };
   const hexP = (cx, cy, af) => { const R = af / Math.sqrt(3), p = []; for (let i = 0; i < 6; i++){ const a = (i * 60 + 30) * Math.PI / 180; p.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); } return p; };
   const gearP = (n, rt, rr) => { const p = []; for (let i = 0; i < n; i++){ const c = i * 360 / n, q = (a, r) => p.push([r * Math.cos((c + a) * Math.PI / 180), r * Math.sin((c + a) * Math.PI / 180)]); q(-15, rr); q(-9, rr); q(-5, rt); q(5, rt); q(9, rr); } return p; };
+  const keyP = () => { const r = .5, hw = .125, a1 = Math.atan2(Math.sqrt(r * r - hw * hw), hw), a2 = Math.PI - a1 - 2 * Math.PI, p = []; for (let i = 0; i <= 90; i++){ const a = a1 + (a2 - a1) * i / 90; p.push([r * Math.cos(a), r * Math.sin(a)]); } p.push([-hw, .375], [hw, .375]); return p; };
   const camP = () => { const p = []; for (let i = 0; i < 90; i++){ const a = i / 90 * Math.PI * 2; p.push([(.6 + .4 * Math.pow(Math.sin(a / 2), 2)) * Math.cos(a), (.6 + .4 * Math.pow(Math.sin(a / 2), 2)) * Math.sin(a)]); } return p; };
   const circle = (cx, cy, r, n) => { n = n || 72; const p = []; for (let i = 0; i < n; i++){ const a = i / n * Math.PI * 2; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return p; };
   const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
@@ -31,7 +32,13 @@
     dovetail: { name: 'Dovetail slide', note: '60° dovetail, 2.500 wide at the base and 0.500 high. The sloping sides lean 60° from the base.', faces: [{ z: .3, pts: [[0, 0], [2.5, 0], [2.2113, .5], [.2887, .5]] }], holes: [] },
     eccam: { name: 'Eccentric cam', note: 'Radius grows from 0.600 to 1.000 over half a turn, Ø0.375 bore at the center.', faces: [{ z: .3, pts: camP() }], holes: [{ z: .3, pts: circle(0, 0, .1875, 60) }] },
     step: { name: 'Stepped block', note: '3.000 × 1.500 base 0.200 high with a 1.000 × 1.500 pad 0.450 high, a Ø0.500 hole in the base and a Ø0.3125 hole in the pad.', faces: [{ z: .2, pts: [[0, 0], [3, 0], [3, 1.5], [0, 1.5]] }, { z: .45, pts: [[2, 0], [3, 0], [3, 1.5], [2, 1.5]] }],
-      holes: [{ z: .2, pts: circle(.9, .75, .25, 72) }, { z: .45, pts: circle(2.5, .75, .15625, 48) }] }
+      holes: [{ z: .2, pts: circle(.9, .75, .25, 72) }, { z: .45, pts: circle(2.5, .75, .15625, 48) }] },
+    lbrk: { name: 'L-bracket (end view)', note: 'An L: 3.000 wide, 2.500 tall, both legs 0.500 thick. The inside corner is square: check it with the angle.', faces: [{ z: .3, pts: [[0, 0], [3, 0], [3, .5], [.5, .5], [.5, 2.5], [0, 2.5]] }], holes: [] },
+    gusset: { name: '30-60-90 gusset', note: 'A right triangle, 3.000 along the base and 1.732 high: the angles are 30°, 60° and 90°. A Ø0.375 hole sits near the right angle. Measure all three angles.', faces: [{ z: .25, pts: [[0, 0], [3, 0], [0, 1.732]] }], holes: [{ z: .25, pts: circle(.55, .5, .1875, 48) }] },
+    vee: { name: 'V-block profile', note: 'A block 2.500 wide and 2.000 tall with a 90° vee on top: the vee is 1.000 wide at the top and 0.500 deep, so each side leans 45°.', faces: [{ z: .6, pts: [[0, 0], [2.5, 0], [2.5, 2], [1.75, 2], [1.25, 1.5], [.75, 2], [0, 2]] }], holes: [] },
+    keyway: { name: 'Keyway shaft end', note: 'Ø1.000 shaft end with a 0.250-wide keyway cut along the top: the bottom of the slot is 0.375 above the center line (0.125 deep from the top).', faces: [{ z: .5, pts: keyP() }], holes: [] },
+    bushing: { name: 'Flanged bushing', note: 'Ø1.500 flange 0.150 thick on a Ø1.000 body 0.600 tall, Ø0.625 bore through both. Measure the three diameters.', faces: [{ z: .15, pts: circle(0, 0, .75, 96) }, { z: .6, pts: circle(0, 0, .5, 96) }], holes: [{ z: .15, pts: circle(0, 0, .3125, 72) }, { z: .6, pts: circle(0, 0, .3125, 72) }] },
+    grid: { name: 'Six-hole plate', note: '4.000 × 2.500 plate, 0.250 thick, six Ø0.250 holes in two rows of three: centers 1.250 apart across, 1.000 apart up. Find a hole center with the 3-point circle, then measure the spacing.', faces: [{ z: .25, pts: [[0, 0], [4, 0], [4, 2.5], [0, 2.5]] }], holes: [[.75, .75], [2, .75], [3.25, .75], [.75, 1.75], [2, 1.75], [3.25, 1.75]].map(c => ({ z: .25, pts: circle(c[0], c[1], .125, 36) })) }
   };
   const bbox = p => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; p.faces.forEach(f => f.pts.forEach(q => { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); })); return { x0: a, y0: b, x1: c, y1: d }; };
 
@@ -95,6 +102,10 @@
     cx.strokeStyle = 'rgba(228,235,248,.92)'; cx.fillStyle = 'rgba(228,235,248,.95)'; cx.lineWidth = 1; cx.font = '600 ' + (17 * W / 900) + 'px Inter,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
     cx.beginPath(); cx.arc(0, 0, rr, 0, 7); cx.stroke();
     for (let d = 0; d < 360; d++){ const a = (d - 90) * D2R, l = d % 10 === 0 ? 16 : d % 5 === 0 ? 11 : 6, s = W / 900; cx.beginPath(); cx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); cx.lineTo(Math.cos(a) * (rr - l * s), Math.sin(a) * (rr - l * s)); cx.stroke(); if (d % 30 === 0){ const t = rr - 28 * s; cx.save(); cx.translate(Math.cos(a) * t, Math.sin(a) * t); cx.rotate(a + Math.PI / 2); cx.fillText(String(d), 0, 0); cx.restore(); } }
+    // the radius chart (a reticle cover on the glass): rings .002 apart, a heavier one every .010, labeled along the right-hand axis. Radii are on the PART: a ring of radius .050 matches a .050 radius edge.
+    if (S.chart){ const pp = ppi(), lim = rr - 40 * W / 900, step = .002; cx.lineWidth = Math.max(.6, W / 900 * .8); cx.font = '600 ' + (11 * W / 900) + 'px Inter,sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'bottom';
+      for (let k = 1; k <= 70; k++){ const r = k * step * pp; if (r > lim) break; const major = k % 5 === 0; if (!major && step * pp < 4) continue; cx.strokeStyle = major ? 'rgba(255,140,30,.85)' : 'rgba(255,140,30,.38)'; cx.beginPath(); cx.arc(0, 0, r, 0, 7); cx.stroke();
+        if (major && r > 14){ cx.fillStyle = 'rgba(255,170,60,.95)'; cx.fillText((k * step).toFixed(3).slice(1), r + 2, -2); } } }
     // the crosshair, turned with the ring
     cx.strokeStyle = S.light === 'contour' ? 'rgba(210,40,40,.9)' : 'rgba(255,90,90,.95)'; cx.lineWidth = 1.4 * W / 900;
     cx.beginPath(); cx.moveTo(-rr + 40 * W / 900, 0); cx.lineTo(rr - 40 * W / 900, 0); cx.moveTo(0, -rr + 40 * W / 900); cx.lineTo(0, rr - 40 * W / 900); cx.stroke();
@@ -112,8 +123,8 @@
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0); renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = .78;
   renderer.domElement.className = 'gl'; renderer.domElement.tabIndex = 0; gl.appendChild(renderer.domElement);
-  const scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1, .5, 300);
-  const controls = new T.OrbitControls(camera, renderer.domElement);
+  const scene = new T.Scene(), camera = window.__orthoCam ? window.__orthoCam(T, 30, 1, .5, 300) : new T.PerspectiveCamera(30, 1, .5, 300);
+  const controls = new T.OrbitControls(camera, renderer.domElement); if (camera.__orthoAttach) camera.__orthoAttach(controls);
   if (window.__orbitPivot) window.__orbitPivot(T, controls, camera, scene, renderer.domElement);   // turn round what is under the pointer, and the cog that picks the mouse buttons (js/pivot.js)
   const sv = window.__smoothView ? window.__smoothView({ camera, controls, el: renderer.domElement, wake: () => {} }) : null;   // the wheel glides (js/smooth.js)
   const VIEW = { pos: [40, 27, 48.5], at: [1.8, 11, -1.5] };
@@ -135,7 +146,7 @@
   const xcyl = (r, h, mat, x, y, z, parent) => { const m = cyl(r, r, h, mat, x, y, z, parent, 32); m.rotation.z = Math.PI / 2; return m; };
   const BASE = 2, AY = 8;                                       // the base's top, and the height of the light's path (it runs along Z; the focus plane is Z = 0)
   const LENS_Z = -2.4, LAMP_Z = 9;
-  const ground = new T.Mesh(new T.CircleGeometry(30, 72), new T.MeshBasicMaterial({ color: 0x04060a, toneMapped: false })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.02; scene.add(ground);
+  // (request 50: the round floor disc is gone)    const ground = new T.Mesh(new T.CircleGeometry(30, 72), new T.MeshBasicMaterial({ color: 0x04060a, toneMapped: false })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.02; scene.add(ground);
   // the long low base
   box(13, BASE, 27, plinth, 0, BASE / 2, -2); box(13.3, .35, 27.3, dark, 0, .18, -2);
   // the main cabinet, with the projection lens on its face
@@ -166,16 +177,50 @@
   box(12.4, 12.2, .2, std(0x111317, .3, .6), 0, -.2, -.22, hood);
   { const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#f1f3f6'; g.textBaseline = 'middle'; g.font = 'italic 800 104px Inter,sans-serif'; g.fillText('SHOP TOOL SIM', 12, 92, 1000); g.fillStyle = '#b9bfc9'; g.font = '600 52px Inter,sans-serif'; g.fillText('OPTICAL COMPARATOR  ·  14 in', 16, 190, 1000);
     const tx = new T.CanvasTexture(c); tx.encoding = T.sRGBEncoding; tx.anisotropy = 8; const m = new T.Mesh(new T.PlaneGeometry(6.8, 1.7), new T.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false })); m.position.set(6.315, 1.6, -3.9); m.rotation.y = Math.PI / 2; hood.add(m); }
-  // the readout monitor on its arm, showing the same numbers as the readout beside the screen
-  const droCv = document.createElement('canvas'); droCv.width = 512; droCv.height = 384; const droTex = new T.CanvasTexture(droCv); droTex.encoding = T.sRGBEncoding; droTex.anisotropy = 8; let droKey = '';
+  // the digital readout (DRO) on its arm: a modern benchtop touchscreen readout (slim black glass slab with rounded corners, a color LCD with one big colored row per
+  // axis and soft keys along the bottom, a power button, a swivel hub on the back and a cable down to the arm). It shows the same numbers as the readout beside the screen.
+  const droCv = document.createElement('canvas'); droCv.width = 1600; droCv.height = 960; const droTex = new T.CanvasTexture(droCv); droTex.encoding = T.sRGBEncoding; droTex.anisotropy = 8; let droKey = '';
   { const armM = std(0x2a2d33, .5, .5); xcyl(.28, 4.9, armM, 8.1, 9.9, -6.4); cyl(.28, .28, 2.3, armM, 10.5, 11, -6.4); cyl(.42, .42, .4, armM, 10.5, 9.9, -6.4);
     const mon = new T.Group(); mon.position.set(10.7, 14, -6.1); mon.rotation.y = .5; scene.add(mon);
-    box(5.5, 4.2, .42, std(0x15171c, .4, .45), 0, 0, 0, mon);
-    const face = new T.Mesh(new T.PlaneGeometry(5.1, 3.82), new T.MeshBasicMaterial({ map: droTex, toneMapped: false })); face.position.z = .22; mon.add(face); }
+    const W = 7.8, H = 4.7, R = .3, D = .5;
+    const rr = new T.Shape(); { const x0 = -W / 2, x1 = W / 2, y0 = -H / 2, y1 = H / 2; rr.moveTo(x0 + R, y0); rr.lineTo(x1 - R, y0); rr.quadraticCurveTo(x1, y0, x1, y0 + R); rr.lineTo(x1, y1 - R); rr.quadraticCurveTo(x1, y1, x1 - R, y1); rr.lineTo(x0 + R, y1); rr.quadraticCurveTo(x0, y1, x0, y1 - R); rr.lineTo(x0, y0 + R); rr.quadraticCurveTo(x0, y0, x0 + R, y0); }
+    const pn = new T.Group(); pn.rotation.x = -.17; mon.add(pn);                       // the slab leans back a little so the face looks up at you; its front is z = 0 on this group
+    const slabG = new T.ExtrudeGeometry(rr, { depth: D - .06, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 3, curveSegments: 10 }); slabG.translate(0, 0, -D + .03);
+    const slab = new T.Mesh(slabG, std(0x16181d, .45, .42)); pn.add(slab);
+    const glassG = new T.ShapeGeometry(rr, 10); { const p = glassG.attributes.position, uv = glassG.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + W / 2) / W, (p.getY(i) + H / 2) / H); uv.needsUpdate = true; }
+    const face = new T.Mesh(glassG, new T.MeshBasicMaterial({ map: droTex, toneMapped: false })); face.position.z = .035; pn.add(face);       // the whole front, bezel and screen, is one picture that droDraw repaints
+    { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 256, 256); gr.addColorStop(0, 'rgba(255,255,255,.14)'); gr.addColorStop(.42, 'rgba(255,255,255,.03)'); gr.addColorStop(.43, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+      const sh = new T.Mesh(new T.PlaneGeometry(W - .5, H - .5), new T.MeshBasicMaterial({ map: (() => { const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; })(), transparent: true, depthWrite: false, toneMapped: false })); sh.position.z = .05; pn.add(sh); }   // a soft diagonal reflection across the glass
+    const steelM = std(0xa3aab5, .95, .3), dk = std(0x0b0c0f, .4, .5);
+    box(2.2, .78, .5, std(0x23262d, .6, .4), 0, -H / 2 + .6, -D - .25, pn);                  // the swivel hub on the back
+    xcyl(.22, 1.5, steelM, 0, -H / 2 + .6, -D - .6, pn);
+    cyl(.3, .3, 1.5, steelM, 0, -H / 2 - .55, -D - .35, mon);                                  // the neck down to the arm
+    { const pts = [new T.Vector3(.9, -1.5, -.95), new T.Vector3(1.5, -2.6, -1.3), new T.Vector3(.9, -3.7, -1.1), new T.Vector3(-.15, -3.2, -.3)]; mon.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 30, .07, 10, false), dk)); }
+    const led = new T.Mesh(new T.CircleGeometry(.05, 16), new T.MeshBasicMaterial({ color: 0x59ff8a, toneMapped: false })); led.position.set(W / 2 - .52, -H / 2 + .3, .06); pn.add(led);
+    mon.userData.dro = true; }
+
+
+
   function droDraw(){
-    const rows = [['X', f1(S.x - S.o.x, S.mm), '#c8ff3d'], ['Y', f1(S.z - S.o.z, S.mm), '#c8ff3d'], ['Z', f1(S.y - S.o.y, S.mm), '#c8ff3d'], ['∠', dms(S.a - S.o.a), '#7fd0ff']], k = rows.map(r => r[1]).join('|') + S.mm; if (k === droKey) return; droKey = k;
-    const g = droCv.getContext('2d'); g.fillStyle = '#0a0e15'; g.fillRect(0, 0, 512, 384); g.fillStyle = '#18202f'; g.fillRect(0, 0, 512, 58); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#aab4c8'; g.font = '700 30px Inter,sans-serif'; g.fillText('READOUT', 20, 30); g.textAlign = 'right'; g.fillText(S.mm ? 'mm' : 'inch', 492, 30);
-    rows.forEach((r, i) => { const y = 100 + i * 76; g.textAlign = 'left'; g.fillStyle = '#8b95a8'; g.font = '700 46px Inter,sans-serif'; g.fillText(r[0], 24, y); g.textAlign = 'right'; g.fillStyle = r[2]; g.font = '700 60px Inter,sans-serif'; g.fillText(r[1], 488, y, 400); });
+    const rows = [['X', f1(S.x - S.o.x, S.mm), '#ff8a78', S.mm ? 'mm' : 'in'], ['Y', f1(S.z - S.o.z, S.mm), '#7de39e', S.mm ? 'mm' : 'in'], ['Z', f1(S.y - S.o.y, S.mm), '#6db6ff', S.mm ? 'mm' : 'in'], ['\u2220', dms(S.a - S.o.a), '#c9a4ff', '']], k = rows.map(r => r[1]).join('|') + S.mm; if (k === droKey) return; droKey = k;
+    const g = droCv.getContext('2d'), CW = 1600, CH = 960, rect = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#07080b'; g.fillRect(0, 0, CW, CH);                                   // the glass front
+    const sx = 48, sy = 44, sw = CW - 96, sh = 780; rect(sx, sy, sw, sh, 22); g.fillStyle = '#0b0e14'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#1b2231'; g.stroke();   // the screen
+    g.textBaseline = 'middle'; g.font = '800 30px Inter,sans-serif'; g.fillStyle = '#8f9bb5'; g.textAlign = 'left'; g.fillText('POSITION', sx + 36, sy + 38);
+    [['IN', !S.mm, 1350], ['MM', S.mm, 1440]].forEach(([t, on, x]) => { rect(x, sy + 14, 76, 48, 24); g.fillStyle = on ? 'rgba(91,147,234,.22)' : 'rgba(0,0,0,0)'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = on ? '#5b93ea' : '#2a3347'; g.stroke(); g.fillStyle = on ? '#e6ecf8' : '#6b7690'; g.textAlign = 'center'; g.font = '800 26px Inter,sans-serif'; g.fillText(t, x + 38, sy + 39); });
+    const RY = sy + 92, RH = 142;
+    rows.forEach((r, i) => {
+      const y = RY + i * RH, col = r[2];
+      g.strokeStyle = '#161d2a'; g.lineWidth = 2; if (i) { g.beginPath(); g.moveTo(sx + 30, y); g.lineTo(sx + sw - 30, y); g.stroke(); }
+      rect(sx + 40, y + 21, 100, 100, 20); g.fillStyle = col + '2e'; g.fill(); g.lineWidth = 3; g.strokeStyle = col; g.stroke();
+      g.fillStyle = col; g.textAlign = 'center'; g.font = '800 62px Inter,sans-serif'; g.fillText(r[0], sx + 90, y + 74);
+      g.textAlign = 'right'; g.font = '700 104px Inter,sans-serif'; g.fillText(r[1], sx + sw - 330, y + 76);
+      if (r[3]){ g.textAlign = 'left'; g.font = '700 38px Inter,sans-serif'; g.fillStyle = '#6b7690'; g.fillText(r[3], sx + sw - 306, y + 88); }
+      rect(sx + sw - 172, y + 36, 132, 70, 16); g.lineWidth = 2.5; g.strokeStyle = '#2f3a52'; g.stroke(); g.fillStyle = '#aeb9d1'; g.textAlign = 'center'; g.font = '800 34px Inter,sans-serif'; g.fillText('ZERO', sx + sw - 106, y + 73);
+    });
+    const ky = sy + sh - 84; ['UNITS', 'DATUM', 'POINT', 'CIRCLE', 'CLEAR'].forEach((t, i) => { const kw = (sw - 60 - 4 * 18) / 5, x = sx + 30 + i * (kw + 18); rect(x, ky, kw, 62, 14); g.fillStyle = '#121826'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#2f3a52'; g.stroke(); g.fillStyle = '#cfd6e6'; g.textAlign = 'center'; g.font = '800 28px Inter,sans-serif'; g.fillText(t, x + kw / 2, ky + 32); });
+    g.textAlign = 'left'; g.fillStyle = '#e9edf5'; g.font = 'italic 800 46px Inter,sans-serif'; g.fillText('SHOP TOOL SIM', 70, 893); g.fillStyle = '#8f9bb5'; g.font = '700 25px Inter,sans-serif'; g.fillText('QC-5000   DIGITAL READOUT', 72, 931);    // the brand under the screen
+    g.beginPath(); g.arc(CW - 86, 887, 26, 0, 7); g.lineWidth = 5; g.strokeStyle = '#3a4258'; g.stroke(); g.beginPath(); g.moveTo(CW - 86, 868); g.lineTo(CW - 86, 884); g.lineWidth = 5; g.strokeStyle = '#8f9bb5'; g.stroke();   // the power button
     droTex.needsUpdate = true;
   }
   const bezel = new T.Mesh(new T.TorusGeometry(SCR_R + .22, .24, 20, 110), steel); bezel.position.z = -.02; hood.add(bezel);
@@ -280,7 +325,7 @@
     turned([[.18, 0], [.25, .13], [.285, .16], [.285, .5], [0, .5]], new T.MeshStandardMaterial({ map: gradTex(true), metalness: .75, roughness: .35 }), micThimble, 0, 0, 0, 'x');
     knurled(.3, .36, 56, satin, micThimble, .68, 0, 0, 'x'); xcyl(.13, .26, gloss, .98, 0, 0, micThimble);
     // two parallels the part stands on, and a clamp finger over each
-    [-1, 1].forEach(s => { const bx = -mx + s * Math.min(ww / 2 - .5, (b.x1 - b.x0) / 2 * .6); block3(.42, .34, Math.max(.55, T0 + .46), .04, ground2, table, bx, tableTop + .17, -T0 / 2); const cz = Math.max(.4, T0 / 2 + .36); cyl(.07, .07, .62, gloss, bx, tableTop + .31, -T0 / 2 + cz, table, 18); block3(.2, .1, cz - T0 / 2 + .12, .03, blackOx, table, bx, tableTop + .55, -T0 / 2 + (cz + T0 / 2) / 2); knurled(.12, .13, 26, satin, table, bx, tableTop + .68, -T0 / 2 + cz, 'y'); });
+    [-1, 1].forEach(s => { const bx = -mx + s * Math.min(ww / 2 - .5, (b.x1 - b.x0) / 2 * .6); block3(.42, .216, Math.max(.55, T0 + .46), .03, ground2, table, bx, tableTop + .108, -T0 / 2); const cz = Math.max(.4, T0 / 2 + .36); cyl(.07, .07, .62, gloss, bx, tableTop + .31, -T0 / 2 + cz, table, 18); block3(.2, .1, cz - T0 / 2 + .06, .03, blackOx, table, bx, tableTop + .55, (cz - T0 / 2 + .06) / 2); knurled(.12, .13, 26, satin, table, bx, tableTop + .68, -T0 / 2 + cz, 'y'); });
     part.faces.forEach(f => slab(f.pts, f.h, 0, f.z, partMat, model));
     dotKey = '';
   }
@@ -302,15 +347,16 @@
       'const float AY = ' + AY.toFixed(4) + '; const float SRC = ' + SRC_Z.toFixed(4) + '; const float END = ' + END_Z.toFixed(4) + '; const float HALF = ' + HALF.toFixed(2) + ';',
       'vec2 slab(vec3 ro, vec3 inv, vec3 a, vec3 b){ vec3 t0 = (a - ro) * inv, t1 = (b - ro) * inv, n = min(t0, t1), f = max(t0, t1); return vec2(max(max(n.x, n.y), n.z), min(min(f.x, f.y), f.z)); }',
       // the lamp house is round: a ray is stopped by its cylinder, not by a square box round it (the square left a hard-edged dark "window" in the beam beside the barrel)
-      'const float LZ0 = ' + (LAMP_Z + .15).toFixed(3) + '; const float LZ1 = ' + (LAMP_Z + 3.8).toFixed(3) + ';',
-      'vec2 lampCyl(vec3 ro, vec3 rd){ vec2 o = ro.xy - vec2(0.0, AY); float a = dot(rd.xy, rd.xy), b = dot(o, rd.xy), c = dot(o, o) - 1.2 * 1.2, d = b * b - a * c; if (d < 0.0 || a < 1e-6) return vec2(1.0, -1.0); float sq = sqrt(d), ta = (-b - sq) / a, tb = (-b + sq) / a; float rz = abs(rd.z) < 1e-5 ? 1e-5 : rd.z, za = (LZ0 - ro.z) / rz, zb = (LZ1 - ro.z) / rz; return vec2(max(ta, min(za, zb)), min(tb, max(za, zb))); }',
+      'const float LZ0 = ' + (LAMP_Z - .3).toFixed(3) + '; const float LZM = ' + (LAMP_Z + 1.15).toFixed(3) + '; const float LZ1 = ' + (LAMP_Z + 3.85).toFixed(3) + ';',
+      'vec2 lampCyl(vec3 ro, vec3 rd, float rad, float z0, float z1){ vec2 o = ro.xy - vec2(0.0, AY); float a = dot(rd.xy, rd.xy), b = dot(o, rd.xy), c = dot(o, o) - rad * rad; float rz = abs(rd.z) < 1e-5 ? 1e-5 : rd.z, za = (z0 - ro.z) / rz, zb = (z1 - ro.z) / rz; if (a < 1e-7) return c < 0.0 ? vec2(min(za, zb), max(za, zb)) : vec2(1.0, -1.0); float d = b * b - a * c; if (d < 0.0) return vec2(1.0, -1.0); float sq = sqrt(d), ta = (-b - sq) / a, tb = (-b + sq) / a; return vec2(max(ta, min(za, zb)), min(tb, max(za, zb))); }',
       'float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }',
       'float noise(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y), mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }',
       'float open_(vec2 rel){ if (abs(rel.x) > HALF || abs(rel.y) > HALF) return 1.0; return texture2D(mask, rel / HALF * 0.5 + 0.5).r; }',
       'void main(){',
       '  vec3 ro = cameraPosition, rd = normalize(wp - ro), inv = 1.0 / rd;',
       '  vec2 h = slab(ro, inv, vec3(-1.15, AY - 1.15, END), vec3(1.15, AY + 1.15, SRC)); float t0 = max(h.x, 0.0), t1 = h.y;',
-      '  for (int i = 0; i < 6; i++){ vec2 b = i == 0 ? lampCyl(ro, rd) : slab(ro, inv, bmin[i], bmax[i]); if (b.y > b.x && b.x > 0.0) t1 = min(t1, b.x); }',
+      '  vec2 ring = lampCyl(ro, rd, 1.26, LZ0, LZM), fins = lampCyl(ro, rd, 1.35, LZM, LZ1); if (ring.y > ring.x && ring.x > 0.0) t1 = min(t1, ring.x); if (fins.y > fins.x && fins.x > 0.0) t1 = min(t1, fins.x);',
+      '  for (int i = 1; i < 6; i++){ vec2 b = slab(ro, inv, bmin[i], bmax[i]); if (b.y > b.x && b.x > 0.0) t1 = min(t1, b.x); }',
       '  float tp = (partZ - ro.z) * inv.z; if (tp > 0.0 && open_((ro + rd * tp).xy - vec2(0.0, AY)) < 0.5) t1 = min(t1, tp);',
       '  if (t1 <= t0) discard;',
       '  float dt = (t1 - t0) / 56.0, t = t0 + dt * hash(vec3(gl_FragCoord.xy, 1.0)), acc = 0.0, core = 0.0;',
@@ -320,14 +366,14 @@
       '    bool past = p.z < partZ;',
       '    float R = past ? mix(0.92, 0.66, (partZ - p.z) / max(0.01, partZ - END)) : mix(0.5, 0.92, clamp((SRC - p.z) / max(0.01, SRC - partZ), 0.0, 1.0));',
       '    vec2 q = (p.xy - vec2(0.0, AY)) / R; float r = length(q); if (r > 1.25) continue;',
-      '    float prof = (1.0 - smoothstep(0.7, 1.16, r)) * (0.62 + 0.38 * exp(-r * r * 4.0));',
+      '    float fo = 1.0 - smoothstep(0.12, 1.2, r); float prof = fo * fo * (0.5 + 0.5 * exp(-r * r * 3.0));',
       '    if (past) prof *= open_(q * 0.92);',
       '    float haze = 0.78 + 0.44 * noise(p * vec3(2.6, 2.6, 1.1) + vec3(0.0, -time * 0.12, time * 0.5)) * (0.6 + 0.8 * noise(p * 6.0 + time * 0.2));',
       '    float fall = 0.7 + 0.3 * exp(-(SRC - p.z) * 0.22);',
       '    acc += prof * fall * haze * dt; core += prof * exp(-(SRC - p.z) * 1.7) * dt;',
       '  }',
-      '  float a = (1.0 - exp(-acc * 1.35)) * 0.84 + core * 0.9;',
-      '  gl_FragColor = vec4(mix(vec3(1.0, 0.9, 0.62), vec3(1.0, 0.99, 0.93), clamp(a * 1.25 - 0.1, 0.0, 1.0)), clamp(a, 0.0, 0.96));',
+      '  float a = (1.0 - exp(-acc * 1.1)) * 0.78 + core * 0.7;',
+      '  gl_FragColor = vec4(mix(vec3(1.0, 0.9, 0.62), vec3(1.0, 0.98, 0.9), clamp(a * 1.1 - 0.1, 0.0, 1.0)), clamp(a, 0.0, 0.82));',
       '}'].join('\n') });
   const beamBox = new T.Mesh(new T.BoxGeometry(2.3, 2.3, SRC_Z - END_Z), beamMat); beamBox.position.set(0, AY, (SRC_Z + END_Z) / 2); beamBox.renderOrder = 5; beamBox.frustumCulled = false; scene.add(beamBox);
   const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.14, 'rgba(255,255,255,.62)'); r.addColorStop(.4, 'rgba(255,255,255,.13)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
@@ -379,7 +425,7 @@
   }
   const sideBeams = tips.map(at => ({ beam: cone(at, new T.Vector3(0, AY, -.35), .15, .72), glow: flare(0xfff0cc, .95, at.x, at.y, at.z, .85) }));
   const faceLight = new T.PointLight(0xffeabf, 1.5, 6, 2); faceLight.position.set(0, AY + .7, -1.4); scene.add(faceLight);
-  let hitKey = '', partZ = 0;
+  let hitKey = '', partZ = 0, lensOpen = .2;
   function lights(back, top){
     partZ = S.z;
     [beamBox, lampFlare, lensFlare, lampLight, spill, hit, motes].forEach(o => o.visible = back);
@@ -395,10 +441,14 @@
     const g = hitCv.getContext('2d'), s = 256 / (BEAM_R * 2.4); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 256, 256); g.fillStyle = '#fff'; trace(g, 128, s);
     g.globalCompositeOperation = 'source-in'; const r = g.createRadialGradient(128, 128, 0, 128, 128, BEAM_R * s * 1.14); r.addColorStop(0, 'rgba(236,255,222,.9)'); r.addColorStop(.6, 'rgba(208,250,188,.66)'); r.addColorStop(.85, 'rgba(160,225,140,.28)'); r.addColorStop(1, 'rgba(120,200,100,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); g.globalCompositeOperation = 'source-over';
     hitTex.needsUpdate = true; hit.position.set(0, AY, partZ + .006);
-    let open = 0; const px = m.getImageData(256 - 80, 256 - 80, 160, 160).data; for (let i = 0; i < px.length; i += 16) open += px[i] / 255; lensFlare.material.opacity = .03 + .15 * open / (px.length / 16);
+    let open = 0; const px = m.getImageData(256 - 80, 256 - 80, 160, 160).data; for (let i = 0; i < px.length; i += 16) open += px[i] / 255; lensOpen = .03 + .15 * open / (px.length / 16);
   }
+  // how squarely the eye looks into a lens that faces along Z (dir = -1 or 1): 0 from the side or from behind it, 1 straight into the glass
+  const seen = new T.Vector3();
+  function glare(s, dir){ seen.copy(camera.position).sub(s.position).normalize(); const q = lim((seen.z * dir - .12) / .78, 0, 1); return q * q * (3 - 2 * q); }
   function lightTick(){
     const t = performance.now() / 1000; beamMat.uniforms.time.value = t % 600;
+    { const k = glare(lampFlare, -1), size = 1.5 + 2.7 * k; lampFlare.material.opacity = k; lampFlare.scale.set(size, size, 1); lensFlare.material.opacity = lensOpen * glare(lensFlare, 1); }
     if (!motes.visible) return;
     moteMat.uniforms.time.value = t % 600; moteMat.uniforms.partZ.value = partZ; moteMat.uniforms.scale.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360));
   }
@@ -426,7 +476,7 @@
   let glide = null, drag = null, turn = null;
   function loop(){
     glide = glide || window.__glide(S, { x: 'lin', y: 'lin', z: 'lin', a: 'lin', mag: 'log' }, { skip: () => !!drag || !!turn });   // (a drag on the screen follows the hand exactly)
-    glide(moving => { if (moving){ probe(); sync3d(); flatDirty = true; } frame(); });
+    glide(moving => { if (moving){ probe(); sync3d(); numbers(); flatDirty = true; } frame(); });   // (the readout counts through on the way, with the picture)
     probe();   // (the lamp and the focus go back to the true position)
     requestAnimationFrame(loop);
   }
@@ -437,7 +487,7 @@
   function goView(k){
     const v = VIEWS[k]; if (!v) return; vMark(k);
     const p0 = camera.position.clone(), a0 = controls.target.clone(), p1 = new T.Vector3(v.pos[0], v.pos[1], v.pos[2]), a1 = new T.Vector3(v.at[0], v.at[1], v.at[2]), t0 = performance.now(), my = {}; vTw = my;
-    (function step(){ if (vTw !== my) return; const q = Math.min(1, (performance.now() - t0) / 700), e = q * q * (3 - 2 * q); camera.position.lerpVectors(p0, p1, e); controls.target.lerpVectors(a0, a1, e); controls.update(); if (q < 1) requestAnimationFrame(step); })();
+    (function step(){ if (vTw !== my) return; const q = Math.min(1, (my.a = (my.a || 0) + Math.min(performance.now() - (my.l || t0), 34), my.l = performance.now(), my.a) / 700), e = q * q * (3 - 2 * q); camera.position.lerpVectors(p0, p1, e); controls.target.lerpVectors(a0, a1, e); controls.update(); if (q < 1) requestAnimationFrame(step); })();
   }
   vBtns.forEach(b => b.addEventListener('click', () => goView(b.dataset.view)));
   controls.addEventListener('start', () => { vTw = null; vMark(''); });
@@ -460,15 +510,17 @@
       const px = a[0] + t * dx, py = a[1] + t * dy, d = Math.hypot(x - px, y - py); if (!best || d < best.d - 1e-9) best = { d, x: px, y: py, ang: Math.atan2(dy, dx) * 180 / Math.PI, z: f.z }; } }));
     return best;
   }
+  const edgeFuzz = () => (Math.random() - .5) * .0004;   // (the eye of the edge detector never lands on quite the same tenth)
   function findEdge(){
     const e = edgeNear(S.x, S.y); if (!e){ S.autoMsg = 'There is no part on the platform.'; ui(); return null; }
-    S.lastEdge = e; set('x', e.x); set('y', e.y); S.autoMsg = 'Found an edge ' + f1(e.d, S.mm) + (S.mm ? ' mm' : ' in') + ' away, on the face at height ' + f1(e.z, S.mm) + '. The crosshair is on it (the edge lamp is lit).'; ui(); return e;
+    S.lastEdge = e; set('x', e.x + edgeFuzz()); set('y', e.y + edgeFuzz()); S.autoMsg = 'Found an edge ' + f1(e.d, S.mm) + (S.mm ? ' mm' : ' in') + ' away, on the face at height ' + f1(e.z, S.mm) + '. The crosshair is on it (the edge lamp is lit).'; ui(); return e;
   }
   // AUTO ANGLE: find the nearest edge and turn the protractor (and the crosshair with it) until the crosshair line lies along that edge; the angle then reads off the DRO
   function autoAngle(){
     const e = findEdge(); if (!e) return;
-    let a = ((e.ang % 180) + 180) % 180; if (a > 90) a -= 180;   // (a line has no direction: its angle from the X axis, between -90 and 90)
-    set('a', a); S.autoMsg = 'Found an edge ' + f1(e.d, S.mm) + (S.mm ? ' mm' : ' in') + ' away, moved onto it, and turned the protractor so the crosshair lies along it. The edge runs at ' + dms(a) + ' from the X axis.'; ui();
+    let a = ((e.ang % 90) + 90) % 90; if (a > 45) a -= 90;   // (the crosshair is two lines at 90°: turn whichever is nearer, so an upright edge reads 0, not 90)
+    const up = Math.abs((((e.ang - a) % 180) + 180) % 180 - 90) < 45;
+    set('a', a); S.autoMsg = 'Found an edge ' + f1(e.d, S.mm) + (S.mm ? ' mm' : ' in') + ' away, moved onto it, and turned the protractor so the ' + (up ? 'upright' : 'level') + ' crosshair line lies along it. The edge is ' + dms(a) + ' off ' + (up ? 'square (upright).' : 'level.'); ui();
   }
   // AUTO CIRCLE FINDER: the round outline (a hole or a boss) nearest the crosshair; it takes three points on its edge, like you would with Pt, and moves to the center
   function roundLoops(){
@@ -478,20 +530,34 @@
       if (r > 1e-6 && Math.max.apply(null, rs.map(v => Math.abs(v - r))) / r < .02) out.push({ l, cx: mx, cy: my, r, z: f.z }); }));
     return out;
   }
-  function autoCircle(){
+  let circRun = 0;
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  // (drives to three points round the edge, takes each like pressing Pt, then drives to the center; touching the part, the points or the button again takes over)
+  async function autoCircle(){
+    const run = ++circRun;
     const c = roundLoops(); if (!c.length){ S.autoMsg = 'This part has no round outline to find. Try the 3-point circle on a curved edge.'; ui(); return null; }
     let best = null; c.forEach(q => { const d = segDist(q.l, S.x, S.y); if (!best || d < best.d - 1e-9) best = { d, q }; });
     const q = best.q, pick = deg => { let b = null, bd = 1e9; q.l.forEach(p => { const a = Math.atan2(p[1] - q.cy, p[0] - q.cx) * 180 / Math.PI, dd = Math.abs(((a - deg) % 360 + 540) % 360 - 180); if (dd < bd){ bd = dd; b = p; } }); return { x: b[0], y: b[1], z: q.z }; };
-    S.pts = [pick(90), pick(210), pick(330)]; S.circle = circleOf(S.pts); S.msg = '';
-    if (!S.circle){ S.autoMsg = 'Could not find the circle.'; ui(); return null; }
+    const three = [pick(90), pick(210), pick(330)].map(p => Object.assign({}, p, { x: p.x + edgeFuzz(), y: p.y + edgeFuzz() }));
+    if (!circleOf(three)){ S.autoMsg = 'Could not find the circle.'; ui(); return null; }
+    S.pts = []; S.circle = null; S.msg = '';
+    for (let i = 0; i < 3; i++){
+      S.autoMsg = 'Driving to point ' + (i + 1) + ' of 3 on the round edge.'; set('x', three[i].x); set('y', three[i].y);
+      await pause(900); if (run !== circRun) return null;
+      takePoint(); await pause(350); if (run !== circRun) return null;
+    }
+    if (!S.circle) return null;
     set('x', S.circle.cx); set('y', S.circle.cy);
     S.autoMsg = 'Found a circle ' + f1(S.circle.d, S.mm) + (S.mm ? ' mm' : ' in') + ' across, took three points on its edge, and moved the crosshair to its center.'; ui(); return S.circle;
   }
   const f1 = (v, mm) => (mm ? (v * 25.4).toFixed(3) : v.toFixed(4)).replace('-0.0000', '0.0000').replace('-0.000', '0.000');
   const dms = a => { const s = a < 0 ? '−' : '', t = Math.round(Math.abs(a) * 60); return s + Math.floor(t / 60) + '° ' + String(t % 60).padStart(2, '0') + '′'; };
-  function ui(){
-    $('dX').textContent = f1(S.x - S.o.x, S.mm); $('dY').textContent = f1(S.y - S.o.y, S.mm); $('dZ').textContent = f1(S.z - S.o.z, S.mm); $('dA').textContent = dms(S.a - S.o.a);
+  function numbers(){
+    $('dX').textContent = f1(S.x - S.o.x, S.mm); $('dY').textContent = f1(S.y - S.o.y, S.mm); $('dZ').textContent = f1(S.z - S.o.z, S.mm); $('dA').textContent = dms(wrapA(S.a - S.o.a));
     if (S.mark){ $('dDX').textContent = f1(S.x - S.mark.x, S.mm); $('dDY').textContent = f1(S.y - S.mark.y, S.mm); } else { $('dDX').textContent = '—'; $('dDY').textContent = '—'; }
+  }
+  function ui(){
+    numbers();
     $('edgeLamp').classList.toggle('on', S.onEdge); $('fFill').style.width = (S.focus * 100).toFixed(0) + '%'; $('fPct').textContent = S.zUnder == null ? '—' : (S.focus * 100).toFixed(0) + '%';
     $('dCir').textContent = S.circle ? f1(S.circle.d, S.mm) : '—'; $('ctrBtn').disabled = !S.circle;
     $('cirInfo').textContent = S.msg || (S.circle ? 'Center X ' + f1(S.circle.cx - S.o.x, S.mm) + '  Z ' + f1(S.circle.cy - S.o.y, S.mm) : S.pts.length ? 'Point ' + S.pts.length + ' of 3 taken. Move to another spot on the edge.' : '3-point circle: put the crosshair on three points of a round edge (any spot works, the lamp lights on an edge) and press Pt each time.');
@@ -516,19 +582,24 @@
   function circleOf(p){ const [a, b, c] = p, d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y)); if (Math.abs(d) < 1e-9) return null; const a2 = a.x * a.x + a.y * a.y, b2 = b.x * b.x + b.y * b.y, c2 = c.x * c.x + c.y * c.y, ux = (a2 * (b.y - c.y) + b2 * (c.y - a.y) + c2 * (a.y - b.y)) / d, uy = (a2 * (c.x - b.x) + b2 * (a.x - c.x) + c2 * (b.x - a.x)) / d; return { cx: ux, cy: uy, d: 2 * Math.hypot(a.x - ux, a.y - uy) }; }
   function takePoint(){ if (S.pts.length >= 3) S.pts = [];   // (a point is taken wherever the crosshair is, on the edge or not: the lamp only tells you whether it is on one)
      S.pts.push({ x: S.x, y: S.y, z: S.zUnder }); S.circle = S.pts.length === 3 ? circleOf(S.pts) : null; S.msg = S.circle || S.pts.length < 3 ? '' : 'Those three points are in a straight line, so there is no circle. Clear and try again.'; render(); return true; }
-  function clearPoints(){ S.pts = []; S.circle = null; S.msg = ''; render(); }
+  function clearPoints(){ circRun++; S.pts = []; S.circle = null; S.msg = ''; render(); }
+  // the protractor turns itself back to zero, and the angle counts from there again
+  const wrapA = v => ((v + 180) % 360 + 360) % 360 - 180;       // an angle is never more than a half turn either way: -315 is the same slope as +45, so it reads 45
+  function angleHome(){ S.o.a = 0; set('a', 0); S.autoMsg = 'The protractor turned back to 0° 00′.'; ui(); }
   /* ---------- the controls ---------- */
   function set(ax, v){
-    if (ax === 'x') S.x = lim(v, -S.travel, S.travel); else if (ax === 'y') S.y = lim(v, -S.travel, S.travel); else if (ax === 'z'){ S.z = lim(v, -1, 3); S.af = false; } else if (ax === 'a') S.a = lim(v, -360, 360);
+    if (ax === 'x') S.x = lim(v, -S.travel, S.travel); else if (ax === 'y') S.y = lim(v, -S.travel, S.travel); else if (ax === 'z'){ S.z = lim(v, -1, 3); S.af = false; } else if (ax === 'a') S.a = wrapA(v);
     probe(); render();   // (the edge lamp and the focus are worked out at once, so a tutorial step that moves things sees the new state)
   }
   ['x', 'y', 'z'].forEach(ax => $(ax + 'R').addEventListener('input', e => set(ax, +e.target.value / 1000)));
   $('aR').addEventListener('input', e => set('a', +e.target.value / 10));
   document.querySelectorAll('.nudge').forEach(n => n.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const ax = n.dataset.ax, d = +b.dataset.d; set(ax, S[ax] + (ax === 'a' ? d / 10 : d / 1000)); }));
   document.querySelectorAll('.z[data-z]').forEach(b => b.addEventListener('click', () => { const ax = b.dataset.z; S.o[ax] = S[ax]; probe(); render(); }));
-  $('ptBtn').addEventListener('click', takePoint); $('ptClr').addEventListener('click', clearPoints); $('ctrBtn').addEventListener('click', () => { if (S.circle){ set('x', S.circle.cx); set('y', S.circle.cy); } });
+  $('ptBtn').addEventListener('click', () => { circRun++; takePoint(); }); $('aHome').addEventListener('click', angleHome);
+  document.querySelector('#panel').addEventListener('input', () => { circRun++; }); $('ptClr').addEventListener('click', clearPoints); $('ctrBtn').addEventListener('click', () => { if (S.circle){ set('x', S.circle.cx); set('y', S.circle.cy); } });
   $('mark').addEventListener('click', () => { S.mark = S.mark ? null : { x: S.x, y: S.y }; $('mark').textContent = S.mark ? 'Clear' : 'Mark'; render(); });
   $('lensSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.mag = +b.dataset.m; [...$('lensSeg').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
+  $('chartSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.chart = b.dataset.c === 'rings'; [...$('chartSeg').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
   $('imgSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.inv = b.dataset.i === 'inv'; [...$('imgSeg').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
   $('lightSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.light = b.dataset.l; [...$('lightSeg').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
   const toggleUnits = () => { S.mm = !S.mm; render(); };
@@ -537,7 +608,7 @@
   // where the pointer is on the round screen: its distance from the middle (1 = the rim) and its direction, clockwise from the top
   const polar = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; return { d: Math.hypot(x, y) / (r.width / 2), a: Math.atan2(x, -y) / D2R }; };
   // (taking hold of the scale ring turns the screen; anywhere inside it moves the platform)
-  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const p = polar(e); if (p.d > .8){ turn = { a: p.a, fine: false }; return; } drag = { x: e.clientX, y: e.clientY }; });
+  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (er) {} const p = polar(e); if (p.d > .8){ turn = { a: p.a, fine: false }; return; } drag = { x: e.clientX, y: e.clientY }; });
   cv.addEventListener('pointermove', e => { const p = polar(e); cv.style.cursor = turn ? 'grabbing' : p.d > .8 ? 'grab' : ''; if (!turn) return; let d = ((p.a - turn.a) % 360 + 540) % 360 - 180; turn.a = p.a; if (e.shiftKey) d *= .1; turn.v = (turn.v == null ? S.a : turn.v) - d; set('a', Math.round(turn.v * 60) / 60); });
   const loose = () => { turn = null; }; cv.addEventListener('pointerup', loose); cv.addEventListener('pointercancel', loose);
   cv.addEventListener('pointermove', e => { if (!drag) return; const k = (W / cv.clientWidth) / ppi() * (e.shiftKey ? .1 : 1) * (S.inv ? -1 : 1); S.x = lim(S.x - (e.clientX - drag.x) * k, -S.travel, S.travel); S.y = lim(S.y + (e.clientY - drag.y) * k, -S.travel, S.travel); drag.x = e.clientX; drag.y = e.clientY; render(); });
@@ -593,7 +664,28 @@
     usePart0(key);
     if (swap) [model, table].forEach(g => Dissolve.in(g, { cells: 30, ms: 520, frame: () => {} }));
   }
-  function usePart0(key){ S.key = key; part = PARTS[key]; $('partNote').textContent = part.note || ''; S.pts = []; S.circle = null; S.msg = ''; part.faces.forEach(f => { if (!f.h) f.h = (part.holes || []).filter(h => h.z === f.z).map(h => h.pts); }); reach(); buildPart(); home(); probe(); render(); }
+  function usePart0(key){ circRun++; S.key = key; part = PARTS[key]; $('partNote').textContent = part.note || ''; S.pts = []; S.circle = null; S.msg = ''; part.faces.forEach(f => { if (!f.h) f.h = (part.holes || []).filter(h => h.z === f.z).map(h => h.pts); }); reach(); buildPart(); home(); probe(); render(); }
+  // Part list preview (js/holo.js): a small hologram of the highlighted part turns beside the list; plates lie flat so the spin shows their thickness
+  // Full screen for the screen + readout column: a cross-fade into a layout where the screen is as large as the view allows and the readout stands beside it.
+  // Exit full screen button, the Esc key, and the browser's own exit all bring the normal layout back. The page also asks the browser to take the tool full screen when it is allowed to.
+  { const fsB = $('fsBtn'), fsX = $('fsExit'), bd = document.body; let busy = 0;
+    if (fsB && fsX){
+      const paint = on => { fsB.setAttribute('aria-pressed', String(on)); fsX.setAttribute('aria-hidden', String(!on)); fsX.tabIndex = on ? 0 : -1; };
+      const setFs = on => { if (bd.classList.contains('cmp-full') === on) return; const my = ++busy; bd.classList.add('fs-fade');
+        setTimeout(() => { if (my !== busy) return; bd.classList.toggle('cmp-full', on); paint(on); window.dispatchEvent(new Event('resize')); requestAnimationFrame(() => requestAnimationFrame(() => { bd.classList.remove('fs-fade'); window.dispatchEvent(new Event('resize')); })); }, 190); };
+      const enter = () => { if (bd.classList.contains('practice')) return; setFs(true); try { const fe = window.frameElement; if (fe && fe.requestFullscreen && !parent.document.fullscreenElement) fe.requestFullscreen().catch(() => {}); } catch (e) {} };
+      const leave = () => { setFs(false); try { if (parent.document.fullscreenElement) parent.document.exitFullscreen().catch(() => {}); } catch (e) {} };
+      fsB.addEventListener('click', enter); fsX.addEventListener('click', leave);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && bd.classList.contains('cmp-full')){ e.preventDefault(); leave(); } });
+      try { parent.document.addEventListener('fullscreenchange', () => { if (!parent.document.fullscreenElement && bd.classList.contains('cmp-full')) setFs(false); }); } catch (e) {}
+      document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#practiceBtn') && bd.classList.contains('cmp-full')) setFs(false); }, true);   // (the practice button is made later by practice3.js, so it is caught here)
+      window.__cmpFs = { enter, leave, get on(){ return bd.classList.contains('cmp-full'); } };
+    } }
+  if (window.__holo) window.__holo.attach({ THREE: T, select: $('partSel'),
+    caption: v => { const p = PARTS[v]; if (!p) return ['', '']; const n = String(p.note || '').split('. ')[0]; return [p.name, n.length > 72 ? n.slice(0, 70) + '...' : n]; },
+    build: v => { const p = PARTS[v]; if (!p) return null; const g = new T.Group(), m = new T.MeshBasicMaterial();
+      p.faces.forEach(f => { const s = slab(f.pts, f.h || (p.holes || []).filter(h => h.z === f.z).map(h => h.pts), 0, f.z, m, g); s.children.slice().forEach(c => { if (c.isLineSegments){ s.remove(c); c.geometry.dispose(); } }); });
+      g.rotation.x = -Math.PI / 2; return g; } });
   // the platform travels at least 6 in each way, and farther if a big part needs it
   function reach(){ const b = bbox(part), t = Math.ceil(Math.max(6, Math.abs(b.x0) + .5, Math.abs(b.x1) + .5, Math.abs(b.y0) + .5, Math.abs(b.y1) + .5)); S.travel = t; ['xR', 'yR'].forEach(id => { $(id).min = -t * 1000; $(id).max = t * 1000; }); }
   $('partSel').addEventListener('change', e => usePart(e.target.value));
@@ -614,10 +706,12 @@
     } catch (e) { return false; }
   };
   window.__partInfo = () => ({ type: S.key, mats: [] });
-  window.__cmp = { S, PARTS, set, usePart, draw, probe, takePoint, clearPoints, frame, three: { scene, camera, renderer, controls, stage, model, screen }, get part(){ return part; } };
+  window.__cmp = { S, PARTS, set, usePart, draw, probe, takePoint, clearPoints, autoCircle, angleHome, frame, three: { scene, camera, renderer, controls, stage, model, screen }, get part(){ return part; } };
 
   /* ---------- size and start ---------- */
   function size(){ const dpr = Math.min(2, window.devicePixelRatio || 1), w = lim(Math.round(cv.clientWidth * dpr), 900, 1400); if (w !== W || cv.width !== w){ W = w; cv.width = w; cv.height = w; scrTex.dispose(); } size3d(); flatDirty = true; }
+  // the whole machine (everything but the lights) sits in one group, so the shell can dissolve it away when another tool's tab opens and build it back in
+  if (Dissolve.tool){ const root = new T.Group(); scene.children.filter(c => !c.isLight).forEach(c => root.add(c)); scene.add(root); Dissolve.tool(root, { frame: () => {} }); }
   usePart('bracket'); size(); loop();
   new ResizeObserver(size).observe($('glass')); new ResizeObserver(size).observe(gl); window.addEventListener('resize', size);
   const ld = $('loading'); if (ld){ ld.classList.add('off'); setTimeout(() => ld.remove(), 400); }

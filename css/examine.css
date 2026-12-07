@@ -1,0 +1,29 @@
+/* Examine for the Microhite, the CMM and the profilometer (js/examine.js) */
+.xm-row{display:flex;gap:8px}.xm-row>button{flex:1 1 0;min-width:0;width:auto}
+.xm-btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;cursor:pointer;transition:background .25s ease,color .25s ease,border-color .25s ease,transform .2s ease}
+.xm-btn:hover{border-color:var(--ac);color:var(--ac)}.xm-btn:active{transform:scale(.97)}
+.xm-layer,.xm-top,.xm-bot{position:absolute;left:0;right:0;visibility:hidden;opacity:0;transition:opacity .35s ease,visibility 0s .35s}
+body.exam .xm-layer,body.exam .xm-top,body.exam .xm-bot{visibility:visible;opacity:1;transition:opacity .45s ease .1s}
+.xm-layer{top:0;bottom:0;z-index:5;pointer-events:none}
+.xm-layer svg{position:absolute;inset:0;width:100%;height:100%}
+.xm-layer path{fill:none;stroke:rgba(255,255,255,.45);stroke-width:1.2}.xm-layer path.on{stroke:var(--ac,#c8ff3d);stroke-width:2}
+.xm-layer circle{fill:#fff;stroke:#0b0e14;stroke-width:1.5}.xm-layer circle.on{fill:var(--ac,#c8ff3d)}
+.xm-layer.off path,.xm-layer.off circle,.xm-layer.off .xm-tag{display:none}
+.xm-tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;max-width:210px;height:28px;padding:0 11px 0 5px;pointer-events:auto;cursor:pointer;background:#0b0e14f2;border:1px solid #313a4f;border-radius:999px;color:#e9edf5;font:600 12px Inter,sans-serif;white-space:nowrap}
+.xm-tag i{flex:none;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#232b3b;font-style:normal;font-size:10.5px}
+.xm-tag span{overflow:hidden;text-overflow:ellipsis}.xm-tag:hover{border-color:#fff}
+.xm-tag.on{border-color:var(--ac,#c8ff3d)}.xm-tag.on i{background:var(--ac,#c8ff3d);color:#0b0e14}
+.xm-layer.narrow .xm-tag{height:26px;padding:0 3px;gap:0}.xm-layer.narrow .xm-tag span{display:none}
+.xm-top,.xm-bot{z-index:6;background:#000;display:flex;align-items:center;gap:12px;padding:0 16px;box-sizing:border-box}
+.xm-top{top:0;height:56px;justify-content:space-between}.xm-top .ct{font:800 22px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;white-space:nowrap}.xm-top .cc{display:flex;gap:8px}
+.xm-bot{bottom:0;height:126px}
+.xm-card{flex:1;min-width:0;max-height:114px;overflow:auto;text-align:center}.xm-card b{display:block;font:700 14px Inter,sans-serif;color:var(--ac,#c8ff3d)}.xm-card p{margin:5px auto 4px;max-width:760px;font:500 13px/1.45 Inter,sans-serif;color:#e6e9ef}.xm-card small{display:block;font:500 11px Inter,sans-serif;color:#8d95a3}
+.xm-b{display:flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 13px;background:#0e1013;border:1px solid rgba(255,255,255,.34);border-radius:8px;color:#fff;font:600 12.5px Inter,sans-serif;cursor:pointer;transition:background .2s ease,border-color .2s ease}
+.xm-b:hover{background:#26292e;border-color:#fff}.xm-b[aria-pressed="true"]{border-color:var(--ac,#c8ff3d);color:var(--ac,#c8ff3d)}
+.xm-step{flex:none;width:38px;padding:0}
+body.exam #panel{display:none}
+body.exam #view>*:not(#stage):not(#gl):not(.xm-layer):not(.xm-top):not(.xm-bot):not(#loading){display:none!important}
+body.exam #view #stage{position:absolute;left:0!important;right:0!important;top:56px!important;bottom:126px!important}
+body.exam>.guide-fab,body.exam .guidebot,body.exam #dockHint{display:none!important}
+@media (max-width:900px){body.exam #view{height:100vh;height:100dvh}}
+@media (max-width:620px){.xm-top .xm-b span{display:none}.xm-top .ct{font-size:16px}.xm-bot{height:158px;padding:0 8px;gap:6px}.xm-card{max-height:148px}.xm-card p{font-size:12px}.xm-card small{display:none}body.exam #view #stage{bottom:158px!important}}

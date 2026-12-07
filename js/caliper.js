@@ -105,7 +105,7 @@ const pmrem = new T.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
 scene.environmentIntensity = 0.55;
 
-const camera = new T.PerspectiveCamera(30, 1, 0.05, 300);
+const camera = window.__orthoCam ? window.__orthoCam(T, 30, 1, 0.05, 300) : new T.PerspectiveCamera(30, 1, 0.05, 300); window.__view = window.__view || { camera };
 
 const CENTER = new T.Vector3(3.9, -0.45, 0);
 const hemi = new T.HemisphereLight(0xffffff, 0x9aa2aa, 0.35); scene.add(hemi);
@@ -997,12 +997,24 @@ function layoutOverlays(){
       const el = it.el; el.classList.remove('ov-hide');
       if (getComputedStyle(el).display === 'none') continue;
       el.style.maxWidth = Math.max(120, fx - pad - gap) + 'px';
-      const w = el.offsetWidth, h = el.offsetHeight, left = it.corner[1] === 'l', topSide = it.corner[0] === 't';
+      let w = el.offsetWidth, h = el.offsetHeight; const left = it.corner[1] === 'l', topSide = it.corner[0] === 't';
       let x = left ? pad : Math.max(pad, fx - gap - w), y = topSide ? pad : H - pad - h;
       for (let k = 0; k < 12; k++){
         const hit = placed.find(r => rectsHit({ x, y, w, h }, r, gap));
         if (!hit) break;
         y = topSide ? hit.y + hit.h + gap : hit.y - h - gap;
+      }
+      if (y < pad - .5 || y + h > H - pad + .5){      // no room above or below what is already there: try beside it, in the free width
+        let found = false;                                           // narrower, left of whatever is in the way, or in the free width to its right
+        for (const side of placed.slice(1)){
+          for (const [nx, mw] of [[x, side.x - gap - x], [side.x + side.w + gap, fx - gap - (side.x + side.w + gap)]]){
+            if (mw < 120) continue; el.style.maxWidth = Math.round(mw) + 'px';
+            const w2 = el.offsetWidth, h2 = el.offsetHeight, y2 = topSide ? pad : H - pad - h2;
+            if (y2 >= pad - .5 && y2 + h2 <= H - pad + .5 && nx + w2 <= fx + .5 && !placed.some(r => rectsHit({ x: nx, y: y2, w: w2, h: h2 }, r, gap))){ x = nx; y = y2; w = w2; h = h2; found = true; break; }
+          }
+          if (found) break;
+        }
+        if (!found) el.style.maxWidth = Math.max(120, fx - pad - gap) + 'px';
       }
       const r = { x, y, w, h }; placed.push(r); result.push({ it, r });
     }
@@ -1043,6 +1055,11 @@ function layoutOverlays(){
     it.el.classList.toggle('ov-left', left); it.el.classList.toggle('ov-right', !left);
     it.el.classList.toggle('ov-top', topSide); it.el.classList.toggle('ov-bottom', !topSide);
     it.r = r; it.topSide = topSide;
+  }
+  for (const { it, r } of result){   // guard: re-measure each bar at its final spot (it can wrap onto a second row once placed) and never let it hang past the view
+    const el = it.el; if (el.classList.contains('ov-hide') || getComputedStyle(el).display === 'none') continue;
+    const h2 = el.offsetHeight; if (h2 > r.h + 1) r.h = h2;
+    if (el.classList.contains('ov-bottom') && r.y + r.h > H - pad + .5){ r.y = Math.max(pad, H - pad - r.h); el.style.top = Math.round(r.y) + 'px'; }
   }
   OVL.rects = result.filter(o => !o.it.el.classList.contains('ov-hide')).map(o => o.r);
   const tops = result.filter(o => o.it.topSide).map(o => o.r), bots = result.filter(o => !o.it.topSide).map(o => o.r);
@@ -1791,6 +1808,11 @@ function autoMeasure() {
   const def = PARTS[sample.type];
   if (!def) { toast('Choose a part first'); return; }
   if (state.sliderLocked) setSliderLock(false);
+  // (a gage block, gauge pin or ring gauge is a master and reads true; any other part reads a hair different each time)
+  if (!/^(block|pin|ring)$/.test(sample.type) && window.__spot){
+    if (sample.spotSize !== sample.size) sample.trueSize = sample.size;
+    sample.size = sample.spotSize = Math.round((sample.trueSize + __spot('caliper', .001)) * 1e6) / 1e6;
+  }
   const s = sample.size;
   // a part still waiting off the caliper goes on at the park position first, then the jaws or rod run in
   const first = sample.staged ? clearTarget()
@@ -2768,9 +2790,9 @@ function tgPose(obj, axisLocal, handleLocal){
   const qi = camera.quaternion.clone().invert();
   const dir = l => { const d = l.clone().transformDirection(obj.matrixWorld).applyQuaternion(qi); return [d.x, d.y, d.z]; };
   // how this camera's perspective leans things at that spot (the slope of the ray through it): the lab's gauge is drawn by another camera, and needs it to look the same
-  const oc = o.clone().applyMatrix4(camera.matrixWorldInverse), sl = camera.isPerspectiveCamera && oc.z < -1e-6 ? [oc.x/-oc.z, oc.y/-oc.z] : [0, 0];
+  const oc = o.clone().applyMatrix4(camera.matrixWorldInverse), sl = camera.isPerspectiveCamera && !camera.__ortho && oc.z < -1e-6 ? [oc.x/-oc.z, oc.y/-oc.z] : [0, 0];
   return { x, y, ppm: Math.hypot(x2 - x, y2 - y), ax: dir(axisLocal), hd: dir(handleLocal), sl, box: [r.left, r.top, r.right, r.bottom],
-    fp: camera.isPerspectiveCamera ? r.height/(2*Math.tan(camera.fov*Math.PI/360))*(camera.zoom || 1) : 0,   // (its camera's focal length in pixels; 0 for a straight-on, no-perspective camera)
+    fp: camera.isPerspectiveCamera && !camera.__ortho ? r.height/(2*Math.tan(camera.fov*Math.PI/360))*(camera.zoom || 1) : 0,   // (its camera's focal length in pixels; 0 for a straight-on, no-perspective camera)
     lk: window.__TG ? window.__TG.look(T, renderer, camera, { dirs: [key, fill, rim], hemi }) : null };   // (how this tool lights the gauge: the lab's flying gauge takes on the same look as it lands)
 }
 // "How do I use it?": the cleaning step shows a slip of paper between the outside jaws (js/paper.js). The jaws open a little, the paper
@@ -2836,7 +2858,7 @@ window.__inPractice = () => !!state.practice;   // (js/seeyou.js: the "I see you
 function setPractice(on, keepPart) {
   if (on && !rhPracticeSet) {
     const mh = document.querySelector('main').clientHeight;
-    RH.practice = Math.max(200, Math.min(380, mh - 400));
+    RH.practice = Math.max(200, Math.min(380, mh - 440));
   }
   state.practice = on; state.pRevealed = false; state.pErr = [];
   document.body.classList.toggle('practice', on);
@@ -3719,7 +3741,7 @@ window.__guideDrag = () => {
 async function start() {
   window.__load && window.__load.set(0.9, 'Setting up the view…');
   bindPointer();
-  controls = new OrbitControls(camera, canvas);
+  controls = new OrbitControls(camera, canvas); if (camera.__orthoAttach) camera.__orthoAttach(controls);
   controls.enableDamping = true; controls.dampingFactor = 0.09;
   if (window.__orbitPivot) window.__orbitPivot(T, controls, camera, scene, canvas);   // turn round what is under the pointer (js/pivot.js)
   controls.minDistance = 1; controls.maxDistance = 60;

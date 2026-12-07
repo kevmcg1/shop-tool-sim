@@ -1353,7 +1353,7 @@ function newSample(key, keepSel, swapped){
   S.guesses = {}; S.revealed = S.ref;
   const valid = S.feats.filter(f => f.valid);
   S.sel = keepSel && valid.some(f => f.id === prevSel) ? prevSel : (valid[0] || S.feats[0]).id;
-  state.sample = S;
+  state.sample = S; state.spot = 0;
   partG = new T.Group(); root.add(partG);
   const geo = partGeometry(S);
   // one continuous finish over the whole part: texture laid on by position, so the stacked layers don't show
@@ -1570,11 +1570,11 @@ const settled = () => !state.lifted && Math.abs(state.micY - seatY()) < 1e-4;
 function extLimit(){
   if (!settled()) return Infinity;
   const ev = state.ev || CORE.evalAt(null);
-  return ev.hb - ev.hr - B;
+  return ev.hb - ev.hr - B + (state.spot || 0);   // (state.spot: this auto measure's own spot on the part)
 }
 const seated = () => settled() && state.micY <= (state.ev ? state.ev.hb : 0) + 1e-5;
-const isContact = () => settled() && (state.ev ? state.ev.hr : 0) + ext() >= (state.ev ? state.ev.hb : 0) - 1e-6;
-const measuredDepth = () => state.ev ? state.ev.hb - state.ev.hr : 0;
+const isContact = () => settled() && (state.ev ? state.ev.hr : 0) + ext() >= (state.ev ? state.ev.hb + (state.spot || 0) : 0) - 1e-6;
+const measuredDepth = () => state.ev ? state.ev.hb - state.ev.hr + (state.spot || 0) : 0;
 const showAnsDepth = () => seated() && isContact();
 
 const flashLocked = () => toast('The rod clamp is on — twist the knurled ring above the base to release it');
@@ -1840,8 +1840,9 @@ function bindFolds(){
 function autoMeasure(){
   const S = state.sample;
   if (!S){ toast('Choose a part first'); return; }
+  state.spot = /^(master|plate)$/.test(S.key) || !window.__spot ? 0 : __spot('depth', .001);
   const det = state.ev && state.ev.feat;
-  if (det && seated()){ S.sel = det; renderFeats(); endCoach(); if (state.locked) setLock(false); ratchetClose(); return; }
+  if (det && seated()){ S.sel = det; renderFeats(); endCoach(); if (state.locked) setLock(false); stopAnim(); state.seq = { stage: 'here', id: det, close: true, quiet: true }; return; }
   goToFeature(S.sel, true);
 }
 function slideOut(){
@@ -2085,12 +2086,24 @@ function layoutOverlays(){
       const el = it.el; el.classList.remove('ov-hide');
       if (getComputedStyle(el).display === 'none') continue;
       el.style.maxWidth = Math.max(120, fx - pad - gap) + 'px';
-      const w = el.offsetWidth, h = el.offsetHeight, left = it.corner[1] === 'l', topSide = it.corner[0] === 't';
+      let w = el.offsetWidth, h = el.offsetHeight; const left = it.corner[1] === 'l', topSide = it.corner[0] === 't';
       let x = left ? pad : Math.max(pad, fx - gap - w), y = topSide ? pad : H - pad - h;
       for (let k = 0; k < 12; k++){
         const hit = placed.find(r => rectsHit({ x, y, w, h }, r, gap));
         if (!hit) break;
         y = topSide ? hit.y + hit.h + gap : hit.y - h - gap;
+      }
+      if (y < pad - .5 || y + h > H - pad + .5){      // no room above or below what is already there: try beside it, in the free width
+        let found = false;                                           // narrower, left of whatever is in the way, or in the free width to its right
+        for (const side of placed.slice(1)){
+          for (const [nx, mw] of [[x, side.x - gap - x], [side.x + side.w + gap, fx - gap - (side.x + side.w + gap)]]){
+            if (mw < 120) continue; el.style.maxWidth = Math.round(mw) + 'px';
+            const w2 = el.offsetWidth, h2 = el.offsetHeight, y2 = topSide ? pad : H - pad - h2;
+            if (y2 >= pad - .5 && y2 + h2 <= H - pad + .5 && nx + w2 <= fx + .5 && !placed.some(r => rectsHit({ x: nx, y: y2, w: w2, h: h2 }, r, gap))){ x = nx; y = y2; w = w2; h = h2; found = true; break; }
+          }
+          if (found) break;
+        }
+        if (!found) el.style.maxWidth = Math.max(120, fx - pad - gap) + 'px';
       }
       const r = { x, y, w, h }; placed.push(r); result.push({ it, r });
     }
@@ -2131,6 +2144,11 @@ function layoutOverlays(){
     it.el.classList.toggle('ov-left', left); it.el.classList.toggle('ov-right', !left);
     it.el.classList.toggle('ov-top', topSide); it.el.classList.toggle('ov-bottom', !topSide);
     it.r = r; it.topSide = topSide;
+  }
+  for (const { it, r } of result){   // guard: re-measure each bar at its final spot (it can wrap onto a second row once placed) and never let it hang past the view
+    const el = it.el; if (el.classList.contains('ov-hide') || getComputedStyle(el).display === 'none') continue;
+    const h2 = el.offsetHeight; if (h2 > r.h + 1) r.h = h2;
+    if (el.classList.contains('ov-bottom') && r.y + r.h > H - pad + .5){ r.y = Math.max(pad, H - pad - r.h); el.style.top = Math.round(r.y) + 'px'; }
   }
   OVL.rects = result.filter(o => !o.it.el.classList.contains('ov-hide')).map(o => o.r);
   const tops = result.filter(o => o.it.topSide).map(o => o.r), bots = result.filter(o => !o.it.topSide).map(o => o.r);
@@ -2348,7 +2366,7 @@ function setPractice(on){
   setTimeout(autoFrame, 400);   // the answer panel changes the size of the view
   if (on && !rhPracticeSet){
     const mh = document.querySelector('main').clientHeight;
-    RH.practice = Math.max(200, Math.min(380, mh - 400));
+    RH.practice = Math.max(200, Math.min(380, mh - 440));
   }
   state.practice = on; state.pRevealed = false; state.pErr = []; flatKey = '';
   document.body.classList.toggle('practice', on);
