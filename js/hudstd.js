@@ -14,6 +14,31 @@
   bar.parentNode.insertBefore(top, bar); bar.parentNode.insertBefore(bot, bar.nextSibling);
   if (!top.children.length) top.remove();
   if (!bot.children.length) bot.remove();
+  // one organized strip down the left edge: the panel button, then the camera views, always in that order, top to bottom, on one left edge (never centered by itself,
+  // never pushed sideways by the layout guard). In a short window it folds into a neat second column. The mouse row at the bottom stays where it is and the strip stops above it;
+  // the comparator keeps its mouse settings in the strip as well, because its strip is a narrow lane beside the machine.
+  const inStrip = document.body.classList.contains('cmp3d') ? [top, bar, bot] : [top, bar];
+  const strip = document.createElement('div'); strip.className = 'hud-strip';
+  bar.parentNode.insertBefore(strip, bar);
+  inStrip.forEach(g => { if (g && g.parentNode) strip.appendChild(g); });
+  const sst = document.createElement('style');
+  sst.textContent = '#view .hud-strip{position:absolute;left:12px;top:12px;bottom:var(--strip-b,12px);z-index:4;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;gap:14px 10px;pointer-events:none}'
+    + '#view .hud-strip > .cvs{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0;pointer-events:auto}'
+    + '#view .hud-strip:has(.ms-open){z-index:30}';
+  document.head.appendChild(sst);
+  if (!strip.children.length) strip.remove();
+  else {
+    let rafS = 0;
+    const runS = () => {
+      if (!bot || strip.contains(bot) || !bot.offsetParent){ strip.style.removeProperty('--strip-b'); return; }
+      const b = bot.getBoundingClientRect(), v = view.getBoundingClientRect();
+      strip.style.setProperty('--strip-b', (b.top > v.top + v.height / 2 ? Math.max(12, Math.round(v.bottom - b.top + 8)) : 12) + 'px');
+    };
+    const qS = () => { cancelAnimationFrame(rafS); rafS = requestAnimationFrame(runS); };
+    if (window.ResizeObserver){ const roS = new ResizeObserver(qS); roS.observe(view); if (bot) roS.observe(bot); }
+    new MutationObserver(qS).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    addEventListener('resize', qS); qS(); setTimeout(qS, 500); setTimeout(qS, 1800);
+  }
   // when the reading panel is hidden the bottom row drops to the bottom edge (it keeps the button that brings the panel back); phones keep just that button
   const st = document.createElement('style');
   st.textContent = '#view .cvs.std-row{transition:bottom .34s cubic-bezier(.2,.7,.2,1)}body.panel-off #view .cvs.std-row{bottom:12px!important}'

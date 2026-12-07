@@ -169,3 +169,7 @@ body.cmp-full #gl,body.cmp-full .cvs,body.cmp-full #viewBtn,body.cmp-full .hint,
 body.cmp-full.cmp3d #view{--g:max(260px,min(calc(100vh - 80px),calc(100vw - 400px)))}
 body.cmp-full.cmp3d #glass{left:28px;top:calc((100% - var(--g)) / 2)}
 body.cmp-full.cmp3d #dro{left:calc(var(--g) + 60px);right:auto;bottom:auto;top:50%;transform:translateY(-50%);width:min(340px,calc(100vw - var(--g) - 90px));min-width:0}
+/* the strip beside the machine (built by js/hudstd.js): panel button, camera views, mouse settings, all on one left edge; it folds into a second column in a short window */
+.cmp3d #view .hud-strip{left:calc(var(--g) + 34px);top:12px;bottom:12px}
+.cmp3d #view .hud-strip > .cvs.std-row{margin-top:auto}
+@media (max-width:900px){.cmp3d #view .hud-strip{left:auto;right:8px}}
