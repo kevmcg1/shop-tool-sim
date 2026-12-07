@@ -21,4 +21,50 @@
     + '@media (prefers-reduced-motion:reduce){#view .cvs.std-row{transition:none}}';
   document.head.appendChild(st);
   const hint = document.getElementById('hint'); if (hint) hint.title = hint.textContent;
+  // the reading cards never sit on the bottom row (settings gear, Rotate / Pan / Zoom): if they would touch it at this window width they slide right, clear of it
+  const cards = document.getElementById('cards');
+  if (cards && bot){
+    let raf = 0, busy = false;
+    const run = () => {
+      if (busy) return; busy = true;
+      cards.style.left = '';
+      const list = [...cards.querySelectorAll('.card')].filter(c => c.offsetParent), v = view.getBoundingClientRect();
+      if (list.length && bot.offsetParent && getComputedStyle(cards).position === 'absolute'){
+        const rs = list.map(c => c.getBoundingClientRect()), L = Math.min(...rs.map(r => r.left)), Rr = Math.max(...rs.map(r => r.right)), T = Math.min(...rs.map(r => r.top)), B = Math.max(...rs.map(r => r.bottom));
+        const kids = [...bot.children].filter(k => k.offsetParent).map(k => k.getBoundingClientRect()), br = { right: Math.max(...kids.map(r => r.right)), top: Math.min(...kids.map(r => r.top)), bottom: Math.max(...kids.map(r => r.bottom)) };
+        if (kids.length && T < br.bottom + 8 && B > br.top - 8 && L < br.right + 10){
+          const dx = br.right + 10 - L;
+          if (Rr + dx <= v.right - 12) cards.style.left = Math.round((parseFloat(getComputedStyle(cards).left) || 12) + 2 * dx) + 'px';
+        }
+      }
+      busy = false;
+    };
+    const queue = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(run); };
+    if (window.ResizeObserver){ const ro = new ResizeObserver(queue); ro.observe(view); ro.observe(bot); ro.observe(cards); cards.querySelectorAll('.card').forEach(c => ro.observe(c)); }
+    new MutationObserver(queue).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    addEventListener('resize', queue); queue(); setTimeout(queue, 500); setTimeout(queue, 1800);
+  }
+  // the help line at the bottom never runs under the settings gear, the mouse buttons or the view buttons: it starts clear of whatever it would touch
+  const hintEl = document.getElementById('hint') || document.querySelector('#view .hint');
+  if (hintEl){
+    let raf2 = 0, busy2 = false;
+    const run2 = () => {
+      if (busy2) return; busy2 = true;
+      hintEl.style.left = '';
+      if (hintEl.offsetParent){
+        const obs = [...document.querySelectorAll('#view .std-row > *, #view .std-top > *, #view .vstack, #view .vstack .views > *')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect());
+        for (let k = 0; k < 4; k++){
+          const h = hintEl.getBoundingClientRect(); let need = 0;
+          for (const o of obs) if (Math.min(h.right, o.right) - Math.max(h.left, o.left) > 1 && Math.min(h.bottom, o.bottom) - Math.max(h.top, o.top) > 1) need = Math.max(need, o.right + 10 - h.left);
+          if (!need) break;
+          hintEl.style.left = Math.round((parseFloat(getComputedStyle(hintEl).left) || 0) + need) + 'px';
+        }
+      }
+      busy2 = false;
+    };
+    const queue2 = () => { cancelAnimationFrame(raf2); raf2 = requestAnimationFrame(run2); };
+    if (window.ResizeObserver){ const ro2 = new ResizeObserver(queue2); ro2.observe(view); if (bot) ro2.observe(bot); ro2.observe(hintEl); }
+    new MutationObserver(queue2).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    addEventListener('resize', queue2); queue2(); setTimeout(queue2, 500); setTimeout(queue2, 1800);
+  }
 })();
