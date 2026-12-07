@@ -915,7 +915,7 @@
     return x1 < x0 ? null : { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
   };
   let fgrab = null;
-  const fineKnob = () => hw.locks.fine.k, spinFine = d => { const k = fineKnob(); k.rotateY(d); };
+  const fineKnob = () => hw.locks.fine.k, spinFine = d => { const k = fineKnob(); k.rotateZ(d); };   // (the knurl is built along its own Z axis: turn about that, or it tumbles)
   window.__fineTurn = dp => { if (LKS.fine || LKS.post){ blocked(LKS.fine ? 'fine' : 'post'); return false; } set('pre', S.pre + dp); spinFine(dp * 120); return true; };
   gl.addEventListener('pointerdown', e => { if (e.button !== 0 || grab || wgrab) return; if (lkHit(e) !== 'fine') return; fgrab = { y: e.clientY, x: e.clientX, moved: false, id: e.pointerId }; }, true);
   gl.addEventListener('pointermove', e => { if (!fgrab) return; const dy = e.clientY - fgrab.y; if (!fgrab.moved && Math.abs(dy) < 4) return; if (!fgrab.moved){ fgrab.moved = true; controls.enabled = false; try { gl.setPointerCapture(fgrab.id); } catch (x) {} } fgrab.y = e.clientY; window.__fineTurn(dy * .0001); gl.style.cursor = 'ns-resize'; e.stopPropagation(); }, true);
@@ -936,7 +936,7 @@
     xp('Post clamp knob', 'post', 5, 'The clamp on the post. Loosen it to slide the arm up or down or swing it round, then tighten it. Keep the arm short and the knobs tight: a long arm sags and shakes.', [.2, .1, 1]),
     xp('Magnetic base knob', 'base', 6, 'The ON/OFF knob on the magnetic base. The magnet only holds when it is turned to ON. At OFF the stand is loose and slides or tips, so turn it ON before you measure and keep it there.', [0, .15, 1]),
     { n: 'Work being measured', t: 'The part under the tip, held in a vise on the table. You slide the part under the tip (never the indicator) and watch the needle to see how the surface rises and falls.', at: () => block.getWorldPosition(new V3()), d: 9, dir: [.3, .3, 1] } ] };
-  window.__ind = { tap, tapping, S, WORKS, gbins, drawGraph, tick, digging, p, signed, under, touching, trueSwing, set, reset, perRev, pmax, runInfo, clearRun, bands: [pBand, lBand], marks: () => marks, three: { scene, camera, renderer, controls } };
+  window.__ind = { fineKnob, tap, tapping, S, WORKS, gbins, drawGraph, tick, digging, p, signed, under, touching, trueSwing, set, reset, perRev, pmax, runInfo, clearRun, bands: [pBand, lBand], marks: () => marks, three: { scene, camera, renderer, controls } };
 
   function size(){ const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); camera.aspect = w / h;
     const gb = document.getElementById('graphBox'), shift = 0;   // (set to Math.round(gb.offsetWidth * .55) to slide the picture left if the graph ever covers the work; with the camera pulled back it does not)
