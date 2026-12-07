@@ -179,7 +179,13 @@
     const tx = new T.CanvasTexture(c); tx.encoding = T.sRGBEncoding; tx.anisotropy = 8; const m = new T.Mesh(new T.PlaneGeometry(6.8, 1.7), new T.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false })); m.position.set(6.315, 1.6, -3.9); m.rotation.y = Math.PI / 2; hood.add(m); }
   // the digital readout (DRO) on its arm: a modern benchtop touchscreen readout (slim black glass slab with rounded corners, a color LCD with one big colored row per
   // axis and soft keys along the bottom, a power button, a swivel hub on the back and a cable down to the arm). It shows the same numbers as the readout beside the screen.
-  const droCv = document.createElement('canvas'); droCv.width = 1600; droCv.height = 960; const droTex = new T.CanvasTexture(droCv); droTex.encoding = T.sRGBEncoding; droTex.anisotropy = 8; let droKey = '';
+  const droCv = document.createElement('canvas'); droCv.width = 1600; droCv.height = 960; const droTex = new T.CanvasTexture(droCv); droTex.encoding = T.sRGBEncoding; droTex.anisotropy = 8; let droKey = '', droFace = null, droFlash = -1;
+  // the buttons drawn on the DRO glass (canvas pixels, 1600 x 960): a click on them in the 3D view presses them
+  const DRO_BTNS = (() => { const sx = 48, sy = 44, sw = 1504, sh = 780, RY = sy + 92, RH = 142, kw = (sw - 60 - 4 * 18) / 5, a = [];
+    a.push({ n: 'in', x: 1350, y: sy + 14, w: 76, h: 48 }, { n: 'mm', x: 1440, y: sy + 14, w: 76, h: 48 });
+    ['x', 'z', 'y', 'a'].forEach((k, i) => a.push({ n: 'zero', k, x: sx + sw - 172, y: RY + i * RH + 36, w: 132, h: 70 }));
+    ['units', 'datum', 'point', 'circle', 'clear'].forEach((n, i) => a.push({ n, x: sx + 30 + i * (kw + 18), y: sy + sh - 84, w: kw, h: 62 }));
+    return a; })();
   { const armM = std(0x2a2d33, .5, .5); xcyl(.28, 4.9, armM, 8.1, 9.9, -6.4); cyl(.28, .28, 2.3, armM, 10.5, 11, -6.4); cyl(.42, .42, .4, armM, 10.5, 9.9, -6.4);
     const mon = new T.Group(); mon.position.set(10.7, 14, -6.1); mon.rotation.y = .5; scene.add(mon);
     const W = 7.8, H = 4.7, R = .3, D = .5;
@@ -188,7 +194,7 @@
     const slabG = new T.ExtrudeGeometry(rr, { depth: D - .06, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 3, curveSegments: 10 }); slabG.translate(0, 0, -D + .03);
     const slab = new T.Mesh(slabG, std(0x16181d, .45, .42)); pn.add(slab);
     const glassG = new T.ShapeGeometry(rr, 10); { const p = glassG.attributes.position, uv = glassG.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + W / 2) / W, (p.getY(i) + H / 2) / H); uv.needsUpdate = true; }
-    const face = new T.Mesh(glassG, new T.MeshBasicMaterial({ map: droTex, toneMapped: false })); face.position.z = .035; pn.add(face);       // the whole front, bezel and screen, is one picture that droDraw repaints
+    const face = new T.Mesh(glassG, new T.MeshBasicMaterial({ map: droTex, toneMapped: false })); face.position.z = .035; pn.add(face); droFace = face;       // the whole front, bezel and screen, is one picture that droDraw repaints
     { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 256, 256); gr.addColorStop(0, 'rgba(255,255,255,.14)'); gr.addColorStop(.42, 'rgba(255,255,255,.03)'); gr.addColorStop(.43, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
       const sh = new T.Mesh(new T.PlaneGeometry(W - .5, H - .5), new T.MeshBasicMaterial({ map: (() => { const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; })(), transparent: true, depthWrite: false, toneMapped: false })); sh.position.z = .05; pn.add(sh); }   // a soft diagonal reflection across the glass
     const steelM = std(0xa3aab5, .95, .3), dk = std(0x0b0c0f, .4, .5);
@@ -202,7 +208,7 @@
 
 
   function droDraw(){
-    const rows = [['X', f1(S.x - S.o.x, S.mm), '#ff8a78', S.mm ? 'mm' : 'in'], ['Y', f1(S.z - S.o.z, S.mm), '#7de39e', S.mm ? 'mm' : 'in'], ['Z', f1(S.y - S.o.y, S.mm), '#6db6ff', S.mm ? 'mm' : 'in'], ['\u2220', dms(S.a - S.o.a), '#c9a4ff', '']], k = rows.map(r => r[1]).join('|') + S.mm; if (k === droKey) return; droKey = k;
+    const rows = [['X', f1(S.x - S.o.x, S.mm), '#ff8a78', S.mm ? 'mm' : 'in'], ['Y', f1(S.z - S.o.z, S.mm), '#7de39e', S.mm ? 'mm' : 'in'], ['Z', f1(S.y - S.o.y, S.mm), '#6db6ff', S.mm ? 'mm' : 'in'], ['\u2220', dms(S.a - S.o.a), '#c9a4ff', '']], k = rows.map(r => r[1]).join('|') + S.mm + '|' + droFlash; if (k === droKey) return; droKey = k;
     const g = droCv.getContext('2d'), CW = 1600, CH = 960, rect = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#07080b'; g.fillRect(0, 0, CW, CH);                                   // the glass front
     const sx = 48, sy = 44, sw = CW - 96, sh = 780; rect(sx, sy, sw, sh, 22); g.fillStyle = '#0b0e14'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#1b2231'; g.stroke();   // the screen
@@ -219,10 +225,22 @@
       rect(sx + sw - 172, y + 36, 132, 70, 16); g.lineWidth = 2.5; g.strokeStyle = '#2f3a52'; g.stroke(); g.fillStyle = '#aeb9d1'; g.textAlign = 'center'; g.font = '800 34px Inter,sans-serif'; g.fillText('ZERO', sx + sw - 106, y + 73);
     });
     const ky = sy + sh - 84; ['UNITS', 'DATUM', 'POINT', 'CIRCLE', 'CLEAR'].forEach((t, i) => { const kw = (sw - 60 - 4 * 18) / 5, x = sx + 30 + i * (kw + 18); rect(x, ky, kw, 62, 14); g.fillStyle = '#121826'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#2f3a52'; g.stroke(); g.fillStyle = '#cfd6e6'; g.textAlign = 'center'; g.font = '800 28px Inter,sans-serif'; g.fillText(t, x + kw / 2, ky + 32); });
+    if (droFlash >= 0){ const b = DRO_BTNS[droFlash]; rect(b.x, b.y, b.w, b.h, 14); g.fillStyle = 'rgba(91,147,234,.38)'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#5b93ea'; g.stroke(); }
     g.textAlign = 'left'; g.fillStyle = '#e9edf5'; g.font = 'italic 800 46px Inter,sans-serif'; g.fillText('SHOP TOOL SIM', 70, 893); g.fillStyle = '#8f9bb5'; g.font = '700 25px Inter,sans-serif'; g.fillText('QC-5000   DIGITAL READOUT', 72, 931);    // the brand under the screen
     g.beginPath(); g.arc(CW - 86, 887, 26, 0, 7); g.lineWidth = 5; g.strokeStyle = '#3a4258'; g.stroke(); g.beginPath(); g.moveTo(CW - 86, 868); g.lineTo(CW - 86, 884); g.lineWidth = 5; g.strokeStyle = '#8f9bb5'; g.stroke();   // the power button
     droTex.needsUpdate = true;
   }
+  // a real click on a button drawn on the glass of the readout: raycast the glass, turn the hit into canvas pixels, find the button, press the matching real control
+  { const el = renderer.domElement, ray = new T.Raycaster(), nd = new T.Vector2(), PAD = 8;
+    const hit = e => { if (!droFace) return -1; const r = el.getBoundingClientRect(); nd.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(nd, camera); const h = ray.intersectObject(droFace, false)[0]; if (!h || !h.uv) return -1;
+      const px = h.uv.x * 1600, py = (1 - h.uv.y) * 960; return DRO_BTNS.findIndex(b => px >= b.x - PAD && px <= b.x + b.w + PAD && py >= b.y - PAD && py <= b.y + b.h + PAD); };
+    const click = q => { const b = document.querySelector(q); if (b && !b.disabled) b.click(); };
+    const press = b => { if (b.n === 'in'){ if (S.mm) toggleUnits(); } else if (b.n === 'mm'){ if (!S.mm) toggleUnits(); } else if (b.n === 'zero') click('#dro [data-z="' + b.k + '"]'); else if (b.n === 'units') toggleUnits();
+      else if (b.n === 'datum') ['x', 'z', 'y', 'a'].forEach(k => click('#dro [data-z="' + k + '"]')); else if (b.n === 'point') click('#ptBtn'); else if (b.n === 'circle') click('#ctrBtn'); else if (b.n === 'clear') click('#ptClr'); };
+    let flashT = 0;
+    el.addEventListener('pointerdown', e => { if (e.button !== 0) return; const i = hit(e); if (i < 0) return; e.stopImmediatePropagation(); e.preventDefault();
+      droFlash = i; droDraw(); press(DRO_BTNS[i]); clearTimeout(flashT); flashT = setTimeout(() => { droFlash = -1; droDraw(); }, 160); }, true);
+    el.addEventListener('pointermove', e => { if (e.buttons) return; el.style.cursor = hit(e) >= 0 ? 'pointer' : ''; }); }
   const bezel = new T.Mesh(new T.TorusGeometry(SCR_R + .22, .24, 20, 110), steel); bezel.position.z = -.02; hood.add(bezel);
   for (let i = 0; i < 4; i++){ const a = (35 + i * 90 + (i % 2) * 20) * D2R, c = new T.Group(); c.position.set(Math.cos(a) * (SCR_R + .2), Math.sin(a) * (SCR_R + .2), .22); c.rotation.z = a; hood.add(c); box(.75, .16, .1, chrome, -.2, 0, .06, c); zcyl(.16, .16, .2, black, .12, 0, .08, c, 20); }
   zcyl(.2, .2, .5, gloss, SCR_R - .5, -SCR_R + .7, -.05, hood, 20); knurled(.42, .5, 40, black, hood, SCR_R - .5, -SCR_R + .7, .3); zcyl(.24, .24, .08, gloss, SCR_R - .5, -SCR_R + .7, .58, hood, 24);          // the protractor knob (knurled, on a shaft that goes into the hood)
