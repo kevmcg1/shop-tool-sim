@@ -166,7 +166,7 @@ lockDown(window);
   function show(id){
     let a = APPS.find(x => x.id === id) || APPS[0]; if (a.soon) a = firstOpen();
     if (pend){ pend.id = a.id; mark(a); return; }
-    if (current === a.id) return;
+    if (current === a.id){ if (location.hash !== '#' + a.id) history.replaceState(null, '', '#' + a.id); return; }   // a made-up address (#nothing) is tidied back to the open tool
     // the phase tracker (js/bubbles.js): a tool is being changed, which the tool's page reads to arrive gently rather than as the page loading
     if (current && window.__setPhase){ window.__setPhase('switch'); setTimeout(() => { if (window.__phase === 'switch') window.__setPhase('ready'); }, 20000); }
     const fx = current && toolFx(frames[current]);
