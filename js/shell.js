@@ -10,20 +10,15 @@ const APPS = [
   { id: 'comparator', ic: '<circle cx="32" cy="14" r="11"/><path d="M32 3v22M21 14h22"/><path d="M12 33h40M18 33v-4M46 33v-4"/><circle class="cmp-dot" cx="32" cy="14" r="2.2" fill="currentColor" stroke="none"/>', name: 'Optical comparator', page: 'comparator', badge: 'Alpha' },
   { id: 'bore', ic: '<rect x="5" y="24" width="13" height="10" rx="1.5"/><rect x="46" y="24" width="13" height="10" rx="1.5"/><path stroke-width="1" d="M8 33l4-4M12.5 33l4-4M49 33l4-4M53.5 33l4-4"/><g class="bor-m"><rect x="29.5" y="1.2" width="5" height="3.6" rx="1"/><rect fill="currentColor" fill-opacity=".14" x="27" y="4.8" width="10" height="11" rx="1.4"/><rect x="27" y="4.8" width="10" height="11" rx="1.4"/><path stroke-width="1" d="M29.5 8h3M29.5 10.5h3M29.5 13h3"/><rect fill="currentColor" fill-opacity=".14" x="25.5" y="15.6" width="13" height="7" rx="1.8"/><rect x="25.5" y="15.6" width="13" height="7" rx="1.8"/><path stroke-width="1" d="M29 17v4M32 17v4M35 17v4"/><rect x="28.5" y="22.6" width="7" height="5" rx="1"/><g class="bor-l"><path d="M31 25h-7"/><rect fill="currentColor" stroke="none" x="21.4" y="23" width="2.6" height="4" rx=".9"/></g><g class="bor-r"><path d="M33 25h7"/><rect fill="currentColor" stroke="none" x="40" y="23" width="2.6" height="4" rx=".9"/></g></g>', name: 'Tri Mic', page: 'bore', badge: 'Alpha' },
   { id: 'indicator', ic: '<circle cx="32" cy="14" r="11"/><path class="ind-nd" d="M32 14l5-7"/><path d="M32 3v3M21 14h3M43 14h-3"/><g class="ind-pl"><path d="M32 25v7"/><circle cx="32" cy="34" r="1.8" fill="currentColor" stroke="none"/></g>', name: 'Dial indicator', page: 'indicator', badge: 'Alpha' },
-  { id: 'profilometer', ic: '<path d="M6 31q4-6 8 0t8 0t8 0t8 0t8 0t8 0"/><g class="prf-st"><path d="M32 4v16"/><path d="M29 20l3 8 3-8z" fill="currentColor"/></g>', name: 'Profilometer', page: 'profilometer', badge: 'Alpha' },
   // two more that are on the way: always shown as "Coming soon" (greyed, they do not open)
-  { id: 'cmm', ic: '<path d="M6 33h52"/><path d="M13 33V10M51 33V10M13 10h38"/><g class="cmm-pr"><path d="M32 10v15"/><circle cx="32" cy="28" r="2.6" fill="currentColor" stroke="none"/></g>', name: 'CMM', page: 'cmm', badge: 'Alpha' },
-  { id: 'microhite', ic: '<rect x="8" y="30" width="48" height="4" rx="1.5"/><rect x="25" y="5" width="9" height="25" rx="2"/><g class="mhi-arm"><path d="M34 13h14v6H34M48 16h5"/></g>', name: 'Microhite', page: 'microhite', badge: 'Alpha' },
   { id: 'drawer', ic: '<rect x="6" y="16" width="52" height="17" rx="2"/><path d="M24 24h16"/><g class="drw-t"><path d="M12 8l9 8M24 6l3 10"/><path d="M44 8l-5 8"/></g>', name: 'Tool drawer', page: 'drawer', badge: 'Alpha' },
 ];
 // On the public site (github.io) the three newest tools are shown as "Coming soon": a greyed tab that does not open. Flowpath, a local copy and the tests keep them
 // (add ?soon=1 to see the public look anywhere, ?soon=0 to switch it off).
 (function(){ const q = location.search, on = /[?&]soon=0/.test(q) ? false : /[?&]soon=1/.test(q) || /github.io$/.test(location.hostname);
-  if (on) ['comparator', 'bore', 'indicator', 'cmm', 'profilometer', 'microhite', 'drawer'].forEach(id => { const a = APPS.find(x => x.id === id); if (a){ a.soon = true; a.badge = 'Coming soon'; } }); })();
-// the profilometer, the CMM, the tool drawer and the microhite are not ready: always "Coming soon" (their code stays; delete this line to bring them back, or open the page with ?soon=0)
-if (!/[?&]soon=0/.test(location.search)) ['cmm', 'profilometer', 'drawer', 'microhite'].forEach(id => { const a = APPS.find(x => x.id === id); if (a){ a.soon = true; a.badge = 'Coming soon'; } });
-// the CMM, the microhite, the profilometer and the tool drawer are taken out of the left tool bar (user ask 2026-12-06); their pages and code stay in index.html and js/. Add ?soon=0 to the address to see their tabs again.
-if (!/[?&]soon=0/.test(location.search)) ['cmm', 'profilometer', 'drawer', 'microhite'].forEach(id => { const a = APPS.find(x => x.id === id); if (a) a.hide = true; });
+  if (on) ['comparator', 'bore', 'indicator', 'drawer'].forEach(id => { const a = APPS.find(x => x.id === id); if (a){ a.soon = true; a.badge = 'Coming soon'; } }); })();
+if (!/[?&]soon=0/.test(location.search)) ['drawer'].forEach(id => { const a = APPS.find(x => x.id === id); if (a){ a.soon = true; a.badge = 'Coming soon'; } });
+if (!/[?&]soon=0/.test(location.search)) ['drawer'].forEach(id => { const a = APPS.find(x => x.id === id); if (a) a.hide = true; });
 const firstOpen = () => APPS.find(x => !x.soon) || APPS[0];
 // links inside a tool that open another tool switch tabs instead
 const LINKS = { 'depth-micrometer.html': 'depth', 'depth-micrometer-trainer.html': 'depth', 'height-gage.html': 'height', 'micrometer.html': 'micrometer', 'dial-caliper-trainer.html': 'caliper' };
@@ -109,7 +104,7 @@ lockDown(window);
     btns[a.id] = b;
   });
   // the tools are grouped by the kind of instrument; each group has a small heading (a tool not named here goes last)
-  const CATS = [['Calipers', ['caliper', 'vernier']], ['Micrometers', ['micrometer', 'depth', 'bore']], ['Gages', ['telescopic', 'height', 'microhite']], ['Inspection', ['indicator', 'comparator', 'profilometer', 'cmm']], ['Hand tools', ['drawer']]];
+  const CATS = [['Calipers', ['caliper', 'vernier']], ['Micrometers', ['micrometer', 'depth', 'bore']], ['Gages', ['telescopic', 'height']], ['Inspection', ['indicator', 'comparator']], ['Hand tools', ['drawer']]];
   CATS.forEach(c => { const ids = c[1].filter(id => btns[id]); if (!ids.length) return; const h = document.createElement('div'); h.className = 'tab-cat'; h.setAttribute('role', 'presentation'); h.textContent = c[0]; tabs.appendChild(h); ids.forEach(id => { tabs.appendChild(btns[id]); delete btns[id]; }); });
   Object.keys(btns).forEach(id => tabs.appendChild(btns[id]));
   tabs.appendChild(ink);

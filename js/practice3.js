@@ -2,9 +2,9 @@
    for one number; Check says how close it was and why. Truths are in inches; the box is read in whatever unit the tool shows (S.mm). */
 (function () {
   const $ = id => document.getElementById(id);
-  const C = window.__cmp, B = window.__bore, I = window.__ind, M = window.__cmm, PF = window.__prof, MHX = window.__mh;
-  const tool = C ? 'cmp' : B ? 'bore' : I ? 'ind' : PF ? 'prof' : M ? 'cmm' : MHX ? 'mh' : null; if (!tool) return;
-  const S = (C || B || I || M || PF || MHX).S;
+  const C = window.__cmp, B = window.__bore, I = window.__ind;
+  const tool = C ? 'cmp' : B ? 'bore' : I ? 'ind' : null; if (!tool) return;
+  const S = (C || B || I).S;
   const pick = (arr, not) => { const a = arr.filter(x => x !== not); return a[Math.floor(Math.random() * a.length)]; };
   const fire = (el, ev) => el.dispatchEvent(new Event(ev, { bubbles: true }));
   const bb = pts => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; pts.forEach(p => { a = Math.min(a, p[0]); b = Math.max(b, p[0]); c = Math.min(c, p[1]); d = Math.max(d, p[1]); }); return { w: b - a, h: d - c }; };
@@ -53,58 +53,6 @@
           why: 'Swing is the highest reading minus the lowest, not the last reading. Watch the needle all the way round or along (Runout mode colors the marks it reached).' };
       }
     }
-    ,
-    prof: {
-      hide: '', leave: () => {},
-      next() {
-        PF.setCut(800); PF.setTip(2); PF.setLay('across'); PF.setSurf(pick([0, 1, 2, 3, 4], S.surf));
-        const kind = Math.random() < .65 ? 'Ra' : 'Rz', um = PF.unitName(), word = S.mm ? 'micrometers' : 'microinches';
-        return { kind, unit: word, user: raw => S.mm ? raw : raw / 39.3700787, fmt: x => PF.fmt(x) + ' ' + um,
-          q: 'Trace the surface and find its <b>' + kind + '</b>. The numbers are hidden: read the graph (grid lines are in ' + um + '). ' + (kind === 'Ra' ? 'Ra is the average height of the marks from the middle line.' : 'Rz is the typical height from peak to valley.'),
-          truth: () => PF.measure()[kind], tol: kind === 'Ra' ? Math.max(.03, .25 * PF.measure().Ra) : .2 * PF.measure().Rz,
-          why: kind === 'Ra' ? 'Ra is an average, so it is much smaller than the tallest peaks. Look at how far the line usually strays from the middle, not at the biggest spikes.' : 'Rz is the peak-to-valley height, measured in each of five equal lengths and averaged. Look at the top and bottom of a typical stretch.' };
-      }
-    }
-    ,
-    // <<CMMPRACTICE
-    cmm: {
-      hide: '', leave: () => { M.resetParts(); },
-      next() {
-        M.vary(); const G = M.G, kind = pick(['bore', 'bore', 'boss', 'dist']), hint = ' Touch the metal at 3 or more points spaced round it, at one depth (or press <b>Auto measure bore</b>), then press <b>Circle</b>.';
-        if (kind === 'dist') return { tol: .0006, truth: () => Math.hypot(G.holes[1].cx - G.holes[0].cx, G.holes[1].cy - G.holes[0].cy),
-          q: 'How far apart are the <b>centers</b> of the two holes in the plate? Measure each hole with <b>Auto measure bore</b> (Plate hole A, then Plate hole B), then press <b>Distance</b>.',
-          why: 'Each hole’s center comes from a circle fit, not from one touch. Measure both holes, then Distance takes the last two points that are switched on (the two circle centers). If a touch point is still switched on, it is used instead.' };
-        const f = kind === 'boss' ? { n: 'boss on top of the block', d: () => G.boss.d } : { n: 'bore in the block', d: () => G.bore.d };
-        return { tol: .0006, truth: () => f.d(), q: 'What is the diameter of the <b>' + f.n + '</b>?' + hint,
-          why: 'One or two points cannot fix a circle. Spread 3 or 4 points round it, all at the same depth, then fit the circle. A touch on the top face or the table belongs to a plane, not the circle: switch it off by clicking it in the list.' };
-      }
-    }
-    // CMMPRACTICE>>
-    // <<MHPRACTICE
-    ,
-    mh: {
-      hide: '', leave: () => {},
-      next() {
-        const r4 = (a, b) => +(a + Math.random() * (b - a)).toFixed(4), fix = x => +x.toFixed(4), k = pick(['step', 'bore', 'center', 'cyl'], cur && cur.k);
-        S.lo = S.hi = null; S.dir = -1;
-        if (k === 'step') {
-          const h3 = r4(.45, .8), h2 = fix(h3 + r4(.35, .7)), h1 = fix(h2 + r4(.3, .6)), st = [h1, h2, h3], nm = ['tallest (left)', 'middle', 'lowest (right)'], pr = pick([[0, 1], [1, 2], [0, 2]]);
-          MHX.setPart('steps', { steps: st });
-          return { k, tol: .0006, truth: st[pr[0]] - st[pr[1]], q: 'How much higher is the <b>' + nm[pr[0]] + '</b> step than the <b>' + nm[pr[1]] + '</b> step? Zero on the granite, touch each step and subtract.',
-            why: 'Zero first, with the ball on the granite. Touch each step with the lamp lit (a bare touch, not pushing) and subtract the two readings. The cards keep the lowest and highest touch for you.' };
-        }
-        if (k === 'cyl') {
-          const d = r4(1.2, 2); MHX.setPart('cyl', { cylD: d });
-          return { k, tol: .0008, truth: d, q: 'What is the diameter of the <b>cylinder lying on its side</b>? Zero on the granite, then find its highest point: the top of the round.',
-            why: 'The cylinder lies on the granite, so its diameter is the height of its top. Slide across it and watch the reading rise and fall: the highest touch is the crest.' };
-        }
-        const d = r4(1.5, 1.9), c = r4(d / 2 + .5, 2.6 - d / 2); MHX.setPart('bore', { boreD: d, boreC: c });
-        return { k, tol: .0008, truth: k === 'bore' ? d : c,
-          q: k === 'bore' ? 'What is the <b>diameter of the bore</b>? Touch its floor, then its ceiling with the top of the ball, and subtract. Zero on the granite first.' : 'How high above the granite is the <b>center of the bore</b>? Touch the floor and the ceiling and take the midpoint.',
-          why: 'Slide across the floor and across the ceiling to find the lowest and highest touch: those are the true bottom and top. High minus low is the diameter, and half way between them is the center height. The ball radius cancels, but only if the probe is zeroed on the granite.' };
-      }
-    }
-    // MHPRACTICE>>
   }[tool];
 
   const sec = document.createElement('section'); sec.className = 'sec pr3-sec';

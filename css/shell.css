@@ -242,7 +242,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .tab-ic .tel-l{transform-origin:15px 28px}.tab-ic .tel-r{transform-origin:29px 28px}
 .tab:hover .tab-ic .tel-l,.tab:focus-visible .tab-ic .tel-l,.tab:hover .tab-ic .tel-r,.tab:focus-visible .tab-ic .tel-r{transform:scaleX(1.45)}
 /* the newer tools' drawings move too: the part's edge slides into the crosshair, the three anvils turn, the needle sweeps while the plunger rises, the stylus runs along the surface, the probe slides along the bridge, the arm runs down the column, the tools lift out of the drawer */
-.tab-ic .cmp-dot,.tab-ic .bor-l,.tab-ic .bor-r,.tab-ic .bor-m,.tab-ic .ind-nd,.tab-ic .ind-pl,.tab-ic .prf-st,.tab-ic .cmm-pr,.tab-ic .mhi-arm,.tab-ic .drw-t{transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.tab-ic .cmp-dot,.tab-ic .bor-l,.tab-ic .bor-r,.tab-ic .bor-m,.tab-ic .ind-nd,.tab-ic .ind-pl,.tab-ic .drw-t{transition:transform .8s cubic-bezier(.4,0,.2,1)}
 .tab-ic .cmp-dot{transform:translate(7px,-5px)}
 .tab:hover .tab-ic .cmp-dot,.tab:focus-visible .tab-ic .cmp-dot{transform:translate(0,0)}
 /* tri-mic: the head drops a hair into the ring and its three anvils spread out until they touch the wall */
@@ -253,7 +253,6 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .tab:hover .tab-ic .ind-nd,.tab:focus-visible .tab-ic .ind-nd{transform:rotate(250deg)}
 .tab:hover .tab-ic .ind-pl,.tab:focus-visible .tab-ic .ind-pl{transform:translateY(-3px)}
 .tab:hover .tab-ic .prf-st,.tab:focus-visible .tab-ic .prf-st{transform:translateX(16px)}
-.tab:hover .tab-ic .cmm-pr,.tab:focus-visible .tab-ic .cmm-pr{transform:translateX(13px)}
 .tab:hover .tab-ic .mhi-arm,.tab:focus-visible .tab-ic .mhi-arm{transform:translateY(9px)}
 .tab:hover .tab-ic .drw-t,.tab:focus-visible .tab-ic .drw-t{transform:translateY(-3px)}
 @keyframes ic-turn{to{transform:translateY(2.5px)}}

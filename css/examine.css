@@ -1,4 +1,4 @@
-/* Examine for the Microhite, the CMM and the profilometer (js/examine.js) */
+/* Examine (js/examine.js) */
 .xm-row{display:flex;gap:8px}.xm-row>button{flex:1 1 0;min-width:0;width:auto}
 .xm-btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;cursor:pointer;transition:background .25s ease,color .25s ease,border-color .25s ease,transform .2s ease}
 .xm-btn:hover{border-color:var(--ac);color:var(--ac)}.xm-btn:active{transform:scale(.97)}

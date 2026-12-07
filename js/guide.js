@@ -12,7 +12,7 @@
 
   /* ---------- which tool this is, and its walkthrough ---------- */
   const tool = $('bezelRange') ? (window.__INST === 'vern' ? 'vern' : 'dial')
-    : $('zeroAdj') ? 'height' : $('cutT') ? 'depth' : $('coachChk') ? 'mic' : $('lensSeg') ? 'cmp' : $('headSel') ? 'bore' : $('gradSeg') ? 'ind' : $('ballSeg') ? 'cmm' : $('cutSeg') ? 'prof' : $('mhSeg') ? 'mh' : null;
+    : $('zeroAdj') ? 'height' : $('cutT') ? 'depth' : $('coachChk') ? 'mic' : $('lensSeg') ? 'cmp' : $('headSel') ? 'bore' : $('gradSeg') ? 'ind' : null;
   if (!tool) return;
   const val = id => { const e = $(id); return e ? e.textContent.trim() : ''; };
   const now = (id, pre) => val(id) ? `\n\u200c${pre || 'Here that’s'} <b>${val(id)}${/mm|″/.test(val(id)) ? '' : '″'}</b>.` : '';
@@ -129,7 +129,7 @@
   // the last word before practice: nobody hits the exact value every time, and that is what tolerances are for
   const TOLERANCE = { title: 'Perfect isn’t the goal', text: 'One more thing worth knowing.\nYou won’t get exactly the same number every time you measure, and that’s normal.\nParts, tools and hands all vary a little, so slightly different readings don’t mean you did it wrong.\nGood news: that’s exactly why tolerances exist. A tolerance just tells you how far off is still good enough.' };
   // the last word on every tool: the simulator is no substitute for the real thing
-  const REAL = { dial: 'a pair of dial calipers', vern: 'a pair of vernier calipers', mic: 'an outside micrometer', depth: 'a depth micrometer', height: 'a height gage', prof: 'a surface roughness tester' };
+  const REAL = { dial: 'a pair of dial calipers', vern: 'a pair of vernier calipers', mic: 'an outside micrometer', depth: 'a depth micrometer', height: 'a height gage' };
   const NL_REAL = '\nEven though you can practice with this, I recommend you also get a feel for what it’s like to use ' + REAL[tool] + ' in real life.\nThis will give you an idea, but using the tools in real life will give you the experience.';
   const PRACTICE = { target: '#practiceBtn', title: 'Now try one yourself', text: () => 'Click <b>Practice</b>.\nThe answers hide and you do the reading.\nSlip up? That’s normal. It shows you why, and that’s how it sticks.\nYou can run <b>How do I use it?</b> again any time.' + NL_REAL };
   // the jaws or rod close on the part by hand: which way to roll the thumb wheel depends on the part
@@ -623,42 +623,6 @@
   // a skipped step must not leave the lever lessons on the wrong type or on a flat block
   const onShaft = () => { if (I().WORKS[I().S.work].type !== 'cyl') pickSel('workSel', 2); };
   const leverOnShaft = () => { if (I().S.type !== 'lever') press('#typeSeg [data-t="lever"]'); onShaft(); if (window.__gdWork != null && I().S.work !== window.__gdWork && I().WORKS[window.__gdWork] && I().WORKS[window.__gdWork].type === 'cyl') pickSel('workSel', window.__gdWork); };
-  // ---- the surface profilometer: its walkthrough (src-tools/splice-prof.js puts this block before TOURS.ind) ----
-  const PF = () => window.__prof;
-  TOURS.prof = [
-    INTRO('profilometer', 'Hi, and welcome.\nA profilometer drags a tiny diamond across a surface and tells you, in numbers, how rough it is.'),
-    { target: '#gl', title: 'Meet the profilometer', next: 'Next', enter: () => { PF().setSurf(0); PF().setLay('across'); PF().setCut(800); PF().setTip(2); },
-      text: 'On the stand is the <b>drive unit</b>. A rod slides out of its front, and on the end of the rod is the <b>stylus</b>: a diamond tip about 2 millionths of a meter across (2 µm).\nThe stylus rises and falls with every peak and valley, and the instrument turns that up and down into a graph.\nOn the granite base is the part with the machined surface we will measure.' },
-    { target: '#gl', title: 'Set it up', next: 'Next', text: 'Wipe the part and the plate: one grain of grit is taller than most finishes. Set the part so it cannot rock.\nBring the drive unit down with the <b>height wheel</b> until the stylus is just in range and the unit is <b>parallel</b> to the surface, then clamp it. The <b>skid</b> rests beside the stylus.\nNever drop the stylus onto the part or drag it sideways: the diamond chips.' },
-    { target: '#surfSel', also: ['#gl', '#cards', '#graphBox', '#trBtn'], title: 'Check it on the specimen', point: () => PF().S.surf !== 5 ? '#surfSel' : '#trBtn', enter: () => { PF().stopTrace(); PF().setSurf(0); PF().setCut(800); PF().setLay('across'); },
-      howLabel: 'Do it for me', how: () => doItForMe(async alive => { const p = PF(); if (p.S.surf !== 5){ pick('surfSel', 5); await dhWait(900); } if (!p.S.done && !p.S.auto){ const e = $('trBtn'); if (e && alive()) await dhStep({}, e, alive); } for (let w = 0; w < 300 && alive() && !p.S.done; w++) await dhWait(100); }),
-      text: () => 'Prove the tester first. Choose <b>Calibration specimen</b> (certified <b>117 µin</b> Ra) and press <b>Trace</b>.\nIf your reading is outside the certificate’s tolerance, find out why (a chipped stylus, vibration, the wrong cutoff) and adjust before measuring parts.' + live(PF().S.surf === 5 && PF().S.done ? 'Specimen reads Ra ' + PF().fmt(PF().measure().Ra) + ' ' + PF().unitName() + '.' : PF().S.auto ? 'Tracing…' : 'Not checked yet.'),
-      waitFor: () => PF().S.surf === 5 && PF().S.done && PF().S.lay === 'across' && PF().S.cut === 800 },
-    { target: '#surfSel', title: 'Pick a surface', point: '#surfSel', enter: () => { PF().stopTrace(); PF().setSurf(0); },
-      text: () => 'Different ways of cutting metal leave different surfaces: ground, turned, milled, lapped, blasted.\nPick <b>Turned</b> from the list. A lathe leaves a tiny feed mark every revolution.' + live(PF().S.surf === 1 ? 'Turned: marks 0.1 mm apart.' : 'Showing: ' + PF().SURFS[PF().S.surf].name + '.'),
-      waitFor: () => PF().S.surf === 1 },
-    { target: '#laySeg', also: ['#gl'], title: 'Across the lay', point: '#laySeg [data-l="across"]', enter: () => { PF().setLay('along'); },
-      text: () => 'The marks on the surface all run one way: that direction is called the <b>lay</b>.\nRoughness is measured <b>across</b> the lay, because that is where the peaks and valleys are. Press <b>Across the lay</b>.' + live(PF().S.lay === 'across' ? 'The stylus will cross the marks.' : 'The stylus would run along the marks.'),
-      waitFor: () => PF().S.lay === 'across' },
-    { target: '#cutSeg', title: 'The cutoff', point: '#cutSeg [data-c="800"]', enter: () => { PF().setCut(250); },
-      text: () => 'The <b>cutoff</b> (λc) is a filter. Slow, wide curves like a tilt or a bow in the part are <b>not</b> roughness, so the filter takes them out and keeps the fine marks.\nPick it from the roughness you expect (ISO 4288): Ra 4 to 80 µin (0.1 to 2 µm) uses <b>0.8 mm</b> (.030 in); 80 to 400 µin uses 2.5 mm (.100 in); under 4 µin uses 0.25 mm (.010 in).\nThis turned finish is about 32 µin, so press <b>0.8 mm</b>. The stylus will then travel 5 cutoffs, 4.0 mm.' + live('Cutoff ' + (PF().S.cut / 1000).toFixed(2) + ' mm.'),
-      waitFor: () => PF().S.cut === 800 },
-    { target: '#tipSeg', title: 'The stylus tip', point: '#tipSeg [data-r="2"]', enter: () => { PF().setTip(10); },
-      text: () => 'A round tip cannot reach the bottom of a valley narrower than itself. A big tip (10 µm) skims the tops and reads a little smoother than the truth.\nPress <b>2 µm</b>, the usual tip.' + live('Tip radius ' + PF().S.tip + ' µm.'),
-      waitFor: () => PF().S.tip === 2 },
-    { target: '#trBtn', also: ['#gl', '#graphBox'], title: 'Trace the surface', point: '#trBtn', enter: () => { PF().stopTrace(); PF().setPos(0); },
-      text: () => 'Press <b>Trace</b>. The stylus is pulled across the surface at 0.5 mm per second, and the graph draws the profile as it goes.' + live(PF().S.done ? 'Trace complete.' : PF().S.auto ? 'Tracing… ' + Math.round(PF().S.pos * 100) + '%' : 'Not started.'),
-      waitFor: () => PF().S.done },
-    { target: '#cards', also: ['#graphBox'], title: 'Read the numbers', next: 'Next',
-      text: () => '<b>Ra</b> is the average height of the marks from the middle line: <b>' + PF().fmt(PF().measure().Ra) + ' ' + PF().unitName() + '</b>. It is the number on most drawings.\n<b>Rq</b> is the same thing as a root mean square, a little higher.\n<b>Rz</b> is the typical peak-to-valley height (' + PF().fmt(PF().measure().Rz) + '), and <b>Rt</b> the biggest one (' + PF().fmt(PF().measure().Rt) + ').' + live('The dashed lines on the graph are Ra above and below the middle line.') },
-    { target: '#laySeg', also: ['#gl'], title: 'Run along the lay', point: '#laySeg [data-l="along"]',
-      text: () => 'Now see why direction matters. Press <b>Along the lay</b>: the stylus will slide along a groove instead of across it.' + live(PF().S.lay === 'along' ? 'Running along the marks.' : 'Still across the marks.'),
-      waitFor: () => PF().S.lay === 'along' },
-    { target: '#trBtn', also: ['#gl', '#cards'], title: 'Trace along the lay', point: '#trBtn',
-      text: () => 'Press <b>Trace</b> again.' + (PF().S.done ? '\nRa now reads only <b>' + PF().fmt(PF().measure().Ra) + ' ' + PF().unitName() + '</b>, far smoother than before, although it is the same surface. That is why the lay direction is written on every drawing that has a roughness call-out.' : ''),
-      waitFor: () => PF().S.done && PF().S.lay === 'along' },
-    PRACTICE
-  ];
   TOURS.ind = [
     INTRO('dial indicator', 'Hi, and welcome.\nAn indicator shows tiny changes, and by the end of this you will trust what its needle tells you.'),
     // ---- learn to read an indicator before measuring anything (for any indicator) ----
@@ -764,102 +728,6 @@
     P('Compare with the plunger', [{ p: 'needle', t: 'Lever runout' }], 'dial');
     const along = TOURS.ind.find(x => x.howLabel && /Along the work/.test(String(x.text))); if (along){ const e0 = along.enter; along.enter = function(st){ if (e0) e0.call(this, st); setTimeout(() => { window.__indShow && window.__indShow([{ p: 'plunger', t: 'Tip: slide it along the shaft' }], 'iso', true); }, 80); }; }
   })();
-  // <<CMMTOURS
-  // ---- the CMM walkthrough (src-tools/tours-cmm.part.js). Every step has a "Do it for me" that drives the real machine.
-  const CM = () => window.__cmm;
-  const cmBore = p => Math.hypot(p.x - CM().G.bore.cx, p.y - CM().G.bore.cy) < CM().G.bore.d / 2 + .02;
-  const cmAt = (tol) => { const c = CM(), b = c.G.bore; return Math.abs(c.S.x - b.cx) < (tol || .08) && Math.abs(c.S.y - b.cy) < (tol || .08); };
-  const cmWait = async (alive, fn, n) => { for (let w = 0; w < (n || 400) && alive() && !fn(); w++) await dhWait(100); };
-  const cmSlide = async (alive, id, v) => { const e = $(id); if (e && alive()) await dhSlide(e, v, alive); await dhWait(250); };
-  let cmTok = 0;
-  const cmGo = async (x, y, z) => { const c = CM(), tok = ++cmTok, ok = () => tok === cmTok; c.stopAuto('');            // quietly park the ball for a step that was skipped to
-    c.goto(null, null, Math.max(c.S.z, 3.6), 8); await cmWait(ok, () => c.arrived(), 200); if (!ok()) return; c.goto(x, y, null, 8); await cmWait(ok, () => c.arrived(), 200); if (!ok()) return; c.goto(null, null, z, 6); };
-  const cmPts = () => CM().S.pts.filter(p => p.k === 't' && p.on && cmBore(p));
-  TOURS.cmm = [
-    Object.assign(INTRO('CMM', 'Hi, and welcome.\nA CMM finds sizes by touching. It drives a tiny ruby ball to the part and takes a point wherever the ball stops.'),
-      { howLabel: 'Do it for me', how: () => doItForMe(async alive => { await dhOrbit(alive); }), enter: () => { CM().stopAuto(''); CM().clearPts(); CM().setBall(2); press('.cvs [data-view="iso"]'); } }),
-    { target: '#gl', title: 'The machine', next: 'Next', howLabel: 'Do it for me', enter: () => { press('.cvs [data-view="iso"]'); },
-      how: () => doItForMe(async alive => { { const e = document.querySelector('.cvs [data-view="tip"]'); if (e && alive()) await dhStep({}, e, alive); } await dhWait(2200); { const e = document.querySelector('.cvs [data-view="iso"]'); if (e && alive()) await dhStep({}, e, alive); } await dhWait(1200); }),
-      text: 'A granite table, two uprights and a <b>bridge</b>. The bridge moves <b>front to back (Y)</b>, a carriage slides <b>left to right (X)</b> along it, and a ram moves <b>up and down (Z)</b>.\nOn the end of the ram sits the <b>touch-trigger probe</b> with a <b>ruby ball</b>. Press the <b>Probe</b> view on the left to see it close up.\nOn the table: a block with a bore and a boss, a plate with two holes, and a ramp.' },
-    { target: '#ballSeg', title: 'Pick a ruby ball', point: '#ballSeg [data-r="2"]', enter: () => { CM().setBall(4); },
-      text: () => 'The ball is ruby because it is hard and does not wear. A <b>small</b> ball fits small holes. A <b>big</b> one is stiffer.\nThe machine knows the ball’s radius and adds it back, so every point lands on the metal, not at the ball’s center.\nPick <b>2 mm</b>.' + live(CM().S.rmm === 2 ? 'That’s 2 mm: a good all-round ball.' : 'It is on ' + CM().S.rmm + ' mm right now.'),
-      waitFor: () => CM().S.rmm === 2 },
-    { target: '#gl', title: 'Before you measure', next: 'Next', text: 'A CMM can read finer than the part will hold still. First: wipe the table, the part and the stylus, and let the part <b>soak</b> to room temperature (68 °F is the standard; steel grows about .000006 in per inch per degree).\nHold the part so it cannot move, but do not squeeze it out of shape. After a power-up the machine is <b>homed</b> so it knows where its scales start.' },
-    { target: '#panel .sec[data-k="ball"]', also: ['#gl', '#cards', '#ptsBox'], title: 'Qualify the stylus', point: '#qualBtn', enter: () => { const c = CM(); c.stopAuto(''); c.clearPts(); c.S.qual = {}; c.ui(); },
-      howLabel: 'Do it for me', how: () => doItForMe(async alive => { const c = CM(); if (!c.S.auto){ const e = $('qualBtn'); if (e && alive()) await dhStep({}, e, alive); } await cmWait(alive, () => !c.S.auto && !!c.S.qual[c.S.rmm], 2400); }),
-      text: () => 'Before any real point, the stylus is <b>qualified</b> on the <b>reference sphere</b>, a ball of certified size. Press <b>Qualify stylus</b>: the machine touches the top and four sides, fits a sphere, and learns the ball’s working diameter and position.\nDo it again after changing a stylus, moving the probe head, or any bump.' + live(CM().S.auto ? CM().S.autoMsg : CM().S.qual[CM().S.rmm] ? 'Qualified: ball Ø ' + CM().S.qual[CM().S.rmm].toFixed(4) + ' in (a 2 mm radius ball is .1575 across).' : 'Not qualified yet.'),
-      waitFor: () => !CM().S.auto && !!CM().S.qual[CM().S.rmm] },
-    { target: '#panel .sec[data-k="move"]', also: ['#gl'], title: 'Line up over the bore', point: '#xR', enter: () => { CM().stopAuto(''); CM().clearPts(); if (CM().S.z < 3.4) cmGo(CM().S.x, CM().S.y, 3.6); },
-      howLabel: 'Do it for me', how: () => doItForMe(async alive => { const c = CM(), b = c.G.bore; await cmSlide(alive, 'xR', b.cx); await cmSlide(alive, 'yR', b.cy); await cmWait(alive, () => c.arrived() && cmAt()); }),
-      text: () => 'Drive the ball over the <b>bore</b> in the block, high up so nothing is in the way. Use the <b>X</b> and <b>Y</b> sliders, or the small nudge buttons for the last bit.\nThe machine moves at its own pace: it speeds up and slows down by itself.' + live(cmAt() ? 'Over the bore.' : 'The ball is at X ' + CM().S.x.toFixed(2) + ', Y ' + CM().S.y.toFixed(2) + '.'),
-      waitFor: () => cmAt(.1) && CM().arrived() },
-    { target: '#zR', also: ['#panel .sec[data-k="move"]', '#gl'], title: 'Go down into the bore', point: '#zR', enter: () => { if (!cmAt(.1)) cmGo(CM().G.bore.cx, CM().G.bore.cy, 3.6); },
-      howLabel: 'Do it for me', how: () => doItForMe(async alive => { const c = CM(); if (!cmAt(.1)){ await cmSlide(alive, 'xR', c.G.bore.cx); await cmSlide(alive, 'yR', c.G.bore.cy); await cmWait(alive, () => c.arrived()); } await cmSlide(alive, 'zR', 1.1); await cmWait(alive, () => c.arrived()); }),
-      text: () => 'Lower the ball with the <b>Z</b> slider until it is well inside the bore, below the top face.\nIf the ball is not lined up it lands on the block: the lamp would light and the machine would stop.' + live(CM().S.z < 1.35 && cmAt(.25) ? 'Inside the bore at Z ' + CM().S.z.toFixed(2) + '.' : 'Z is ' + CM().S.z.toFixed(2) + '.'),
-      waitFor: () => CM().S.z < 1.35 && cmAt(.25) && CM().arrived() },
-    { target: '#lamp', also: ['#panel .sec[data-k="move"]', '#gl', '#ptsBox'], title: 'Touch the wall', point: '#xR', enter: () => { CM().clearPts(); const c = CM(); if (!(c.S.z < 1.4 && cmAt(.25))) cmGo(c.G.bore.cx, c.G.bore.cy, 1.1); },
-      howLabel: 'Do it for me', how: () => doItForMe(async alive => { const c = CM(); await cmWait(alive, () => c.arrived()); await cmSlide(alive, 'xR', c.G.bore.cx + c.G.bore.d / 2 + .1); await cmWait(alive, () => c.S.touchN > 0 && c.arrived(), 400); }),
-      text: () => 'Move <b>X</b> toward the bore wall. The machine slows to a <b>probing speed</b> (a few millimeters a second) as the ball nears the metal: a fast hit gives a bad point and can break the stylus. The instant the ball touches, it <b>stops</b>, the <b>TOUCH</b> lamp lights and a point is recorded.' + live(CM().S.touching ? 'TOUCH: it stopped on the wall.' : cmPts().length ? 'A point is in the list.' : 'Not touching yet.'),
-      waitFor: () => cmPts().length >= 1 },
-    { target: '#ptsBox', also: ['#panel .sec[data-k="move"]', '#gl'], title: 'Four points round the wall', point: '#autoBtn',
-      howLabel: 'Do it for me', how: () => doItForMe(async alive => { const c = CM(); c.stopAuto(''); c.clearPts(); c.startAuto({ id: 'bore', fit: false }); await cmWait(alive, () => !c.S.auto && cmPts().length >= 4, 2400); }),
-      text: () => 'One point is not enough. Back off a little and touch the <b>opposite</b> wall, then the front and back walls: <b>4 points</b> spaced round the bore, all at the same depth.\nThe <b>Points</b> list shows each one (X, Y, Z of the metal itself). Press <b>Do it for me</b> to watch the machine take the other three.' + live(cmPts().length + ' of 4 points.'),
-      waitFor: () => cmPts().length >= 4 },
-    { target: '#circBtn', also: ['#ptsBox', '#cards'], title: 'Fit a circle', point: '#circBtn', enter: () => { CM().S.res = null; CM().ui(); },
-      text: () => 'Press <b>Circle</b>. The CMM finds the one circle that fits all your points: its <b>diameter</b> and its <b>center X and Y</b>.\nThe ball radius is already added back, so this is the bore’s true size.' + live(CM().S.res && CM().S.res.kind === 'circle' ? 'Ø ' + CM().S.res.d.toFixed(4) + ' in, center X ' + CM().S.res.cx.toFixed(4) + ', Y ' + CM().S.res.cy.toFixed(4) + '.' : 'Not fitted yet.'),
-      waitFor: () => !!CM().S.res && CM().S.res.kind === 'circle' },
-    { target: '#panel .sec[data-k="auto"]', also: ['#gl', '#cards'], title: 'Let the machine do it', point: '#autoBtn', enter: () => { const c = CM(); c.stopAuto(''); c.S.autoMsg = ''; pick('featSel', 'h1'); c.ui(); },
-      howLabel: 'Do it for me', how: () => doItForMe(async alive => { const c = CM(); for (const id of ['h1', 'h2']){ if (!alive()) return; c.S.autoMsg = ''; pick('featSel', id); await dhWait(500); if (!c.S.auto){ const e = $('autoBtn'); if (e && alive()) await dhStep({}, e, alive); } await cmWait(alive, () => !c.S.auto && /^Done/.test(c.S.autoMsg), 2400); await dhWait(400); } }),
-      text: () => 'You will not touch every hole by hand. Choose a feature, press <b>Auto measure bore</b>, and the CMM does it all: lifts clear, drives over, goes in, touches <b>four</b> times and fits the circle.\nStart with <b>Plate hole A</b>, then do <b>Plate hole B</b> the same way.' + live(CM().S.auto ? CM().S.autoMsg : /^Done/.test(CM().S.autoMsg) ? CM().S.autoMsg : 'Press the button.'),
-      waitFor: () => CM().S.pts.filter(p => p.k === 'c' && p.z < .6).length >= 2 && /^Done/.test(CM().S.autoMsg) },
-    { target: '#distBtn', also: ['#ptsBox', '#cards'], title: 'Distance between the centers', point: '#distBtn', enter: () => { const c = CM(); if (c.S.pts.filter(p => p.k === 'c' && p.z < .6 && p.on).length < 2){ c.S.pts.forEach(p => { if (p.k === 'c' && p.z < .6) p.on = true; else if (p.k === 'c') p.on = false; }); c.S.ptsVer++; c.ui(); } },
-      text: () => 'Both circle <b>centers</b> are in the list (blue). Press <b>Distance</b>: it uses the last two points that are switched on, and gives the straight-line distance with the <b>ΔX, ΔY and ΔZ</b> between them.\nClick any point in the list to switch it off or on.' + live(CM().S.res && CM().S.res.kind === 'dist' ? 'The centers are ' + CM().S.res.d3.toFixed(4) + ' in apart.' : 'Not measured yet.'),
-      waitFor: () => !!CM().S.res && CM().S.res.kind === 'dist' },
-    { title: 'You can use a CMM now', text: 'You picked a ball, drove the machine, touched a surface, took points round a bore and fitted a circle, measured holes automatically and found the distance between their centers.\nOn a real part you first <b>align</b> it: level to a flat face (a plane), square to an edge (a line), then set zero (a point). Then the machine reports in the part’s own coordinates, the same ones the drawing uses.\nUse more than the minimum points on anything that matters: three points always make a perfect circle, so they cannot show it is out of round.' }
-  ];
-  // CMMTOURS>>
-  // <<MHTOUR
-  // ---- the Microhite walkthrough (src-tools/mh-tour.part.js, spliced in by src-tools/mh-inject.js)
-  const MH = () => window.__mh;
-  const mhWait = async alive => { for (let w = 0; w < 70 && alive() && !MH().still(); w++) await dhWait(100); await dhWait(250); };
-  const mhSlide = async (alive, id, to) => { const e = $(id); if (e && alive()) await dhSlide(e, to, alive); await mhWait(alive); };
-  const mhU = v => v.toFixed(4);
-  const mhStart = o => { const m = MH(); m.S.z0 = 0; m.place(o); };
-  TOURS.mh = [
-    INTRO('Microhite', 'Hi, and welcome.\nA Microhite measures height: the ball on its arm finds a surface, and the readout tells you how high that surface is above the granite.'),
-    { target: '#gl', title: 'The instrument', next: 'Next', text: 'The <b>granite plate</b> is the flat reference. The gage’s cast <b>base</b> slides on it, and the <b>column</b> stands square on the base.\nThe <b>carriage</b> rides up and down the column (turn the <b>handwheel</b> or use the slider) and carries the <b>probe arm</b> with its ruby <b>ball</b>.\nThe <b>panel</b> at the side shows the height of whatever the ball touches, and its keys work.\nLater, press <b>Examine</b> to see every part named.' },
-    { target: '#gl', title: 'Before you measure', next: 'Next', text: '<b>Wipe</b> the plate, the base and the part, and stone off burrs: grit under the base tilts the column, and the long probe arm magnifies it.\nLet a part that came off a machine reach room temperature: steel grows about <b>.000006 in per inch for every degree F</b>.\nCheck the <b>probe clamp</b> is snug and the ball is clean.\nMove the gage by its <b>base</b> (the air button floats it), never by the column or panel, and let go of the air before you read.' },
-    { target: '#panel .sec[data-k="car"]', also: ['#gl', '#dro', '#panel .sec[data-k="dro"]'], title: 'Zero on the granite', point: () => MH().S.touch && Math.abs(MH().R()) > 5e-5 ? '#zeroBtn' : '#hR',
-      enter: () => { const m = MH(); m.setPart('steps'); m.place({ tipx: 1, A: 3 }); m.S.z0 = .4317; },
-      text: () => { const m = MH(), S = m.S; return 'Every height is measured from the plate, so the readout must read 0 on it.\nMove the <b>Carriage height</b> slider down until the ball touches the granite and the lamp lights. The carriage stops by itself. Then press <b>Zero here</b> (or <b>ZERO</b> on the gage’s keypad).' + live(!S.touch ? 'Not touching yet.' : Math.abs(m.R()) < 5e-5 ? 'Zeroed: the readout is 0.0000 on the granite.' : 'Touching, and the readout says ' + mhU(m.R()) + '. Press Zero here.'); },
-      waitFor: () => { const m = MH(); return m.S.touch && m.S.hit === 'granite' && Math.abs(m.R()) < 5e-5; },
-      howLabel: 'Do it for me', how: () => doItForMe(async alive => { await mhSlide(alive, 'hR', 0); const e = $('zeroBtn'); if (e && alive()) await dhStep({}, e, alive); await dhWait(500); }) },
-    { target: '#panel .sec[data-k="probe"]', also: ['#gl', '#dro'], title: 'The gage must know its ball', next: 'Next', text: 'The ball touches with its bottom going down and with its top going up. To read true either way, a real column gage first <b>finds its probe constant</b>: you touch both faces of a calibration piece of known width, and the gage works out the ball’s effective diameter.\nDo it again whenever you change, loosen or bump a probe. This sim has done it for you.' },
-    { target: '#panel .sec[data-k="slide"]', also: ['#gl', '#dro', '#panel .sec[data-k="car"]'], title: 'Touch the lowest step', point: () => MH().S.touch && MH().S.hit === 'part' ? null : '#xR',
-      enter: () => { mhStart({ tipx: 1, A: 3 }); MH().S.z0 = 0; },
-      text: () => { const m = MH(), S = m.S; return 'The block has three steps. Raise the carriage a little, slide the instrument toward the part with <b>Toward the part</b>, until the ball is over the <b>right-hand, lowest step</b>, then lower the carriage onto it.\nIf the ball is blocked, it hit the side of a step: raise the carriage first.' + live(S.touch && S.hit === 'part' ? 'Touching the part: ' + mhU(m.R()) + '.' : S.touch ? 'You are still on the granite.' : 'Not touching yet.'); },
-      waitFor: () => { const m = MH(); return m.S.touch && m.S.hit === 'part' && Math.abs(m.R() - m.P.steps[2]) < 2e-4; },
-      howLabel: 'Do it for me', how: () => doItForMe(async alive => { await mhSlide(alive, 'hR', 2400); await mhSlide(alive, 'xR', -1450); await mhSlide(alive, 'hR', 0); }) },
-    { target: '#panel .sec[data-k="slide"]', also: ['#gl', '#dro', '#panel .sec[data-k="car"]'], title: 'Touch the middle step', point: () => '#xR',
-      text: () => { const m = MH(), S = m.S; return 'Raise the carriage clear of the first step, slide left until the ball is over the <b>middle step</b>, and lower it again.\nThe readout is the height of that step above the granite.' + live(S.touch && S.hit === 'part' ? 'Touching the part: ' + mhU(m.R()) + '.' : 'Not touching yet.'); },
-      waitFor: () => { const m = MH(); return m.S.touch && m.S.hit === 'part' && Math.abs(m.R() - m.P.steps[1]) < 2e-4; },
-      howLabel: 'Do it for me', how: () => doItForMe(async alive => { await mhSlide(alive, 'hR', 2400); await mhSlide(alive, 'xR', -2950); await mhSlide(alive, 'hR', 0); }) },
-    { target: '#cards', also: ['#dro', '#gl'], title: 'The step is the difference', next: 'Next',
-      text: () => { const S = MH().S; return 'The cards keep the <b>lowest</b> and the <b>highest</b> reading the ball took on the part.\nStep height = high − low' + (S.hi != null && S.lo != null ? ' = <b>' + mhU(S.hi) + ' − ' + mhU(S.lo) + ' = ' + mhU(S.hi - S.lo) + ' in</b>.' : '.') + '\nPress <b>Show actual</b> to check it against the part. Press <b>Reset min/max</b> to start a new measurement.'; } },
-    { target: '#panel .sec[data-k="slide"]', also: ['#gl', '#dro', '#panel .sec[data-k="car"]', '#panel .sec[data-k="part"]'], title: 'Into the bore: the floor', point: () => '#hR',
-      enter: () => { const m = MH(); m.setPart('bore'); m.place({ tipx: 1, A: 5 }); m.S.z0 = 0; },
-      text: () => { const m = MH(), S = m.S, fl = m.P.boreC - m.P.boreD / 2; return 'Now the plate with a bore. Set the carriage to about <b>1.4</b> so the ball is level with the middle of the bore, slide the instrument in until the ball is <b>inside</b> the bore, then lower the carriage until the lamp lights on the floor.\nSlide <b>Across the part</b> a little each way: the reading is lowest at the very bottom. That lowest touch is the floor.' + live(S.lo == null ? 'No touch on the part yet.' : 'Lowest touch so far: ' + mhU(S.lo) + '.'); },
-      waitFor: () => { const m = MH(); return m.S.touch && m.S.hit === 'part' && m.S.lo != null && Math.abs(m.S.lo - (m.P.boreC - m.P.boreD / 2)) < 3e-4; },
-      howLabel: 'Do it for me', how: () => doItForMe(async alive => { await mhSlide(alive, 'hR', 1400); await mhSlide(alive, 'xR', -3000); await mhSlide(alive, 'hR', 0); }) },
-    { target: '#panel .sec[data-k="car"]', also: ['#gl', '#dro', '#cards', '#panel .sec[data-k="probe"]'], title: 'Up to the ceiling', point: () => '#hR',
-      text: () => { const m = MH(), S = m.S; return 'The tip is <b>universal</b>: nothing to turn or swap. The <b>top</b> of the same ball measures the ceiling.\nRaise the carriage until the lamp lights on the ceiling, then slide across to find the highest touch.\nThe readout still reads true height: the gage adds the ball radius for you.' + live(S.hi == null || S.dir < 0 ? 'Not touching the ceiling yet.' : 'Highest touch so far: ' + mhU(S.hi) + '.'); },
-      waitFor: () => { const m = MH(); return m.S.dir > 0 && m.S.touch && m.S.hit === 'part' && m.S.hi != null && Math.abs(m.S.hi - (m.P.boreC + m.P.boreD / 2)) < 3e-4; },
-      howLabel: 'Do it for me', how: () => doItForMe(async alive => { await mhSlide(alive, 'hR', 11500); }) },
-    { target: '#cards', also: ['#dro', '#gl'], title: 'Diameter and center', next: 'Next',
-      text: () => { const S = MH().S, ok = S.hi != null && S.lo != null; return 'High − low is the bore diameter' + (ok ? ': <b>' + mhU(S.hi) + ' − ' + mhU(S.lo) + ' = ' + mhU(S.hi - S.lo) + ' in</b>' : '') + '. The ball radius cancels, because both touches were measured at the ball’s contact point.\nHalf way between them is the <b>center height</b>' + (ok ? ': <b>' + mhU((S.hi + S.lo) / 2) + ' in</b>' : '') + '.\nThe lowest and highest touches are real turn-around points: that is why you slide across to find them.'; } },
-    { title: 'You can use a Microhite now', text: 'You zeroed on the granite, measured a step height, and measured a bore’s diameter and center by touching its floor and ceiling.\nOn the job, check the gage against a <b>gage block</b> of known size before you trust it, and re-zero if the plate or probe was disturbed.\nTry Practice for a part with sizes you have not seen, or switch to millimeters with the unit chip.' }
-  ];
-  // MHTOUR>>
   // NEWTOURS>>
   const build = u => {
     curUnit = u;
