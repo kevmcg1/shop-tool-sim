@@ -150,7 +150,7 @@ body.practice #lenRow{display:none!important}
 #graphBox{bottom:calc(var(--rh) + 58px)}
 #dialMap{bottom:calc(var(--rh) + 242px)}
 #view .cvs.std-row{bottom:calc(var(--rh) + 58px)}
-.ind-split{position:absolute;left:12px;right:12px;bottom:calc(var(--rh) + 34px);height:14px;z-index:6;cursor:row-resize;display:grid;place-items:center;touch-action:none;outline:none}
+.ind-split{position:absolute;left:12px;right:12px;bottom:calc(var(--rh) + 50px);height:14px;z-index:6;cursor:row-resize;display:grid;place-items:center;touch-action:none;outline:none}
 .ind-split span{width:44px;height:4px;border-radius:2px;background:#3a3e44;transition:background .15s,width .15s}
 .ind-split:hover span,.ind-split:focus-visible span,.ind-split.drag span{background:var(--accent,#6a9bff);width:64px}
 body.resizing{cursor:row-resize;user-select:none}

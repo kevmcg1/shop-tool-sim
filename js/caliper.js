@@ -977,7 +977,7 @@ function layoutOverlays(){
   const items = OV_ITEMS.map(o => Object.assign({ el: wrap.querySelector(o.sel) }, o)).filter(o => o.el);
   const flat = items.find(o => o.flat), cv = $('flatCv');
   const tries = [];
-  for (const scale of flat ? [1, 0.85, 0.72, 0.62] : [1]) for (const nq of [false, true]) for (const plan of OV_PLANS) tries.push({ plan, scale, nq });
+  for (const nq of [false, true]) for (const scale of flat ? [1, 0.85, 0.72, 0.62] : [1]) for (const plan of OV_PLANS) tries.push({ plan, scale, nq });   // (a one-row bottom bar is kept before the flat view is allowed to keep its full size next to a bar folded into 3-4 rows)
   if (flat) tries.push({ plan: OV_PLANS[4], scale: 0.62, min: true });
   let result = null, lastScale = -1;
   // maximized: the flat view takes the full height on the right; everything else lays out around it
