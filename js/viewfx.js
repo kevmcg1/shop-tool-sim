@@ -101,7 +101,7 @@
       box.style.top = top + 'px'; box.style.transform = 'none';
       views.style.maxHeight = ''; views.style.flexWrap = ''; views.style.alignContent = '';
       const free = H - top - PAD - qh;
-      if (box.offsetHeight > free){ views.style.maxHeight = Math.max(110, free) + 'px'; views.style.flexWrap = 'wrap'; views.style.alignContent = 'flex-start'; }
+      if (box.offsetHeight > free){ const cols = Math.ceil(box.offsetHeight / Math.max(110, free)), even = Math.ceil(box.offsetHeight / cols) + 22; views.style.maxHeight = Math.max(110, Math.min(free, even)) + 'px'; views.style.flexWrap = 'wrap'; views.style.alignContent = 'flex-start'; }
     };
     const run = () => {
       if (busy) return; busy = true;
