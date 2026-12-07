@@ -3,7 +3,7 @@
 (function () {
   const $ = id => document.getElementById(id);
   const C = window.__cmp, B = window.__bore, I = window.__ind;
-  const tool = C ? 'cmp' : B ? 'bore' : I ? 'ind' : null; if (!tool) return;
+  const tool = C ? 'cmp' : I ? 'ind' : null; if (!tool) return;
   const S = (C || B || I).S;
   const pick = (arr, not) => { const a = arr.filter(x => x !== not); return a[Math.floor(Math.random() * a.length)]; };
   const fire = (el, ev) => el.dispatchEvent(new Event(ev, { bubbles: true }));
@@ -27,19 +27,6 @@
           return { q, kd: kd.t, name: p.name, truth: kd.v, tol: .002 + .001 * kd.v, why: kd.t === 'd' ? 'A hole’s diameter is measured across its center: the 3-point circle does that for you, or set the crosshair on one side, zero, and read the far side at its widest.' : 'Make sure the crosshair lines lie flat on the edge, in focus, with no wedge of light between them. Zero on one edge, read on the other.' };
         }
         return { q: 'Measure the part.', truth: 1, tol: .01, why: '' };
-      }
-    },
-    bore: {
-      hide: '',
-      leave: () => {},
-      next() {
-        const mb = document.querySelector('#modeSeg [data-m="hole"]'); if (S.mode !== 'hole' && mb) mb.click();
-        /* the tri mic is digital only for now */
-        const n = Math.max(1, S.holes.length), i = n > 1 ? pick([...Array(n).keys()], S.hole) : 0;
-        $('holeSel').value = i; fire($('holeSel'), 'change');
-        return { q: 'Measure the bore in the part: pick a head that fits, put the micrometer in square, ratchet to snug, and read the number on the display. Then type the bore’s diameter.', tol: .0006,
-          truth: () => { const h = S.holes[S.hole]; return h.d + h.err + h.taper * (S.depth * h.depth); },
-          why: 'The head must be square to the bore (a cocked head reads long) and the ratchet must click, not be forced. If the tri mic is not zeroed on the setting ring first, every reading is off by the same amount.' };
       }
     },
     ind: {
@@ -66,7 +53,6 @@
   { const st = document.createElement('style'); st.textContent = '.pr3-brk{margin-top:10px;border:1px solid #283044;border-radius:12px;background:#0f1420;padding:10px 12px 12px;font:12.5px/1.45 Inter,sans-serif;color:var(--mu,#9aa5bd)}.pr3-brk[hidden]{display:none}.pr3-brk h4{margin:0 0 8px;font:700 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7fa6e6}.pr3-brk ol{list-style:none;margin:0;padding:0;counter-reset:s}.pr3-brk li{counter-increment:s;position:relative;padding:0 0 8px 28px}.pr3-brk li:before{content:counter(s);position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;background:#1b2740;color:#9dbdf2;font:700 11px/19px Inter,sans-serif;text-align:center}.pr3-brk li b{display:block;color:var(--tx,#e8ecf5);font-weight:600}.pr3-brk .cmp{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin-top:4px;padding-top:9px;border-top:1px solid #222b3e}.pr3-brk .cmp span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;color:var(--tx,#e8ecf5)}.pr3-brk .cmp .good{color:#5fd08a!important}.pr3-brk .cmp .miss{color:#ff8d84!important}.pr3-brk p{margin:8px 0 0}'; document.head.appendChild(st); }
   const STEPS = {
     cmp: (c, tv, ff) => { const w = c.kd === 'w', h = c.kd === 'h'; return c.kd === 'd' ? [['Pick the biggest round hole', 'Find it on the ' + c.name + ' and bring it to the middle of the screen.'], ['Fit the circle', 'Press Pt on three or four spots round its edge, each with the crosshair flat on the edge and in focus.'], ['Read the diameter', 'The fitted circle gives ' + ff(tv) + '.']] : [['Find the ' + (w ? 'left' : 'bottom') + ' edge', 'Move the table until the crosshair line lies on the ' + (w ? 'left' : 'bottom') + ' edge of the ' + c.name + ', in focus, with no sliver of light between them.'], ['Zero ' + (w ? 'X' : 'Z'), 'Press 0 by ' + (w ? 'X' : 'Z') + ' so the readout says 0.'], ['Find the ' + (w ? 'right' : 'top') + ' edge', 'Move to the opposite edge and set the crosshair on it the same way.'], ['Read it', (w ? 'X' : 'Z') + ' now reads ' + ff(tv) + '. That is the ' + (w ? 'width' : 'height') + '.']]; },
-    bore: (c, tv, ff) => [['Pick a head that fits', 'Choose the head size that goes into the bore with a little room to spare.'], ['Zero on the setting ring', 'Put the head in the setting ring and zero the gauge, so every reading is measured from a known size.'], ['Go in square and ratchet to snug', 'Hold the head square to the bore and turn the ratchet until it clicks. Do not force it.'], ['Read the display', 'The display shows the bore diameter: ' + ff(tv) + '. Press HOLD first if you need to pull the tool out to read it.']],
     ind: (c, tv, ff) => [['Sweep the work', 'Bring the tip down and move the part past it (turn the shaft or slide the block), slowly and steadily, over the whole pass.'], ['Zero the bezel', 'Push the tip in a little so the needle has a preload, then turn the bezel so 0 sits under the needle.'], ['Watch both ends', 'Note the highest reading and the lowest reading the needle reaches. Runout mode colors the marks it has been to.'], ['Subtract', 'Swing = highest minus lowest = ' + ff(tv) + '.']]
   };
   const fb = (h, c) => { const p = $('pfb'); p.className = 'pr3-fb ' + (c || ''); p.innerHTML = h ? '<div class="fb-empty ' + (c || '') + '">' + h + '</div>' : ''; };

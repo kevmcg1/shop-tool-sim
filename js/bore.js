@@ -675,8 +675,8 @@
       if (grab && e.pointerId === grab.id){
         if (grab.kind === 'thimble'){ if (grab.k > 1) setT(grab.t + (e.clientY - grab.y) / grab.k); return; }
         if (grab.kind === 'rat'){ const a = Math.atan2(e.clientY - grab.c.y, e.clientX - grab.c.x); let d = a - grab.a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; grab.a = a; grab.turned += d; S.turned = grab.turned; setT(S.t + d / (2 * Math.PI) * TURN); S.msg = ''; return; }
-        if (grab.mode === 'rotate'){   // ROTATE mode: sideways spins the tool about its own axis, up and down rocks (tilts) it; it never moves in or out
-          S.spin = (grab.sp0 + (e.clientX - grab.x) * .6) % 360; S.tilt = lim(grab.tl0 - (e.clientY - grab.y) / 24, -6, 6); $('kR').value = Math.round(S.tilt * 10);
+        if (grab.mode === 'rotate'){   // ROTATE mode: sideways spins the tool about its own axis, up and down tilts it, a short drag reaches the full 6 degrees; it never moves in or out
+          S.spin = (grab.sp0 + (e.clientX - grab.x) * .6) % 360; S.tilt = lim(grab.tl0 - (e.clientY - grab.y) / 9, -6, 6); $('kR').value = Math.round(S.tilt * 10);
           if (S.inBore) setT(S.t); else render(); return; }
         const dy = e.clientY - grab.y;   // SLIDE mode, the whole tool: down = deeper into the bore, up = out of it
         if (!S.inBore){ if (dy > 36){ grab.y = e.clientY; $('insBtn').click(); grab.d0 = S.depth; } }
