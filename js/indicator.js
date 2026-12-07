@@ -851,11 +851,12 @@
   function ptrAt(i){ const th = i / 100 * TAU, R0 = .89; ptr.position.set(Math.sin(th) * R0, Math.cos(th) * R0, .16); ptr.rotation.z = -th; }
   function ptrTick(){
     if (!ptr || !ptrMarks.length){ ptrRaf = 0; return; }
-    const t = (performance.now() - ptrT0) / 1000, idx = ptrMarks.length > 1 ? Math.floor(t / 2.6) % ptrMarks.length : 0; ptrAt(ptrMarks[idx]);
+    const t = (performance.now() - ptrT0) / 1000, idx = ptrMarks.length > 1 ? Math.floor(t / 2.6) % ptrMarks.length : 0; ptrAt(ptrMarks[idx]); ptr.visible = !(window.__ptrsOff && window.__ptrsOff());
     ptr.userData.arrow.position.y = .13 + .025 * Math.abs(Math.sin(t * 3));
     ptrRaf = requestAnimationFrame(ptrTick);
   }
   window.__dialPoint = marks => {
+    marks = null;
     if (!marks || !marks.length || S.type === 'lever'){ ptrMarks = []; if (ptr) ptr.visible = false; return; }
     if (!ptr){ ptr = ptrBuild(); faceG.add(ptr); }
     ptr.visible = true; ptrMarks = marks.slice(); ptrT0 = performance.now(); if (!ptrRaf) ptrRaf = requestAnimationFrame(ptrTick);
@@ -887,6 +888,7 @@
   }
   function ipTick(){
     if (!ip || !ipList.length){ ipRaf = 0; if (ip) ip.visible = false; return; }
+    if (window.__ptrsOff && window.__ptrsOff()){ ip.visible = false; ipRaf = requestAnimationFrame(ipTick); return; }
     const t = (performance.now() - ipT0) / 1000, it = ipList[ipList.length > 1 ? Math.floor(t / 3) % ipList.length : 0], fn = partPos[it.p]; if (!fn){ ipRaf = requestAnimationFrame(ipTick); return; }
     const w = fn(), d = camera.position.distanceTo(w), s = d * .11; ip.visible = true; ip.position.copy(w); ip.quaternion.copy(camera.quaternion); ip.scale.setScalar(s);
     const n = w.clone().project(camera); let dx = n.x, dy = n.y, L = Math.hypot(dx, dy); if (L < .25){ dx = .7; dy = .7; L = 1; } dx /= L; dy /= L; if (Math.abs(n.x) > .62 || Math.abs(n.y) > .62){ dx = -dx; dy = -dy; }   if (n.y < -.3){ dy = 1; dx = Math.max(-.5, Math.min(.5, n.x)); L = Math.hypot(dx, dy); dx /= L; dy /= L; }   // a point in the lower part of the view: the tag goes above it, never down onto the readout cards
@@ -898,10 +900,20 @@
     if (!list || !list.length){ ipList = []; if (ip) ip.visible = false; return; }
     if (S.type !== 'lever' && !keep){ set('bz', p() / perRev() * 360); }
     if (window.__goView) window.__goView(view || 'iso');
+    return;   // the tour lights the part with the flat window instead (window.__guideSpot), like the other tools: no 3D arrows or tags
     if (!ip){ ip = ipBuild(); scene.add(ip); }
     ipList = list.slice(); ipT0 = performance.now(); if (!ipRaf) ipRaf = requestAnimationFrame(ipTick);
   };
   // the fine knob really turns the indicator down: drag it (down = lower = the needle goes plus). A click still locks and unlocks it.
+  const SPOT_BOX = { face: [340, 340], bezel: [220, 220], needle: [190, 150], zero: [130, 130], counter: [140, 140], work: [210, 150] };
+  window.__guideSpot = name => {
+    const r = renderer.domElement.getBoundingClientRect(), pts = [];
+    if (name.indexOf('marks:') === 0){ name.slice(6).split(',').forEach(n => { const th = +n / 100 * TAU, v = faceG.localToWorld(new V3(Math.sin(th) * .89, Math.cos(th) * .89, .16)); pts.push([v, [120, 120]]); }); }
+    else name.split(',').forEach(k => { const fn = partPos[k]; if (fn) pts.push([fn(), SPOT_BOX[k] || [150, 150]]); });
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const [w, b] of pts){ const v = w.clone().project(camera); if (v.z > 1) continue; const x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height; x0 = Math.min(x0, x - b[0] / 2); x1 = Math.max(x1, x + b[0] / 2); y0 = Math.min(y0, y - b[1] / 2); y1 = Math.max(y1, y + b[1] / 2); }
+    return x1 < x0 ? null : { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
+  };
   let fgrab = null;
   const fineKnob = () => hw.locks.fine.k, spinFine = d => { const k = fineKnob(); k.rotateY(d); };
   window.__fineTurn = dp => { if (LKS.fine || LKS.post){ blocked(LKS.fine ? 'fine' : 'post'); return false; } set('pre', S.pre + dp); spinFine(dp * 120); return true; };
