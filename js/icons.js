@@ -73,7 +73,16 @@
     i.replaceWith(s);
   }
   function scan(root){ if (root.nodeType === 1){ if (root.tagName === 'I') swap(root); root.querySelectorAll && root.querySelectorAll('i[class*="fa-"]').forEach(swap); } }
+  // a lone close or enlarge symbol typed as text (a button that says just the symbol) becomes the matching Font Awesome icon, so no glyph from another font shows
+  const GLYPH = { '✕': 'xmark', '⛶': 'expand' };
+  function glyph(el){
+    if (!el || el.nodeType !== 1 || el.children.length || !el.textContent) return;
+    const n = GLYPH[el.textContent.trim()]; if (!n || !ICONS[n]) return;
+    const i = document.createElement('i'); i.className = 'fa-solid fa-' + n; el.textContent = ''; el.appendChild(i); swap(i);
+  }
+  function glyphs(root){ if (root.nodeType !== 1) return; glyph(root); root.querySelectorAll && root.querySelectorAll('button,span,a,b').forEach(glyph); }
   scan(document.documentElement);
+  glyphs(document.documentElement);
   // icons added later (a card built on the fly) are swapped as they arrive
-  new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(scan)); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(ms => { ms.forEach(m => { m.addedNodes.forEach(scan); if (m.type === 'childList') { m.addedNodes.forEach(nd => { if (nd.nodeType === 3) glyph(nd.parentElement); else glyphs(nd); }); } }); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
