@@ -201,3 +201,5 @@ body.autodock #view .cvs.std-row{top:auto!important;bottom:calc(var(--pd) + 100p
 
 /* request 134: every sidebar section ends with the same 16px of padding; a last row's own bottom margin made one section 10px taller */
 #panel .sec #autoN,#panel .sec #autoRes{margin-top:10px}
+/* a 1280-wide window (a 1080p laptop at 150%): the readout card would touch the Rotate / Pan / Zoom row, so it sits a little further right */
+@media (min-width:901px) and (max-width:1340px){#view #cards{left:130px}}
