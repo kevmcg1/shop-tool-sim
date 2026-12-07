@@ -13,10 +13,10 @@ const APPS = [
   // two more that are on the way: always shown as "Coming soon" (greyed, they do not open)
   { id: 'drawer', ic: '<rect x="6" y="16" width="52" height="17" rx="2"/><path d="M24 24h16"/><g class="drw-t"><path d="M12 8l9 8M24 6l3 10"/><path d="M44 8l-5 8"/></g>', name: 'Tool drawer', page: 'drawer', badge: 'Alpha' },
 ];
-// On the public site (github.io) the three newest tools are shown as "Coming soon": a greyed tab that does not open. Flowpath, a local copy and the tests keep them
+// On the public site (github.io) the unfinished tools are shown as "Coming soon" (the Comparator, Tri Mic and Dial Indicator open, with an Alpha badge): a greyed tab that does not open. Flowpath, a local copy and the tests keep them
 // (add ?soon=1 to see the public look anywhere, ?soon=0 to switch it off).
 (function(){ const q = location.search, on = /[?&]soon=0/.test(q) ? false : /[?&]soon=1/.test(q) || /github.io$/.test(location.hostname);
-  if (on) ['comparator', 'bore', 'indicator', 'drawer'].forEach(id => { const a = APPS.find(x => x.id === id); if (a){ a.soon = true; a.badge = 'Coming soon'; } }); })();
+  if (on) ['drawer'].forEach(id => { const a = APPS.find(x => x.id === id); if (a){ a.soon = true; a.badge = 'Coming soon'; } }); })();
 if (!/[?&]soon=0/.test(location.search)) ['drawer'].forEach(id => { const a = APPS.find(x => x.id === id); if (a){ a.soon = true; a.badge = 'Coming soon'; } });
 if (!/[?&]soon=0/.test(location.search)) ['drawer'].forEach(id => { const a = APPS.find(x => x.id === id); if (a) a.hide = true; });
 const firstOpen = () => APPS.find(x => !x.soon) || APPS[0];
