@@ -90,6 +90,28 @@
     st.textContent = ':root{--foot:40px}aside{padding-bottom:calc(28px + var(--foot))!important}main{padding-bottom:var(--foot);background:var(--panel,#131416)}';
     document.head.appendChild(st);
   }
-  function go(){ stack(); iconsOnly(); trace(); guard(); footRoom(); }
+  // the column of view buttons never runs into the bottom row: in a short window it moves up to the top and, if it is still too tall for the room above the bottom row,
+  // folds into a second column instead of hanging down over the Go box and the mouse hints
+  function stackFit(){
+    const box = document.querySelector('.vstack'), views = box && box.querySelector('.views'), view = document.getElementById('view'), quick = document.querySelector('.quick');
+    if (!box || !views || !view) return;
+    const PAD = 12, GAP = 8; let raf = 0, busy = false;
+    const run = () => {
+      if (busy) return; busy = true;
+      views.style.maxHeight = ''; views.style.flexWrap = ''; views.style.alignContent = ''; box.style.top = ''; box.style.transform = '';
+      if (getComputedStyle(box).position === 'absolute'){
+        const H = view.clientHeight, nat = box.offsetHeight, qh = quick && quick.offsetParent ? quick.offsetHeight + GAP : 0, free = H - 2 * PAD - qh;
+        if (!(nat <= free && (H + nat) / 2 <= H - PAD - qh)){
+          box.style.top = PAD + 'px'; box.style.transform = 'none';
+          if (nat > free){ views.style.maxHeight = Math.max(120, free) + 'px'; views.style.flexWrap = 'wrap'; views.style.alignContent = 'flex-start'; }
+        }
+      }
+      busy = false;
+    };
+    const queue = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(run); };
+    if (window.ResizeObserver){ const ro = new ResizeObserver(queue); ro.observe(view); if (quick) ro.observe(quick); }
+    addEventListener('resize', queue); queue(); setTimeout(queue, 400); setTimeout(queue, 1500);
+  }
+  function go(){ stack(); iconsOnly(); trace(); guard(); footRoom(); stackFit(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
