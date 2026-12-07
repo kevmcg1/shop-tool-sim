@@ -172,3 +172,13 @@ body.resizing{cursor:row-resize;user-select:none}
 #lvWarn b{display:block;color:#ffe3df;font-weight:700;font-size:13.5px;margin-bottom:3px}
 #lvWarn span{display:block}
 #lvWarn u{text-decoration-color:#ff7a70;text-underline-offset:2px}
+
+/* 2026-12-07 (user: the panel under the 3D picture "is fucked"): the four readings are one even strip, full width under the picture: four equal tiles, same height and padding,
+   label / big number / small note stacked and centered the same way in every tile. The Swing tile keeps its blue fill as the answer tile but is the same size as the others. */
+@media (min-width:901px){
+#view #cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;left:12px;right:12px;align-content:stretch;align-items:stretch;justify-content:stretch;flex-wrap:nowrap}
+#view #cards .card,#view #cards .card.big{min-width:0;width:auto;height:100%;box-sizing:border-box;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 10px;border-radius:12px;text-align:center}
+#view #cards .card span{font-size:11px;line-height:13px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+#view #cards .card b,#view #cards .card.big b{font-size:24px;line-height:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#view #cards .card i{font-size:12px;line-height:14px;font-style:normal;white-space:nowrap}
+}
