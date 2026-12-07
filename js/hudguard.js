@@ -50,6 +50,7 @@
       var x = all[i], t = x.tagName;
       if (t === 'SCRIPT' || t === 'STYLE' || t === 'CANVAS' || t === 'svg' || t === 'SVG' || t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || t === 'IFRAME') continue;
       if (!x.clientWidth) continue;
+      if (x.scrollWidth <= x.clientWidth + 1 && x.scrollHeight <= x.clientHeight + 1) continue;   // (nothing runs out of this box: skip the costly style lookup; most of the page ends here)
       var cs = getComputedStyle(x), clips = /hidden|clip/.test(cs.overflowX);
       if (/auto|scroll/.test(cs.overflowX)) continue;     // (meant to scroll)
       if (!clips && !overflowing(x)) continue;
@@ -75,7 +76,7 @@
   function fixPass(){
     var sus = suspects(); if (!sus.length) return false;
     var work = [];
-    sus.forEach(function(x){ var ls = leafs(x).filter(function(l){ return !l.classList.contains("hg-ell") && !floating(l, x) && bleeds(l, x); }); if (ls.length) work.push({ x: x, ls: ls }); });
+    sus.forEach(function(x){ var ls = leafs(x).filter(function(l){ return !l.classList.contains("hg-ell") && !(l.closest && l.closest("#panel")) && !floating(l, x) && bleeds(l, x); }); if (ls.length) work.push({ x: x, ls: ls }); });
     if (!work.length) return false;
     // 1. wrap
     work.forEach(function(w){ w.ls.forEach(function(l){ if (!l.classList.contains("hg-fit") && /\s/.test(l.textContent.trim()) && Math.min(l.clientWidth || 0, w.x.clientWidth) >= 48){ l.classList.add("hg-fit"); fixes.push({ el: l }); } }); });
@@ -104,7 +105,7 @@
     for (var i = 0; i < btns.length; i++){
       var b = btns[i], r = b.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
       if (getComputedStyle(b).visibility === 'hidden') continue;
-      var root = rootOf(b); if (!root || root.tagName === 'CANVAS') continue;
+      var root = rootOf(b); if (!root || root.tagName === 'CANVAS' || root.id === 'prDock') continue;   // (the practice dock is a layout panel, never a floating group: it must not be pushed off the bottom)
       var rr = root.getBoundingClientRect(); if (rr.width < 2 || rr.height < 2) continue;
       var pos = getComputedStyle(root).position; if (pos !== 'absolute' && pos !== 'fixed') continue;   // (in the page's flow it cannot overlap anything)
       var g = null; for (var k = 0; k < map.length; k++) if (map[k].root === root){ g = map[k]; break; }
@@ -182,10 +183,14 @@
     if (!raf) raf = requestAnimationFrame(function(){ raf = 0; run(); });
     clearTimeout(tmr); tmr = setTimeout(run, 420);   // (once more when animations that were moving things have settled)
   }
+  // (a readout whose digits just change is looked at at most about once every second and a half: on a slow device a look every third of a second was a visible stutter; anything that changes the layout is still looked at quickly)
+  function isText(r){ if (r.type === 'characterData') return true; if (r.type !== 'childList') return false; var n = Array.prototype.slice.call(r.addedNodes).concat(Array.prototype.slice.call(r.removedNodes)); return n.length > 0 && n.every(function(x){ return x.nodeType === 3; }); }
+  var slowT = 0;
+  function slow(){ if (slowT) return; slowT = setTimeout(function(){ slowT = 0; schedule(); }, 1500); }
   function start(){
     view = document.getElementById('view');
     if (window.MutationObserver){ mo = new MutationObserver(function(recs){   // (the viewport guard in viewfx.js keeps menus and toasts on screen with style.translate; that must not make this one look again)
-      if (busy) return; for (var i = 0; i < recs.length; i++){ var r = recs[i], t = r.target; if (r.type === 'attributes' && r.attributeName === 'style' && t.matches && t.matches('.dd-list,.ms-panel,.toast')) continue; schedule(); return; } }); observe(); }
+      if (busy) return; var textOnly = false, any = false; for (var i = 0; i < recs.length; i++){ var r = recs[i], t = r.target; if (r.type === 'attributes' && r.attributeName === 'style' && t.matches && t.matches('.dd-list,.ms-panel,.toast')) continue; any = true; if (isText(r)){ textOnly = true; continue; } schedule(); return; } if (any && textOnly) slow(); }); observe(); }
     addEventListener('resize', schedule);
     var rel = function(){ if (down){ down = false; schedule(); } };
     addEventListener('pointerdown', function(){ down = true; }, true); addEventListener('pointerup', rel, true); addEventListener('pointercancel', rel, true); addEventListener('blur', rel);

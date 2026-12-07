@@ -57,3 +57,7 @@ button:active:not(:disabled),.seg button:active,.pbtn:active,.ib:active{transfor
 .dd-opt.on{background:rgba(255,255,255,.08)}
 .dd-opt[aria-selected="true"]{color:var(--accent,var(--bl,#5b93ea));background:color-mix(in srgb,var(--accent,var(--bl,#5b93ea)) 14%,transparent)}
 .dd-opt[aria-selected="true"].on{background:color-mix(in srgb,var(--accent,var(--bl,#5b93ea)) 22%,transparent)}
+
+/* nothing cut off (request 90): a dropdown's label wraps to a second line in the side panel and in the HUDs instead of ending in "…" */
+#panel .dd-t,.bhud .dd-t{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25;overflow-wrap:anywhere}
+#panel .dd-btn{min-height:40px;height:auto}

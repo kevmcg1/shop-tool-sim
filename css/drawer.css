@@ -1,0 +1,20 @@
+/* Tool drawer panel: the list of tools and the how-to text. Layout comes from the shared tool stylesheets. */
+.dr-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.dr-it{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;padding:9px 12px;border-radius:9px;border:1px solid #2a3140;background:#141922;color:#e6eaf2;cursor:pointer;font:inherit}
+.dr-it b{font-size:13px;font-weight:700}
+.dr-it i{font-size:11px;font-style:normal;color:#8f9bb0}
+.dr-it:hover{border-color:#4a5a78;background:#19202c}
+.dr-it.on{border-color:#5aa9ff;background:#14243b;box-shadow:0 0 0 1px #5aa9ff55 inset}
+.dr-info h3{margin:6px 0 2px;font-size:15px;font-weight:800;color:#f2f5fa}
+.dr-info p{margin:0 0 8px;font-size:12px;color:#9aa6ba;line-height:1.45}
+.dr-info ol{margin:0;padding-left:18px;font-size:12px;color:#c9d1e0;line-height:1.5}
+.dr-info li{margin-bottom:6px}
+
+.dr-info li.what{list-style:none;margin-left:-18px;padding:8px 10px;border-radius:8px;background:#141c2b;border:1px solid #27405f}
+.dr-info li.what b{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#7fb8ff;margin-bottom:2px}
+
+.dr-label{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);max-width:70%;padding:8px 22px;border-radius:999px;border:1px solid #5aa9ff66;background:#0d1626e6;color:#f2f6ff;font:700 18px/1.2 Inter,system-ui,sans-serif;letter-spacing:.2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:6}
+.dr-label[hidden]{display:none}
+
+/* the HUD sits where the caliper, micrometer, depth and height pages put it: panel buttons in a row at the top left, camera views in a column at the left middle */
+#view .cvs.std-top{top:12px;left:12px;transform:none;flex-direction:row;align-items:center;gap:8px}

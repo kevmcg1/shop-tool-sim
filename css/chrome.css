@@ -9,7 +9,7 @@ aside > section > h2.sec-toggle:hover{filter:brightness(1.25)}
 aside > section > h2.sec-toggle:focus-visible{outline:2px solid var(--sc,#5b93ea);outline-offset:3px;border-radius:4px}
 aside > section > h2.sec-toggle::before{content:"";position:absolute;right:3px;top:calc(50% - 7px);width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.6;transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
 aside > section > h2.sec-toggle:hover::before,aside > section > h2.sec-toggle:focus-visible::before{opacity:1;animation:sec-nudge .7s ease-in-out infinite}
-aside > section.folded > h2.sec-toggle::before{transform:rotate(-45deg)}
+aside > section.folded > h2.sec-toggle::before,aside > section.folding > h2.sec-toggle::before{transform:rotate(-45deg)}
 aside > section.folded > h2.sec-toggle:hover::before,aside > section.folded > h2.sec-toggle:focus-visible::before{animation:sec-nudge-side .7s ease-in-out infinite}
 aside > section.folded > *:not(h2){display:none!important}
 aside > section.folded > h2.sec-toggle{margin-bottom:0}
@@ -26,3 +26,8 @@ aside > section.folded > h2.sec-toggle{margin-bottom:0}
 .shop-vchip{min-height:24px}
 .cell.total .howread,.reading .total .howread{color:#fff;border-color:rgba(255,255,255,.7);background:rgba(0,0,0,.2)}
 .cell.total .howread:hover,.reading .total .howread:hover{background:rgba(0,0,0,.35);border-color:#fff;color:#fff}
+
+#lvWarn{position:absolute;left:50%;top:70px;transform:translate(-50%,-12px);z-index:30;width:min(520px,calc(100% - 40px));padding:12px 16px;border-radius:12px;background:rgba(60,12,14,.96);border:2px solid #ff5a4f;color:#ffd9d5;font:500 14px/1.45 Inter,sans-serif;box-shadow:0 12px 36px rgba(0,0,0,.55),0 0 28px rgba(255,70,60,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#lvWarn.on{opacity:1;transform:translate(-50%,0)}
+#lvWarn b{color:#ff9a92}
+#lvWarn u{text-decoration-color:#ff9a92}

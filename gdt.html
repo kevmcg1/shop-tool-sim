@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GD&amp;T Symbols in 3D | Shop Tool Sim</title>
+<meta name="description" content="Every GD&T symbol explained with a 3D model you can rotate, pan and zoom: form, profile, orientation, location, runout and the modifiers.">
+<style>
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0b0e14;--p:#121723;--p2:#171e2d;--ln:#263049;--tx:#e6ecf8;--mu:#93a0ba;--bl:#4aa3ff;--gd:#e8b23a;--gr:#45d483;--or:#ff9a3c}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:500 14px/1.5 Inter,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;border-bottom:1px solid var(--ln);background:var(--p)}
+header a{color:var(--mu);text-decoration:none;font-weight:700;font-size:13px;padding:6px 12px;border:1px solid var(--ln);border-radius:999px}
+header a:hover,header a:focus-visible{color:var(--tx);border-color:var(--bl);outline:none}
+h1{font:400 30px/1 "Bebas Neue",Inter,sans-serif;letter-spacing:.06em;margin:0 auto 0 0}
+h1 b{color:var(--gd);font-weight:400}
+.hsub{color:var(--mu);font-size:12.5px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:268px minmax(0,1fr) 360px}
+nav{overflow:auto;border-right:1px solid var(--ln);background:var(--p);padding:8px 8px 18px}
+nav h2{font:800 10.5px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);padding:12px 8px 5px}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:7px 8px;border:1px solid transparent;border-radius:10px;background:none;color:var(--tx);font:700 13.5px Inter;cursor:pointer}
+nav button:hover{background:var(--p2)}
+nav button:focus-visible{outline:2px solid var(--bl)}
+nav button.on{background:#1a2a47;border-color:var(--bl)}
+nav svg{width:26px;height:26px;flex:none;stroke:var(--gd);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav small{display:block;color:var(--mu);font:600 11px Inter}
+.stage{min-width:0;min-height:0;display:flex;flex-direction:column}
+.cvw{position:relative;flex:1;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+.tbar{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 24px)}
+.tbar label,.tbar button{display:flex;align-items:center;gap:7px;background:rgba(13,18,29,.88);border:1px solid var(--ln);border-radius:999px;padding:6px 12px;font:700 12.5px Inter;color:var(--tx);cursor:pointer;user-select:none}
+.tbar input{accent-color:var(--bl)}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tbar button:hover{border-color:var(--bl)}
+.bot{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;padding:10px 12px;border-top:1px solid var(--ln);background:var(--p)}
+.sl{display:grid;grid-template-columns:auto 140px auto;gap:6px 12px;align-items:center;background:rgba(13,18,29,.9);border:1px solid var(--ln);border-radius:14px;padding:10px 14px;font:700 12.5px Inter}
+.sl output{font:700 12.5px "Inter";color:var(--gd);min-width:78px;text-align:right}
+.sl input{width:100%;accent-color:var(--bl)}
+#status{flex:1 1 230px;display:flex;align-items:center;padding:9px 14px;border-radius:14px;font:800 13px/1.35 Inter;background:rgba(13,18,29,.92);border:2px solid var(--gr);color:#9dffc4}
+#status.bad{border-color:#ff6b5e;color:#ffb3ac}
+#status.nt{border-color:var(--ln);color:var(--mu)}
+aside{overflow:auto;border-left:1px solid var(--ln);background:var(--p);padding:16px 18px 24px}
+aside .cat{font:800 10.5px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--bl)}
+aside h3{font:400 34px/1.05 "Bebas Neue",Inter,sans-serif;letter-spacing:.04em;margin:2px 0 10px}
+.fcf{display:inline-flex;border:2px solid var(--tx);border-radius:3px;margin:2px 0 14px;font:800 16px Inter}
+.fcf>*{padding:4px 11px;border-left:2px solid var(--tx);display:flex;align-items:center;gap:4px;min-height:36px}
+.fcf>*:first-child{border-left:0}
+.fcf svg{width:22px;height:22px;stroke:var(--tx);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fcf i{font:800 12px Inter;font-style:normal;border:1.7px solid var(--tx);border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center}
+aside h4{font:800 11px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--gd);margin:14px 0 3px}
+aside p{color:#c9d3e8}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 6px;color:var(--mu);font:700 12px Inter}
+.warn{margin-top:12px;padding:9px 12px;border-radius:10px;background:#2a2112;border:1px solid #6b5420;color:#ffdc8a;font-weight:600;font-size:13px}
+@media (max-width:1200px){
+ main{grid-template-columns:230px minmax(0,1fr);grid-template-rows:minmax(0,1.35fr) minmax(0,.65fr)}
+ nav{grid-row:1/3}
+ aside{grid-column:2;border-left:0;border-top:1px solid var(--ln)}
+ h1{font-size:26px}.hsub{display:none}
+}
+@media (max-width:700px){
+ body{overflow:auto}main{display:block;overflow:visible}
+ nav{display:flex;overflow-x:auto;border:0;padding:6px}nav h2{display:none}nav button{width:auto;white-space:nowrap}nav small{display:none}
+ .stage{height:60vh}aside{border:0}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>[ <b>GD&amp;T</b> SYMBOLS IN 3D ]</h1>
+ <span class="hsub">Drag to rotate · right-drag to pan · scroll to zoom</span>
+ <a href="index.html">← Shop Tool Sim</a>
+</header>
+<main>
+ <nav id="nav" aria-label="GD&amp;T symbols"></nav>
+ <section class="stage">
+  <div class="cvw">
+  <canvas id="cv" aria-label="Interactive 3D model of the selected symbol" tabindex="0"></canvas>
+  <div class="tbar">
+   <label><input type="checkbox" id="tZone" checked><span class="sw" style="background:#4aa3ff"></span>Tolerance zone</label>
+   <label><input type="checkbox" id="tAct" checked><span class="sw" style="background:#ff9a3c"></span>Actual part (exaggerated)</label>
+   <label><input type="checkbox" id="tDat" checked><span class="sw" style="background:#45d483"></span>Datums</label>
+   <button id="bReset" type="button">Reset view</button>
+  </div>
+  </div>
+  <div class="bot"><div class="sl" id="sl"></div><div id="status" role="status" aria-live="polite"></div></div>
+ </section>
+ <aside id="info" aria-live="polite"></aside>
+</main>
+<script src="vendor/three.r128.min.js"></script>
+<script src="vendor/OrbitControls.r128.js"></script>
+<script>
+(function(){
+'use strict';
+const T = THREE, $ = id => document.getElementById(id);
+const K = .03;                                   // world units per thousandth of an inch (drawn about 40x too large so you can see it)
+const D2R = Math.PI / 180;
+
+/* ---------- icons (all drawn, so no font has to carry the symbols) ---------- */
+const IC = {
+  straight:'<path d="M3 12H21"/>',
+  flat:'<path d="M6 18L9 7H19L16 18Z"/>',
+  circ:'<circle cx="12" cy="12" r="8"/>',
+  cyl:'<circle cx="12" cy="12" r="5"/><path d="M3 18L9 5M15 19L21 6"/>',
+  pline:'<path d="M4 17A8 8 0 0 1 20 17"/>',
+  psurf:'<path d="M4 17A8 8 0 0 1 20 17Z"/>',
+  perp:'<path d="M12 4V20M5 20H19"/>',
+  angl:'<path d="M5 20L17 5M5 20H20"/>',
+  para:'<path d="M8 19L14 5M14 19L20 5"/>',
+  pos:'<circle cx="12" cy="12" r="6.5"/><path d="M12 2V22M2 12H22"/>',
+  conc:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.8"/>',
+  sym:'<path d="M5 8H19M5 16H19M3 12H21"/>',
+  crun:'<path d="M6 19L18 6M10 6H18V14"/>',
+  trun:'<path d="M3 19L11 10M7 10H11V14M12 19L20 10M16 10H20V14"/>',
+  dia:'<circle cx="12" cy="12" r="6"/><path d="M6 19L18 5"/>',
+  sph:'<circle cx="12" cy="12" r="6"/><path d="M6 19L18 5"/><path d="M4 9H8" />',
+  m:'<circle cx="12" cy="12" r="8"/><path d="M8 16V8L12 13L16 8V16"/>',
+  l:'<circle cx="12" cy="12" r="8"/><path d="M9.5 7.5V16H15"/>',
+  s:'<circle cx="12" cy="12" r="8"/><path d="M15 9Q14 7.5 12 7.5Q9.5 7.5 9.5 9.5Q9.5 11 12 12Q14.5 13 14.5 14.5Q14.5 16.5 12 16.5Q10 16.5 9 15"/>',
+  p:'<circle cx="12" cy="12" r="8"/><path d="M10 17V7H13Q15.5 7 15.5 9.5Q15.5 12 13 12H10"/>',
+  f:'<circle cx="12" cy="12" r="8"/><path d="M15 7.5H10V16.5M10 12H14"/>',
+  t:'<circle cx="12" cy="12" r="8"/><path d="M8 8H16M12 8V16.5"/>',
+  st:'<path d="M5 6H19V18H5Z"/><path d="M9.5 9.5Q9.5 8.5 11 8.5Q12.5 8.5 12.5 9.7Q12.5 10.8 11 11.2Q9.5 11.6 9.5 12.9Q9.5 14 11 14Q12.5 14 12.5 13"/>',
+  u:'<circle cx="12" cy="12" r="8"/><path d="M8.5 7.5V13Q8.5 16.5 12 16.5Q15.5 16.5 15.5 13V7.5"/>',
+  all:'<path d="M5 6H19V18H5Z"/><circle cx="12" cy="12" r="3.2"/>',
+  btw:'<path d="M3 12H21M3 12L7 8M3 12L7 16M21 12L17 8M21 12L17 16"/>'
+};
+const svg = (k, c) => '<svg viewBox="0 0 24 24" aria-hidden="true"' + (c ? ' class="' + c + '"' : '') + '>' + IC[k] + '</svg>';
+
+/* ---------- the symbols ---------- */
+const S = [
+ {cat:'Form (no datum)', id:'straight', ic:'straight', name:'Straightness', fcf:[['ic','straight'],'0.005'],
+  what:'How straight a line on the surface (or a center axis) is. Each line element must stay between two parallel lines that are the tolerance apart.',
+  zone:'Two parallel lines (or, for an axis with a Ø in the frame, one cylinder) around the perfect line.',
+  check:'Lay a straightedge on it and slide a feeler under, or indicate along the line on a surface plate and read the full swing.',
+  tip:'It is checked line by line, so one bad line fails the whole feature even if the rest is perfect.',
+  tl:'Tolerance', a2:'Deviation of the line'},
+ {cat:'Form (no datum)', id:'flat', ic:'flat', name:'Flatness', fcf:[['ic','flat'],'0.003'],
+  what:'How flat a surface is, with no reference to anything else. The whole surface must fit between two parallel planes.',
+  zone:'Two parallel planes the tolerance apart; the surface may sit anywhere between them, tilted or not.',
+  check:'Set it on a surface plate on three supports and sweep a dial indicator across it, or scan it on a CMM. Biggest minus smallest reading is the flatness.',
+  tip:'Flatness is smaller than the size tolerance. If the size allows 0.010, a flatness of 0.003 is a tighter promise.',
+  tl:'Tolerance', a2:'Total variation of the surface'},
+ {cat:'Form (no datum)', id:'circ', ic:'circ', name:'Circularity', sub:'Roundness', fcf:[['ic','circ'],'0.002'],
+  what:'How round each cross-section is. Every slice taken square to the axis must fit between two concentric circles.',
+  zone:'A thin ring between two circles in each cross-section; the circles share one center.',
+  check:'A roundness tester is best. In a V-block with an indicator you see even lobes only: a three-point tool such as the Tri Mic finds the odd (three-lobe) kind.',
+  tip:'A part can be perfectly round and still be tapered or bent: circularity only looks at one slice at a time.',
+  tl:'Tolerance', a2:'Out of round'},
+ {cat:'Form (no datum)', id:'cyl', ic:'cyl', name:'Cylindricity', fcf:[['ic','cyl'],'0.004'],
+  what:'How cylindrical the whole surface is: roundness, straightness and taper all in one tolerance.',
+  zone:'Two coaxial cylinders the tolerance apart. The entire surface has to stay in the shell between them.',
+  check:'A roundness tester scanning several heights, or a CMM with many points.',
+  tip:'It is the strictest form control on a round feature. Use it for bearing journals and bores that must seal.',
+  tl:'Tolerance', a2:'Out of cylindrical'},
+ {cat:'Profile', id:'pline', ic:'pline', name:'Profile of a Line', fcf:[['ic','pline'],'0.010','A'],
+  what:'Controls the shape of a curve in any cross-section, like the section of a cam or a turbine blade. It is a 2D control.',
+  zone:'A band along the perfect curve in each cross-section, usually split evenly on both sides.',
+  check:'An optical comparator overlay, or a CMM scan of the section line.',
+  tip:'Each cross-section is judged alone, so the shape can twist along its length without failing.',
+  tl:'Tolerance', a2:'Deviation of the curve'},
+ {cat:'Profile', id:'psurf', ic:'psurf', name:'Profile of a Surface', fcf:[['ic','psurf'],'0.010','A','B'],
+  what:'Controls a whole 3D surface of any shape. With datums it controls where the surface is, how it is oriented and its form; with none it controls form and size only.',
+  zone:'A shell wrapped around the perfect surface, equally on both sides unless the frame says otherwise.',
+  check:'A CMM scan, a profile gage, or a comparator on a section. Compare to the CAD surface.',
+  tip:'It is the most flexible symbol, and modern drawings use it more and more.',
+  tl:'Tolerance', a2:'Deviation of the surface'},
+ {cat:'Orientation (datum needed)', id:'perp', ic:'perp', name:'Perpendicularity', fcf:[['ic','perp'],'0.005','A'],
+  what:'How close to exactly 90° a surface or axis is to a datum. The location of the feature does not matter here, only its tilt.',
+  zone:'Two parallel planes, the tolerance apart, standing exactly square to datum A (green).',
+  check:'Seat the datum on a surface plate, then indicate the face with a height gage or sweep it with a dial indicator against a square.',
+  tip:'A perpendicularity tolerance also controls the flatness of that face, so it can replace a flatness call-out.',
+  tl:'Tolerance', a2:'Lean and waviness of the face'},
+ {cat:'Orientation (datum needed)', id:'angl', ic:'angl', name:'Angularity', fcf:[['ic','angl'],'0.008','A'],
+  what:'How close a surface is to its stated angle (here 30°) to a datum. The angle is a basic dimension, shown in a box, with no tolerance of its own.',
+  zone:'Two parallel planes, the tolerance apart, tilted at exactly 30° to datum A.',
+  check:'Rest the part on a sine bar or sine plate set to the angle, then indicate across the face.',
+  tip:'The basic angle plus an angularity zone replaces the old plus-minus angle: the result is a flat, easy-to-check zone.',
+  tl:'Tolerance', a2:'Error of the face'},
+ {cat:'Orientation (datum needed)', id:'para', ic:'para', name:'Parallelism', fcf:[['ic','para'],'0.004','A'],
+  what:'How parallel a surface or axis is to a datum. Think of the top of a block against its bottom.',
+  zone:'Two parallel planes, the tolerance apart, exactly parallel to datum A.',
+  check:'Set the datum face on a surface plate and run an indicator over the top. The full swing is the parallelism.',
+  tip:'Parallelism also limits the flatness of the surface, but it never limits the size. The size tolerance still applies.',
+  tl:'Tolerance', a2:'Tilt and waviness of the face'},
+ {cat:'Location', id:'pos', ic:'pos', name:'Position', fcf:[['ic','pos'],'Ø0.010','A','B','C'],
+  what:'Where a feature, usually a hole, sits compared with its true position. The true position comes from basic dimensions (boxed numbers) from the datums.',
+  zone:'A cylinder of the diameter shown, centered on the true position. The axis of the hole has to stay inside it for the whole length.',
+  check:'A CMM, or hard gage pins, or a height gage on a surface plate. Position is usually the most measured callout on a drawing.',
+  tip:'Position is a diameter zone, so it allows a bigger sideways error in a corner than a plus-minus box would.',
+  tl:'Position zone Ø', a2:'Axis offset'},
+ {cat:'Location', id:'conc', ic:'conc', name:'Concentricity', fcf:[['ic','conc'],'Ø0.010','A'], old:true,
+  what:'How close the center points of a feature are to a datum axis. It looks at the median points, not the surface.',
+  zone:'A cylinder around the datum axis; every median point of the feature has to be inside.',
+  check:'Needs many points opposite each other on a CMM, so it is slow and hard to repeat.',
+  tip:'Almost nobody uses it any more.',
+  warn:'Removed from ASME Y14.5-2018. Use position or runout instead.',
+  tl:'Zone Ø', a2:'Wander of the center line'},
+ {cat:'Location', id:'sym', ic:'sym', name:'Symmetry', fcf:[['ic','sym'],'0.010','A'], old:true,
+  what:'How evenly a feature, like a slot, is centered on a datum center plane.',
+  zone:'Two parallel planes, the tolerance apart, centered on datum A. The median points of the two slot walls must stay inside.',
+  check:'Measure both walls from the datum with a CMM and halve the sum.',
+  tip:'It is hard to measure well, so most shops call a position or a profile instead.',
+  warn:'Removed from ASME Y14.5-2018. Use position or profile of a surface.',
+  tl:'Zone width', a2:'Slot drift off center'},
+ {cat:'Runout (datum axis)', id:'crun', ic:'crun', name:'Circular Runout', fcf:[['ic','crun'],'0.003','A'],
+  what:'How much a surface wobbles when the part spins about a datum axis, measured at one slice at a time. It combines roundness and concentricity.',
+  zone:'A ring in each cross-section, centered on the datum axis. The indicator must not move more than the tolerance in one full turn.',
+  check:'Put the part between centers or in a chuck, put the dial indicator on the surface, turn it once. The full indicator movement (FIM) is the runout.',
+  tip:'Move the indicator to another slice and measure again: each slice stands alone.',
+  tl:'Tolerance (FIM)', a2:'Wobble'},
+ {cat:'Runout (datum axis)', id:'trun', ic:'trun', name:'Total Runout', fcf:[['ic','trun'],'0.005','A'],
+  what:'Like circular runout, but over the whole surface at once: the indicator slides along the full length while the part turns. It also controls taper and straightness.',
+  zone:'A shell around the whole surface, centered on the datum axis.',
+  check:'Same setup as circular runout, but the indicator is dragged along the surface while the part turns. The total swing is the runout.',
+  tip:'This is the one to call out where two bearings or seals must line up along a shaft.',
+  tl:'Tolerance (FIM)', a2:'Wobble'},
+ {cat:'Modifiers & symbols', id:'dia', ic:'dia', name:'Diameter (Ø)', fcf:[['ic','pos'],'Ø0.010','A'],
+  what:'A Ø in front of the tolerance means the zone is a cylinder, not two flat planes. It makes the allowed error round in every direction.',
+  zone:'A round cylinder around the true axis. Without the Ø the zone would be two parallel planes (a slot).',
+  check:'The axis has to stay inside the whole cylinder: measure its offset in both directions and combine them.',
+  tip:'A Ø0.010 zone is the same as 0.005 either way from the center, in every direction around it.',
+  tl:'Zone Ø', a2:'Axis offset'},
+ {cat:'Modifiers & symbols', id:'sph', ic:'sph', name:'Spherical Diameter (SØ)', fcf:[['ic','pos'],'SØ0.010','A','B','C'],
+  what:'SØ means the zone is a ball. It is used for a single point, like the center of a ball joint.',
+  zone:'A sphere around the true point. The actual point has to be inside the ball.',
+  check:'A CMM measures the point in x, y and z and finds its distance from the true point.',
+  tip:'A round Ø zone is a long cylinder, SØ is just a ball.',
+  tl:'Ball Ø', a2:'Point offset'},
+ {cat:'Modifiers & symbols', id:'m', ic:'m', name:'Maximum Material Condition (M)', fcf:[['ic','pos'],'Ø0.010 <m>M</m>','A','B','C'],
+  what:'MMC is the size at which the feature has the most material: the smallest hole, the biggest pin. With M in the frame the position tolerance can grow as the hole gets bigger than MMC. That growth is called bonus tolerance.',
+  zone:'Starts at the stated Ø at MMC and gets bigger by the amount the hole is larger than MMC.',
+  check:'A functional gage (a pin at the MMC size) checks it directly: if the gage fits, the part is good.',
+  tip:'Bonus tolerance is free room for the shop: a loose hole can be off-position more, because the mating bolt still fits.',
+  tl:'Position tolerance at MMC', a2:'Hole size above MMC', s2:{min:0,max:20,val:0,fmt:v=>'+' + (v/1000).toFixed(3) + ' in'}},
+ {cat:'Modifiers & symbols', id:'l', ic:'l', name:'Least Material Condition (L)', fcf:[['ic','pos'],'Ø0.010 <m>L</m>','A','B','C'],
+  what:'LMC is the size with the least material: the largest hole, the smallest pin. With L in the frame the tolerance grows as the feature gets smaller than LMC, which keeps a minimum wall thickness.',
+  zone:'Starts at the stated Ø at LMC and gets bigger by the amount the hole is smaller than LMC (here, a part with more material).',
+  check:'Used for wall thickness and break-through, and checked on a CMM. Functional gages are not practical for LMC.',
+  tip:'Use LMC only when you must guarantee a minimum amount of material around a feature.',
+  tl:'Position tolerance at LMC', a2:'Hole size below LMC', s2:{min:0,max:20,val:0,fmt:v=>'-' + (v/1000).toFixed(3) + ' in'}},
+ {cat:'Modifiers & symbols', id:'s', ic:'s', name:'Regardless of Feature Size (S)', fcf:[['ic','pos'],'Ø0.010','A','B','C'],
+  what:'RFS is the default in modern drawings: the tolerance stays the same, whatever the feature size is. There is no bonus tolerance.',
+  zone:'A cylinder that never changes. A loose hole gets no extra room.',
+  check:'Use a CMM. A fixed-size gage pin can not check it, because the pin changes with the size.',
+  tip:'Since 2009 the S symbol is no longer drawn: RFS applies unless M or L is shown.',
+  tl:'Position zone Ø', a2:'Axis offset', s2:{min:0,max:20,val:0,fmt:v=>'hole +' + (v/1000).toFixed(3) + ' in'}},
+ {cat:'Modifiers & symbols', id:'p', ic:'p', name:'Projected Tolerance Zone (P)', fcf:[['ic','perp'],'0.005 <m>P</m> 0.750','A'],
+  what:'The zone is moved out of the part, as far as the mating part sticks up. It is used for tapped holes and press-fit pins, where a tilted pin leans over at the top.',
+  zone:'A tall cylinder, standing on the part surface and extending up by the projected height (here 0.750 in).',
+  check:'Put a gage pin in the hole and measure it at the stated height above the surface, not at the surface.',
+  tip:'A hole can be perfect at the surface and still fail, because a lean at the bottom is large at the top.',
+  tl:'Zone Ø', a2:'Lean of the hole', s2:{min:0,max:20,val:3,fmt:v=>(v * 2.5 / 1000).toFixed(3) + ' in off at the top'}},
+ {cat:'Modifiers & symbols', id:'f', ic:'f', name:'Free State (F)', fcf:[['ic','circ'],'0.020 <m>F</m>'],
+  what:'Free state means the tolerance applies to the part as it is, with no clamping. It is used for thin, flexible parts like rings and sheet metal.',
+  zone:'Same zone as usual, but the part is not forced round by the gage.',
+  check:'Measure it unrestrained. Without F, a flexible part is first held in a fixture that holds it to its mating shape.',
+  tip:'Move the slider to see how a thin ring goes round when it is clamped.',
+  tl:'Zone width', a2:'Restraint (0 = free)', s2:{min:0,max:100,val:0,fmt:v=>v + ' %'}},
+ {cat:'Modifiers & symbols', id:'t', ic:'t', name:'Tangent Plane (T)', fcf:[['ic','perp'],'0.005 <m>T</m>','A'],
+  what:'The tolerance applies to a plane touching the high points of the surface, not to every point of the surface. A rocking face still passes as long as the tangent plane is in tolerance.',
+  zone:'Two parallel planes, as normal, but measured on the plane that sits on the high spots.',
+  check:'Lay a flat plate on the face and check the plate with the indicator, not the wavy surface itself.',
+  tip:'It matches how a mating part really sits on a surface.',
+  tl:'Tolerance', a2:'Lean and waviness of the face'},
+ {cat:'Modifiers & symbols', id:'st', ic:'st', name:'Statistical Tolerance (ST)', fcf:[['ic','pos'],'Ø0.010 <m>ST</m>','A','B','C'],
+  what:'A statistical tolerance is for parts made under a capable process: the average of a batch has to hold, so single parts can be off by a little more.',
+  zone:'The zone (blue) is the same size, but each point is a measured part. A tight process (small spread) keeps almost every point well inside.',
+  check:'Measure samples and check the spread, with the process control chart the drawing note names.',
+  tip:'Only available when the drawing says it, and the maker must prove the process.',
+  tl:'Zone Ø', a2:'Process spread'},
+ {cat:'Modifiers & symbols', id:'u', ic:'u', name:'Unequally Disposed Profile (U)', fcf:[['ic','psurf'],'0.010 <m>U</m> 0.008','A'],
+  what:'A U in a profile frame means the zone is not split evenly around the true surface. The number after the U says how much of the zone is on the outside (the rest is on the inside).',
+  zone:'A shell that starts at the surface and sits mostly outside it, rather than half in and half out.',
+  check:'A CMM scan with the shifted zone.',
+  tip:'It lets the designer say: add material freely, but never cut below the surface.',
+  tl:'Tolerance', a2:'Deviation of the surface'},
+ {cat:'Modifiers & symbols', id:'all', ic:'all', name:'All Around', fcf:[['ic','psurf'],'0.010','A'],
+  what:'The circle on the leader means the tolerance applies all the way around the outline of the part (the highlighted faces), not only to the one face the arrow points to.',
+  zone:'The same profile zone on every face around the outline.',
+  check:'Scan the whole outline on a CMM or a comparator.',
+  tip:'Saves drawing the same note on every side.',
+  tl:'Tolerance', a2:'Deviation'},
+ {cat:'Modifiers & symbols', id:'btw', ic:'btw', name:'Between (X ↔ Y)', fcf:[['ic','pline'],'0.010 X↔Y','A'],
+  what:'The double arrow tells you the tolerance only applies between two named points, X and Y. The rest of the surface has a different control.',
+  zone:'Only the part of the surface between X and Y gets the zone.',
+  check:'Scan from X to Y and compare to the CAD surface.',
+  tip:'Often used where a curve blends into a flat and only the curved part must be controlled.',
+  tl:'Tolerance', a2:'Deviation'}
+];
+
+/* ---------- navigation and info ---------- */
+const nav = $('nav'), info = $('info');
+let lastCat = '';
+S.forEach((s, i) => {
+  if (s.cat !== lastCat) { const h = document.createElement('h2'); h.textContent = s.cat; nav.appendChild(h); lastCat = s.cat; }
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i;
+  b.innerHTML = svg(s.ic) + '<span>' + s.name.replace(/ \(.*$/, '') + (s.sub ? '<small>' + s.sub + '</small>' : '') + '</span>';
+  b.addEventListener('click', () => select(i));
+  nav.appendChild(b);
+});
+const fcfHtml = s => '<div class="fcf" role="img" aria-label="Feature control frame for ' + s.name + '">' + s.fcf.map(c => Array.isArray(c) ? '<span>' + svg(c[1]) + '</span>' : '<span>' + String(c).replace(/<m>(.*?)<\/m>/g, '<i>$1</i>') + '</span>').join('') + '</div>';
+const infoHtml = s => '<div class="cat">' + s.cat + '</div><h3>' + s.name + '</h3>' + fcfHtml(s) +
+  '<h4>What it controls</h4><p>' + s.what + '</p><h4>The tolerance zone</h4><p>' + s.zone + '</p><h4>How you check it</h4><p>' + s.check + '</p><h4>Shop tip</h4><p>' + s.tip + '</p>' +
+  (s.warn ? '<div class="warn">' + s.warn + '</div>' : '') +
+  '<h4>Reading the 3D view</h4><div class="leg"><span style="color:#8fc6ff">■ blue: tolerance zone</span><span style="color:#ffb86b">■ orange: the actual part</span><span style="color:#7fe7a8">■ green: datums</span></div>';
+
+/* ---------- three.js scene ---------- */
+const canvas = $('cv');
+const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.setClearColor(0x0c1019);
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(34, 1, .1, 100);
+const controls = new T.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = .12; controls.screenSpacePanning = true;
+controls.addEventListener('change', want);
+scene.add(new T.HemisphereLight(0xdfe9ff, 0x2a2f3a, .62));
+const sun = new T.DirectionalLight(0xffffff, .62); sun.position.set(4, 7, 5); scene.add(sun);
+const fill = new T.DirectionalLight(0x88aaff, .35); fill.position.set(-5, 2, -4); scene.add(fill);
+const grid = new T.GridHelper(14, 28, 0x28324a, 0x1a2133); grid.position.y = -1.6; scene.add(grid);
+const gPart = new T.Group(), gZone = new T.Group(), gAct = new T.Group(), gDat = new T.Group();
+[gPart, gZone, gAct, gDat].forEach(g => scene.add(g));
+let anim = null, needs = true, cur = 0, vals = { tol: 8, amp: 5, s2: 0 };
+function want() { needs = true; }
+
+const matPart = new T.MeshStandardMaterial({ color: 0xaab3c2, metalness: .05, roughness: .8, side: T.DoubleSide });
+const matGhost = new T.MeshStandardMaterial({ color: 0xaab3c2, metalness: .2, roughness: .6, transparent: true, opacity: .42, side: T.DoubleSide, depthWrite: false });
+const matZone = new T.MeshBasicMaterial({ color: 0x4aa3ff, transparent: true, opacity: .3, side: T.DoubleSide, depthWrite: false });
+const matAct = new T.MeshStandardMaterial({ color: 0xff9a3c, metalness: .1, roughness: .5, side: T.DoubleSide, emissive: 0x4a2400 });
+const matSheet = new T.MeshStandardMaterial({ color: 0xff9a3c, transparent: true, opacity: .6, roughness: .6, side: T.DoubleSide, depthWrite: false });
+const matActW = new T.MeshBasicMaterial({ color: 0xff9a3c, wireframe: true });
+const matDat = new T.MeshBasicMaterial({ color: 0x45d483, transparent: true, opacity: .22, side: T.DoubleSide, depthWrite: false });
+const lnZone = new T.LineBasicMaterial({ color: 0x8fc6ff }), lnDat = new T.LineBasicMaterial({ color: 0x45d483 });
+
+const W = (u, v, s) => (Math.sin(u * 2.1 + s) + .6 * Math.sin(v * 2.7 + 1.7 * s) + .4 * Math.sin(u * 4.3 + v * 3.1 + s)) / 2;
+const add = (g, m, x, y, z) => { if (x !== undefined) m.position.set(x, y || 0, z || 0); g.add(m); return m; };
+const mesh = (geo, mat) => new T.Mesh(geo, mat);
+function withEdges(m, mat) { const e = new T.LineSegments(new T.EdgesGeometry(m.geometry, 28), mat || lnZone); m.add(e); return m; }
+const zoneBox = (w, h, d) => withEdges(mesh(new T.BoxGeometry(w, h, d), matZone));
+const zoneCyl = (r, h, open) => withEdges(mesh(new T.CylinderGeometry(r, r, h, 40, 1, !!open), matZone));
+function tube(pts, r, mat, closed) { return mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts, !!closed), pts.length * 3, r, 8, !!closed), mat || matAct); }
+function label(txt, col) {
+  const c = document.createElement('canvas'); c.width = 96; c.height = 96; const g = c.getContext('2d');
+  g.fillStyle = '#0c1a12'; g.strokeStyle = col || '#45d483'; g.lineWidth = 6; g.fillRect(8, 8, 80, 80); g.strokeRect(8, 8, 80, 80);
+  g.fillStyle = col || '#7fe7a8'; g.font = '800 ' + (txt.length > 2 ? 30 : 50) + 'px Inter,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 48, 52);
+  const sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true })); sp.scale.set(.42, .42, 1); sp.renderOrder = 9; return sp;
+}
+const planeDat = (w, h, name, x, y, z, rx, ry) => { const p = mesh(new T.PlaneGeometry(w, h), matDat); p.position.set(x, y, z); p.rotation.set(rx || 0, ry || 0, 0); p.add(new T.LineSegments(new T.EdgesGeometry(p.geometry), lnDat)); gDat.add(p); const l = label(name); l.position.set(x, y, z); if (rx) l.position.y += .25; else l.position.x += w / 2 * .0 + .0; l.position.add(new T.Vector3(ry ? 0 : w / 2 - .25, ry ? h / 2 - .25 : 0, ry ? 0 : 0)); l.position.y += (rx ? 0 : 0); gDat.add(l); return p; };
+function dispPlane(w, d, fn, mat) {                   // horizontal grid whose height is fn(x, z)
+  const g = new T.PlaneGeometry(w, d, 44, 28); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, fn(p.getX(i), p.getZ(i)));
+  g.computeVertexNormals(); return mesh(g, mat || matAct);
+}
+function bumpBox(w, h, d, fn) {                       // a block whose top face wobbles
+  const g = new T.BoxGeometry(w, h, d, 60, 1, 30), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) p.setY(i, p.getY(i) + fn(p.getX(i), p.getZ(i)));
+  g.computeVertexNormals(); return mesh(g, matPart);
+}
+const arcR = 2.9, arcCy = -2.1, arcA = Math.asin(2 / arcR);       // arc through (-2,0), (0,.8), (2,0)
+function arcPart(depth) {
+  const sh = new T.Shape(); sh.moveTo(-2, -.7); sh.lineTo(2, -.7); sh.lineTo(2, 0); sh.absarc(0, arcCy, arcR, Math.PI / 2 - arcA, Math.PI / 2 + arcA, false); sh.lineTo(-2, -.7);
+  const g = new T.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: 40 }); g.translate(0, 0, -depth / 2); return mesh(g, matPart);
+}
+function arcSurface(depth, fn) {                       // the curved face as a grid with a radial wobble
+  const nu = 60, nv = 18, pos = [], idx = [];
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+    const u = i / nu, v = j / nv, a = Math.PI / 2 - arcA + 2 * arcA * u, r = arcR + fn(u * 6, v * 6);
+    pos.push(r * Math.cos(a), arcCy + r * Math.sin(a), -depth / 2 + depth * v);
+  }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i; idx.push(a, a + 1, a + nu + 1, a + 1, a + nu + 2, a + nu + 1); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return mesh(g, matSheet);
+}
+function arcZone(tolW, depth, lo, hi) {                // shell around the arc: lo below, hi above the true curve
+  const sh = new T.Shape(), a0 = Math.PI / 2 - arcA, a1 = Math.PI / 2 + arcA;
+  sh.absarc(0, arcCy, arcR + hi, a0, a1, false); sh.absarc(0, arcCy, arcR - lo, a1, a0, true);
+  const g = new T.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: 40 }); g.translate(0, 0, -depth / 2); return withEdges(mesh(g, matZone));
+}
+
+/* ---------- builders: each fills the four groups and returns { ok, msg } ---------- */
+const B = {};
+const res = (ok, dev, tol, txt) => ({ ok, msg: ok ? 'Inside the zone: passes. ' + txt : 'Outside the zone by ' + ((dev - tol) / 1000).toFixed(3) + ' in: fails. ' + txt });
+
+B.straight = c => {
+  const L = 5, f = x => W(x, 0, 1) * c.amp / 2;
+  add(gPart, bumpBox(L, .7, .7, (x, z) => f(x)), 0, 0, 0);
+  const pts = []; for (let i = 0; i <= 60; i++) { const x = -L / 2 + L * i / 60; pts.push(new T.Vector3(x, .35 + f(x) + .01, 0)); }
+  add(gAct, tube(pts, .02), 0, 0, 0);
+  add(gZone, zoneBox(L, c.tol, .05), 0, .35, 0);
+  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The line wanders ' + (c.ampT / 1000).toFixed(3) + ' in; the zone is ' + (c.tolT / 1000).toFixed(3) + ' in wide.');
+};
+B.flat = c => {
+  const f = (x, z) => W(x, z, 2) * c.amp / 2;
+  add(gPart, bumpBox(4, .4, 3, f), 0, 0, 0);
+  const o = dispPlane(4, 3, f, matSheet); add(gAct, o, 0, .206, 0);
+  add(gZone, zoneBox(4, c.tol, 3), 0, .2, 0);
+  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The surface varies ' + (c.ampT / 1000).toFixed(3) + ' in; the two planes are ' + (c.tolT / 1000).toFixed(3) + ' in apart.');
+};
+B.circ = c => {
+  const r = 1.1, h = 1.3, f = a => (Math.sin(3 * a + 1) * .7 + Math.sin(5 * a) * .3) * c.amp / 2;
+  const cyl = mesh(new T.CylinderGeometry(r, r, h, 64), matPart); add(gPart, cyl, 0, 0, 0);
+  const rg = mesh(new T.RingGeometry(r - c.tol / 2, r + c.tol / 2, 96), matZone); rg.rotation.x = -Math.PI / 2; add(gZone, rg, 0, h / 2 + .003, 0);
+  for (const s of [-1, 1]) { const o = new T.LineLoop(new T.BufferGeometry().setFromPoints([...Array(97)].map((_, i) => { const a = i / 96 * Math.PI * 2; return new T.Vector3((r - s * c.tol / 2) * Math.cos(a), 0, (r - s * c.tol / 2) * Math.sin(a)); })), lnZone); add(gZone, o, 0, h / 2 + .004, 0); }
+  const pts = [...Array(72)].map((_, i) => { const a = i / 72 * Math.PI * 2, rr = r + f(a); return new T.Vector3(rr * Math.cos(a), 0, rr * Math.sin(a)); });
+  add(gAct, tube(pts, .018, matAct, true), 0, h / 2 + .012, 0);
+  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'This slice is out of round by ' + (c.ampT / 1000).toFixed(3) + ' in (three lobes); the two circles are ' + (c.tolT / 1000).toFixed(3) + ' in apart.');
+};
+B.cyl = c => {
+  const r = 1, h = 2.4, g = new T.CylinderGeometry(r, r, h, 72, 20, false), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), d = (Math.sin(3 * a + y * 1.6) * .6 + Math.sin(2 * y + 1) * .4) * c.amp / 2; p.setXYZ(i, x * (1 + d / r), y, z * (1 + d / r)); }
+  g.computeVertexNormals(); add(gPart, mesh(g, matPart), 0, 0, 0);
+  add(gAct, mesh(g, matActW), 0, 0, 0);
+  add(gZone, zoneCyl(r + c.tol / 2, h, true), 0, 0, 0); add(gZone, zoneCyl(r - c.tol / 2, h, true), 0, 0, 0);
+  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The surface strays ' + (c.ampT / 1000).toFixed(3) + ' in; the two cylinders are ' + (c.tolT / 1000).toFixed(3) + ' in apart.');
+};
+B.pline = c => {
+  add(gPart, arcPart(2), 0, 0, 0);
+  const f = u => W(u, 0, 3) * c.amp / 2, pts = [];
+  for (let i = 0; i <= 80; i++) { const u = i / 80, a = Math.PI / 2 - arcA + 2 * arcA * u, rr = arcR + f(u * 6) + .015; pts.push(new T.Vector3(rr * Math.cos(a), arcCy + rr * Math.sin(a), 0)); }
+  add(gAct, tube(pts, .02), 0, 0, 0);
+  const z = arcZone(c.tol, .04, c.tol / 2, c.tol / 2); add(gZone, z, 0, 0, 0);
+  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'In this section the curve moves ' + (c.ampT / 1000).toFixed(3) + ' in; the band is ' + (c.tolT / 1000).toFixed(3) + ' in wide.');
+};
+B.psurf = c => {
+  const f = (u, v) => W(u, v, 4) * c.amp / 2;
+  add(gPart, arcPart(2), 0, 0, 0); add(gAct, arcSurface(2, (u, v) => f(u, v) + .012), 0, 0, 0);
+  add(gZone, arcZone(c.tol, 2, c.tol / 2, c.tol / 2), 0, 0, 0);
+  planeDat(4.6, 2.6, 'A', 0, -.7 - .001, 0, -Math.PI / 2);
+  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The surface moves ' + (c.ampT / 1000).toFixed(3) + ' in; the shell is ' + (c.tolT / 1000).toFixed(3) + ' in thick.');
+};
+B.perp = c => {
+  add(gPart, mesh(new T.BoxGeometry(3.2, .45, 2.6), matPart), 0, -.225, 0);
+  add(gPart, mesh(new T.BoxGeometry(.5, 2, 2.6), matPart), -1.35, 1, 0);
+  const x0 = -1.1, f = (y, z) => W(z, y, 5) * c.amp / 2 + (y - 1) * c.amp * .0;
+  const g = new T.PlaneGeometry(2.6, 2, 40, 20); g.rotateY(Math.PI / 2); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setX(i, x0 + .008 + f(p.getY(i), p.getZ(i)));
+  g.computeVertexNormals(); const face = mesh(g, matSheet); face.position.y = 1; add(gAct, face, 0, 0, 0);
+  add(gZone, zoneBox(c.tol, 2, 2.6), x0, 1, 0);
+  planeDat(3.6, 3, 'A', 0, -.45 - .001, 0, -Math.PI / 2);
+  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The face leans and waves by ' + (c.ampT / 1000).toFixed(3) + ' in; the planes are ' + (c.tolT / 1000).toFixed(3) + ' in apart.');
+};
+B.angl = c => {
+  const sh = new T.Shape(), s30 = Math.tan(30 * D2R); sh.moveTo(-1.8, -.4); sh.lineTo(1.8, -.4); sh.lineTo(1.8, .4); sh.lineTo(.2, .4); sh.lineTo(-1.8, .4 + 2 * s30); sh.lineTo(-1.8, -.4);
+  const g = new T.ExtrudeGeometry(sh, { depth: 2.2, bevelEnabled: false }); g.translate(0, 0, -1.1); add(gPart, mesh(g, matPart), 0, 0, 0);
+  const grp = new T.Group(); grp.position.set(-.8, .4 + s30, 0); grp.rotation.z = -30 * D2R;
+  const f = (x, z) => W(x, z, 6) * c.amp / 2, d = dispPlane(2.31, 2.2, (x, z) => f(x, z) + .008, matSheet); grp.add(d); gAct.add(grp);
+  const gz = new T.Group(); gz.position.copy(grp.position); gz.rotation.z = grp.rotation.z; gz.add(zoneBox(2.31, c.tol, 2.2)); gZone.add(gz);
+  planeDat(4.2, 2.8, 'A', 0, -.4 - .001, 0, -Math.PI / 2);
+  const arc = mesh(new T.RingGeometry(1.1, 1.14, 40, 1, Math.PI - 30 * D2R, 30 * D2R), new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide })); arc.position.set(.2, .4, 1.12); gDat.add(arc);
+  const t = label('30°', '#ffffff'); t.position.set(-.65, .55, 1.15); t.scale.set(.5, .5, 1); gDat.add(t);
+  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The 30° face is off by ' + (c.ampT / 1000).toFixed(3) + ' in; the planes are ' + (c.tolT / 1000).toFixed(3) + ' in apart.');
+};
+B.para = c => {
+  const f = (x, z) => (x / 2 * .55 + W(x, z, 7) * .45) * c.amp / 2 * 1.0;
+  add(gPart, bumpBox(4, 1, 3, f), 0, 0, 0);
+  const o = dispPlane(4, 3, f, matSheet); add(gAct, o, 0, .506, 0);
+  add(gZone, zoneBox(4, c.tol, 3), 0, .5, 0);
+  planeDat(4.8, 3.6, 'A', 0, -.5 - .001, 0, -Math.PI / 2);
+  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The top face varies ' + (c.ampT / 1000).toFixed(3) + ' in against datum A; the planes are ' + (c.tolT / 1000).toFixed(3) + ' in apart.');
+};
+function plateWithHole(hx, hz, hd, hh) {
+  const sh = new T.Shape(); sh.moveTo(-2, -1.5); sh.lineTo(2, -1.5); sh.lineTo(2, 1.5); sh.lineTo(-2, 1.5); sh.lineTo(-2, -1.5);
+  const ho = new T.Path(); ho.absarc(hx, -hz, hd / 2, 0, Math.PI * 2, true); sh.holes.push(ho);
+  const g = new T.ExtrudeGeometry(sh, { depth: hh, bevelEnabled: false, curveSegments: 40 }); g.rotateX(-Math.PI / 2); g.translate(0, -hh / 2, 0); return mesh(g, matPart);
+}
+function datumTriad(hx, hz, top) {
+  planeDat(4.8, 3.6, 'A', 0, -.3 - .001, 0, -Math.PI / 2);
+  const b = mesh(new T.PlaneGeometry(3.6, .9), matDat); b.position.set(-2.002, 0, 0); b.rotation.y = Math.PI / 2; b.add(new T.LineSegments(new T.EdgesGeometry(b.geometry), lnDat)); gDat.add(b);
+  const lb = label('B'); lb.position.set(-2.05, .75, 0); gDat.add(lb);
+  const c = mesh(new T.PlaneGeometry(4.4, .9), matDat); c.position.set(0, 0, 1.502); c.add(new T.LineSegments(new T.EdgesGeometry(c.geometry), lnDat)); gDat.add(c);
+  const lc = label('C'); lc.position.set(-1.9, .75, 1.55); gDat.add(lc);
+  const l1 = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(-2, top, hz), new T.Vector3(hx, top, hz)]), new T.LineBasicMaterial({ color: 0xffffff })); gDat.add(l1);
+  const l2 = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(hx, top, 1.5), new T.Vector3(hx, top, hz)]), new T.LineBasicMaterial({ color: 0xffffff })); gDat.add(l2);
+  const t1 = label('1.50', '#ffffff'), t2 = label('1.00', '#ffffff'); t1.position.set((hx - 2) / 2, top + .3, hz); t2.position.set(hx, top + .3, (hz + 1.5) / 2); t1.scale.t2 = 0; gDat.add(t1, t2);
+}
+B.pos = c => {
+  const hx = .5, hz = -.5, hh = .5;
+  add(gPart, plateWithHole(hx, hz, .8, hh), 0, 0, 0);
+  const ang = 40 * D2R, off = c.amp / 2, tilt = c.amp * .5 * .25;
+  const p0 = new T.Vector3(hx + Math.cos(ang) * off, -hh / 2 - .35, hz + Math.sin(ang) * off), p1 = new T.Vector3(hx + Math.cos(ang) * off * .5, hh / 2 + .35, hz + Math.sin(ang) * off * .5);
+  add(gAct, tube([p0, p1], .025), 0, 0, 0);
+  const zc = zoneCyl(c.tol / 2, hh + .8); zc.position.set(hx, 0, hz); gZone.add(zc);
+  const cross = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(hx - .3, hh / 2 + .4, hz), new T.Vector3(hx + .3, hh / 2 + .4, hz)]), lnZone); gZone.add(cross);
+  datumTriad(hx, hz, hh / 2);
+  const dev = Math.hypot(p0.x - hx, p0.z - hz) * 2 / K;
+  return res(dev <= c.tolT + .001, dev, c.tolT, 'The axis is ' + (dev / 1000).toFixed(3) + ' in from true position at the worst end (zone Ø ' + (c.tolT / 1000).toFixed(3) + ' in).');
+};
+B.dia = c => {
+  const r = B.pos(c);
+  const slab = zoneBox(c.tol, hhh(), 3); slab.position.set(.5, 0, -.5); slab.scale.z = 1; slab.visible = true; slab.material = matZone; gZone.add(slab);
+  return { ok: r.ok, msg: r.msg + ' The thin slab marks what the zone would be without the Ø: only one direction is controlled.' };
+};
+function hhh() { return .5 + .8; }
+B.sph = c => {
+  const hx = .4, hy = .55, hz = -.4;
+  add(gPart, mesh(new T.BoxGeometry(4, .6, 3), matPart), 0, -.3, 0);
+  add(gPart, mesh(new T.CylinderGeometry(.12, .12, .55, 20), matPart), hx, .25, hz); add(gPart, mesh(new T.SphereGeometry(.22, 32, 20), matPart), hx, hy + .1 - .1, hz);
+  const zs = withEdges(mesh(new T.SphereGeometry(c.tol / 2, 28, 18), matZone), lnZone); zs.position.set(hx, hy, hz); gZone.add(zs);
+  const a = 40 * D2R, off = c.amp / 2, pt = new T.Vector3(hx + Math.cos(a) * off * .7, hy + Math.sin(a) * off * .6, hz + off * .4);
+  const dot = mesh(new T.SphereGeometry(.035, 16, 12), matAct); dot.position.copy(pt); gAct.add(dot);
+  datumTriad(hx, hz, 0);
+  const dev = pt.distanceTo(new T.Vector3(hx, hy, hz)) * 2 / K;
+  return res(dev <= c.tolT + .001, dev, c.tolT, 'The center is ' + (dev / 2000).toFixed(3) + ' in from the true point (ball Ø ' + (c.tolT / 1000).toFixed(3) + ' in).');
+};
+function bonusHole(c, mode) {                         // modes: m (MMC bonus), l (LMC bonus), s (RFS)
+  const hx = .5, hz = -.5, hh = .5, s2 = c.s2 / 1000, bonus = mode === 's' ? 0 : s2;
+  const hd = .8 + (mode === 'l' ? -s2 : s2);
+  add(gPart, plateWithHole(hx, hz, hd * 1.0, hh), 0, 0, 0);
+  const zr = (c.tol + bonus * 1000 * K) / 2;
+  const off = 6 * K, a = 40 * D2R;                    // the hole axis is parked 0.006 in off true: it passes only if the zone is wide enough
+  const p0 = new T.Vector3(hx + Math.cos(a) * off / 2 * 2, -hh / 2 - .3, hz + Math.sin(a) * off / 2 * 2), p1 = p0.clone(); p1.y = hh / 2 + .3;
+  add(gAct, tube([p0, p1], .02), 0, 0, 0);
+  const zc = zoneCyl(zr, hh + .6); zc.position.set(hx, 0, hz); gZone.add(zc);
+  const t0 = zoneCyl(c.tol / 2, hh + .6); t0.position.set(hx, 0, hz); t0.material = new T.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: .35 }); gZone.add(t0);
+  datumTriad(hx, hz, hh / 2);
+  const dev = off * 2 / K, tolNow = zr * 2 / K;
+  const kind = mode === 'm' ? 'hole is ' + (bonus).toFixed(3) + ' in bigger than MMC' : mode === 'l' ? 'hole is ' + bonus.toFixed(3) + ' in smaller than LMC' : 'size does not change the zone';
+  const okb = dev <= tolNow + .001;
+  return { ok: okb, msg: (okb ? 'Passes. ' : 'Fails. ') + 'Axis is 0.012 in off; zone Ø ' + (tolNow / 1000).toFixed(3) + ' in' + (mode === 's' ? ' (fixed).' : ' (' + (c.tolT / 1000).toFixed(3) + ' + bonus ' + bonus.toFixed(3) + ').') + (!okb && mode !== 's' ? ' Move the hole size slider.' : '') + (mode === 's' ? ' Bigger holes get no extra room.' : '') };
+}
+B.m = c => bonusHole(c, 'm'); B.l = c => bonusHole(c, 'l'); B.s = c => bonusHole(c, 's');
+B.p = c => {
+  const hx = .3, hz = 0, hh = .5, H = 1.6, lean = c.s2 * 2.5 * K / 2 / (1.6 + .5);
+  add(gPart, plateWithHole(hx, hz, .5, hh), 0, 0, 0);
+  const top = hh / 2, zc = zoneCyl(c.tol / 2, H); zc.position.set(hx, top + H / 2, hz); gZone.add(zc);
+  const p0 = new T.Vector3(hx, top - hh, hz), dx = lean * (H + hh) * 1.0, p1 = new T.Vector3(hx + dx, top + H, hz);
+  add(gAct, tube([p0, p1], .03), 0, 0, 0);
+  const atTop = Math.abs(dx) * 2 / K, atSurf = Math.abs(dx) * hh / (H + hh) * 2 / K;
+  const ring = mesh(new T.RingGeometry(.3, .34, 32), new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.set(hx, top + H, hz); gDat.add(ring);
+  const tl = label('0.75', '#ffffff'); tl.position.set(hx + .55, top + H / 2, hz); gDat.add(tl);
+  planeDat(4.8, 3.6, 'A', 0, -.25 - .001, 0, -Math.PI / 2);
+  return { ok: atTop <= c.tolT, msg: (atTop <= c.tolT ? 'Passes. ' : 'Fails. ') + 'At the surface the pin is ' + (atSurf / 1000).toFixed(3) + ' in off, but at the projected height it is ' + (atTop / 1000).toFixed(3) + ' in off (zone Ø ' + (c.tolT / 1000).toFixed(3) + ' in).' };
+};
+B.f = c => {
+  const k = c.s2 / 100, ex = 1 + .26 * (1 - k), ez = 1 - .13 * (1 - k), R = 1.4;
+  const g = new T.TorusGeometry(R, .06, 16, 96); const r = mesh(g, matPart); r.scale.set(ex, ez, 1); r.rotation.x = Math.PI / 2; gPart.add(r);
+  const f = x => 0; const dev = (ex - 1) * R * 2 / K * (1 - k) + (1 - ez) * 0;
+  const g2 = new T.RingGeometry(R - c.tol / 2, R + c.tol / 2, 96); const z = mesh(g2, matZone); z.rotation.x = -Math.PI / 2; gZone.add(z);
+  const pts = [...Array(96)].map((_, i) => { const a = i / 96 * Math.PI * 2; return new T.Vector3(R * ex * Math.cos(a), .001, R * ez * Math.sin(a)); });
+  add(gAct, tube(pts, .016, matAct, true), 0, .08, 0);
+  const err = Math.max(Math.abs(ex - 1) * R, Math.abs(ez - 1) * R) * 2 / K;
+  const ok = err <= c.tolT;
+  return { ok: k > .98 ? true : ok, msg: (k < .02 ? 'Free state: the ring sags ' + (err / 1000).toFixed(3) + ' in out of round. With the F in the frame that is judged as it hangs: ' + (ok ? 'passes.' : 'fails.') : k > .98 ? 'Clamped to its mating shape: perfectly round. A drawing without F would judge it like this.' : 'Being clamped: ' + (err / 1000).toFixed(3) + ' in out of round.') };
+};
+B.t = c => {
+  const x0 = -1.1, f = (y, z) => W(z, y, 8) * c.amp / 2;
+  add(gPart, mesh(new T.BoxGeometry(3.2, .45, 2.6), matPart), 0, -.225, 0); add(gPart, mesh(new T.BoxGeometry(.5, 2, 2.6), matPart), -1.35, 1, 0);
+  const g = new T.PlaneGeometry(2.6, 2, 40, 20); g.rotateY(Math.PI / 2); const p = g.attributes.position; let hi = -9;
+  for (let i = 0; i < p.count; i++) { const d = f(p.getY(i), p.getZ(i)); hi = Math.max(hi, d); p.setX(i, x0 + .008 + d); }
+  g.computeVertexNormals(); const face = mesh(g, matSheet); face.position.y = 1; add(gAct, face, 0, 0, 0);
+  const pl = mesh(new T.BoxGeometry(.04, 2.1, 2.7), new T.MeshStandardMaterial({ color: 0x45d483, transparent: true, opacity: .55 })); pl.position.set(x0 + .008 + hi + .02, 1, 0); gDat.add(pl);
+  add(gZone, zoneBox(c.tol, 2, 2.6), x0, 1, 0);
+  planeDat(3.6, 3, 'A', 0, -.45 - .001, 0, -Math.PI / 2);
+  const tp = (hi + .01) * 2 / K * 0 + c.ampT * .5;
+  return { ok: true, msg: 'The green plate rests on the high spots. The tolerance is judged on that plate (here only its lean to A counts), not on the dips below it. Move the deviation slider to see the plate follow the peaks.' };
+};
+B.st = c => {
+  const hx = .4, hz = -.3, hh = .5;
+  add(gPart, plateWithHole(hx, hz, .8, hh), 0, 0, 0);
+  const zc = zoneCyl(c.tol / 2, hh + .6); zc.position.set(hx, 0, hz); gZone.add(zc);
+  let s = 12345; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, gauss = () => (rnd() + rnd() + rnd() + rnd() - 2) / 2 * 1.7;
+  const n = 60, pts = [], inside = [];
+  const sp = c.amp / 2 * 1.2, geo = new T.SphereGeometry(.028, 8, 6);
+  let out = 0; const im = new T.InstancedMesh(geo, matAct, n);
+  for (let i = 0; i < n; i++) { const a = rnd() * Math.PI * 2, r = Math.abs(gauss()) * sp; const x = hx + Math.cos(a) * r, z = hz + Math.sin(a) * r; if (r > c.tol / 2) out++; const m = new T.Matrix4().makeTranslation(x, hh / 2 + .0 + (i % 5) * .001 + .002 + (rnd() - .5) * .0, z); im.setMatrixAt(i, m); }
+  im.position.y = .02; gAct.add(im);
+  datumTriad(hx, hz, hh / 2);
+  const pass = out / n;
+  return { ok: pass < .1, msg: out + ' of ' + n + ' sample parts fall outside the zone (' + Math.round(pass * 100) + '%). The statistical rule only works for a capable process, where almost none do.' };
+};
+B.u = c => {
+  const f = (u, v) => W(u, v, 9) * c.amp / 2 + c.amp * .25;
+  add(gPart, arcPart(2), 0, 0, 0); add(gAct, arcSurface(2, (u, v) => f(u, v) * .75 + .012), 0, 0, 0);
+  add(gZone, arcZone(c.tol, 2, c.tol * .25, c.tol * .75), 0, 0, 0);
+  const lab = label('U', '#ffffff'); lab.position.set(0, .95, 1.1); gDat.add(lab);
+  planeDat(4.6, 2.6, 'A', 0, -.7 - .001, 0, -Math.PI / 2);
+  const hiMax = (c.amp / 2 + c.amp * .25) * .75, loMax = (c.amp / 2 - c.amp * .25) * .75;
+  const ok = hiMax <= c.tol * .75 + .0005 && -(-loMax) >= -c.tol * .25 - .0005 && loMax >= -c.tol * .25;
+  return { ok: hiMax <= c.tol * .75 + .0005, msg: (hiMax <= c.tol * .75 + .0005 ? 'Passes. ' : 'Fails. ') + 'The zone has 75% outside and 25% inside the true surface. The surface is allowed to be heavy but not light.' };
+};
+function outlineShape() {
+  const sh = new T.Shape(); sh.moveTo(-1.7, -1); sh.lineTo(1.7, -1); sh.lineTo(1.7, .3); sh.absarc(.5, .3, 1.2, 0, Math.PI / 2, false); sh.lineTo(-.7, 1.5); sh.lineTo(-1.7, 1.5); sh.lineTo(-1.7, -1); return sh;
+}
+B.all = c => {
+  const g = new T.ExtrudeGeometry(outlineShape(), { depth: 1, bevelEnabled: false, curveSegments: 30 }); g.translate(0, -.25, -.5); add(gPart, mesh(g, matPart), 0, 0, 0);
+  const pts = outlineShape().getPoints(40); const t0 = pts.map(p => new T.Vector3(p.x, p.y - .25, .52)), t1 = pts.map(p => new T.Vector3(p.x, p.y - .25, -.52));
+  add(gZone, tube(t0, c.tol / 2, matZone, true), 0, 0, 0); add(gZone, tube(t1, c.tol / 2, matZone, true), 0, 0, 0);
+  const wig = outlineShape().getPoints(80).map((p, i) => { const k = i / 80, nx = Math.sign(p.x) , d = W(k * 6, 0, 10) * c.amp / 2; return new T.Vector3(p.x + d * .4, p.y - .25 + d * .4, .54); });
+  add(gAct, tube(wig, .02, matAct, true), 0, 0, 0);
+  const l = label('ALL', '#ffffff'); l.position.set(-.1, 1.4, .8); gDat.add(l);
+  planeDat(4.2, 1.4, 'A', 0, -1.25 - .001, 0, -Math.PI / 2);
+  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'Every face around the outline must be inside the ' + (c.tolT / 1000).toFixed(3) + ' in zone; the worst error is ' + (c.ampT / 1000).toFixed(3) + ' in.');
+};
+B.btw = c => {
+  add(gPart, arcPart(2), 0, 0, 0);
+  const a0 = Math.PI / 2 - arcA, f = u => W(u, 0, 11) * c.amp / 2, pts = [];
+  for (let i = 0; i <= 60; i++) { const u = .2 + .6 * i / 60, a = a0 + 2 * arcA * u, rr = arcR + f(u * 6) + .015; pts.push(new T.Vector3(rr * Math.cos(a), arcCy + rr * Math.sin(a), 1.02)); }
+  add(gAct, tube(pts, .02), 0, 0, 0);
+  const sh = new T.Shape(), aa = a0 + 2 * arcA * .2, ab = a0 + 2 * arcA * .8; sh.absarc(0, arcCy, arcR + c.tol / 2, aa, ab, false); sh.absarc(0, arcCy, arcR - c.tol / 2, ab, aa, true);
+  const g = new T.ExtrudeGeometry(sh, { depth: 2, bevelEnabled: false, curveSegments: 30 }); g.translate(0, 0, -1); add(gZone, withEdges(mesh(g, matZone)), 0, 0, 0);
+  const pX = new T.Vector3(arcR * Math.cos(aa), arcCy + arcR * Math.sin(aa), 1.05), pY = new T.Vector3(arcR * Math.cos(ab), arcCy + arcR * Math.sin(ab), 1.05);
+  const lx = label('X', '#ffffff'), ly = label('Y', '#ffffff'); lx.position.copy(pX).add(new T.Vector3(0, .3, .1)); ly.position.copy(pY).add(new T.Vector3(0, .3, .1)); gDat.add(lx, ly);
+  planeDat(4.6, 2.6, 'A', 0, -.7 - .001, 0, -Math.PI / 2);
+  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'Only the stretch between X and Y gets the zone. It moves ' + (c.ampT / 1000).toFixed(3) + ' in.');
+};
+B.conc = c => {
+  const part = new T.Group();
+  const big = mesh(new T.CylinderGeometry(1, 1, 2, 48), matGhost); big.rotation.z = Math.PI / 2; big.position.set(-1, 0, 0);
+  const sm = mesh(new T.CylinderGeometry(.6, .6, 2, 48), matGhost); sm.rotation.z = Math.PI / 2; sm.position.set(1, 0, 0);
+  part.add(big, sm); gPart.add(part);
+  const ax = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(-2.4, 0, 0), new T.Vector3(2.4, 0, 0)]), lnDat); gDat.add(ax);
+  const la = label('A'); la.position.set(2.5, 0, 0); gDat.add(la);
+  const zc = zoneCyl(c.tol / 2, 2); zc.rotation.z = Math.PI / 2; zc.position.set(-1, 0, 0); gZone.add(zc);
+  const pts = []; for (let i = 0; i <= 14; i++) { const x = -2 + 2 * i / 14, a = i * .9, r = c.amp / 2 * (.5 + .5 * Math.sin(i * .8 + 1)); const p = new T.Vector3(x, Math.cos(a) * r, Math.sin(a) * r); pts.push(p); const d = mesh(new T.SphereGeometry(.03, 10, 8), matAct); d.position.copy(p); gAct.add(d); }
+  add(gAct, tube(pts, .012), 0, 0, 0);
+  let mx = 0; pts.forEach(p => mx = Math.max(mx, Math.hypot(p.y, p.z)));
+  const dev = mx * 2 / K; return res(dev <= c.tolT + .001, dev, c.tolT, 'The farthest center point is ' + (dev / 2000).toFixed(3) + ' in off the axis (zone Ø ' + (c.tolT / 1000).toFixed(3) + ' in).');
+};
+B.sym = c => {
+  const sh = new T.Shape(); sh.moveTo(-2, -.8); sh.lineTo(2, -.8); sh.lineTo(2, .8); sh.lineTo(.5, .8); sh.lineTo(.5, 0); sh.lineTo(-.5, 0); sh.lineTo(-.5, .8); sh.lineTo(-2, .8); sh.lineTo(-2, -.8);
+  const g = new T.ExtrudeGeometry(sh, { depth: 2.4, bevelEnabled: false }); g.translate(0, 0, -1.2); add(gPart, mesh(g, matPart), 0, 0, 0);
+  const dp = planeDat(2.6, 2.6, 'A', 0, .4, 0, 0, Math.PI / 2);
+  add(gZone, zoneBox(c.tol, 1.4, 2.6), 0, .1, 0);
+  const pts = []; let mx = 0; for (let i = 0; i <= 40; i++) { const z = -1.2 + 2.4 * i / 40, x = W(z, 0, 12) * c.amp / 2; mx = Math.max(mx, Math.abs(x)); pts.push(new T.Vector3(x, .02, z)); }
+  add(gAct, tube(pts, .02), 0, 0, 0);
+  const dev = mx * 2 / K; return res(dev <= c.tolT + .001, dev, c.tolT, 'The slot center drifts ' + (dev / 2000).toFixed(3) + ' in off the datum plane (zone ' + (c.tolT / 1000).toFixed(3) + ' in wide).');
+};
+function runout(c, total) {
+  const L = 3.6, r = .8, g = new T.CylinderGeometry(r, r, L, 80, 30, false), p = g.attributes.position;
+  const dv = (a, y) => total ? (Math.sin(a + y * 1.1) * .6 + Math.sin(2 * y + 1) * .4) * c.amp / 2 : (Math.cos(a - .6) * .7 + Math.sin(2 * a + 1) * .3) * c.amp / 2;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x); const k = (r + dv(a, y)) / r; p.setXYZ(i, x * k, y, z * k); }
+  g.computeVertexNormals();
+  const shaft = new T.Group(); shaft.rotation.z = Math.PI / 2; const body = mesh(g, matPart); shaft.add(body); gPart.add(shaft);
+  const ax = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(-2.5, 0, 0), new T.Vector3(2.5, 0, 0)]), lnDat); gDat.add(ax);
+  const la = label('A'); la.position.set(-2.6, .1, 0); gDat.add(la);
+  for (const sx of [-1, 1]) { const cn = mesh(new T.ConeGeometry(.16, .35, 20), new T.MeshStandardMaterial({ color: 0x6b7384, metalness: .6, roughness: .4 })); cn.rotation.z = sx * Math.PI / 2; cn.position.set(sx * 2.05, 0, 0); gDat.add(cn); }
+  let zone; if (total) { zone = new T.Group(); zone.add(zoneCyl(r + c.tol / 2, L, true), zoneCyl(r - c.tol / 2, L, true)); zone.rotation.z = Math.PI / 2; gZone.add(zone); }
+  else { zone = mesh(new T.RingGeometry(r - c.tol / 2, r + c.tol / 2, 96), matZone); zone.rotation.y = Math.PI / 2; gZone.add(zone); }
+  const ind = new T.Group(); gAct.add(ind);
+  const stylus = mesh(new T.CylinderGeometry(.018, .018, .5, 8), new T.MeshStandardMaterial({ color: 0xdddddd, metalness: .8, roughness: .3 })); stylus.position.y = r + .3; ind.add(stylus);
+  const bodyI = mesh(new T.CylinderGeometry(.34, .34, .22, 36), new T.MeshStandardMaterial({ color: 0x1b2130, metalness: .4, roughness: .5 })); bodyI.rotation.x = Math.PI / 2; bodyI.position.y = r + 1; ind.add(bodyI);
+  const face = mesh(new T.CircleGeometry(.29, 36), new T.MeshBasicMaterial({ color: 0xf4f7ff })); face.position.set(0, r + 1, .115); ind.add(face);
+  const needle = mesh(new T.BoxGeometry(.012, .24, .004), new T.MeshBasicMaterial({ color: 0xff4a3a })); needle.geometry.translate(0, .12, 0); needle.position.set(0, r + 1, .12); ind.add(needle);
+  const stem = mesh(new T.CylinderGeometry(.03, .03, .8, 8), new T.MeshStandardMaterial({ color: 0x6b7384 })); stem.position.set(0, r + 1.4, -.22); ind.add(stem);
+  const ang = [], fim = c.amp;
+  ind.position.x = total ? 0 : 0;
+  const ring = [];
+  const readout = { ok: c.ampT <= c.tolT, msg: (c.ampT <= c.tolT ? 'Passes. ' : 'Fails. ') + 'Full indicator movement ' + (c.ampT / 1000).toFixed(3) + ' in; allowed ' + (c.tolT / 1000).toFixed(3) + ' in. Watch the needle while the part turns.' };
+  readout.anim = t => {
+    const a = t * 1.4; shaft.rotation.x = -a;
+    const x = total ? Math.sin(t * .5) * (L / 2 - .3) : 0; ind.position.x = x;
+    const yl = x + L / 2 > 0 ? (x) : 0;
+    const d = dv(Math.PI / 2 - a * 0 + (-(-a)) * 0 + a * 0, -x) * 0 + dv(Math.PI / 2 + a, x) ;
+    const dd = dv(-a + Math.PI / 2, x);
+    stylus.position.y = r + .3 + dd; needle.rotation.z = -(dd / (c.tol * 1.2)) * 60 * D2R * 1;
+  };
+  return readout;
+}
+B.crun = c => runout(c, false); B.trun = c => runout(c, true);
+
+/* ---------- build / controls ---------- */
+const sl = $('sl'), status = $('status');
+const defaults = { straight: [8, 5], flat: [6, 4], circ: [6, 4], cyl: [8, 5], pline: [10, 7], psurf: [10, 7], perp: [8, 5], angl: [8, 5], para: [8, 5], pos: [14, 8], conc: [14, 8], sym: [14, 8], crun: [8, 5], trun: [10, 7], dia: [14, 8], sph: [14, 8], m: [10, 0], l: [10, 0], s: [10, 0], p: [10, 0], f: [30, 0], t: [8, 5], st: [14, 16], u: [10, 6], all: [10, 7], btw: [10, 7] };
+let slOn = false;
+function buildSliders(s) {
+  const s2 = s.s2, d = defaults[s.id] || [8, 5];
+  vals.tol = d[0]; vals.amp = d[1]; vals.s2 = s2 ? s2.val : 0;
+  const rows = [['tol', s.tl || 'Tolerance', 1, 30, vals.tol, v => '0.' + String(v).padStart(3, '0') + ' in']];
+  if (s2) rows.push(['s2', s.a2, s2.min, s2.max, vals.s2, s2.fmt]); else rows.push(['amp', s.a2 || 'Deviation', 0, 30, vals.amp, v => '0.' + String(v).padStart(3, '0') + ' in']);
+  sl.innerHTML = rows.map(r => '<label for="sl_' + r[0] + '">' + r[1] + '</label><input id="sl_' + r[0] + '" type="range" min="' + r[2] + '" max="' + r[3] + '" step="1" value="' + r[4] + '"><output id="o_' + r[0] + '">' + r[5](r[4]) + '</output>').join('');
+  rows.forEach(r => $('sl_' + r[0]).addEventListener('input', e => { vals[r[0]] = +e.target.value; $('o_' + r[0]).textContent = r[5](vals[r[0]]); build(); }));
+}
+function clear(g) { while (g.children.length) { const o = g.children[0]; g.remove(o); o.traverse && o.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material && n.material.map) n.material.map.dispose(); }); } }
+function build() {
+  [gPart, gZone, gAct, gDat].forEach(clear); anim = null;
+  const s = S[cur], c = { tol: vals.tol * K, amp: vals.amp * K, tolT: vals.tol, ampT: vals.amp, s2: vals.s2 };
+  const r = B[s.id](c); anim = r.anim || null;
+  status.className = r.ok ? '' : 'bad'; status.textContent = r.msg;
+  applyVis(); want();
+}
+function applyVis() { gZone.visible = $('tZone').checked; gAct.visible = $('tAct').checked; gDat.visible = $('tDat').checked; }
+['tZone', 'tAct', 'tDat'].forEach(id => $(id).addEventListener('change', () => { applyVis(); want(); }));
+const home = { p: new T.Vector3(4.5, 3.1, 5.4), t: new T.Vector3(0, .2, 0) };
+function resetView() { camera.position.copy(home.p); controls.target.copy(home.t); controls.update(); want(); }
+$('bReset').addEventListener('click', resetView);
+function select(i, noHash) {
+  cur = i; const s = S[i];
+  [...nav.querySelectorAll('button')].forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+  info.innerHTML = infoHtml(s); info.scrollTop = 0;
+  buildSliders(s); build(); resetView();
+  if (!noHash) history.replaceState(null, '', '#' + s.id);
+  const on = nav.querySelector('button.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+}
+function size() { const r = canvas.getBoundingClientRect(); if (r.width < 2) return; renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); want(); }
+new ResizeObserver(size).observe(canvas);
+let t0 = performance.now(), run = true;
+document.addEventListener('visibilitychange', () => { run = !document.hidden; });
+(function loop(now) {
+  requestAnimationFrame(loop); if (!run) return;
+  const moved = controls.update();
+  if (anim) { anim((now - t0) / 1000); needs = true; }
+  if (needs) { needs = false; renderer.render(scene, camera); }
+})(performance.now());
+const h = location.hash.slice(1), start = Math.max(0, S.findIndex(s => s.id === h));
+size(); select(start, true);
+window.__gdt = { S, select, B };
+})();
+</script>
+</body>
+</html>

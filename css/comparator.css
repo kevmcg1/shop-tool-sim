@@ -93,3 +93,79 @@ body.practice .pr3{max-height:460px;opacity:1;margin-top:10px;padding:12px}
 .pr3-row button{flex:1;border-radius:10px;border:1px solid #283044;background:#131824;color:var(--tx);padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer;transition:background .2s ease,color .2s ease,transform .15s ease}.pr3-row button:hover{background:#1c2332}.pr3-row .primary{background:var(--ac);border-color:var(--ac);color:#0b0e14}.pr3-row .primary:hover{background:#d6ff6b}.pr3-row button:active{transform:scale(.97)}
 .pr3-fb{font-size:12.5px;line-height:1.45;margin-top:0;max-height:0;overflow:hidden;opacity:0;color:var(--mu);transition:max-height .35s ease,opacity .3s ease,margin .3s ease}.pr3-fb:not(:empty){max-height:140px;opacity:1;margin-top:10px}.pr3-fb.ok{color:var(--ok)}.pr3-fb.bad{color:var(--wr)}.pr3-fb.warn{color:var(--warn)}
 body.practice #cards,body.practice #actual,body.practice #graphBox,body.practice #revBtn{display:none!important}
+
+/* the comparator's strip between the flat screen and the machine follows the standard HUD: panel buttons at the top, camera views in the middle, mouse settings and mouse buttons at the bottom */
+.cmp3d #view .cvs.std-top{top:12px;bottom:auto;left:calc(var(--g) + 34px);transform:none;flex-direction:column;align-items:flex-start;gap:8px}
+.cmp3d #view .cvs.std-row{top:auto;bottom:62px;left:calc(var(--g) + 34px);transform:none;flex-direction:column;align-items:flex-start;gap:8px}
+@media (max-width:900px){.cmp3d #view .cvs.std-top,.cmp3d #view .cvs.std-row{left:auto;right:8px}.cmp3d #view .cvs.std-top{top:8px}}
+
+/* 2026-12-06 (request 86): a 1024 px laptop window leaves the tool 892 px wide; keep the side panel beside the 3D view (the stacked layout is for windows under 640 px) */
+@media (min-width:641px) and (max-width:900px){
+body{flex-direction:row}
+#panel{width:250px;height:auto;padding:16px 14px 40px;border-bottom:0;border-right:1px solid #222428}
+}
+@media (min-width:641px) and (max-width:900px){.cmp3d #dro{right:96px}}
+
+
+/* request 91: practice mode docks in a bottom panel under the 3D view (tri-mic, dial indicator, optical comparator), like the micrometer and the calipers */
+#prDock{display:none}
+body.practice #prDock{display:block;position:absolute;left:0;right:0;bottom:0;height:var(--pd,210px);z-index:8;box-sizing:border-box;background:#0b0e14;border-top:1px solid #283044;padding:14px 22px 16px;overflow:auto;scrollbar-width:thin}
+body.practice #view{--pd:210px}
+body.practice #stage{bottom:var(--pd)!important}
+body.practice #cards,body.practice .hint,body.practice #hint{display:none!important}
+#prDock .pr3{display:grid;grid-template-columns:minmax(220px,1fr) minmax(260px,420px);grid-template-areas:"q row" "fb fb" "brk brk";gap:8px 28px;max-height:none;opacity:1;margin:0;padding:0;border:0;background:none;overflow:visible}
+#prDock .pr3-q{grid-area:q;font-size:14px;line-height:1.5;align-self:center}
+#prDock .pr3-row{grid-area:row;margin:0;align-self:center}
+#prDock .pr3-fb{grid-area:fb;max-height:none;opacity:1;font-size:13.5px}
+#prDock .pr3-brk{grid-area:brk}
+@media (max-width:900px){body.practice #view{--pd:236px}#prDock{padding:10px 14px}#prDock .pr3{grid-template-columns:1fr;grid-template-areas:"q" "row" "fb" "brk";gap:6px}}
+/* practice dock, part 2: keep the floating pieces clear of the panel */
+body.practice #flatBox,body.practice #mapShow{bottom:calc(var(--pd) + 12px)!important}
+body.practice .legend{display:none!important}
+/* the 3D machine shrinks to the room above the dock instead of running under it (it re-fits as the divider is dragged) */
+.cmp3d #gl{transition:bottom .3s cubic-bezier(.2,.8,.2,1)}
+body.practice.cmp3d #gl{bottom:calc(var(--pd,210px) + 12px)}
+body.pr-drag.cmp3d #gl{transition:none}
+body.practice.cmp3d #view .cvs.std-row{bottom:calc(var(--pd,210px) + 12px)}
+body.practice.cmp3d #view .cvs:not(.std-top):not(.std-row){top:56px;bottom:auto;transform:none}
+body:not(.cmp3d).practice #view .cvs{top:56px!important;transform:none!important;gap:6px!important;bottom:auto!important}
+body:not(.cmp3d).practice #view .cvs .ib{width:32px;height:32px;font-size:13px}
+body:not(.cmp3d).practice #view .cvs.std-row{top:auto!important;bottom:calc(var(--pd) + 12px)!important;flex-direction:row!important;left:12px!important}
+body.practice.cmp3d #view{--pd:150px}
+body.practice.cmp3d #view{--g:max(190px,min(300px,calc(100vh - var(--pd,210px) - 285px)))}   /* the screen and the DRO stack above the dock, so they never run under it */
+body.practice.cmp3d #dro{bottom:calc(var(--pd) + 10px)!important}
+body.practice.cmp3d #glass{top:46px}
+body.practice.cmp3d #cirInfo{display:none}
+@media (max-width:900px){body.practice:not(.cmp3d) #view{--mw:210px;--mh:150px}body.practice:not(.cmp3d) #flatBox{top:52px!important;bottom:auto!important}body.practice:not(.cmp3d) #mapShow{top:52px!important;bottom:auto!important}}
+@media (max-width:900px){body.practice:not(.cmp3d) .bhud{left:56px!important;transform:none!important;max-width:calc(100% - 56px - 232px)!important;align-items:flex-start}body.practice:not(.cmp3d) #flatBox{top:8px!important}body.practice:not(.cmp3d) #revBtn{display:none}}
+@media (max-width:900px){body.practice.cmp3d #view{--pd:200px}}
+/* request 99: the practice panel is taller, so the feedback column (hero, comparison, accuracy, steps) has room like the micrometer's */
+@media (min-width:901px){body.practice #view{--pd:280px}body.practice.cmp3d #view{--pd:230px}}
+@media (min-width:901px) and (max-height:640px){body.practice #view{--pd:230px}body.practice.cmp3d #view{--pd:200px}}
+
+/* request 138: practice panel divider, the micrometer's pill */
+.pr-split{display:none}
+body.practice .pr-split{display:grid;position:absolute;left:0;right:0;bottom:var(--pd,210px);height:12px;margin-bottom:-6px;z-index:9;cursor:row-resize;place-items:center;touch-action:none;outline:none}
+.pr-split span{width:44px;height:4px;border-radius:2px;background:#3a3e44;transition:background .15s ease,width .15s ease}
+.pr-split:hover span,.pr-split:focus-visible span,.pr-split.drag span{background:#5b93ea;width:64px}
+body.pr-drag{user-select:none;cursor:row-resize}body.pr-drag #stage,body.pr-drag iframe{pointer-events:none}
+@media (max-width:900px){body.practice .pr-split{display:none}}
+
+/* every DRO coordinate type has its own color, on its label and its value (X coral, Y green, Z blue, angle violet, diameter amber, delta X teal, delta Z pink) */
+.dr.cx span,.dr.cx b{color:#ff8a78}.dr.cy span,.dr.cy b{color:#7de39e}.dr.cz span,.dr.cz b{color:#6db6ff}.dr.ang span,.dr.ang b{color:#c9a4ff}.dr.cir span,.dr.cir b{color:#ffcf6b}
+.dr.sm .lx,.dr.sm .lx+b{color:#4fd9c9}.dr.sm .lz,.dr.sm .lz+b{color:#ff93c8}
+/* full screen for the screen + readout column (js/comparator.js): the side panel slides away, the machine view goes, the screen grows to the room that is left and the readout stands beside it; a short cross-fade carries the change so nothing jumps */
+.fsb,.fsx{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:rgba(10,11,13,.55);color:#fff;border:1px solid rgba(255,255,255,.34);border-radius:8px;font:600 13px Inter,sans-serif;cursor:pointer;transition:background .25s ease,color .25s ease,border-color .25s ease,opacity .25s ease,visibility 0s}
+.fsb{position:absolute;right:4px;bottom:4px;width:34px;height:34px;padding:0;z-index:3;font-size:14px}
+.fsx{position:absolute;top:14px;right:14px;height:38px;padding:0 14px;z-index:20;opacity:0;visibility:hidden;pointer-events:none;transition:background .25s ease,color .25s ease,border-color .25s ease,opacity .25s ease,visibility 0s linear .25s}
+.fsb:hover,.fsb:focus-visible,.fsx:hover,.fsx:focus-visible{background:#fff;color:#000;border-color:#fff}
+body.cmp-full .fsx{opacity:1;visibility:visible;pointer-events:auto;transition:background .25s ease,color .25s ease,border-color .25s ease,opacity .25s ease,visibility 0s}
+body.practice .fsb,body.cmp-full .fsb{display:none}
+#glass,#gl,.cvs,#viewBtn,.hint{transition:opacity .18s ease}
+body.fs-fade #glass,body.fs-fade #gl,body.fs-fade .cvs,body.fs-fade #viewBtn,body.fs-fade .hint,body.fs-fade #dro{opacity:0}
+@media (min-width:901px){body.cmp-full #panel{width:0!important;min-width:0!important;padding-left:0!important;padding-right:0!important;border-right-width:0!important;opacity:0;overflow:hidden!important;pointer-events:none}}
+@media (max-width:900px){body.cmp-full #panel{display:none!important}}
+body.cmp-full #gl,body.cmp-full .cvs,body.cmp-full #viewBtn,body.cmp-full .hint,body.cmp-full #prDock{display:none!important}
+body.cmp-full.cmp3d #view{--g:max(260px,min(calc(100vh - 80px),calc(100vw - 400px)))}
+body.cmp-full.cmp3d #glass{left:28px;top:calc((100% - var(--g)) / 2)}
+body.cmp-full.cmp3d #dro{left:calc(var(--g) + 60px);right:auto;bottom:auto;top:50%;transform:translateY(-50%);width:min(340px,calc(100vw - var(--g) - 90px));min-width:0}

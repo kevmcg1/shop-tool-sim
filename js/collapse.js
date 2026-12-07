@@ -9,15 +9,25 @@
   const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 
   function fold(sec, head, folded, animate){
-    if (sec.classList.contains('folded') === folded) return;
-    const h0 = sec.getBoundingClientRect().height;
-    sec.classList.toggle('folded', folded);
+    const want = sec.__want !== undefined ? sec.__want : sec.classList.contains('folded');
+    if (want === folded) return;
+    sec.__want = folded; const rest = sec.classList.contains('folded');
     head.setAttribute('aria-expanded', String(!folded));
-    if (!animate || calm() || !sec.animate) return;
+    const kids = [...sec.children].filter(c => c !== head);
+    const h0 = sec.getBoundingClientRect().height, o0 = kids[0] ? +getComputedStyle(kids[0]).opacity : 1;
+    (sec.__anims || []).forEach(a => { a.onfinish = a.oncancel = null; a.cancel(); }); sec.__anims = [];
+    const clean = () => { sec.style.overflow = ''; sec.style.boxSizing = ''; sec.classList.remove('folding'); };
+    sec.classList.toggle('folded', folded);
+    if (!animate || calm() || !sec.animate){ clean(); return; }
     const h1 = sec.getBoundingClientRect().height;
+    /* content stays on screen and fades while the box changes height, so nothing pops in or out in one frame */
+    if (folded){ sec.classList.remove('folded'); sec.classList.add('folding'); } else sec.classList.remove('folding');
     sec.style.overflow = 'hidden'; sec.style.boxSizing = 'border-box';
-    const a = sec.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    a.onfinish = a.oncancel = () => { sec.style.overflow = ''; sec.style.boxSizing = ''; };
+    const A = [sec.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' })];
+    kids.forEach(k => A.push(k.animate(folded ? [{ opacity: o0 }, { opacity: 0 }] : [{ opacity: rest ? 0 : o0 }, { opacity: 1 }], { duration: folded ? 150 : 220, delay: folded ? 0 : 40, easing: 'ease', fill: 'both' })));
+    sec.__anims = A;
+    A[0].onfinish = () => { if (sec.__anims !== A) return; sec.classList.toggle('folded', folded); A.forEach(a => { a.onfinish = a.oncancel = null; a.cancel(); }); sec.__anims = []; clean(); };
+    A[0].oncancel = () => { if (sec.__anims === A){ A.forEach(a => a.cancel()); sec.__anims = []; sec.classList.toggle('folded', folded); clean(); } };
   }
 
   function setup(sec){
@@ -28,7 +38,7 @@
     head.setAttribute('aria-expanded', 'true');
     head.setAttribute('data-tip', 'Fold or open\nShows or hides everything under this heading.');
     if (saved[id]) fold(sec, head, true, false);
-    const toggle = () => { const f = !sec.classList.contains('folded'); fold(sec, head, f, true); if (f) saved[id] = 1; else delete saved[id]; store(); };
+    const toggle = () => { const f = !(sec.__want !== undefined ? sec.__want : sec.classList.contains('folded')); fold(sec, head, f, true); if (f) saved[id] = 1; else delete saved[id]; store(); };
     const own = e => e.target !== head && e.target.closest && e.target.closest('.u,button,input,select');
     head.addEventListener('click', e => { if (!own(e)) toggle(); });
     head.addEventListener('keydown', e => { if (!own(e) && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); e.stopPropagation(); toggle(); } });

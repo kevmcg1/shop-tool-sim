@@ -7,17 +7,23 @@ const APPS = [
   { id: 'depth', ic: '<path fill="currentColor" fill-opacity=".14" d="M5 30V26.5H17Q26 26 26 17H38Q38 26 47 26.5H59V30Z"/><path d="M5 30V26.5H17Q26 26 26 17H38Q38 26 47 26.5H59V30Z"/><rect x="28.5" y="1" width="7" height="4.5" rx="1.8"/><rect fill="currentColor" fill-opacity=".14" x="25" y="5.5" width="14" height="7" rx="1.2"/><defs><clipPath id="icm-dep"><rect x="25" y="5.5" width="14" height="7" rx="1.2"/></clipPath></defs><g clip-path="url(#icm-dep)"><g class="dep-kn"><path stroke-width="1" d="M22 5.5v7M25 5.5v7M28 5.5v7M31 5.5v7M34 5.5v7M37 5.5v7M40 5.5v7"/></g></g><rect x="27" y="12.5" width="10" height="5"/><path stroke-width="1" d="M30 12.5v5M34 12.5v5"/><g class="dep-rod"><rect x="31" y="30" width="2" height="5.5"/></g>', name: 'Depth micrometer', page: 'depth' },
   { id: 'height', ic: '<rect fill="currentColor" fill-opacity=".14" x="4" y="31" width="58" height="4.5" rx="1"/><rect x="4" y="31" width="58" height="4.5" rx="1"/><defs><mask id="icm-hg" maskUnits="userSpaceOnUse" x="-4" y="-4" width="72" height="44"><rect x="-4" y="-4" width="72" height="44" fill="#fff"/><g class="hg-sl"><rect x="43.5" y="9" width="11" height="15" fill="#000"/></g></mask></defs><g mask="url(#icm-hg)"><rect x="45" y="1" width="8" height="30"/><path stroke-width="1" d="M45 4h3M45 7h2M45 10h3M45 13h2M45 16h3M45 19h2M45 22h3M45 25h2M45 28h3"/></g><g class="hg-sl"><rect fill="currentColor" fill-opacity=".14" x="41" y="10" width="16" height="13" rx="1.8"/><path stroke-width="1" d="M44 14h10M44 19h10"/><circle cx="58.5" cy="13.5" r="2.3"/><circle cx="58.5" cy="19.5" r="2.3"/><rect x="48" y="6" width="4" height="4" rx="1"/><path fill="currentColor" fill-opacity=".14" d="M41 14H31V21H11V24H34V18H41"/><path d="M41 14H31V21H11V24H34V18H41"/><path fill="currentColor" stroke="none" d="M11 21H14V24H11z"/></g>', name: 'Height gage', page: 'height' },
   { id: 'telescopic', ic: '<g transform="translate(10 0)"><rect class="tel-l" fill="currentColor" stroke="none" x="1" y="25.2" width="14" height="6" rx="3"/><rect class="tel-r" fill="currentColor" stroke="none" x="29" y="25.2" width="14" height="6" rx="3"/><rect fill="currentColor" fill-opacity=".14" x="13" y="25" width="18" height="6.5" rx="1.4"/><rect x="13" y="25" width="18" height="6.5" rx="1.4"/><rect fill="currentColor" fill-opacity=".14" x="17.5" y="1" width="9" height="5.5" rx="1.5"/><path stroke-width="1" d="M20.5 1v5.5M23.5 1v5.5"/><rect fill="currentColor" fill-opacity=".14" x="18.5" y="6.5" width="7" height="14" rx="1"/><path stroke-width="1" d="M18.5 9.5h7M18.5 12.5h7M18.5 15.5h7"/><rect fill="currentColor" fill-opacity=".14" x="20.2" y="20.5" width="3.6" height="4.5"/><rect x="20.2" y="20.5" width="3.6" height="4.5"/></g>', name: 'Telescopic gauge', page: 'telescopic' },
-  { id: 'comparator', ic: '<circle cx="32" cy="14" r="11"/><path d="M32 3v22M21 14h22"/><path d="M12 33h40M18 33v-4M46 33v-4"/><circle cx="32" cy="14" r="2.2" fill="currentColor" stroke="none"/>', name: 'Optical comparator', page: 'comparator', badge: 'New' },
-  { id: 'bore', ic: '<rect x="4" y="23" width="30" height="7" rx="2"/><path d="M34 26.5h12"/><circle cx="52" cy="26.5" r="8"/><circle cx="52" cy="18.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="45" cy="30.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="59" cy="30.5" r="1.6" fill="currentColor" stroke="none"/><rect x="10" y="12" width="12" height="9" rx="2"/>', name: 'Tri-mic', page: 'bore', badge: 'New' },
-  { id: 'indicator', ic: '<circle cx="32" cy="14" r="11"/><path d="M32 14l5-7M32 3v3M21 14h3M43 14h-3"/><path d="M32 25v7"/><circle cx="32" cy="34" r="1.8" fill="currentColor" stroke="none"/>', name: 'Dial indicator', page: 'indicator', badge: 'New' },
+  { id: 'comparator', ic: '<circle cx="32" cy="14" r="11"/><path d="M32 3v22M21 14h22"/><path d="M12 33h40M18 33v-4M46 33v-4"/><circle class="cmp-dot" cx="32" cy="14" r="2.2" fill="currentColor" stroke="none"/>', name: 'Optical comparator', page: 'comparator', badge: 'Alpha' },
+  { id: 'bore', ic: '<rect x="5" y="24" width="13" height="10" rx="1.5"/><rect x="46" y="24" width="13" height="10" rx="1.5"/><path stroke-width="1" d="M8 33l4-4M12.5 33l4-4M49 33l4-4M53.5 33l4-4"/><g class="bor-m"><rect x="29.5" y="1.2" width="5" height="3.6" rx="1"/><rect fill="currentColor" fill-opacity=".14" x="27" y="4.8" width="10" height="11" rx="1.4"/><rect x="27" y="4.8" width="10" height="11" rx="1.4"/><path stroke-width="1" d="M29.5 8h3M29.5 10.5h3M29.5 13h3"/><rect fill="currentColor" fill-opacity=".14" x="25.5" y="15.6" width="13" height="7" rx="1.8"/><rect x="25.5" y="15.6" width="13" height="7" rx="1.8"/><path stroke-width="1" d="M29 17v4M32 17v4M35 17v4"/><rect x="28.5" y="22.6" width="7" height="5" rx="1"/><g class="bor-l"><path d="M31 25h-7"/><rect fill="currentColor" stroke="none" x="21.4" y="23" width="2.6" height="4" rx=".9"/></g><g class="bor-r"><path d="M33 25h7"/><rect fill="currentColor" stroke="none" x="40" y="23" width="2.6" height="4" rx=".9"/></g></g>', name: 'Tri Mic', page: 'bore', badge: 'Alpha' },
+  { id: 'indicator', ic: '<circle cx="32" cy="14" r="11"/><path class="ind-nd" d="M32 14l5-7"/><path d="M32 3v3M21 14h3M43 14h-3"/><g class="ind-pl"><path d="M32 25v7"/><circle cx="32" cy="34" r="1.8" fill="currentColor" stroke="none"/></g>', name: 'Dial indicator', page: 'indicator', badge: 'Alpha' },
+  { id: 'profilometer', ic: '<path d="M6 31q4-6 8 0t8 0t8 0t8 0t8 0t8 0"/><g class="prf-st"><path d="M32 4v16"/><path d="M29 20l3 8 3-8z" fill="currentColor"/></g>', name: 'Profilometer', page: 'profilometer', badge: 'Alpha' },
   // two more that are on the way: always shown as "Coming soon" (greyed, they do not open)
-  { id: 'cmm', ic: '<path d="M6 33h52"/><path d="M13 33V10M51 33V10M13 10h38"/><path d="M32 10v15"/><circle cx="32" cy="28" r="2.6" fill="currentColor" stroke="none"/>', name: 'CMM', page: 'cmm', badge: 'Coming soon', soon: true },
-  { id: 'microhite', ic: '<rect x="8" y="30" width="48" height="4" rx="1.5"/><rect x="25" y="5" width="9" height="25" rx="2"/><path d="M34 13h14v6H34M48 16h5"/>', name: 'Microhite', page: 'microhite', badge: 'Coming soon', soon: true },
+  { id: 'cmm', ic: '<path d="M6 33h52"/><path d="M13 33V10M51 33V10M13 10h38"/><g class="cmm-pr"><path d="M32 10v15"/><circle cx="32" cy="28" r="2.6" fill="currentColor" stroke="none"/></g>', name: 'CMM', page: 'cmm', badge: 'Alpha' },
+  { id: 'microhite', ic: '<rect x="8" y="30" width="48" height="4" rx="1.5"/><rect x="25" y="5" width="9" height="25" rx="2"/><g class="mhi-arm"><path d="M34 13h14v6H34M48 16h5"/></g>', name: 'Microhite', page: 'microhite', badge: 'Alpha' },
+  { id: 'drawer', ic: '<rect x="6" y="16" width="52" height="17" rx="2"/><path d="M24 24h16"/><g class="drw-t"><path d="M12 8l9 8M24 6l3 10"/><path d="M44 8l-5 8"/></g>', name: 'Tool drawer', page: 'drawer', badge: 'Alpha' },
 ];
 // On the public site (github.io) the three newest tools are shown as "Coming soon": a greyed tab that does not open. Flowpath, a local copy and the tests keep them
 // (add ?soon=1 to see the public look anywhere, ?soon=0 to switch it off).
 (function(){ const q = location.search, on = /[?&]soon=0/.test(q) ? false : /[?&]soon=1/.test(q) || /github.io$/.test(location.hostname);
-  if (on) ['comparator', 'bore', 'indicator'].forEach(id => { const a = APPS.find(x => x.id === id); if (a){ a.soon = true; a.badge = 'Coming soon'; } }); })();
+  if (on) ['comparator', 'bore', 'indicator', 'cmm', 'profilometer', 'microhite', 'drawer'].forEach(id => { const a = APPS.find(x => x.id === id); if (a){ a.soon = true; a.badge = 'Coming soon'; } }); })();
+// the profilometer, the CMM, the tool drawer and the microhite are not ready: always "Coming soon" (their code stays; delete this line to bring them back, or open the page with ?soon=0)
+if (!/[?&]soon=0/.test(location.search)) ['cmm', 'profilometer', 'drawer', 'microhite'].forEach(id => { const a = APPS.find(x => x.id === id); if (a){ a.soon = true; a.badge = 'Coming soon'; } });
+// the CMM, the microhite, the profilometer and the tool drawer are taken out of the left tool bar (user ask 2026-12-06); their pages and code stay in index.html and js/. Add ?soon=0 to the address to see their tabs again.
+if (!/[?&]soon=0/.test(location.search)) ['cmm', 'profilometer', 'drawer', 'microhite'].forEach(id => { const a = APPS.find(x => x.id === id); if (a) a.hide = true; });
 const firstOpen = () => APPS.find(x => !x.soon) || APPS[0];
 // links inside a tool that open another tool switch tabs instead
 const LINKS = { 'depth-micrometer.html': 'depth', 'depth-micrometer-trainer.html': 'depth', 'height-gage.html': 'height', 'micrometer.html': 'micrometer', 'dial-caliper-trainer.html': 'caliper' };
@@ -90,8 +96,9 @@ lockDown(window);
   };
   window.addEventListener('resize', () => placeInk(true));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeInk(true));
-  let current = null;
+  let current = null; const btns = {};
   APPS.forEach(a => {
+    if (a.hide) return;
     const b = document.createElement('a');
     b.className = 'tab' + (a.soon ? ' soon' : ''); b.href = '#' + a.id; if (a.soon) b.setAttribute('aria-disabled', 'true'); b.setAttribute('role', 'tab'); b.id = 'tab-' + a.id;
     b.setAttribute('aria-label', a.name);
@@ -99,9 +106,25 @@ lockDown(window);
     if (a.ic){ const ic = document.createElement('span'); ic.className = 'tab-ic'; ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = '<svg viewBox="0 0 64 36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + a.ic + '</svg>'; b.appendChild(ic); }   // (a small line drawing of the tool above its name)
     const tx = document.createElement('span'); tx.textContent = a.name; b.appendChild(tx); b.setAttribute('aria-selected', 'false'); b.setAttribute('aria-controls', 'app-' + a.id);
     b.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); if (a.soon) return; show(a.id); });
-    tabs.appendChild(b);
+    btns[a.id] = b;
   });
+  // the tools are grouped by the kind of instrument; each group has a small heading (a tool not named here goes last)
+  const CATS = [['Calipers', ['caliper', 'vernier']], ['Micrometers', ['micrometer', 'depth', 'bore']], ['Gages', ['telescopic', 'height', 'microhite']], ['Inspection', ['indicator', 'comparator', 'profilometer', 'cmm']], ['Hand tools', ['drawer']]];
+  CATS.forEach(c => { const ids = c[1].filter(id => btns[id]); if (!ids.length) return; const h = document.createElement('div'); h.className = 'tab-cat'; h.setAttribute('role', 'presentation'); h.textContent = c[0]; tabs.appendChild(h); ids.forEach(id => { tabs.appendChild(btns[id]); delete btns[id]; }); });
+  Object.keys(btns).forEach(id => tabs.appendChild(btns[id]));
   tabs.appendChild(ink);
+  // a small button next to the site link folds the whole tool bar away (every tool's 3D view then has the width) and opens it again
+  (function(){
+    const strip = document.querySelector('.title-strip'); if (!strip) return;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'railBtn'; b.className = 'rail-btn';
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d=""/></svg>';
+    const path = b.querySelector('path'), link = strip.querySelector('.site-link');
+    const place = () => { const r = link && link.offsetParent ? link.getBoundingClientRect().right - strip.getBoundingClientRect().left : 0; b.style.left = (r ? r + 12 : 14) + 'px'; };
+    const paint = off => { document.body.classList.toggle('rail-off', off); path.setAttribute('d', off ? 'M6 6l6 6-6 6M12 6l6 6-6 6' : 'M12 6l-6 6 6 6M18 6l-6 6 6 6'); b.setAttribute('aria-pressed', String(off)); b.setAttribute('aria-label', off ? 'Show the tool list' : 'Hide the tool list'); b.title = off ? 'Show the tool list' : 'Hide the tool list'; };
+    b.addEventListener('click', () => { const off = !document.body.classList.contains('rail-off'); paint(off); try { localStorage.setItem('sts-rail-off', off ? '1' : '0'); } catch (e) {} setTimeout(() => window.dispatchEvent(new Event('resize')), 280); });
+    strip.appendChild(b); place(); window.addEventListener('resize', place); if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    let was = false; try { was = localStorage.getItem('sts-rail-off') === '1'; } catch (e) {} paint(was);
+  })();
   // each app gets its own frame the first time it is opened, and keeps its state after that
   function frameFor(a, warm){
     if (frames[a.id]) return frames[a.id];
@@ -417,10 +440,12 @@ lockDown(window);
     // touched for a second, the tab on show, the frames steady, and an idle slice of the browser's own time. It also backs off between tools.
     const calmNow = () => {
       const P = window.__perf; if (!P || !P.ready) return true;   // (the cover is still up)
-      return !document.hidden && performance.now() - (window.__lastIn || 0) > 1200;
+      return !document.hidden && performance.now() - (window.__lastIn || 0) > 2500 && !busyNow();
     };
+    // reading a how-to card or answering a practice question is not input, but it is no quiet moment either: a tool built behind it freezes the screen for seconds
+    const busyNow = () => { try { const d = frames[current] && frames[current].contentDocument; if (!d) return false; const g = d.querySelector('.gd-card'); return !!(g && g.offsetParent) || !!(d.body && d.body.classList.contains('practice')); } catch (e) { return false; } };
     const whenCalm = (go, t00) => {
-      if (calmNow() || Date.now() - t00 > 20000) return (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 50));
+      if (calmNow() || Date.now() - t00 > (busyNow() ? 120000 : 20000)) return (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 50));
       setTimeout(() => whenCalm(go, t00), 400);
     };
     const next = () => {

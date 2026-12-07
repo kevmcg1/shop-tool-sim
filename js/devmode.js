@@ -40,7 +40,7 @@
   const until = async (fn, ms) => { const t0 = Date.now(); while (!fn() && Date.now() - t0 < ms) await sleep(100); return !!fn(); };
   const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; };
   const SH = () => window.__shell;
-  const TOOLS = [['caliper', 'Dial caliper'], ['vernier', 'Vernier caliper'], ['micrometer', 'Outside micrometer'], ['depth', 'Depth micrometer'], ['height', 'Height gage'], ['telescopic', 'Telescopic gauge'], ['comparator', 'Optical comparator'], ['bore', 'Tri-mic bore gauge'], ['indicator', 'Lever and plunger indicators'], ['page', 'Page & panel (flows)']];
+  const TOOLS = [['caliper', 'Dial caliper'], ['vernier', 'Vernier caliper'], ['micrometer', 'Outside micrometer'], ['depth', 'Depth micrometer'], ['height', 'Height gage'], ['telescopic', 'Telescopic gauge'], ['comparator', 'Optical comparator'], ['bore', 'Tri Mic'], ['indicator', 'Lever and plunger indicators'], ['page', 'Page & panel (flows)']];
   const NAME = Object.fromEntries(TOOLS);
   let RATE = 10;   // steps a second (Aim for mistakes goes faster, so one control lands while the last is still moving)
   const MODES = {

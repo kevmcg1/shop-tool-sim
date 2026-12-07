@@ -1041,7 +1041,7 @@ function renderFeats(){
 /* ---------- practice ---------- */
 window.__partInfo = () => state.part && PARTS[state.part.key] ? { mats: [PARTS[state.part.key].mat] } : null;   // (the guide's cleaning advice depends on what the part is made of)
 window.__inPractice = () => !!state.practice;
-window.__hgt = { get state(){ return state; }, PARTS };   // (test handle)   // (js/seeyou.js: the "I see you!" note is for practice only)
+window.__hgt = { get state(){ return state; }, PARTS, get root(){ return root; } };   // (test handle)   // (js/seeyou.js: the "I see you!" note is for practice only)
 function setPractice(on){
   state.practice = on; state.pRevealed = false;
   document.body.classList.toggle('practice', on);
@@ -1358,14 +1358,14 @@ const EXAM = [
   ['Beam', 'Hardened stainless steel', () => ({ p: V(BEAM_X1, 410, 0), n: N(1, 0, 0.35) })],
   ['Main scale — inch', '0.050″ lines, numbered every inch', () => ({ p: V(3, SCALE_Y0 + state.delta + 250, BEAM_Z1), n: N(-0.6, 0.1, 1) })],
   ['Main scale — metric', '1 mm lines, numbered every centimeter', () => ({ p: V(25, SCALE_Y0 + state.delta + 215, BEAM_Z1), n: N(0.6, 0.1, 1) })],
-  ['Main-scale adjustment', 'Slides the whole scale ±7.5 mm to set zero', () => ({ p: V(23, 484, BEAM_Z1 + 6), n: N(0.7, 0.3, 1) })],
+  ['Main-scale adjustment', 'Slides the whole scale ±0.30 in (7.5 mm) to set zero', () => ({ p: V(23, 484, BEAM_Z1 + 6), n: N(0.7, 0.3, 1) })],
   ['Slider', 'Carries both verniers and the scriber', () => ({ p: V(SL_X0, slY() + 38, -2), n: N(-1, 0.1, 0.3) })],
   ['Inch vernier', '50 lines, each adds 0.001″', () => ({ p: V(-7, slY() + 22, PLATE_Z), n: N(-0.5, 0, 1) })],
   ['Metric vernier', '50 lines, each adds 0.02 mm', () => ({ p: V(37, slY() + 22, PLATE_Z), n: N(0.5, 0, 1) })],
   ['Slider clamp', 'Locks the slider to hold a reading', () => ({ p: V(SL_X1 + 14, slY() + 40, -1), n: N(1, -0.2, 0.3) })],
   ['Fine-feed unit', 'Clamp it, then fine-adjust with the nut', () => ({ p: V(14, unY() + UNIT_H/2, 7), n: N(-0.3, 0.2, 1) })],
   ['Fine-feed clamp', 'Locks the unit to the beam', () => ({ p: V(SL_X1 + 14, unY() + UNIT_H/2, -1), n: N(1, 0.2, 0.2) })],
-  ['Fine-feed nut', `Moves the slider ${FINE_PITCH} mm per turn`, () => ({ p: V(40, unY() + UNIT_H + 11, 3), n: N(0.4, 1, 0.3) })],
+  ['Fine-feed nut', `Moves the slider ${(FINE_PITCH/25.4).toFixed(3)} in (${FINE_PITCH} mm) per turn`, () => ({ p: V(40, unY() + UNIT_H + 11, 3), n: N(0.4, 1, 0.3) })],
   ['Scriber clamp', 'Loosen to re-set the scriber', () => ({ p: V(-27.5, slY() - 1, 5.5), n: N(-0.2, 1, 0.5) })],
   ['Carbide-tipped scriber', 'Its lower face is the measuring face', () => ({ p: V(-98, faceH() + 1, 5.5), n: N(-0.7, -0.1, 0.7) })],
   ['Base', 'Heavy cast base, lapped underside', () => ({ p: V(112, 30, BASE_D/2), n: N(0.4, 0.3, 1) })],

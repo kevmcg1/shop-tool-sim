@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CMM</title>
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
+<link rel="stylesheet" href="css/comparator.css?v=19">
+<link rel="stylesheet" href="css/bore.css?v=16">
+<link rel="stylesheet" href="css/cmm.css?v=7">
+<link rel="stylesheet" href="css/examine.css?v=2">
+<link rel="stylesheet" href="css/sidebar.css?v=4">
+<style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
+<style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important}</style>
+<link rel="stylesheet" href="css/icons.css?v=55">
+<link rel="stylesheet" href="css/controls.css?v=4">
+</head>
+<body>
+<aside id="panel">
+  <header class="logo logo-new">
+    <h1 class="logo-mark" aria-label="CMM"><span class="logo-brk" aria-hidden="true">[</span><span class="logo-stack" aria-hidden="true"><span class="logo-top">Bridge</span><span class="logo-bot">CMM</span></span><span class="logo-brk" aria-hidden="true">]</span></h1>
+    <div class="stable-row"><span class="stable-tag new">New tool</span></div>
+    <div class="logo-rule" aria-hidden="true"></div>
+    <div class="logo-foot" id="guideSlot"><span class="logo-range">Touch-trigger probe</span></div></header>
+
+  <section class="sec" data-k="ball"><h2>Ruby ball (radius)</h2>
+    <div class="seg" id="ballSeg"><button data-r="1" title="A small ball fits small holes, but the stem is thin">1 mm</button><button data-r="2" class="on" title="A good all-round ball">2 mm</button><button data-r="4" title="A big ball: stiff, but it will not go in small holes">4 mm</button></div>
+    <div class="note" id="ballNote"></div>
+    <div class="row2"><button id="qualBtn" class="wide" title="The machine touches the reference sphere 5 times and learns the ball’s working size">Qualify stylus</button></div>
+    <div class="chip warn" id="qualStat">This stylus is not qualified yet</div></section>
+
+  <section class="sec" data-k="move"><h2>Move the probe <span class="u" id="uBtn" role="button" tabindex="0" title="Inch or millimeter">in</span></h2>
+    <label class="ax">X, left to right<b id="xV"></b><input type="range" id="xR" min="0" max="12" value="6"></label><div class="nudge" data-ax="x"><button data-d="-100"></button><button data-d="-10"></button><button data-d="-1"></button><button data-d="1"></button><button data-d="10"></button><button data-d="100"></button></div>
+    <label class="ax">Y, front to back<b id="yV"></b><input type="range" id="yR" min="0" max="8" value="4"></label><div class="nudge" data-ax="y"><button data-d="-100"></button><button data-d="-10"></button><button data-d="-1"></button><button data-d="1"></button><button data-d="10"></button><button data-d="100"></button></div>
+    <label class="ax">Z, up and down<b id="zV"></b><input type="range" id="zR" min="0" max="7" value="6"></label><div class="nudge" data-ax="z"><button data-d="-100"></button><button data-d="-10"></button><button data-d="-1"></button><button data-d="1"></button><button data-d="10"></button><button data-d="100"></button></div>
+    <div class="note">The machine moves at its own pace. The moment the ball touches the metal it stops and takes a point.</div></section>
+
+  <section class="sec" data-k="touch"><h2>Touch probe</h2>
+    <div class="chip" id="touchStat">Free: nothing touching</div></section>
+
+  <section class="sec" data-k="meas"><h2>Measure</h2>
+    <div class="grid2"><button id="circBtn" class="wide" title="Fit a circle through the touch points that are switched on (3 or more)">Circle</button><button id="planeBtn" class="wide" title="Level a surface from its last 3 touch points: Z and tilt">Plane</button><button id="distBtn" class="wide" title="Distance between the last two points that are switched on">Distance</button><button id="clrBtn" class="wide" title="Throw away every point">Clear points</button></div>
+    <div class="note msg" id="msg"></div></section>
+
+  <section class="sec" data-k="auto"><h2>Auto measure</h2>
+    <select id="featSel"></select>
+    <div class="row2"><button id="autoBtn" class="wide" title="The machine drives to the feature, touches it 4 times and fits the circle">Auto measure bore</button></div>
+    <div class="note" id="autoN"></div></section>
+</aside>
+
+<main id="view">
+  <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the CMM…</span></div></div>
+  <div id="stage"><div id="gl"></div></div>
+  <div class="tlamp" id="lamp" role="status" aria-label="Touch lamp"><i></i><b id="lampT">free</b></div>
+  <div id="cards">
+    <div class="card c2"><span>Probe X</span><b id="cX">0.0000</b><i id="cXN">in</i></div>
+    <div class="card c2"><span>Probe Y</span><b id="cY">0.0000</b><i id="cYN">in</i></div>
+    <div class="card c2"><span>Probe Z</span><b id="cZ">0.0000</b><i id="cZN">in</i></div>
+    <div class="card c3"><span>Last point</span><b id="cLast">—</b><i id="cLastN">no point yet</i></div>
+    <div class="card c3 big" id="resCard"><span id="cResT">Result</span><b id="cRes">—</b><i id="cResN">Touch points, then fit one</i></div>
+  </div>
+  <div id="ptsBox"><div id="ptsTop"><span>Points</span><em id="ptsN">0 points</em></div><div id="ptsHd"></div><div id="ptsList"></div></div>
+  <div class="cvs" role="group" aria-label="Camera views">
+    <button class="ib" type="button" data-view="iso" aria-label="Whole machine" data-tip="Whole machine&#10;Overview of the CMM."><i class="fa-solid fa-cube"></i></button>
+    <button class="ib" type="button" data-view="tip" aria-label="Probe" data-tip="Probe&#10;Close-up of the ruby ball. It follows the probe."><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+    <button class="ib" type="button" data-view="part" aria-label="Parts" data-tip="Parts&#10;The block, the plate and the wedge on the granite."><i class="fa-solid fa-industry"></i></button>
+    <button class="ib" type="button" data-view="top" aria-label="Top" data-tip="Top&#10;Looking straight down at the table."><i class="fa-solid fa-vector-square"></i></button>
+    <div class="legend" aria-label="Mouse controls"><span class="mk" title="Rotate"><span class="mouse l" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span><span class="mk-t">Rotate</span></span><span class="mk" title="Pan"><span class="mouse r" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span><span class="mk-t">Pan</span></span><span class="mk" title="Zoom"><span class="mouse m" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span><span class="mk-t">Zoom</span></span></div>
+  </div>
+  
+  <div class="hint" id="hint">Drive the ball to a surface until it touches. Click a point to switch it off or on. Drag to orbit, scroll to zoom.</div>
+</main>
+<script src="vendor/three.r128.min.js?v=1"></script>
+<script src="vendor/OrbitControls.r128.js?v=1"></script>
+<script src="js/icons.js?v=2"></script>
+<script src="js/range-fill.js?v=52"></script>
+<script src="js/glide.js?v=2"></script>
+<script src="js/dissolve.js?v=55"></script>
+<script src="js/tips.js?v=54"></script>
+<script src="js/mouse-settings.js?v=9"></script>
+<script src="js/pivot.js?v=52"></script>
+<script src="js/smooth.js?v=4"></script>
+<script src="js/cmm-body.js?v=2"></script>
+<script src="js/cmm.js?v=10"></script>
+<script src="js/practice3.js?v=3"></script>
+<script src="js/examine.js?v=2"></script>
+<script src="js/dropdowns.js?v=52"></script>
+<script src="js/quips.js?v=6"></script>
+<script src="js/gdrich.js?v=21"></script>
+<script src="js/guidebot.js?v=6"></script>
+<script src="js/collapse.js?v=4"></script>
+<script src="js/guide.js?v=186"></script>
+</body>
+</html>

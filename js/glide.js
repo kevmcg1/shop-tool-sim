@@ -1,4 +1,4 @@
-// The tri-mic, the optical comparator and the dial indicator used to jump to every new value. This lets the picture glide there instead,
+// The tri mic, the optical comparator and the dial indicator used to jump to every new value. This lets the picture glide there instead,
 // while the tool's own state (readouts, tutorial checks, tests) changes at once, as before.
 //
 //   const glide = window.__glide(S, { x: 'lin', bz: 'deg', mag: 'log' }, { skip: () => dragging });

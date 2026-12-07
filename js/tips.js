@@ -34,6 +34,26 @@ body.js-tips [data-tip]::after{content:none!important}
 .tipl[data-side=right] .tipl-a{left:-5px;top:var(--ay,50%);margin:-4.5px 0 0;border-top:0;border-right:0}
 @media (prefers-reduced-motion: reduce){ .tipl,.tipl.on,.tipl-in,.tipl.on .tipl-in{transition:none;transform:none} }`;
   document.head.appendChild(css);
+  // a smooth floor for every control: anything that has a hover / press / focus look but no transition of its own fades between the looks instead of snapping
+  // (:where() keeps this at zero strength, so any control that already has its own transition keeps it)
+  const sm = document.createElement('style');
+  sm.textContent = ':where(a[href],.split,input[type=color],input[type=text],input[type=search],input[type=number],textarea,select,summary,[role=button],[role=tab],.dmt){transition-property:background-color,color,border-color,box-shadow,opacity,filter,outline-color;transition-duration:.18s;transition-timing-function:ease}'
+    + 'input[type=range]::-webkit-slider-thumb,input[type=range]::-moz-range-thumb{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s ease,background-color .16s ease,border-color .16s ease}'
+    + 'input[type=range]::-webkit-slider-runnable-track,input[type=range]::-moz-range-track{transition:background-color .16s ease}'
+    + '@media (prefers-reduced-motion: reduce){:where(a[href],.split,input[type=color],input[type=text],input[type=search],input[type=number],textarea,select,summary,[role=button],[role=tab],.dmt){transition:none}}';
+  document.head.appendChild(sm);
+  // no native (browser) tooltips anywhere: any title a page sets, now or later, becomes a data-tip and the title is removed
+  const SKIP = /^(IFRAME|SVG|TITLE|STYLE|SCRIPT|HTML|HEAD|LINK|META|path|g|text|title)$/;
+  function untitle(el){
+    if (!el || el.nodeType !== 1 || SKIP.test(el.nodeName) || !el.hasAttribute('title')) return;
+    const v = el.getAttribute('title'); el.removeAttribute('title');
+    if (v && !el.hasAttribute('data-tip')) el.setAttribute('data-tip', v);
+  }
+  function untitleTree(root){ if (!root || root.nodeType !== 1) return; untitle(root); root.querySelectorAll('[title]').forEach(untitle); }
+  untitleTree(document.documentElement);
+  new MutationObserver(ms => ms.forEach(m => { if (m.type === 'attributes') untitle(m.target); else m.addedNodes.forEach(untitleTree); }))
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['title'], childList: true, subtree: true });
+
   document.body.classList.add('js-tips');
   const tip = document.createElement('div');
   tip.className = 'tipl'; tip.setAttribute('role', 'tooltip'); tip.setAttribute('aria-hidden', 'true');

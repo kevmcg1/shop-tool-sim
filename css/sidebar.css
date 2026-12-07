@@ -58,3 +58,38 @@
 *,*::before,*::after{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}
 input,textarea,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text!important;user-select:text!important}
 img,svg{-webkit-user-drag:none}
+
+/* the comparator intro note: a plain card with a title and short paragraphs, spaced like the other sidebar notes */
+#panel div.about{margin:0 0 14px;padding:14px 16px;background:#1b1d20;border:1px solid #2a2d31;border-radius:12px;font-size:12.5px;line-height:1.55;color:#9aa1ad}
+#panel div.about h3{margin:0 0 8px;font:700 13px/1.3 Inter,sans-serif;letter-spacing:.01em;color:#ececee}
+#panel div.about p{margin:0 0 9px}
+#panel div.about p:last-child{margin-bottom:0}
+#panel div.about b{color:#ececee;font-weight:700}
+
+/* 2026-12-06: every section of a tool has its OWN color (no two the same in one tool) */
+#panel .sec[data-k="auto"]{--sc:#a78bfa}
+#panel .sec[data-k="ang"]{--sc:#f87171}
+#panel .sec[data-k="move"],#panel .sec[data-k="slide"]{--sc:#2dd4bf}
+#panel .sec[data-k="touch"]{--sc:#a3e635}
+#panel .sec[data-k="prog"],#panel .sec[data-k="dro"]{--sc:#f472b6}
+#panel .sec[data-k="car"],#panel .sec[data-k="how"]{--sc:#5fcf8a}
+#panel .sec[data-k="probe"]{--sc:#fb923c}
+
+/* 2026-12-06: the intro note is part of the sidebar, not a box on it: full-bleed row, same fade and divider as the sections, no card border or fill */
+#panel div.about{margin:0 -18px;padding:16px 18px;background:linear-gradient(90deg,color-mix(in srgb,#5b93ea 14%,transparent) 0%,color-mix(in srgb,#5b93ea 5%,transparent) 45%,transparent 100%);border:0;border-bottom:1px solid #222428;border-radius:0;box-shadow:none}
+#panel div.about h3{font:italic 700 13px/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,#5b93ea 55%,#fff)}
+
+/* sidebar dropdown button: same box as the Analog/Digital buttons (40 px, 6 px corners, dark fill) */
+#panel .dd{width:100%;box-sizing:border-box}
+#panel .dd-btn{box-sizing:border-box;height:40px;min-height:40px;margin:0;padding:0 12px!important;background:#1b1d20;color:#ececee;border:1px solid #2a2d31;border-radius:6px;font:500 13px/1 Inter,sans-serif;letter-spacing:0;cursor:pointer;transition:border-color .18s ease,background-color .18s ease,color .18s ease}
+#panel .dd-btn:hover:not(:disabled){background:#202327;border-color:#3a3e44}
+#panel .dd.open .dd-btn,#panel .dd-btn:focus-visible{border-color:#5b93ea;outline:none}
+#panel .dd-btn:disabled{opacity:.5;cursor:default;color:#9a9ea6}
+#panel .dd-btn .dd-chev{flex:none;margin-right:2px}
+#panel .dd-list{box-sizing:border-box}
+
+/* the side-panel fold button is solid, so the 3D view dissolving in or out behind it never shows through and makes it look like it flickers */
+#sideBtn:not(:hover):not(:focus-visible){background:#0e1013}
+/* collapsed (pressed) it keeps a white arrow on the dark fill: the shared pressed style turns the arrow black, which vanished on this solid background */
+#sideBtn[aria-pressed="true"]{color:#fff}
+#panel .dd-btn .dd-t{font:inherit;letter-spacing:inherit;text-transform:none}

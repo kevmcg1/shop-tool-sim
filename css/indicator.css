@@ -16,3 +16,159 @@
 .mk b{display:block;font-size:12px}.mk span{display:block;font-size:10.5px;color:#aeb6c6}.mk.hi{border-color:#49d17d}.mk.hi b{color:#49d17d}.mk.lo{border-color:#6a9bff}.mk.lo b{color:#6a9bff}.mk.behind{border-style:dashed}
 @media (max-width:620px){.mk{padding:2px 5px}.mk b{font-size:10.5px}.mk span{font-size:9.5px}}
 @media (max-width:620px){#stage{bottom:252px}#graphBox{bottom:46px}#cards{bottom:154px}}
+/* the dial close-up, bottom right above the graph */
+#dialMap{position:absolute;right:12px;bottom:216px;width:150px;background:#0b0e14;border:1px solid #283044;border-radius:12px;overflow:hidden;z-index:2;pointer-events:none}
+#dialMap .dmt{padding:5px 10px 3px;font:700 10px/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8d97ad}
+#dialMap canvas{display:block;width:130px;height:130px;margin:0 auto 10px}
+@media (max-width:900px){#dialMap{bottom:172px;width:124px}#dialMap canvas{width:106px;height:106px}}
+@media (max-width:620px){#dialMap{display:none}}
+
+/* the HUD sits where the caliper, micrometer, depth and height pages put it: panel buttons top left, camera views left middle, mouse row bottom left */
+#view .cvs.std-top{top:12px;left:12px;transform:none;flex-direction:row;align-items:center;gap:8px}
+#view .cvs.std-row{top:auto;bottom:12px;left:12px;transform:none;flex-direction:row;align-items:center;gap:8px}
+#view .cvs.std-row .legend{flex-direction:row;align-items:center;gap:8px}
+#view .cvs.std-row .legend .mk{gap:8px;padding-right:6px}
+#view .cvs.std-row .legend .mk-t{display:inline;font-size:12.5px;font-weight:600;color:#e6e9ef}
+#view .cvs.std-row .legend .ms-panel{left:0;top:auto;bottom:calc(100% + 10px)}
+#hint{left:340px;right:12px;bottom:18px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cards{bottom:56px;height:128px}
+@media (max-width:900px){#cards{bottom:54px;height:104px}#stage{bottom:182px}}
+@media (max-width:620px){#view .cvs.std-row,#hint{display:none}#cards{bottom:154px;height:auto}}
+
+/* the dial close-up can be folded away: the title row is the button */
+#dialMap .dmt{pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;user-select:none}
+#dialMap .dmt:hover{color:#c9d3e6}
+#dialMap .dmc{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+#dialMap.off .dmc{transform:translateY(1px) rotate(-135deg)}
+#dialMap.off canvas{display:none}
+#dialMap.off .dmt{padding-bottom:5px}
+
+/* the indication graph, enlarged: the trace on the left, a full analysis on the right */
+#graphBox .gmax{position:absolute;top:6px;right:6px;width:26px;height:24px;padding:0;background:#141a26;border:1px solid #283044;border-radius:7px;color:#8b94a8;font:600 13px/1 Inter,sans-serif;cursor:pointer;z-index:3;transition:color .15s ease,border-color .15s ease}
+#graphBox .gmax:hover{color:#fff;border-color:#3a4766}
+#gStats{display:none}
+#graphBox.big{left:12px;right:12px;top:12px;bottom:32px;width:auto;height:auto;z-index:20;display:flex;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+#graphBox.big canvas#gr{flex:1;min-width:0;width:auto;height:100%}
+#graphBox.big #gStats{display:block;flex:none;width:330px;box-sizing:border-box;padding:14px 16px;border-left:1px solid #283044;overflow-y:auto;background:#0d1119}
+#gStats h4{margin:0 0 10px;font:800 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8b94a8}
+#gStats h4.h2{margin-top:14px}
+#gStats .gs{display:grid;grid-template-columns:12px 1fr auto;gap:2px 8px;align-items:center;width:100%;box-sizing:border-box;padding:8px 10px;margin:0 0 6px;background:#141a26;border:1px solid #283044;border-radius:8px;color:#ececee;text-align:left;cursor:pointer;font:500 12px Inter,sans-serif;transition:border-color .15s ease,background-color .15s ease}
+#gStats .gs:hover{border-color:#5b93ea;background:#18203a}
+#gStats .gs i{width:10px;height:10px;border-radius:50%}
+#gStats .gs.hi i{background:#49d17d}#gStats .gs.lo i{background:#6a9bff}#gStats .gs.md i{background:#f5b942;border-radius:2px;transform:rotate(45deg)}
+#gStats .gs span{font-weight:700}#gStats .gs b{font:700 14px Inter,sans-serif;grid-column:3}
+#gStats .gs em{grid-column:2/4;font-style:normal;color:#8b94a8;font-size:11px}
+#gStats .gr{display:grid;grid-template-columns:1fr auto;padding:6px 2px;border-bottom:1px solid #1d2535;font:500 12px Inter,sans-serif;color:#c9cfdb}
+#gStats .gr b{color:#fff;font-weight:700}#gStats .gr em{grid-column:1/3;font-style:normal;color:#8b94a8;font-size:11px}
+#gStats #gHist{width:100%;height:auto;aspect-ratio:560/200;display:block}
+#gStats .gsn{color:#8b94a8;font-size:11px;line-height:1.45;margin:8px 0 0}
+@media (max-width:900px){#graphBox.big{flex-direction:column}#graphBox.big #gStats{width:auto;max-height:46%;border-left:0;border-top:1px solid #283044}}
+
+/* HUD layout: the indication graph and the dial close-up float over the 3D picture, bottom right (graph at the very bottom, close-up above it); the reading cards stand in a strip below the picture, only as tall as the cards */
+#stage{bottom:114px}
+#cards{left:12px;right:12px;bottom:38px;height:68px;align-content:center}
+#graphBox{bottom:126px}
+#dialMap{bottom:310px}
+#view .cvs.std-row{bottom:126px}
+@media (max-width:900px){#stage{bottom:114px}#cards{left:8px;right:8px;bottom:38px;height:68px}#graphBox{bottom:126px}#dialMap{bottom:266px}#view .cvs.std-row{bottom:126px}}
+@media (max-width:620px){#stage{bottom:240px}#cards{right:8px;bottom:36px;height:auto}#graphBox{left:auto;right:8px;width:min(250px,calc(100% - 16px));height:104px;bottom:140px}#view .cvs.std-row,#hint{display:none}}
+
+#graphBox .gfit{right:38px;width:auto;padding:0 9px;font-size:11px}#graphBox .gfit[hidden]{display:none}#graphBox.big canvas#gr{touch-action:none}
+
+#gStats .ghero{padding:14px 16px;margin:0 0 6px;border-radius:12px;background:linear-gradient(135deg,#1a2744,#111827);border:1px solid #2c3d66}#gStats .ghero span{font:700 10px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9fb0d0}#gStats .ghero b{display:block;margin:6px 0 2px;font:800 30px/1.05 Inter,sans-serif;color:#fff}#gStats .ghero b small{margin-left:5px;font:600 13px Inter,sans-serif;color:#8b94a8}#gStats .ghero em{font-style:normal;font-size:11px;color:#8b94a8}
+#gStats .ggrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px}#gStats .gc{padding:10px 11px;border-radius:10px;background:#111621;border:1px solid #202a42}#gStats .gc span{display:block;font:700 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b94a8}#gStats .gc b{display:block;margin:4px 0 1px;font:700 16px/1.15 Inter,sans-serif;color:#fff}#gStats .gc em{font-style:normal;font-size:10.5px;color:#6f7a90}
+#gStats h4{padding-bottom:6px;border-bottom:1px solid #1d2535}
+
+/* the dial close-up can be enlarged (like the graph): it grows into the free space at the top right, above the graph */
+#dialMap .dmr{display:flex;align-items:center;gap:8px}
+#dialMap .dmx{pointer-events:auto;width:26px;height:24px;padding:0;border-radius:5px;border:1px solid #283044;background:#141a26;color:#aab4c8;font:700 11px/1 Inter,sans-serif;cursor:pointer;display:grid;place-items:center}
+#dialMap .dmx:hover{color:#fff;border-color:#4a5a80}
+#dialMap.off .dmx{display:none}
+#dialMap.big{top:52px;bottom:auto;right:12px;width:auto;z-index:4}
+#dialMap.big canvas{width:clamp(170px,calc(100vh - 490px),380px);height:clamp(170px,calc(100vh - 490px),380px)}
+
+/* the clamps list: each row shows whether its screw is tight */
+.lkg{display:grid;gap:6px}
+.lk{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
+.lk b{font:700 10px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.1);color:#aab4c8}
+.lk b::before{content:'Unlocked'}
+.lk[aria-pressed=true] b{background:rgba(230,90,70,.2);color:#ff9d8f}
+.lk[aria-pressed=true] b::before{content:'Locked'}
+.lk[data-lk=base] b::before{content:'OFF'}
+.lk[data-lk=base][aria-pressed=true] b::before{content:'ON'}
+.lk[data-lk=base][aria-pressed=true] b{background:rgba(88,200,120,.2);color:#8fe3a8}
+
+#dialMap:not(.big){width:176px}
+#dialMap .dmt{white-space:nowrap;letter-spacing:.06em}
+#dialMap:not(.big) canvas{width:140px;height:140px}
+@media (max-width:900px){#dialMap:not(.big){width:150px}#dialMap:not(.big) canvas{width:118px;height:118px}}
+
+/* ---------- the left sidebar, cleaned up (requests 56, 57): one calm look for every section, readable clamps ---------- */
+#panel:has(#typeSeg) .sec{background:#15171a;padding:16px 18px;box-shadow:inset 3px 0 0 color-mix(in srgb,var(--sc) 70%,transparent)}
+#panel:has(#typeSeg) .sec h2{margin:0 0 12px;padding:0 0 8px;font-size:12.5px;letter-spacing:.12em;color:color-mix(in srgb,var(--sc) 70%,#fff)}
+#panel:has(#typeSeg) .sec h2::after{height:1px;opacity:.55}
+#panel:has(#typeSeg) .sec .note{margin:10px 0 0;font:400 12.5px/1.5 Inter,sans-serif;color:#9aa3b2}
+#panel:has(#typeSeg) .sec .seg{gap:6px}
+#panel:has(#typeSeg) .sec .seg button,#panel:has(#typeSeg) .sec .wide{min-height:38px;font-size:13px}
+#panel:has(#typeSeg) .sec .row2{gap:6px;margin-top:10px}
+#panel:has(#typeSeg) .sec .ax{display:block;margin:14px 0 0;font:500 12.5px/1.35 Inter,sans-serif;color:#b9c1ce}
+#panel:has(#typeSeg) .sec .nudge{margin:10px 0 0;gap:5px}
+#panel:has(#typeSeg) .sec .nudge button{min-height:34px;font-size:12px;color:#d3d9e3}
+#panel:has(#typeSeg) .sec .chip{margin:12px 0 0}
+#panel:has(#typeSeg) #numRow{margin-top:12px;padding-top:12px;border-top:1px solid #23262b}
+#panel:has(#typeSeg) #numRow .note{margin:0 0 8px}
+/* the clamps: dark rows, a clear name on the left, one plain state chip on the right */
+#panel .lkg{display:grid;gap:5px;margin:0}
+#panel .lk{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:0 10px 0 12px;border-radius:7px;border:1px solid #2a2e35;background:#1b1e23;color:#e8ebf1;font:500 13.5px/1.2 Inter,sans-serif;text-align:left;cursor:pointer}
+#panel .lk:hover{background:#22262d;border-color:#3b4350}
+#panel .lk:focus-visible{outline:2px solid #5b93ea;outline-offset:1px}
+#panel .lk b{display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 8px;border-radius:999px;font:800 10.5px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:rgba(124,166,232,.14);color:#a9c4f0}
+#panel .lk b::after{content:"";order:-1;width:6px;height:6px;border-radius:50%;background:currentColor}
+#panel .lk[aria-pressed=true] b{background:rgba(240,185,80,.16);color:#f6c870}
+#panel .lk[data-lk=base] b{background:rgba(240,110,90,.16);color:#ffa89b}
+#panel .lk[data-lk=base][aria-pressed=true] b{background:rgba(88,200,120,.16);color:#8fe3a8}
+
+/* the analysis panel beside the enlarged graph: a dark, thin scrollbar like the left sidebar (the browser's own white one is gone) */
+#graphBox #gStats,#graphBox.big #gStats{color-scheme:dark;scrollbar-width:thin;scrollbar-color:#3a4254 transparent}
+#graphBox #gStats::-webkit-scrollbar{width:8px}
+#graphBox #gStats::-webkit-scrollbar-track{background:transparent}
+#graphBox #gStats::-webkit-scrollbar-thumb{background:#343b4b;border-radius:8px;border:2px solid #0d1119}
+#graphBox #gStats::-webkit-scrollbar-thumb:hover{background:#4a5468}
+#panel:has(#typeSeg) .sec [hidden]{display:none!important}
+#panel:has(#typeSeg) .sec h2 .u{margin-right:20px}
+body.practice #lenRow{display:none!important}
+/* a locked clamp turns red (request 61): the chip, the row edge and the name */
+#panel .lk[aria-pressed=true]:not([data-lk=base]){border-color:#7a2f2b;background:#241618}
+#panel .lk[aria-pressed=true]:not([data-lk=base]) b{background:rgba(240,80,70,.2);color:#ff8d84}
+#panel .lk[aria-pressed=true]:not([data-lk=base]){color:#ffd6d2}
+
+/* splitter between the 3D picture and the readings strip (js/ind-split.js): --rh is the strip height, default 68px */
+@media (min-width:901px){
+#view{--rh:68px}
+#stage{bottom:calc(var(--rh) + 46px)}
+#cards{height:var(--rh)}
+#graphBox{bottom:calc(var(--rh) + 58px)}
+#dialMap{bottom:calc(var(--rh) + 242px)}
+#view .cvs.std-row{bottom:calc(var(--rh) + 58px)}
+.ind-split{position:absolute;left:12px;right:12px;bottom:calc(var(--rh) + 34px);height:14px;z-index:6;cursor:row-resize;display:grid;place-items:center;touch-action:none;outline:none}
+.ind-split span{width:44px;height:4px;border-radius:2px;background:#3a3e44;transition:background .15s,width .15s}
+.ind-split:hover span,.ind-split:focus-visible span,.ind-split.drag span{background:var(--accent,#6a9bff);width:64px}
+body.resizing{cursor:row-resize;user-select:none}
+}
+@media (max-width:900px){.ind-split{display:none}}
+
+/* 2026-12-06 (request 86): on a 1024 px laptop window the bottom hint line sat on the Swing card; the legend above it already says the same */
+@media (max-width:900px){#view .hint{display:none}}
+/* 2026-12-06: the hint line sits in the gap under the cards (it wrapped to two lines and crossed the Swing card at 1280x720) */
+#view #hint{bottom:8px;white-space:nowrap;font-size:11.5px;line-height:14px}
+
+#panel .lk[hidden]{display:none}
+
+/* request 163: the wrong-way stylus warning is a real HUD card (icon, title, body), under the top bar and clear of the panel button */
+#lvWarn{position:absolute;left:50%;top:64px;transform:translate(-50%,-10px);z-index:30;display:flex;gap:12px;align-items:flex-start;box-sizing:border-box;width:min(440px,calc(100% - 300px));padding:12px 16px 13px 14px;border-radius:14px;background:#160e10f2;border:1px solid #5a2a2c;border-left:3px solid #ff5a4f;color:#d9c3c1;font:500 13px/1.45 Inter,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.55);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .3s ease,visibility 0s .3s}
+#lvWarn.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .3s ease,transform .3s ease,visibility 0s}
+#lvWarn>i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#2a1517;color:#ff7a70;font-size:14px}
+#lvWarn .lw-t{min-width:0}
+#lvWarn b{display:block;color:#ffe3df;font-weight:700;font-size:13.5px;margin-bottom:3px}
+#lvWarn span{display:block}
+#lvWarn u{text-decoration-color:#ff7a70;text-underline-offset:2px}
