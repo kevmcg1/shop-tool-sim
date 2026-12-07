@@ -1,6 +1,6 @@
 /* Examine: the bars close in, every part of the instrument is named with a leader line, and a card
    explains the part you pick while the camera goes to it. The tool sets window.__exam = { T, camera, controls, el, parts: [{ n, t, at(), d }],
-   home(): { pos, at }, stop() }. Labels stand in two columns at the sides, spaced apart, so they never sit on each other or on the bars. */
+   home(): { pos, at }, stop() }. Same look as the caliper, micrometer and height gage: a label card (name + one short line) beside every part with a leader line and a white dot, placed so cards never sit on each other, on the dots or on the bars. */
 (function () {
   'use strict';
   const X = window.__exam, view = document.getElementById('view'); if (!X || !view) return;
@@ -20,74 +20,76 @@
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); layer.appendChild(svg);
   const top = el('div', 'xm-top', '<span class="ct">Examination</span><div class="cc"><button type="button" class="xm-b" id="spinBtn" aria-pressed="false"><i class="fa-solid fa-rotate"></i><span>Auto-rotate</span></button>' +
     '<button type="button" class="xm-b" id="labelsBtn" aria-pressed="true"><i class="fa-solid fa-tags"></i><span>Labels</span></button><button type="button" class="xm-b" id="exitExam"><i class="fa-solid fa-xmark"></i><span>Exit</span></button></div>');
-  const bot = el('div', 'xm-bot', '<button type="button" class="xm-b xm-step" id="xPrev" aria-label="Previous part">' + chev('M15 5l-7 7 7 7') + '</button><div class="xm-card" aria-live="polite"><b id="xName"></b><p id="xText"></p><small id="xHint"></small></div>' +
-    '<button type="button" class="xm-b xm-step" id="xNext" aria-label="Next part">' + chev('M9 5l7 7-7 7') + '</button>');
+  const bot = el('div', 'xm-bot', '<span class="xm-hint" id="xHint">Left-drag to rotate · right-drag to pan · scroll to zoom · Esc to exit</span>');
   view.append(layer, top, bot);
 
-  const items = X.parts.map((p, i) => {
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'), dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); dot.setAttribute('r', '4'); svg.append(path, dot);
-    const tag = el('button', 'xm-tag', '<i>' + (i + 1) + '</i><span>' + p.n + '</span>'); tag.type = 'button'; tag.onclick = () => pick(i); layer.appendChild(tag);
-    return { p, path, dot, tag };
+  // one short line per part for its label card (the long text stays with the part for anything that wants it)
+  const SUB = {
+    'Digital display': 'Shows the reading in inches or mm', 'Three keys': 'HOLD, ZERO/ABS and PRESET', 'Battery lid and port': 'Coin battery and data port', 'Sleeve': 'Fixed barrel the thimble turns on',
+    'Thimble': 'Turn it to spread the contacts', 'Ratchet': 'Clicks at a set, light force', 'Head: three contacts and cone': 'Three contacts center it in the bore', 'Setting ring': 'Master ring of a known size', 'Part bore': 'The hole being measured',
+    'Dial face': 'Each mark is one ten-thousandth', 'Needle': 'Shows how far the plunger moved', 'Revolution counter': 'Counts full needle turns', 'Zero mark': 'Turn the bezel to put it under the needle', 'Bezel': 'Turn it to zero the dial',
+    'Bezel clamp screw': 'Locks the bezel zero', 'Plunger and tip': 'Slides in and out; the ball touches the work', 'Fine knob': 'Creeps the indicator in tiny steps', 'Indicator clamp knob': 'Grips the indicator on the arm', 'Post clamp knob': 'Locks the arm on the post',
+    'Magnetic base knob': 'ON holds the stand, OFF frees it', 'Work being measured': 'Slide this under the tip'
+  };
+  const subOf = p => { if (p.s) return p.s; if (SUB[p.n]) return SUB[p.n]; const t = String(p.t || '').split(/(?<=[.!?])\s/)[0]; return t.length > 46 ? t.slice(0, 44).trim() + '…' : t; };
+
+  const items = X.parts.map(p => {
+    const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'), dot = el('span', 'xdot'), box = el('div', 'xl', '<b></b><small></small>');
+    box.querySelector('b').textContent = p.n; box.querySelector('small').textContent = subOf(p); svg.appendChild(ln); layer.append(dot, box);
+    return { p, ln, dot, box, bw: 0, bh: 0 };
   });
 
-  let on = false, sel = -1, labels = true, saved = null, tw = null, raf = 0;
+  let on = false, labels = true, saved = null, tw = null, raf = 0;
   function fly(pos, at, ms) {
     const p0 = camera.position.clone(), a0 = controls.target.clone(), p1 = new T.Vector3(...pos), a1 = new T.Vector3(...at), t0 = performance.now(), my = {}; tw = my; if (X.stop) X.stop();
     (function step() { if (tw !== my) return; const q = Math.min(1, (my.a = (my.a || 0) + Math.min(performance.now() - (my.l || t0), 34), my.l = performance.now(), my.a) / (ms || 800)), e = q * q * (3 - 2 * q); camera.position.lerpVectors(p0, p1, e); controls.target.lerpVectors(a0, a1, e); controls.update(); if (q < 1) requestAnimationFrame(step); })();
   }
-  function overview() { const h = X.home(); const k = camera.aspect < 1.1 ? 1.45 : 1; const a = new T.Vector3(...h.at), p = new T.Vector3(...h.pos).sub(a).multiplyScalar(k).add(a); fly([p.x, p.y, p.z], h.at); }
-  function card() {
-    const p = sel < 0 ? null : X.parts[sel];
-    $('xName').textContent = p ? (sel + 1) + ' of ' + X.parts.length + ' · ' + p.n : 'Pick any part';
-    $('xText').textContent = p ? p.t : 'Click a name, or use the arrows to go through all ' + X.parts.length + ' parts in turn.';
-    $('xHint').textContent = 'Drag to rotate · right-drag to pan · scroll to zoom · ← → steps · Esc leaves';
-    items.forEach((it, i) => { const s = i === sel; it.tag.classList.toggle('on', s); it.path.classList.toggle('on', s); it.dot.classList.toggle('on', s); });
-  }
-  function pick(i) {
-    sel = (i + X.parts.length) % X.parts.length; spin(false); card();
-    const p = X.parts[sel], a = p.at(), dir = camera.position.clone().sub(controls.target).normalize();
-    dir.y = Math.max(.18, Math.min(.6, dir.y)); if (p.dir) dir.set(...p.dir); dir.normalize();
-    const d = (p.d || 8) * (camera.aspect < 1.1 ? 1.4 : 1), pos = a.clone().addScaledVector(dir, d);
-    fly([pos.x, pos.y, pos.z], [a.x, a.y, a.z]);
-  }
+  function overview() { const h = X.home(); const k = camera.aspect < 1.1 ? 1.45 : .86; const a = new T.Vector3(...h.at), p = new T.Vector3(...h.pos).sub(a).multiplyScalar(k).add(a); fly([p.x, p.y, p.z], h.at); }
   function spin(v) { controls.autoRotate = v; controls.autoRotateSpeed = 1.1; $('spinBtn').setAttribute('aria-pressed', String(v)); }
   function showLabels(v) { labels = v; layer.classList.toggle('off', !v); $('labelsBtn').setAttribute('aria-pressed', String(v)); }
 
-  // the labels: split into a left and a right column by where their points are, in height order, pushed apart
+  // the labels: each card goes beside its dot, away from the middle of the picture; if that spot is taken (by another card, or by any dot) it moves to the nearest free one
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   function layout() {
     if (!on) return; raf = requestAnimationFrame(layout);
     const vr = view.getBoundingClientRect(), cr = X.el.getBoundingClientRect(), W = vr.width, H = vr.height, ox = cr.left - vr.left, oy = cr.top - vr.top;
-    const y0 = top.offsetHeight + 8, y1 = H - bot.offsetHeight - 8, narrow = W < 760;
-    layer.classList.toggle('narrow', narrow); camera.updateMatrixWorld();
-    const seen = [];
-    items.forEach((it, i) => {
-      const v = it.p.at().project(camera), x = ox + (v.x + 1) / 2 * cr.width, y = oy + (1 - v.y) / 2 * cr.height, vis = labels && v.z < 1 && x > 4 && x < W - 4 && y > y0 && y < y1;
-      it.tag.style.display = it.path.style.display = it.dot.style.display = vis ? '' : 'none';
-      if (vis) seen.push({ it, i, x, y });
-    });
+    const y0 = top.offsetHeight + 6, y1 = H - bot.offsetHeight - 6, m = 8, g = 5; camera.updateMatrixWorld();
+    const pts = items.map(it => { const v = it.p.at().project(camera); return { it, x: ox + (v.x + 1) / 2 * cr.width, y: oy + (1 - v.y) / 2 * cr.height, vis: labels && v.z < 1 }; });
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    const lh = narrow ? 30 : 34, room = Math.max(1, Math.floor((y1 - y0) / lh));
-    seen.sort((a, b) => a.x - b.x);
-    let nl = seen.filter(s => s.x < W / 2).length; nl = Math.max(Math.min(nl, room), seen.length - room);
-    [seen.slice(0, nl), seen.slice(nl)].forEach((col, side) => {
-      col.sort((a, b) => a.y - b.y);
-      col.forEach((s, k) => { s.ly = Math.max(s.y - lh / 2, k ? col[k - 1].ly + lh : y0); });
-      for (let k = col.length - 1, lim = y1 - lh; k >= 0; k--, lim -= lh) col[k].ly = Math.max(y0, Math.min(col[k].ly, lim));
-      col.forEach(s => {
-        const t = s.it.tag, w = t.offsetWidth || 150, lx = side ? W - 10 - w : 10, ex = side ? lx : lx + w, mx = side ? ex - 18 : ex + 18, cy = s.ly + (t.offsetHeight || 28) / 2;
-        t.style.transform = 'translate(' + lx.toFixed(1) + 'px,' + s.ly.toFixed(1) + 'px)';
-        s.it.path.setAttribute('d', 'M' + ex.toFixed(1) + ' ' + cy.toFixed(1) + 'L' + mx.toFixed(1) + ' ' + cy.toFixed(1) + 'L' + s.x.toFixed(1) + ' ' + s.y.toFixed(1));
-        s.it.dot.setAttribute('cx', s.x.toFixed(1)); s.it.dot.setAttribute('cy', s.y.toFixed(1));
-      });
+    const vis = pts.filter(q => q.vis && q.x > 4 && q.x < W - 4 && q.y > y0 - 4 && q.y < y1 + 4);
+    pts.forEach(q => { const h = !vis.includes(q); q.it.box.style.display = q.it.dot.style.display = q.it.ln.style.display = h ? 'none' : ''; });
+    const cx = vis.reduce((a, q) => a + q.x, 0) / Math.max(1, vis.length), cy = vis.reduce((a, q) => a + q.y, 0) / Math.max(1, vis.length), placed = vis.map(q => ({ x: q.x - 9, y: q.y - 9, w: 18, h: 18, own: q }));
+    vis.forEach((q, k) => {
+      const it = q.it; if (!it.bw) { it.bw = it.box.offsetWidth; it.bh = it.box.offsetHeight; } const bw = it.bw, bh = it.bh;
+      let dx = q.x - cx, dy = q.y - cy, L = Math.hypot(dx, dy); if (L < 30) { dx = k % 2 ? 1 : -1; dy = -.6; L = Math.hypot(dx, dy); } dx /= L; dy /= L;
+      const off = 96, tx = q.x + dx * off, ty = q.y + dy * off, ax = dx < -.35 ? -1 : dx > .35 ? 0 : -.5, ay = dy < -.35 ? -1 : dy > .35 ? 0 : -.5;
+      const hiX = Math.max(m, W - bw - m), hiY = Math.max(y0, y1 - bh);
+      let bx = clamp(tx + ax * bw, m, hiX), by = clamp(ty + ay * bh, y0, hiY);
+      const cover = (x, y) => placed.reduce((s, r) => r.own === q ? s : s + Math.max(0, Math.min(x + bw + g, r.x + r.w) - Math.max(x - g, r.x)) * Math.max(0, Math.min(y + bh + g, r.y + r.h) - Math.max(y - g, r.y)), 0);
+      // (a card also never sits on its own dot)
+      const own = (x, y) => (q.x > x - 6 && q.x < x + bw + 6 && q.y > y - 6 && q.y < y + bh + 6) ? 1e6 : 0;
+      if (cover(bx, by) > 0 || own(bx, by)) {
+        const xs = [bx], ys = [by];
+        for (let i = 1; i <= 16; i++) ys.push(by + i * (bh + g) / 2, by - i * (bh + g) / 2);
+        for (const r of placed) { xs.push(r.x - bw - g, r.x + r.w + g); }
+        xs.push(q.x + 14, q.x - bw - 14);
+        let best = null;
+        for (const x0 of xs) for (const y of ys) { const x = clamp(x0, m, hiX), yy = clamp(y, y0, hiY), c = (cover(x, yy) + own(x, yy)) * 1e3 + Math.hypot(x - bx, yy - by); if (!best || c < best.c) best = { x, y: yy, c }; }
+        bx = best.x; by = best.y;
+      }
+      placed.push({ x: bx, y: by, w: bw, h: bh, own: null });
+      it.dot.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px)'; it.box.style.transform = 'translate(' + bx.toFixed(1) + 'px,' + by.toFixed(1) + 'px)';
+      it.ln.setAttribute('x1', q.x.toFixed(1)); it.ln.setAttribute('y1', q.y.toFixed(1)); it.ln.setAttribute('x2', clamp(q.x, bx, bx + bw).toFixed(1)); it.ln.setAttribute('y2', clamp(q.y, by, by + bh).toFixed(1));
     });
   }
 
   function set(v) {
     if (v === on) return; on = v;
     if (v) {
-      const p = $('practiceBtn'); if (p && p.getAttribute('aria-pressed') === 'true') p.click();
+      const pr = $("practiceBtn"); if (pr && pr.getAttribute("aria-pressed") === "true") pr.click();
       saved = { pos: camera.position.toArray(), at: controls.target.toArray(), polar: controls.maxPolarAngle };
-      document.body.classList.add('exam'); sel = -1; showLabels(true); card(); window.dispatchEvent(new Event('resize'));
+      document.body.classList.add('exam'); showLabels(true); window.dispatchEvent(new Event('resize'));
+      items.forEach(it => { it.bw = 0; });
       setTimeout(() => { if (on) overview(); }, 60); raf = requestAnimationFrame(layout);
     } else {
       cancelAnimationFrame(raf); spin(false); document.body.classList.remove('exam'); window.dispatchEvent(new Event('resize'));
@@ -95,12 +97,9 @@
     }
   }
   btn.onclick = () => set(true); $('exitExam').onclick = () => set(false); $('spinBtn').onclick = () => spin(!controls.autoRotate); $('labelsBtn').onclick = () => showLabels(!labels);
-  $('xPrev').onclick = () => pick(sel < 0 ? X.parts.length - 1 : sel - 1); $('xNext').onclick = () => pick(sel + 1);
-  controls.addEventListener('start', () => { tw = null; });
+  controls.addEventListener('start', () => { tw = null; if (controls.autoRotate) spin(false); });
   document.addEventListener('keydown', e => {
-    if (!on) return; const k = e.key;
-    if (k === 'Escape') set(false); else if (k === 'ArrowRight') pick(sel + 1); else if (k === 'ArrowLeft') $('xPrev').click(); else return;
-    e.preventDefault(); e.stopPropagation();
+    if (!on || e.key !== 'Escape') return; set(false); e.preventDefault(); e.stopPropagation();
   }, true);
-  window.__examine = { set, pick, get on() { return on; }, items };
+  window.__examine = { set, get on() { return on; }, items };
 })();

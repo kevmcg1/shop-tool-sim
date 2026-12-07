@@ -724,6 +724,21 @@
     } catch (e) { return false; }
   };
   window.__partInfo = () => ({ type: S.key, mats: [] });
+  /* ---------- Examine (js/examine.js): every part of the machine is named with a label card ---------- */
+  window.__exam = { T, camera, controls, el: renderer.domElement, home: () => ({ pos: [42, 28, 51], at: [1.8, 11, -1.5] }), stop: () => {}, parts: [
+    { n: 'Screen', s: 'The part, magnified 10x to 100x', t: 'A 14 in glass screen. The part sits between a lamp and the lens, so you see its shadow (its outline) magnified on the glass.', at: () => new T.Vector3(-3.2, 21.4, -5.2), d: 14 },
+    { n: 'Crosshair', s: 'Put it on an edge to read', t: 'The two lines on the screen. Move the platform until the crosshair sits on the edge you want, then read the position.', at: () => new T.Vector3(0, 18.4, -5.1), d: 14 },
+    { n: 'Protractor ring', s: 'Turns to measure angles', t: 'The ring round the screen turns the crosshair. Line it up with an edge and the angle shows on the readout.', at: () => new T.Vector3(-5.9, 18.4, -5.2), d: 14 },
+    { n: 'Protractor knob', s: 'Turns the ring', t: 'The knurled knob that turns the protractor ring.', at: () => new T.Vector3(5.3, 13.3, -4.8), d: 12 },
+    { n: 'Hood', s: 'Shades the screen from room light', t: 'The dark hood round the screen keeps room light off the glass so the shadow stays sharp.', at: () => new T.Vector3(0, 24.6, -4.4), d: 14 },
+    { n: 'Projection lens', s: 'Sets the magnification', t: 'The lens throws the magnified shadow onto the screen. Changing the lens changes the magnification: 10x, 20x, 50x or 100x.', at: () => new T.Vector3(0, 8, -4), d: 12 },
+    { n: 'Platform', s: 'Slides the part in X and Y', t: 'The table the part sits on. It slides to bring each edge under the crosshair, and the readout counts the travel.', at: () => new T.Vector3(1.3, 7.1, 0), d: 12 },
+    { n: 'Part', s: 'Only its shadow shows', t: 'The part being measured. It is lit from behind, so the screen shows its outline, not its surface.', at: () => new T.Vector3(1.4, 8.5, 0.1), d: 10 },
+    { n: 'Platform handwheel', s: 'Moves the platform', t: 'The handwheel that moves the platform.', at: () => new T.Vector3(3.2, 7.9, -3.1), d: 10 },
+    { n: 'Lamp', s: 'Light from behind the part', t: 'The lamp behind the part sends a beam through the lens. Only the part blocks it, which makes the sharp shadow.', at: () => new T.Vector3(0, 8, 10.8), d: 14 },
+    { n: 'Digital readout', s: 'X, Y, Z and angle', t: 'The readout counts the platform travel in X, Y and Z and the angle of the ring. Press ZERO to start counting from the edge you are on.', at: () => new T.Vector3(10.7, 14, -6.1), d: 14 },
+    { n: 'Cabinet', s: 'Holds the lens and optics', t: 'The red cabinet that carries the lens and the mirrors.', at: () => new T.Vector3(0, 6.7, -9.2), d: 16 },
+    { n: 'Base', s: 'Heavy cast base', t: 'A heavy base keeps the machine still so the picture does not shake.', at: () => new T.Vector3(0, 1, -2), d: 16 } ] };
   window.__cmp = { S, PARTS, set, usePart, draw, probe, takePoint, clearPoints, autoCircle, angleHome, frame, three: { scene, camera, renderer, controls, stage, model, screen }, get part(){ return part; } };
 
   /* ---------- size and start ---------- */

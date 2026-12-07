@@ -74,7 +74,7 @@
   /* Sizes of the picture. The thimble's lower edge rides at Y0 + travel * PERIN(head), so the travel is drawn several times life size (the sleeve is the same height for every head) to make the marks readable.
      The sleeve's 0 line is at Y0 and the sleeve runs SKIRT below it, so the vernier and its numbers show even at 0. */
   const Y0 = 2.05, SKIRT = .8, SLEEVE_LEN = SKIRT + TRAVEL + .2, VSTEP = 12.96;   // VSTEP: degrees between vernier lines (ten of them span nine thimble marks)
-  const DIGK = .28, PVIS = i => PERIN(i) * (S.digital ? DIGK : 1);   // how far the thimble is DRAWN to move per inch of spread: the digital tri mic has no scale to read, so it only travels a little (the analog one stretches it to make the marks readable)
+  const DIGK = .28, PVIS = i => PERIN(i) * (S.digital ? 0 : 1);   // how far the thimble is DRAWN to move per inch of spread: the digital tri mic has no scale to read, so it only travels a little (the analog one stretches it to make the marks readable)
   let SR = .36, TR = .43;   // body radii: they follow the size class (BODY, below)
   const chrome = steel(0xbfc4cb, 1, .3), satin = steel(0x959ba4, .92, .46), bright = steel(0xdde1e7, 1, .2), dark = steel(0x1b1e24, .6, .55), carbide = steel(0xc9bd9c, .95, .3);
   const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.anisotropy = 8; t.encoding = T.sRGBEncoding; return t; };
@@ -180,7 +180,7 @@
     const thimbleTex = canvasTex(2048, 300, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#b7bcc4'); gr.addColorStop(1, '#cfd3da'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
       g.strokeStyle = g.fillStyle = '#0b0e14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 54px Inter,sans-serif';
-      for (let k = 0; k < 25; k++){ const x = (.25 + k / 25) * w % w, l = k % 5 === 0 ? 128 : 96; g.lineWidth = k % 5 === 0 ? 11 : 8; g.beginPath(); g.moveTo(x, h); g.lineTo(x, h - l); g.stroke(); g.fillText(String(k), x, h - 172); }
+      
     });
     const thMat = new T.MeshStandardMaterial({ map: thimbleTex, metalness: .55, roughness: .45, side: T.DoubleSide });
     const bevel = new T.Mesh(new T.CylinderGeometry(TR, BR, BH, 128, 1, true, -Math.PI / 2), thMat); bevel.position.y = BH / 2; thimble.add(bevel);
@@ -220,15 +220,16 @@
   const lcdMesh = new T.Mesh(new T.PlaneGeometry(LW, LH), new T.MeshBasicMaterial({ map: lcdTex, toneMapped: false })); lcdMesh.position.set(0, LY, HD / 2 + .0225); dm.add(lcdMesh);
   const glass = new T.Mesh(new T.PlaneGeometry(LW, LH), new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .1, metalness: 0, roughness: .03, depthWrite: false })); glass.position.set(0, LY, HD / 2 + .0245); dm.add(glass);
   // three rubber keys: rounded soft pads with their names printed on top (the middle one, ZERO/ABS, a shade lighter)
-  [['PRESET', -.36], ['ZERO/ABS', 0], ['HOLD', .36]].forEach(([nm, x], i) => { const kg = new T.ExtrudeGeometry(rr(.32, .17, .07), { depth: .016, bevelEnabled: true, bevelThickness: .012, bevelSize: .012, bevelSegments: 3, curveSegments: 10 }); const k = new T.Mesh(kg, i === 1 ? rubberHi : rubber); k.position.set(x, KY, HD / 2 + .002); dm.add(k);
+  const keyMeshes = [];
+  [['PRESET', -.36], ['ZERO/ABS', 0], ['HOLD', .36]].forEach(([nm, x], i) => { const kg = new T.ExtrudeGeometry(rr(.32, .17, .07), { depth: .016, bevelEnabled: true, bevelThickness: .012, bevelSize: .012, bevelSegments: 3, curveSegments: 10 }); const k = new T.Mesh(kg, i === 1 ? rubberHi : rubber); k.position.set(x, KY, HD / 2 + .002); dm.add(k); k.userData.key = ['preset', 'zero', 'hold'][i]; keyMeshes.push(k);
     const lt = canvasTex(256, 112, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#e4e9f2'; g.font = '800 ' + (nm.length > 5 ? 34 : 40) + 'px Inter,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nm, w / 2, h / 2 + 2); });
-    const lb = new T.Mesh(new T.PlaneGeometry(.29, .136), new T.MeshBasicMaterial({ map: lt, transparent: true, depthWrite: false, toneMapped: false })); lb.position.set(x, KY, HD / 2 + .0325); dm.add(lb); });
+    const lb = new T.Mesh(new T.PlaneGeometry(.29, .136), new T.MeshBasicMaterial({ map: lt, transparent: true, depthWrite: false, toneMapped: false })); lb.position.set(x, KY, HD / 2 + .0325); dm.add(lb); lb.userData.key = k.userData.key; });
   // the ends: data-port cap + battery lid on the bottom end, the in/mm slide on the top end
   const port = new T.Mesh(new T.CylinderGeometry(.065, .065, .06, 24), steel(0x23262c, .2, .75)); port.rotation.z = Math.PI / 2; port.position.set(-HW / 2 - .015, -.22, 0); dm.add(port);
   const lid = new T.Mesh(new T.CylinderGeometry(.11, .11, .04, 36), steel(0x70767f, .85, .4)); lid.rotation.z = Math.PI / 2; lid.position.set(-HW / 2 - .02, .2, 0); dm.add(lid);
   const lidSlot = new T.Mesh(new T.BoxGeometry(.012, .15, .02), dark); lidSlot.position.set(-HW / 2 - .043, .2, 0); dm.add(lidSlot);
   const slide = new T.Mesh(new T.BoxGeometry(.05, .2, .1), steel(0x0b0c10, .3, .6)); slide.position.set(HW / 2 + .02, .1, 0); dm.add(slide);
-  const thumb = new T.Mesh(new T.BoxGeometry(.06, .08, .07), steel(0x7a8394, .5, .5)); thumb.position.set(HW / 2 + .05, .14, 0); dm.add(thumb);
+  const thumb = new T.Mesh(new T.BoxGeometry(.06, .08, .07), steel(0x7a8394, .5, .5)); thumb.position.set(HW / 2 + .05, .14, 0); dm.add(thumb); slide.userData.key = 'units'; thumb.userData.key = 'units';
   // two rubber collars where the module grips the sleeve (placed in lcdUpdate: they follow the sleeve's width)
   const collTop = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 64), blackM), collBot = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 64), blackM); digMod.add(collTop); digMod.add(collBot);
   const plainSl = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 96), satin); digMod.add(plainSl);   // the sleeve has no scale on the digital one: a plain cover over it
@@ -242,6 +243,7 @@
     cells.forEach(([ch, cx]) => { if (ch === '.'){ g.fillStyle = ink; g.fillRect(cx, y0 + h - t, t, t); } else { one(cx, 'abcdefg', ghost); one(cx, SEG7[ch] || '', ink); } });
     g.restore();
   }
+  const dispVal = () => S.hold != null ? S.hold : S.zr != null ? R() - S.zr : S.pre != null ? R() + S.pre : R();   // what the display shows: absolute, zeroed (INC), preset to a known size (PRE) or frozen (HOLD)
   function lcdUpdate(){
     digMod.visible = S.digital; if (!S.digital) return;
     const sc = lim((2 * SR + .3) / HH, .8, 1.1); digMod.scale.setScalar(sc);   // a slim body gets a slimmer module
@@ -249,11 +251,11 @@
     const zc = -(SR + .15) / sc;
     plainSl.scale.set((SR + .008) / sc, SLEEVE_LEN / sc, (SR + .008) / sc); plainSl.position.set(0, ((sleeveG.position.y + SLEEVE_LEN * .5 - SKIRT) - digMod.position.y) / sc, zc);
     [[collTop, 1], [collBot, -1]].forEach(([c, sg]) => { c.scale.set((SR + .035) / sc, .1 / sc, (SR + .035) / sc); c.position.set(0, sg * (HW / 2 - .05), zc); });
-    const fine = HEADS[S.head] >= .5 && HEADS[S.head] < 2, txt = S.mm ? (R() * 25.4).toFixed(3) : f4(R()) + (fine ? '0' : ''), key = txt + S.mm; if (key === lcdKey) return; lcdKey = key;
+    const fine = HEADS[S.head] >= .5 && HEADS[S.head] < 2, dv = dispVal(), lab = S.zr != null ? 'INC' : S.pre != null ? 'PRE' : 'ABS', txt = S.mm ? (dv * 25.4).toFixed(3) : f4(dv) + (fine ? '0' : ''), key = txt + S.mm + lab + (S.hold != null); if (key === lcdKey) return; lcdKey = key;
     const g = lcdCv.getContext('2d'); g.fillStyle = '#b4c4aa'; g.fillRect(0, 0, 512, 200);
     const grd = g.createLinearGradient(0, 0, 0, 200); grd.addColorStop(0, 'rgba(255,255,255,.18)'); grd.addColorStop(.5, 'rgba(255,255,255,0)'); grd.addColorStop(1, 'rgba(0,0,0,.08)'); g.fillStyle = grd; g.fillRect(0, 0, 512, 200);
     g.fillStyle = '#18200f'; g.textAlign = 'right'; g.textBaseline = 'middle'; draw7(g, txt, 466, 58, 92);   // (real seven-segment digits, with the unlit segments faintly showing)
-    g.font = '800 24px Inter,sans-serif'; g.textAlign = 'left'; g.fillText('ABS', 16, 28); g.font = '800 34px Inter,sans-serif'; g.fillText(S.mm ? 'mm' : 'in', 452, 176);
+    g.font = '800 24px Inter,sans-serif'; g.textAlign = 'left'; g.fillText(lab, 16, 28); if (S.hold != null) g.fillText('HOLD', 16, 176); g.font = '800 34px Inter,sans-serif'; g.fillText(S.mm ? 'mm' : 'in', 452, 176);
     g.strokeStyle = '#18200f'; g.lineWidth = 3; g.strokeRect(430, 14, 44, 20); g.fillRect(474, 19, 5, 10); g.fillRect(434, 18, 26, 12);   // the battery symbol
     lcdTex.needsUpdate = true;
   }
@@ -661,18 +663,28 @@
     let grab = null;
     /* what is under the pointer: the ratchet (turn it in circles: clockwise closes the contacts onto the work, counter-clockwise backs them off), the thimble (drag it along its length) or the rest of the tool (drag it up and down: down goes into the bore, up comes out) */
     const hitKind = e => { const r = el.getBoundingClientRect(); nd.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(nd, camera); const h = ray.intersectObject(mic, true).find(x => x.object.visible !== false && x.object.material && x.object.material.colorWrite !== false); if (!h) return null;
-      let o = h.object, inTh = false; for (; o; o = o.parent){ if (o.userData && o.userData.rat) return 'rat'; if (o === thimble) inTh = true; if (o === mic) break; } return inTh ? 'thimble' : 'body'; };
+      let o = h.object, inTh = false; for (; o; o = o.parent){ if (o.userData && o.userData.key) return 'key:' + o.userData.key; if (o.userData && o.userData.rat) return 'rat'; if (o === thimble) inTh = true; if (o === mic) break; } return inTh ? 'thimble' : 'body'; };
     const onThimble = e => hitKind(e) === 'thimble';
-    const pxPerIn = () => { thimble.getWorldPosition(a0); a1.copy(a0).add(up.set(0, 1, 0)); const r = el.getBoundingClientRect(); a0.project(camera); a1.project(camera); return Math.abs(a1.y - a0.y) / 2 * r.height * PVIS(S.head); };
+    const pxPerIn = () => { if (S.digital) return 1100; thimble.getWorldPosition(a0); a1.copy(a0).add(up.set(0, 1, 0)); const r = el.getBoundingClientRect(); a0.project(camera); a1.project(camera); return Math.abs(a1.y - a0.y) / 2 * r.height * PVIS(S.head); };
     const ratC = () => { const r = el.getBoundingClientRect(); thimble.updateMatrixWorld(true); (ratGrip || thimble).getWorldPosition(a0); a0.project(camera); return { x: r.left + (a0.x + 1) / 2 * r.width, y: r.top + (1 - a0.y) / 2 * r.height }; };
+    const keyPress = nm => {
+      if (nm === 'units'){ tu(); return; }
+      const km = keyMeshes[['preset', 'zero', 'hold'].indexOf(nm)]; if (km){ const z0 = km.userData.z0 == null ? (km.userData.z0 = km.position.z) : km.userData.z0, t0 = performance.now(); (function dn(){ const u = Math.min(1, (performance.now() - t0) / 260), d = u < .4 ? u / .4 : 1 - (u - .4) / .6; km.position.z = z0 - .014 * d; if (u < 1) requestAnimationFrame(dn); else km.position.z = z0; })(); }
+      if (nm === 'hold'){ S.hold = S.hold != null ? null : dispVal(); }
+      else if (nm === 'zero'){ S.hold = null; S.pre = null; S.zr = S.zr != null ? null : R(); }
+      else { S.hold = null; S.zr = null; S.pre = S.pre != null ? null : ringD() - R(); }
+      render();
+    };
     const TURN = .025;   // one full turn of the ratchet moves the thimble one sleeve line: 0.025 in of spread
     el.addEventListener('pointerdown', e => { if (e.button !== 0) return; const k = hitKind(e); S.grabKind = k; if (!k) return;
+      if (k.indexOf('key:') === 0){ grab = { kind: 'key', id: e.pointerId }; controls.enabled = false; try { el.setPointerCapture(e.pointerId); } catch (x) {} e.stopPropagation(); keyPress(k.slice(4)); return; }
       if (k === 'thimble') grab = { kind: k, y: e.clientY, t: S.t, id: e.pointerId, k: pxPerIn() };
       else if (k === 'rat'){ const c = ratC(); grab = { kind: k, id: e.pointerId, c, a: Math.atan2(e.clientY - c.y, e.clientX - c.x), t: S.t, turned: 0 }; }
       else grab = { kind: k, id: e.pointerId, y: e.clientY, x: e.clientX, d0: S.depth, moved: false, mode: S.dragMode, sp0: S.spin, tl0: S.tilt };
       controls.enabled = false; el.style.cursor = k === 'rat' ? 'grabbing' : (k === 'body' && S.dragMode === 'rotate') ? 'ew-resize' : 'ns-resize'; try { el.setPointerCapture(e.pointerId); } catch (x) {} e.stopPropagation(); }, true);
     el.addEventListener('pointermove', e => {
       if (grab && e.pointerId === grab.id){
+        if (grab.kind === 'key') return;
         if (grab.kind === 'thimble'){ if (grab.k > 1) setT(grab.t + (e.clientY - grab.y) / grab.k); return; }
         if (grab.kind === 'rat'){ const a = Math.atan2(e.clientY - grab.c.y, e.clientX - grab.c.x); let d = a - grab.a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; grab.a = a; grab.turned += d; S.turned = grab.turned; setT(S.t + d / (2 * Math.PI) * TURN); S.msg = ''; return; }
         if (grab.mode === 'rotate'){   // ROTATE mode: sideways spins the tool about its own axis, up and down tilts it, a short drag reaches the full 6 degrees; it never moves in or out
@@ -682,7 +694,7 @@
         if (!S.inBore){ if (dy > 36){ grab.y = e.clientY; $('insBtn').click(); grab.d0 = S.depth; } }
         else { const nd0 = lim(grab.d0 + dy / 260, 0, 1); if (dy < -36 && grab.d0 <= .001){ if (touchWarn()){ grab.y = e.clientY; return; } S.inBore = false; render(); grab.y = e.clientY; grab.d0 = S.depth; } else { S.depth = nd0; $('dR').value = Math.round(nd0 * 1000); setT(S.t); } }
         return; }
-      if (!e.buttons){ const k = hitKind(e); el.style.cursor = k === 'rat' ? 'grab' : k ? (k === 'body' && S.dragMode === 'rotate' ? 'ew-resize' : 'ns-resize') : ''; }
+      if (!e.buttons){ const k = hitKind(e); el.style.cursor = k === 'rat' ? 'grab' : (k && k.indexOf('key:') === 0) ? 'pointer' : k ? (k === 'body' && S.dragMode === 'rotate' ? 'ew-resize' : 'ns-resize') : ''; }
     });
     const drop = e => { if (!grab || (e && e.pointerId !== grab.id)) return; grab = null; controls.enabled = true; el.style.cursor = ''; };
     el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);

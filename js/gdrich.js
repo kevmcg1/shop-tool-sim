@@ -259,7 +259,9 @@ kbd.gd-k.arr{font-size:13px;color:var(--ph)}
     '.gd-chip{position:fixed;z-index:4;pointer-events:none;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 7px;border-radius:12px;background:linear-gradient(180deg,#1b1f29,#12141b);border:1px solid #ffd23f;color:#ffe9a6;font:700 12px/1.1 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 16px rgba(255,210,63,.28)}.gd-chip i{font-style:normal;font-size:10px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ffd23f;color:#14100a}' +
     '.gd-chip.sm span{display:none}.gd-chip.sm{padding:3px}.gd-chip.sm i{width:20px;height:20px}.gd-chip[data-side="right"]{animation:gdL .7s ease-in-out infinite}.gd-chip[data-side="left"]{flex-direction:row-reverse;animation:gdR .7s ease-in-out infinite}.gd-chip[data-side="below"]{animation:gdU .7s ease-in-out infinite}.gd-chip[data-side="above"]{animation:gdD .7s ease-in-out infinite}' +
     '@keyframes gdPt{50%{box-shadow:0 0 0 9px rgba(255,210,63,.12),0 0 30px 12px rgba(255,210,63,.35)}}@keyframes gdL{50%{transform:translateX(7px)}}@keyframes gdR{50%{transform:translateX(-7px)}}@keyframes gdU{50%{transform:translateY(7px)}}@keyframes gdD{50%{transform:translateY(-7px)}}' +
-    '@media (prefers-reduced-motion:reduce){.gd-pt,.gd-chip{animation:none!important}}';
+    '@media (prefers-reduced-motion:reduce){.gd-pt,.gd-chip{animation:none!important}}' +
+    /* 2026-12-07 (user: the pointers look comic): no bouncing gold pill and no pulsing gold glow, the same calm ring as the lit window: a thin accent ring round the control the step is about (the card already says what to press) */
+    '.gd-chip{display:none!important}.gd-pt{border:2px solid var(--accent,#5b93ea);border-radius:10px;box-shadow:0 0 0 2px rgba(0,0,0,.35);animation:none!important}';
   document.head.appendChild(ptCss);
 
   // where the gold ring is just now (the control the step asks you to use), so a card can keep off it

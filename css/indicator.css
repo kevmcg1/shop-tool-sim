@@ -182,3 +182,8 @@ body.resizing{cursor:row-resize;user-select:none}
 #view #cards .card b,#view #cards .card.big b{font-size:24px;line-height:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 #view #cards .card i{font-size:12px;line-height:14px;font-style:normal;white-space:nowrap}
 }
+
+/* practice: a reading that is not the exact one is plainly marked wrong (red, with a cross) */
+.fx-hero.bad{background:linear-gradient(135deg,rgba(240,90,80,.19),rgba(240,90,80,.03) 70%);border-color:rgba(240,90,80,.45)}
+.fx-hero.bad .fx-badge{background:#f05a50;color:#1c0806;box-shadow:0 0 0 6px rgba(240,90,80,.14)}
+.fx-hero.bad .fx-head h4{color:#ffd2ce}
