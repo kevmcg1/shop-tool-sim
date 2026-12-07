@@ -48,3 +48,5 @@ body.practice #view #graphBox{display:flex!important}
 /* settings buttons: the inch value on top, the metric value under it in a smaller line */
 #cutSeg button,#tipSeg button{line-height:1.2}
 #cutSeg button small,#tipSeg button small{display:block;font-size:10.5px;font-weight:500;opacity:.7;margin-top:1px}
+/* Practice: the answer panel takes the bottom of the view, so the profile graph (the thing to read) sits above it instead of hiding under it */
+body.practice #view #graphBox{bottom:calc(var(--pd,210px) + 12px)}
