@@ -2379,7 +2379,10 @@ function setPractice(on){
   updateAll();
   if (on) loadPractice();
 }
+// true while a new practice micrometer and part are still building: the answer is not fixed until the part is placed, so Check waits
+let pLoading = false, pLoadTimer = 0;
 function loadPractice(){
+  pLoading = true; clearTimeout(pLoadTimer); pLoadTimer = setTimeout(() => { pLoading = false; }, 9000);
   // new rod size each time (different from the last one), with a part it can measure: the micrometer on
   // screen dissolves away and the new one builds in with the part already under it
   let nb = Math.floor(Math.random()*6);
@@ -2399,11 +2402,13 @@ function loadPractice(){
   swapRange(nb, () => {
     $('sampleSel').value = key;
     partReady.then(() => {
-      if (!state.practice || !state.sample || state.sampleKey !== key) return;
+      if (!state.practice){ pLoading = false; return; }
+      if (!state.sample || state.sampleKey !== key) return;
       const valid = state.sample.feats.filter(f => f.valid);
       const f = valid[Math.floor(Math.random()*valid.length)];
       goToFeature(f.id, true);
       updateAll();
+      pLoading = false;
     });
   });
 }
@@ -2619,6 +2624,7 @@ function rightWhy(k, A){
   return `Follow the sleeve’s index line across onto the thimble. It lands on line ${A.c}, and each thimble line is 0.001″, so this adds ${(A.c*0.001).toFixed(3)}″.`;
 }
 function checkPractice(){
+  if (pLoading){ toast('The new micrometer is still building. Press Check again in a moment.'); return; }
   const fb = $('feedback'), raw = $('guess').value;
   const g = parseIn(raw);
   if (isNaN(g)){ fb.innerHTML = `<div class="fb-empty"><i class="fa-solid fa-keyboard"></i> Whenever you’re ready, type your reading — for example ${(B + 0.347).toFixed(3)}.</div>`; return; }
