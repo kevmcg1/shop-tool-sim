@@ -1,3 +1,6 @@
+window.__ptrsOff = () => { try { return localStorage.getItem('gd-pointers') === '0'; } catch (x) { return false; } };
+window.__setPtrs = on => { try { localStorage.setItem('gd-pointers', on ? '1' : '0'); } catch (x) {} document.documentElement.classList.toggle('gd-noptr', !on); };
+document.documentElement.classList.toggle('gd-noptr', window.__ptrsOff());
 // How the "How do I use it?" walkthroughs (js/guide.js on the four tools, js/telescopic.js on the gauge) look: one shared style.
 //
 //   Phases    every step belongs to one of four, each with its own color that tints the step badge, the progress bar, the highlight ring,
@@ -261,7 +264,7 @@ kbd.gd-k.arr{font-size:13px;color:var(--ph)}
     '@keyframes gdPt{50%{box-shadow:0 0 0 9px rgba(255,210,63,.12),0 0 30px 12px rgba(255,210,63,.35)}}@keyframes gdL{50%{transform:translateX(7px)}}@keyframes gdR{50%{transform:translateX(-7px)}}@keyframes gdU{50%{transform:translateY(7px)}}@keyframes gdD{50%{transform:translateY(-7px)}}' +
     '@media (prefers-reduced-motion:reduce){.gd-pt,.gd-chip{animation:none!important}}' +
     /* 2026-12-07 (user: the pointers look comic): no bouncing gold pill and no pulsing gold glow, the same calm ring as the lit window: a thin accent ring round the control the step is about (the card already says what to press) */
-    '.gd-chip{display:none!important}.gd-pt{border:2px solid var(--accent,#5b93ea);border-radius:10px;box-shadow:0 0 0 2px rgba(0,0,0,.35);animation:none!important}';
+    '.gd-noptr .gd-pt,.gd-noptr .gd-chip{display:none!important}.gd-chip{display:none!important}.gd-pt{border:2px solid var(--accent,#5b93ea);border-radius:10px;box-shadow:0 0 0 2px rgba(0,0,0,.35);animation:none!important}';
   document.head.appendChild(ptCss);
 
   // where the gold ring is just now (the control the step asks you to use), so a card can keep off it
