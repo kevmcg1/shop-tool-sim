@@ -93,25 +93,57 @@
   // the column of view buttons never runs into the bottom row: in a short window it moves up to the top and, if it is still too tall for the room above the bottom row,
   // folds into a second column instead of hanging down over the Go box and the mouse hints
   function stackFit(){
-    const box = document.querySelector('.vstack'), views = box && box.querySelector('.views'), view = document.getElementById('view'), quick = document.querySelector('.quick');
+    const box = document.querySelector('.vstack'), views = box && box.querySelector('.views'), view = document.getElementById('view'), quick = document.querySelector('.quick'), actions = document.querySelector('.actions');
     if (!box || !views || !view) return;
     const PAD = 12, GAP = 8; let raf = 0, busy = false;
+    const reset = () => { views.style.maxHeight = ''; views.style.flexWrap = ''; views.style.alignContent = ''; box.style.top = ''; box.style.transform = ''; };
+    const place = (top, H, qh) => {   // top-aligned at 'top'; folds into columns when it is taller than the room down to the bottom row
+      box.style.top = top + 'px'; box.style.transform = 'none';
+      views.style.maxHeight = ''; views.style.flexWrap = ''; views.style.alignContent = '';
+      const free = H - top - PAD - qh;
+      if (box.offsetHeight > free){ views.style.maxHeight = Math.max(110, free) + 'px'; views.style.flexWrap = 'wrap'; views.style.alignContent = 'flex-start'; }
+    };
     const run = () => {
       if (busy) return; busy = true;
-      views.style.maxHeight = ''; views.style.flexWrap = ''; views.style.alignContent = ''; box.style.top = ''; box.style.transform = '';
+      reset();
       if (getComputedStyle(box).position === 'absolute'){
-        const H = view.clientHeight, nat = box.offsetHeight, qh = quick && quick.offsetParent ? quick.offsetHeight + GAP : 0, free = H - 2 * PAD - qh;
-        if (!(nat <= free && (H + nat) / 2 <= H - PAD - qh)){
-          box.style.top = PAD + 'px'; box.style.transform = 'none';
-          if (nat > free){ views.style.maxHeight = Math.max(120, free) + 'px'; views.style.flexWrap = 'wrap'; views.style.alignContent = 'flex-start'; }
+        const H = view.clientHeight, nat = box.offsetHeight, qh = quick && quick.offsetParent ? quick.offsetHeight + GAP : 0;
+        if (!(nat <= H - 2 * PAD - qh && (H + nat) / 2 <= H - PAD - qh)){
+          place(PAD, H, qh);
+          // the action row (side-panel button, Examine, Practice ...) sits at the top left in some tools: start the column below it when they would touch
+          if (actions && actions.offsetParent){
+            const ax = actions.offsetLeft, ay = actions.offsetTop, ar = ax + actions.offsetWidth, ab = ay + actions.offsetHeight, bl = box.offsetLeft, br = bl + box.offsetWidth;
+            if (ax < br + 4 && ar > bl - 4 && ay < PAD + box.offsetHeight && ab > PAD - 4) place(ab + GAP, H, qh);
+          }
         }
       }
       busy = false;
     };
     const queue = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(run); };
-    if (window.ResizeObserver){ const ro = new ResizeObserver(queue); ro.observe(view); if (quick) ro.observe(quick); }
+    if (window.ResizeObserver){ const ro = new ResizeObserver(queue); ro.observe(view); if (quick) ro.observe(quick); if (actions) ro.observe(actions); }
     addEventListener('resize', queue); queue(); setTimeout(queue, 400); setTimeout(queue, 1500);
   }
-  function go(){ stack(); iconsOnly(); trace(); guard(); footRoom(); stackFit(); }
+  // tools without an overlay planner (the height gage): the bottom row wraps narrower rather than run under the flat-view panel at its right
+  function quickFit(){
+    const quick = document.querySelector('.quick'), flat = document.querySelector('.flat'), view = document.getElementById('view');
+    if (!quick || !flat || !view) return;
+    let raf = 0, busy = false;
+    const run = () => {
+      if (busy) return; busy = true;
+      if (!quick.classList.contains('ov')){
+        quick.style.maxWidth = '';
+        if (flat.offsetParent && quick.offsetParent){
+          const q = quick.getBoundingClientRect(), f = flat.getBoundingClientRect();
+          if (q.top < f.bottom && q.bottom > f.top && q.right > f.left - 8 && q.left < f.left){ const allow = f.left - 8 - q.left; if (allow >= 240) quick.style.maxWidth = Math.floor(allow) + 'px'; }
+        }
+      }
+      busy = false;
+    };
+    const queue = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(run); };
+    if (window.ResizeObserver){ const ro = new ResizeObserver(queue); ro.observe(view); ro.observe(quick); ro.observe(flat); }
+    new MutationObserver(queue).observe(flat, { attributes: true, attributeFilter: ['class'] });
+    addEventListener('resize', queue); queue(); setTimeout(queue, 400); setTimeout(queue, 1500);
+  }
+  function go(){ stack(); iconsOnly(); trace(); guard(); footRoom(); stackFit(); quickFit(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
