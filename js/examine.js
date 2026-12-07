@@ -1,4 +1,4 @@
-/* Examine, for the Microhite, the CMM and the profilometer: the bars close in, every part of the instrument is named with a leader line, and a card
+/* Examine: the bars close in, every part of the instrument is named with a leader line, and a card
    explains the part you pick while the camera goes to it. The tool sets window.__exam = { T, camera, controls, el, parts: [{ n, t, at(), d }],
    home(): { pos, at }, stop() }. Labels stand in two columns at the sides, spaced apart, so they never sit on each other or on the bars. */
 (function () {
