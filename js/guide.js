@@ -65,6 +65,7 @@
   // list's own "change" only fires when the choice differs, so its "pick" (every click on a name, even the part
   // already chosen) counts too
   const onPartPick = () => {
+    if (window.__gdProbe) return;   // (Do it for me tries the list's options to find one that works; those tries are not a real pick)
     partPicked = true;
     if (root && STEPS[stepI].part && !STEPS[stepI].done && partList.value !== 'none') partChosen();
   };
@@ -1252,8 +1253,10 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
       if (el.matches('input[type=range]')){ const to = dhSolve(el, s); if (to == null) return false; return dhSlide(el, to, alive); }
       if (el.tagName === 'SELECT'){
         const opts = [...el.options].map(o => o.value), v0 = el.value; let pick = null;
-        for (const v of opts){ if (v === v0) continue; el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); if (s.part || dhOk(s)){ pick = v; break; } }
-        el.value = v0; el.dispatchEvent(new Event('change', { bubbles: true }));
+        window.__gdProbe = true; try {
+          for (const v of opts){ if (v === v0) continue; el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); if (s.part || dhOk(s)){ pick = v; break; } }
+          el.value = v0; el.dispatchEvent(new Event('change', { bubbles: true }));
+        } finally { window.__gdProbe = false; }
         if (pick == null) pick = opts.find(v => v !== v0); if (pick == null) return false;
         const dd = el.closest('.dd'), vis = (dd && dd.querySelector('.dd-btn')) || el, c = dhCenter(vis);
         if (!await dhGo(c.x, c.y, 750, alive)) return false; dhRip(); await dhWait(350);
