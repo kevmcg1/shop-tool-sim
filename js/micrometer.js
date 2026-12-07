@@ -325,6 +325,8 @@ renderer.shadowMap.autoUpdate = false;
 renderer.domElement.tabIndex = 0;
 renderer.domElement.className = 'gl';
 wrap.appendChild(renderer.domElement);
+// the graphics card took the picture away (too many 3D pages open, a driver reset): draw it again as soon as it is back, shadows included
+renderer.domElement.addEventListener('webglcontextrestored', () => { renderer.shadowMap.needsUpdate = true; invalidate(); });
 const MAX_ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
 const GFX = {
