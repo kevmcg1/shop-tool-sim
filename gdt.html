@@ -673,6 +673,8 @@ function runout(c, total) {
   const stylus = mesh(new T.CylinderGeometry(.018, .018, .5, 8), new T.MeshStandardMaterial({ color: 0xdddddd, metalness: .8, roughness: .3 })); stylus.position.y = r + .3; ind.add(stylus);
   const bodyI = mesh(new T.CylinderGeometry(.34, .34, .22, 36), new T.MeshStandardMaterial({ color: 0x1b2130, metalness: .4, roughness: .5 })); bodyI.rotation.x = Math.PI / 2; bodyI.position.y = r + 1; ind.add(bodyI);
   const face = mesh(new T.CircleGeometry(.29, 36), new T.MeshBasicMaterial({ color: 0xf4f7ff })); face.position.set(0, r + 1, .115); ind.add(face);
+  const tickM = new T.MeshBasicMaterial({ color: 0x1b2130 });   // the dial marks: 40 around the face, a longer one every fifth
+  for (let i = 0; i < 40; i++) { const an = i / 40 * Math.PI * 2, big = i % 5 === 0, tk = mesh(new T.BoxGeometry(big ? .016 : .009, big ? .06 : .035, .003), tickM); tk.position.set(Math.sin(an) * (big ? .245 : .26), r + 1 + Math.cos(an) * (big ? .245 : .26), .117); tk.rotation.z = -an; ind.add(tk); }
   const needle = mesh(new T.BoxGeometry(.012, .24, .004), new T.MeshBasicMaterial({ color: 0xff4a3a })); needle.geometry.translate(0, .12, 0); needle.position.set(0, r + 1, .12); ind.add(needle);
   const stem = mesh(new T.CylinderGeometry(.03, .03, .8, 8), new T.MeshStandardMaterial({ color: 0x6b7384 })); stem.position.set(0, r + 1.4, -.22); ind.add(stem);
   const ang = [], fim = c.amp;
