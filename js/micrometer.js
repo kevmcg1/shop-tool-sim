@@ -1237,7 +1237,7 @@ function newSample(key, keepSel, swapped){
   try { S = CORE.makeSample(key, B, Math.random, forcedVals && forcedVals.key === key ? forcedVals.vals : null); } finally { if (force >= 0) window.__TG.force(-1); }
   forcedVals = null;
   S.guesses = {}; S.results = {}; S.revealed = S.ref;
-  const valid = S.feats.filter(f => f.valid);
+  const valid = S.feats.filter(f => f.valid); if (!valid.length) valid.push(S.feats[0]);   // (sizes handed over from the telescopic lab can all fall outside this frame: still pick one)
   S.sel = keepSel && valid.some(f => f.id === prevSel) ? prevSel : valid[0].id;
   state.sample = S; state.spot = 0;
   partG = new T.Group(); setupG = new T.Group(); flipG = new T.Group();
@@ -2000,7 +2000,7 @@ function loadPractice(){
     setView('iso');
     partReady.then(() => {
       if (!state.practice || !state.sample || state.sampleKey !== key) return;
-      const valid = state.sample.feats.filter(f => f.valid);
+      const valid = state.sample.feats.filter(f => f.valid); if (!valid.length) valid.push(state.sample.feats[0]);
       const f = valid[Math.floor(Math.random()*valid.length)];
       goToFeature(f.id, true);
       updateAll();
