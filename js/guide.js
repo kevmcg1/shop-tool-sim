@@ -792,12 +792,12 @@
 .gd-svg path{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(0,0,0,.6))}
 .gd-svg polygon{fill:var(--accent)}
 .gd-drag{position:fixed;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.gd-drag .gd-glow{fill:none;stroke:var(--accent);stroke-opacity:.28;stroke-width:24;stroke-linecap:round;stroke-linejoin:round}
-.gd-drag .gd-trail{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 14;animation:gd-march .6s linear infinite;filter:drop-shadow(0 0 3px rgba(0,0,0,.9))}
-.gd-drag .gd-done{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--accent))}
-.gd-drag .gd-head{fill:var(--accent);stroke:#fff;stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(0,0,0,.8))}
-.gd-drag .gd-grab{fill:color-mix(in srgb,var(--accent) 30%,transparent);stroke:#fff;stroke-width:2.5}
-.gd-drag .gd-ring{fill:none;stroke:var(--accent);stroke-width:3}
+.gd-drag .gd-glow{fill:none;stroke:var(--accent);stroke-opacity:.14;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.gd-drag .gd-trail{fill:none;stroke:#fff;stroke-opacity:.9;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 11;animation:gd-march .6s linear infinite}
+.gd-drag .gd-done{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.gd-drag .gd-head{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.gd-drag .gd-grab{fill:color-mix(in srgb,var(--accent) 22%,transparent);stroke:#fff;stroke-width:1.5}
+.gd-drag .gd-ring{fill:none;stroke:var(--accent);stroke-width:1.5}
 @keyframes gd-march{to{stroke-dashoffset:-15}}
 .gd-hand{position:fixed;left:0;top:0;width:44px;height:44px;transform-origin:12px 1px;font-size:40px;line-height:1;color:#fff;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 2px 3px rgba(0,0,0,.85)) drop-shadow(0 0 1px #000)}
 .gd-hand svg,.gd-hand i{width:40px;height:40px}
@@ -1038,7 +1038,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     // the drag hint: its path (a soft glow, a white trail marching the way to go, the stretch already covered, an
     // arrowhead), a ring pulsing where to press, the hand that does it, and a label saying what to do
     dragSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); dragSvg.setAttribute('class', 'gd-drag'); dragSvg.setAttribute('aria-hidden', 'true'); root.appendChild(dragSvg);
-    dragSvg.innerHTML = '<path class="gd-glow"/><path class="gd-trail"/><path class="gd-done"/><polygon class="gd-head"/><circle class="gd-ring"/><circle class="gd-grab"/>';
+    dragSvg.innerHTML = '<path class="gd-glow"/><path class="gd-trail"/><path class="gd-done"/><polyline class="gd-head"/><circle class="gd-ring"/><circle class="gd-grab"/>';
     dragEls = { glow: dragSvg.children[0], trail: dragSvg.children[1], done: dragSvg.children[2], head: dragSvg.children[3], ring: dragSvg.children[4], grab: dragSvg.children[5] };
     hand = mk('div', 'gd-hand'); hand.setAttribute('aria-hidden', 'true'); hand.innerHTML = '<i class="fa-solid fa-hand-pointer"></i>';
     dragLbl = mk('div', 'gd-lbl'); dragLbl.setAttribute('aria-hidden', 'true');
@@ -1574,13 +1574,13 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
       E.glow.setAttribute('d', d); E.trail.setAttribute('d', d); E.done.setAttribute('d', d);
       // the arrowhead sits on the end, along the last stretch; the press ring on the start
       const e = pts[pts.length - 1], q = at(Math.max(0, total - 12)), ux = q.ax, uy = q.ay, L = Math.hypot(ux, uy) || 1, ax = ux/L, ay = uy/L;
-      E.head.setAttribute('points', `${f(e.x + ax*14)},${f(e.y + ay*14)} ${f(e.x - ax*14 - ay*15)},${f(e.y - ay*14 + ax*15)} ${f(e.x - ax*14 + ay*15)},${f(e.y - ay*14 - ax*15)}`);
-      E.grab.setAttribute('cx', f(pts[0].x)); E.grab.setAttribute('cy', f(pts[0].y)); E.grab.setAttribute('r', '11');
+      E.head.setAttribute('points', `${f(e.x - ax*9 - ay*9)},${f(e.y - ay*9 + ax*9)} ${f(e.x + ax*5)},${f(e.y + ay*5)} ${f(e.x - ax*9 + ay*9)},${f(e.y - ay*9 - ax*9)}`);   // (a slim open chevron, not a filled wedge)
+      E.grab.setAttribute('cx', f(pts[0].x)); E.grab.setAttribute('cy', f(pts[0].y)); E.grab.setAttribute('r', '8');
       E.ring.setAttribute('cx', f(pts[0].x)); E.ring.setAttribute('cy', f(pts[0].y));
     }
     // the ring keeps pulsing out from where to press
     const rp = (t % 1300)/1300;
-    put(dragEls.ring, 'opacity', (1 - rp).toFixed(2)); dragEls.ring.setAttribute('r', f(12 + rp*30));
+    put(dragEls.ring, 'opacity', (1 - rp).toFixed(2)); dragEls.ring.setAttribute('r', f(9 + rp*24));
     // the loop: appear and press (0–16%), carry the drag along (16–80%), let go (80–88%), fade (90–100%)
     const period = dg.turn ? 3000 : dg.look ? 2600 : 2400, u = (t % period)/period;
     const ease = x => x < 0.5 ? 2*x*x : 1 - Math.pow(-2*x + 2, 2)/2;
