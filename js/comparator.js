@@ -688,11 +688,12 @@
   // Part list preview (js/holo.js): a small hologram of the highlighted part turns beside the list; plates lie flat so the spin shows their thickness
   // Full screen for the screen + readout column: a cross-fade into a layout where the screen is as large as the view allows and the readout stands beside it.
   // Exit full screen button, the Esc key, and the browser's own exit all bring the normal layout back. The page also asks the browser to take the tool full screen when it is allowed to.
-  { const fsB = $('fsBtn'), fsX = $('fsExit'), bd = document.body; let busy = 0;
+  { const fsB = $('fsBtn'), fsX = $('fsExit'), bd = document.body; let busy = 0, pend = null;   // pend: the change that is fading in right now
     if (fsB && fsX){
       const paint = on => { fsB.setAttribute('aria-pressed', String(on)); fsX.setAttribute('aria-hidden', String(!on)); fsX.tabIndex = on ? 0 : -1; };
-      const setFs = on => { if (bd.classList.contains('cmp-full') === on) return; const my = ++busy; bd.classList.add('fs-fade');
-        setTimeout(() => { if (my !== busy) return; bd.classList.toggle('cmp-full', on); paint(on); window.dispatchEvent(new Event('resize')); requestAnimationFrame(() => requestAnimationFrame(() => { bd.classList.remove('fs-fade'); window.dispatchEvent(new Event('resize')); })); }, 190); };
+      // a repeat click for the change already under way does nothing (it used to restart the 190 ms timer, so fast clicking never finished); the opposite click replaces it
+      const setFs = on => { if (pend === on || (pend === null && bd.classList.contains('cmp-full') === on)) return; const my = ++busy; pend = on; bd.classList.add('fs-fade');
+        setTimeout(() => { if (my !== busy) return; pend = null; bd.classList.toggle('cmp-full', on); paint(on); window.dispatchEvent(new Event('resize')); requestAnimationFrame(() => requestAnimationFrame(() => { bd.classList.remove('fs-fade'); window.dispatchEvent(new Event('resize')); })); }, 190); };
       const enter = () => { if (bd.classList.contains('practice')) return; setFs(true); try { const fe = window.frameElement; if (fe && fe.requestFullscreen && !parent.document.fullscreenElement) fe.requestFullscreen().catch(() => {}); } catch (e) {} };
       const leave = () => { setFs(false); try { if (parent.document.fullscreenElement) parent.document.exitFullscreen().catch(() => {}); } catch (e) {} };
       fsB.addEventListener('click', enter); fsX.addEventListener('click', leave);
