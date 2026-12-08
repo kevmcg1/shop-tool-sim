@@ -216,3 +216,11 @@ body.autodock #view .cvs.std-row{top:auto!important;bottom:calc(var(--pd) + 100p
 .ar .ar-stb button{padding:7px 6px;border-radius:9px;background:transparent;border:1px solid #3a4666;color:#e8ecf6;font:700 12px Inter,sans-serif;cursor:pointer;transition:background .25s ease,border-color .25s ease,color .25s ease,opacity .25s ease}
 .ar .ar-stb button:hover:not(:disabled){background:rgba(255,255,255,.07);border-color:#6b7aa0}
 .ar .ar-stb button:disabled{opacity:.35;cursor:default}
+/* phones: no side columns, so the HUD gets the full width, and its button strip scrolls sideways instead of running off both edges */
+@media (max-width:620px){
+  .bhud{max-width:calc(100% - 16px);top:122px}   /* under the two rows of view buttons, above the 3D model */
+  .bhud .bh-row{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+  .bhud .bh-row::-webkit-scrollbar{display:none}
+  .bhud .bh-row,.bhud .bh-btns{justify-content:flex-start;justify-content:safe center}
+  .bhud .bh-btns{flex:none}
+}
