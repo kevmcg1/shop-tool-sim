@@ -410,7 +410,7 @@
     buildNeck(sleeveY - SKIRT - .24);
     const edge = Y0 + (SPN() - S.t) * PVIS(S.head), rotMark = (split().T % 250) / 10;   // the thimble's lower edge rides down the sleeve; its marks turn round
     thimble.position.y = edge; thimble.rotation.y = -TAU * rotMark / 25;
-    const tg = S.mode === 'ring' ? ringG : holeG, depthIn = tg.position.y + (S.inBore ? -(.34 + S.depth * Math.max(0, (tg.userData.depth || .75) - .7)) : .72);
+    const tg = S.mode === 'ring' ? ringG : holeG, depthIn = tg.position.y + (S.inBore ? -Math.min(.34 + S.depth * Math.max(0, (tg.userData.depth || .75) - .7), S.digital ? Math.max(.34, Y0 - .07 - HW * digMod.scale.x - .12) : 1e9) : .72);   // (the display module hangs a fixed way up the body: the head stops going down before the module would reach the top face of the part, so no piece of the tool ever passes into the metal)
     pivGoal = S.mode === 'ring' ? -TX : TX;
     micGoal = depthIn; pivot.rotation.z = -S.tilt * D2R; mic.rotation.y = S.spin * D2R;
   }
@@ -455,7 +455,7 @@
     FL.k += (FL.goal - FL.k) * .08; if (Math.abs(FL.goal - FL.k) < .002) FL.k = FL.goal;
     if (FL.k !== FL.last){ FL.last = FL.k; [ringG, holeG].forEach(g => { if (g.userData.baseY != null) g.position.y = g.userData.baseY + FL.k * 2.4; }); const op = Math.max(0, 1 - FL.k * 2); tableMesh.material.forEach(m => { if (!m.transparent){ m.transparent = true; m.needsUpdate = true; } m.opacity = op; }); tableMesh.visible = op > .01; sync3d(); }
     const hop = Math.abs(pivGoal - pivot.position.x) > .004, gy = hop ? Math.max(micGoal, 1.7 + Math.max(ringG.position.y, holeG.position.y)) : micGoal;   // to change over, lift clear of both rims first, slide, then come down
-    micY += (gy - micY) * .18; if (Math.abs(gy - micY) < .002) micY = gy; mic.position.y = micY;
+    micY += (gy - micY) * .18; if (Math.abs(gy - micY) < .002) micY = gy; pivot.position.y = micY; mic.position.y = 0;   // (the head tilts about its three contacts, the way a real one rocks in a bore: the contacts stay on the wall, the head swings round them. It used to tilt about a point high above the part, which swung the head sideways into the metal)
     if (hop && micY > 1.5 + Math.max(ringG.position.y, holeG.position.y)){ pivot.position.x += (pivGoal - pivot.position.x) * .14; if (Math.abs(pivGoal - pivot.position.x) < .004) pivot.position.x = pivGoal; }
     controls.update(); if (sv) sv.step(); makeRoom(); if (!TRI.big || TRI.exit) renderer.render(scene, camera); if (TRI.on) renderTri();
     if (flatDirty){ flatDirty = false; drawFlat(); }
