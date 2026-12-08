@@ -741,6 +741,8 @@
     { n: 'Digital readout', s: 'X, Y, Z and angle', t: 'The readout counts the platform travel in X, Y and Z and the angle of the ring. Press ZERO to start counting from the edge you are on.', at: () => new T.Vector3(10.7, 14, -6.1), d: 14 },
     { n: 'Cabinet', s: 'Holds the lens and optics', t: 'The red cabinet that carries the lens and the mirrors.', at: () => new T.Vector3(0, 6.7, -9.2), d: 16 },
     { n: 'Base', s: 'Heavy cast base', t: 'A heavy base keeps the machine still so the picture does not shake.', at: () => new T.Vector3(0, 1, -2), d: 16 } ] };
+  // the drag the tour shows (js/guide.js dragPath): across the big screen, the way the step says
+  window.__guideDrag = s => { const el = document.getElementById('glass'); if (!el || !s || (s.dir !== 'left' && s.dir !== 'right')) return null; const r = el.getBoundingClientRect(); if (r.width < 80) return null; const cx = r.left + r.width / 2, cy = r.top + r.height * .6, a = s.dir === 'left' ? 1 : -1; return { pts: [{ x: cx + a * 60, y: cy }, { x: cx - a * 110, y: cy }] }; };
   window.__cmp = { S, PARTS, set, usePart, draw, probe, takePoint, clearPoints, autoCircle, angleHome, frame, three: { scene, camera, renderer, controls, stage, model, screen }, get part(){ return part; } };
 
   /* ---------- size and start ---------- */

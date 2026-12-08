@@ -1508,11 +1508,11 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
       for (let i = 0; i <= 24; i++){ const u = i/24; pts.push({ x: cx - w/2 + u*w, y: cy - Math.sin(u*Math.PI)*w*0.16 }); }
       return { pts, look: true };
     }
-    const d = window.__guideDrag && window.__guideDrag();
+    const d = window.__guideDrag && window.__guideDrag(s);
     let pts = d && d.pts && d.pts.length > 1 ? d.pts.slice() : null;
     if (!pts){
       const dir = fn(s.dir, s); if (!dir || !r) return null;
-      const c = { x: r.x + r.w/2, y: r.y + r.h/2 }, v = { left: [-1, 0], right: [1, 0], x: [1, 0], y: [0, 1] }[dir] || [1, 0];
+      const c = { x: r.x + r.w/2, y: r.y + r.h/2 }, v = { left: [-1, 0], right: [1, 0], x: [1, 0], y: [0, 1], down: [0, 1], up: [0, -1] }[dir] || [1, 0];
       return { pts: [c, { x: c.x + v[0]*150, y: c.y + v[1]*150 }] };
     }
     if (d.turn){
