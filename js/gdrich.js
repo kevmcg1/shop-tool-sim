@@ -120,7 +120,7 @@ kbd.gd-k.arr{font-size:13px;color:var(--ph)}
     let head = card.querySelector('.gd-head');
     if (!head){ head = document.createElement('div'); head.className = 'gd-head'; const h4 = card.querySelector('h4'); h4.parentNode.insertBefore(head, h4); head.innerHTML = '<span class="gd-badge"><b></b><span></span></span>'; }
     head.querySelector('b').textContent = i + 1; head.querySelector('.gd-badge span').textContent = funName(steps[i]);
-    follow(root, card, steps[i]);
+    follow(root || card, card, steps[i]);   // (root can be null: the frame loop reads root.isConnected)
     // the bar: one segment per step, in its phase's color
     let bar = card.querySelector('.gd-seg');
     if (!bar){ bar = document.createElement('div'); bar.className = 'gd-seg'; bar.setAttribute('aria-hidden', 'true'); const foot = card.querySelector('.gd-foot'); foot.parentNode.insertBefore(bar, foot); }
