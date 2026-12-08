@@ -630,7 +630,7 @@
     S.inBore = true; S.click = false; render(); say(ring ? 'In it goes, centered and square in the ring.' : 'In it goes, square to the bore.'); rec('in', ring ? 'Into the ring' : 'Into the bore', 'The contacts were backed off first, so the head slips in without a scratch. It goes in centered and square. The arrow shows the way in.'); await nap(500); if (!alive()) return;
     const stops = ring ? [null] : [.1, .5, .9], names = ['near the mouth', 'in the middle', 'deep'], intro = ['Near the mouth first, where the bore meets the face.', 'Now the middle, halfway down the bore.', 'And now deep, as far down as this part allows.'], rd = [], rv0 = [], got = [];
     for (let i = 0; i < stops.length; i++){
-      if (stops[i] !== null){ say(intro[i]); if (!await glide(() => S.depth, v => { S.depth = v; $('dR').value = Math.round(v * 1000); setT(S.t); }, stops[i], 500)) return; await nap(300); if (!alive()) return; }
+      if (stops[i] !== null){ if (i > 0){ say('Backing the contacts off before it moves, so they never drag on the bore wall.'); if (!await glide(() => S.t, v => setT(v), 0, 600)) return; if (Math.abs(S.tilt) > 1e-6 && !await glide(() => S.tilt, v => { S.tilt = v; $('kR').value = Math.round(v * 10); setT(S.t); }, 0, 350)) return; await nap(250); if (!alive()) return; } say(intro[i]); if (!await glide(() => S.depth, v => { S.depth = v; $('dR').value = Math.round(v * 1000); setT(S.t); }, stops[i], 500)) return; await nap(300); if (!alive()) return; }
       let lean = 0; if (!ring){ const sg = Math.random() < .5 ? -1 : 1; lean = sg * Math.round((2 + Math.random() * 3)) / 10; say('No hand holds it perfectly square: the head leans about ' + Math.abs(lean).toFixed(1) + ' degrees.'); if (!await glide(() => S.tilt, v => { S.tilt = v; $('kR').value = Math.round(v * 10); setT(S.t); }, lean, 450)) return; await nap(250); if (!alive()) return; }
       say('The three contacts spread until they just touch the wall: snug, with the steady feel of a good ratchet.');
       if (!await glide(() => S.t, v => setT(v), Math.max(0, tMax()), 800)) return;
@@ -659,6 +659,7 @@
         (tp == null ? '' : Math.abs(tp) < .00025 ? 'Straight to within ' + qt + '. That is fine work.' : 'The bore is ' + (tp > 0 ? 'larger' : 'smaller') + ' deep inside by ' + unit(Math.abs(tp)) + '. Worth knowing before this part goes any further.') + (unset ? ' Set the micrometer on the ring first so these numbers can be trusted.' : ''), unset || (tp != null && Math.abs(tp) >= .00025) ? 'warn' : 'ok') + replayBtn());
       $('autoN').classList.add('ar-hide');
     }
+    if (!ring && !await glide(() => S.t, v => setT(v), 0, 600)) return;   // (contacts off the wall before the head is squared up again)
     if (!ring && !await glide(() => S.tilt, v => { S.tilt = v; $('kR').value = Math.round(v * 10); setT(S.t); }, 0, 450)) return;
     S.auto = false; render(); return true;
   }
@@ -669,7 +670,7 @@
   function spotPart(){
     const sel = $('holeSel'); if (!sel) return; const old = $('partSpot'); if (old) old.remove(); clearInterval(spotT);
     const tgt = (sel.parentNode && sel.parentNode.querySelector('.dd-btn')) || sel; try { tgt.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
-    const o = document.createElement('div'); o.id = 'partSpot'; o.setAttribute('aria-hidden', 'true'); o.innerHTML = '<i class="ps-ring"></i><b class="ps-tip"><span class="ps-ar">◀</span> Choose the part you want to measure here</b>'; document.body.appendChild(o);
+    const o = document.createElement('div'); o.id = 'partSpot'; o.setAttribute('aria-hidden', 'true'); o.innerHTML = '<i class="ps-ring"></i><b class="ps-tip">Choose the part you want to measure here</b>'; document.body.appendChild(o);
     const place = () => { const r = tgt.getBoundingClientRect(), ring = o.firstChild, tip = o.lastChild, pad = 6; ring.style.left = (r.left - pad) + 'px'; ring.style.top = (r.top - pad) + 'px'; ring.style.width = (r.width + pad * 2) + 'px'; ring.style.height = (r.height + pad * 2) + 'px'; tip.style.left = (r.right + pad + 16) + 'px'; tip.style.top = Math.max(8, r.top + r.height / 2 - tip.offsetHeight / 2) + 'px'; };
     setTimeout(() => { place(); o.classList.add('on'); }, 380);
     const end = () => { clearInterval(spotT); document.removeEventListener('pointerdown', end, true); document.removeEventListener('keydown', end, true); o.classList.remove('on'); setTimeout(() => o.remove(), 300); };
