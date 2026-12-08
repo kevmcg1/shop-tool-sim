@@ -50,6 +50,7 @@ aside h3{font:400 34px/1.05 "Bebas Neue",Inter,sans-serif;letter-spacing:.04em;m
 .fcf>*{padding:4px 11px;border-left:2px solid var(--tx);display:flex;align-items:center;gap:4px;min-height:36px}
 .fcf>*:first-child{border-left:0}
 .fcf svg{width:22px;height:22px;stroke:var(--tx);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fcf b{font-weight:800}
 .fcf i{font:800 12px Inter;font-style:normal;border:1.7px solid var(--tx);border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center}
 aside h4{font:800 11px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--gd);margin:14px 0 3px}
 aside p{color:#c9d3e8}
@@ -331,7 +332,7 @@ S.forEach((s, i) => {
   b.addEventListener('click', () => select(i));
   nav.appendChild(b);
 });
-const fcfHtml = s => '<div class="fcf" role="img" aria-label="Feature control frame for ' + s.name + '">' + s.fcf.map(c => Array.isArray(c) ? '<span>' + svg(c[1]) + '</span>' : '<span>' + String(c).replace(/<m>(.*?)<\/m>/g, '<i>$1</i>') + '</span>').join('') + '</div>';
+const fcfHtml = s => '<div class="fcf" role="img" aria-label="Feature control frame for ' + s.name + '">' + s.fcf.map(c => Array.isArray(c) ? '<span>' + svg(c[1]) + '</span>' : '<span>' + String(c).replace(/<m>(.*?)<\/m>/g, '<i>$1</i>').replace(/[0-9][.][0-9]{3}/, '<b class="ft">$&</b>') + '</span>').join('') + '</div>';
 const infoHtml = s => '<div class="cat">' + s.cat + '</div><h3>' + s.name + '</h3>' + fcfHtml(s) +
   '<h4>What it controls</h4><p>' + s.what + '</p><h4>The tolerance zone</h4><p>' + s.zone + '</p><h4>How you check it</h4><p>' + s.check + '</p><h4>Shop tip</h4><p>' + s.tip + '</p>' +
   (s.warn ? '<div class="warn">' + s.warn + '</div>' : '') +
@@ -703,8 +704,11 @@ function buildSliders(s) {
   const rows = [['tol', s.tl || 'Tolerance', 1, 30, vals.tol, v => '0.' + String(v).padStart(3, '0') + ' in']];
   if (s2) rows.push(['s2', s.a2, s2.min, s2.max, vals.s2, s2.fmt]); else rows.push(['amp', s.a2 || 'Deviation', 0, 30, vals.amp, v => '0.' + String(v).padStart(3, '0') + ' in']);
   sl.innerHTML = rows.map(r => '<label for="sl_' + r[0] + '">' + r[1] + '</label><input id="sl_' + r[0] + '" type="range" min="' + r[2] + '" max="' + r[3] + '" step="1" value="' + r[4] + '"><output id="o_' + r[0] + '">' + r[5](r[4]) + '</output>').join('');
-  rows.forEach(r => $('sl_' + r[0]).addEventListener('input', e => { vals[r[0]] = +e.target.value; $('o_' + r[0]).textContent = r[5](vals[r[0]]); build(); }));
+  rows.forEach(r => $('sl_' + r[0]).addEventListener('input', e => { vals[r[0]] = +e.target.value; $('o_' + r[0]).textContent = r[5](vals[r[0]]); fcfLive(); build(); }));
+  fcfLive();
 }
+// the first number in the feature control frame is the tolerance: keep it equal to the slider
+function fcfLive() { const f = info.querySelector('.ft'); if (f) f.textContent = '0.' + String(vals.tol).padStart(3, '0'); }
 function clear(g) { while (g.children.length) { const o = g.children[0]; g.remove(o); o.traverse && o.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material && n.material.map) n.material.map.dispose(); }); } }
 function build() {
   [gPart, gZone, gAct, gDat].forEach(clear); anim = null;
