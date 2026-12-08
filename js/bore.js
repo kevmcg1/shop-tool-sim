@@ -439,10 +439,10 @@
     if (!triEl || triEl.hidden) return;
     if (!TRI.cam) TRI.cam = new T.PerspectiveCamera(24, 1, .1, 100);
     const cr = renderer.domElement.getBoundingClientRect(), v = new T.Vector3(); head.getWorldPosition(v); v.y += .2;
-    if (TRI.big){ const pr = (triEl.offsetParent || document.body).getBoundingClientRect(); Object.assign(triEl.style, { left: (cr.left - pr.left + 56) + 'px', top: (cr.top - pr.top) + 'px', width: (cr.width - 56) + 'px', height: (cr.height - 70) + 'px', right: 'auto', bottom: 'auto' }); }   // (the panes sit exactly on the 3D picture: never over the readout or the hint below it)
-    const dist = TRI.big ? 13 : 10.5, dirs = { front: [0, 0, 1], right: [1, 0, 0], top: [0, 1, 0] };
+    if (TRI.big && !TRI.exit){ const pr = (triEl.offsetParent || document.body).getBoundingClientRect(); Object.assign(triEl.style, { left: (cr.left - pr.left + 56) + 'px', top: (cr.top - pr.top) + 'px', width: (cr.width - 56) + 'px', height: (cr.height - 70) + 'px', right: 'auto', bottom: 'auto' }); }   // (the panes sit exactly on the 3D picture: never over the readout or the hint below it)
+    const dist = TRI.exit ? 13 + (10.5 - 13) * TRI.exit.e : TRI.big ? 13 : 10.5, dirs = { front: [0, 0, 1], right: [1, 0, 0], top: [0, 1, 0] };
     const other = S.mode === 'ring' ? holeG : ringG, tags = [ringG, holeG].map(g => g.userData.tag).filter(Boolean), ov = other.visible; other.visible = false; const tvis = tags.map(t => t.visible); tags.forEach(t => t.visible = false);   // (only the piece the head is in, no label cards: nothing gets in the way of the view)
-    if (TRI.big){ const cc = new T.Color(), ca = renderer.getClearAlpha(); renderer.getClearColor(cc); renderer.setScissorTest(false); renderer.setClearColor(0x070a10, 1); renderer.clear(); renderer.setClearColor(cc, ca); }   // (the split view paints the whole picture dark first, then each pane)
+    if (TRI.big && !TRI.exit){ const cc = new T.Color(), ca = renderer.getClearAlpha(); renderer.getClearColor(cc); renderer.setScissorTest(false); renderer.setClearColor(0x070a10, 1); renderer.clear(); renderer.setClearColor(cc, ca); }   // (the split view paints the whole picture dark first, then each pane)
     renderer.setScissorTest(true);
     triFrames.forEach(f => {
       const r = f.getBoundingClientRect(); if (r.width < 4) return; const d = dirs[f.dataset.v], x = r.left - cr.left, y = cr.bottom - r.bottom;
@@ -457,7 +457,7 @@
     const hop = Math.abs(pivGoal - pivot.position.x) > .004, gy = hop ? Math.max(micGoal, 1.7 + Math.max(ringG.position.y, holeG.position.y)) : micGoal;   // to change over, lift clear of both rims first, slide, then come down
     micY += (gy - micY) * .18; if (Math.abs(gy - micY) < .002) micY = gy; mic.position.y = micY;
     if (hop && micY > 1.5 + Math.max(ringG.position.y, holeG.position.y)){ pivot.position.x += (pivGoal - pivot.position.x) * .14; if (Math.abs(pivGoal - pivot.position.x) < .004) pivot.position.x = pivGoal; }
-    controls.update(); if (sv) sv.step(); makeRoom(); if (!TRI.big) renderer.render(scene, camera); if (TRI.on) renderTri();
+    controls.update(); if (sv) sv.step(); makeRoom(); if (!TRI.big || TRI.exit) renderer.render(scene, camera); if (TRI.on) renderTri();
     if (flatDirty){ flatDirty = false; drawFlat(); }
   }
 
@@ -764,7 +764,20 @@
     ] };
   })();
   /* the three views full height, side by side (Front | Right | Top), with an Exit button: opened by the Front, Right and Top view buttons, closed by Exit, Esc or any other view button */
-  window.__splitView = on => { on = !!on; if (on === !!TRI.big) return; if (on) TRI.was = TRI.on; TRI.big = on; if (triEl){ triEl.classList.toggle('big', on); if (!on) ['left', 'top', 'width', 'height', 'right', 'bottom'].forEach(k => { triEl.style[k] = ''; }); } document.body.classList.toggle('splitview', on); const want = on ? true : !!TRI.was; if (want !== TRI.on) triSet(want); else triUi(); };   // (leaving the big split view puts the small Front / Right / Top views back the way they were before it: they used to vanish after looking at all three)
+  // leaving the big split view is a smooth move: each big pane glides and shrinks to its small place on the right (the small Front / Right / Top views), while the main 3D picture comes back behind them
+  const splitFinish = () => { const x = TRI.exit; if (!x) return; TRI.exit = null; triFrames.forEach(f => { ['position', 'left', 'top', 'width', 'height', 'flex', 'margin', 'zIndex', 'opacity'].forEach(k => { f.style[k] = ''; }); }); TRI.big = false; document.body.classList.remove('splitview'); const want = !!TRI.was; if (want !== TRI.on) triSet(want); else triUi(); };
+  function splitExit(){
+    if (!triEl || triEl.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches){ TRI.big = false; if (triEl){ triEl.classList.remove('big'); ['left', 'top', 'width', 'height', 'right', 'bottom'].forEach(k => { triEl.style[k] = ''; }); } document.body.classList.remove('splitview'); const w0 = !!TRI.was; if (w0 !== TRI.on) triSet(w0); else triUi(); return; }
+    const B = triFrames.map(f => { const r = f.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
+    triEl.classList.remove('big'); ['left', 'top', 'width', 'height', 'right', 'bottom'].forEach(k => { triEl.style[k] = ''; });   // (back to the small layout, only to measure where each pane will sit)
+    const S = triFrames.map(f => { const r = f.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
+    if (!TRI.was) S.forEach((r, i) => { S[i] = [r[0] + r[2] / 2 - 6, r[1] + r[3] / 2 - 6, 12, 12]; });   // (the small views were off before: the panes shrink away to a point instead of stopping at their small size)
+    const put = (f, r) => { Object.assign(f.style, { position: 'fixed', left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px', flex: 'none', margin: '0', zIndex: '5' }); };
+    triFrames.forEach((f, i) => put(f, B[i]));
+    const t0 = performance.now(), ms = 520; TRI.exit = { e: 0 };
+    (function step(){ const x = TRI.exit; if (!x) return; const u = Math.min(1, (performance.now() - t0) / ms), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; x.e = e; triFrames.forEach((f, i) => { put(f, B[i].map((v, k) => v + (S[i][k] - v) * e)); f.style.opacity = TRI.was ? '1' : String(1 - e); }); if (u < 1) requestAnimationFrame(step); else splitFinish(); })();
+  }
+  window.__splitView = on => { on = !!on; if (TRI.exit) splitFinish(); if (on === !!TRI.big) return; if (on){ TRI.was = TRI.on; TRI.big = true; if (triEl) triEl.classList.add('big'); document.body.classList.add('splitview'); if (!TRI.on) triSet(true); else triUi(); return; } splitExit(); };
   window.__bore = { autoRun, stage, spot, tri: triSet, S, HEADS, HR, tMax, dEff, Eeff, split, R, setT, status, three: { scene, camera, renderer, mic, head, thimble, sleeve, controls, digMod } };
 
   function size(){
