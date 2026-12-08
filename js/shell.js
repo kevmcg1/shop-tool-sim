@@ -528,7 +528,7 @@ lockDown(window);
 (function(){
   const b = document.getElementById('resetAll'), pop = document.getElementById('resetPop');
   if (!b || !pop) return;
-  const HOLD = 3000, KEYS = /^(pt-|precision-tools-|caliper-|depthmic-|height-|mic-|ind-|pr3-|sts-|shop-tool-sim:|cmm-)/;
+  const HOLD = 3000, KEYS = /^(pt-|precision-tools-|caliper-|depthmic-|height-|mic-|ind-|pr3-|sts-|shop-tool-sim:|cmm-|gd-pointers)/;
   let t0 = 0, raf = 0, timer = 0;
   const show = on => pop.classList.toggle('on', on);
   const fill = k => b.style.setProperty('--p', String(k));
