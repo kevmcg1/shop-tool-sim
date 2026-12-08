@@ -813,7 +813,8 @@
     $('bR').disabled = LKS.bezel; $('hR').disabled = LKS.post; $('sAng').disabled = LKS.clamp; const ws = $('workSel'); ws.disabled = LKS.vise; const db = ws.parentNode && ws.parentNode.querySelector('.dd-btn'); if (db) db.disabled = LKS.vise;
     document.querySelectorAll('.nudge[data-ax="h"] button').forEach(b => b.disabled = LKS.fine); $('zeroBtn').disabled = LKS.bezel || !!window.__noZeroBtn;
   }
-  function setLock(key, on, quiet){ if (LKS[key] === on) return; LKS[key] = on; if (!quiet) LKR[key].forEach(it => spinKnob(it, on)); lockUi(); ui(); }
+  function setLock(key, on, quiet){ if (key === 'fine') on = false;   // the fine knob is never locked: it is only dragged, to lower the indicator in tiny steps
+    if (LKS[key] === on) return; LKS[key] = on; if (!quiet) LKR[key].forEach(it => spinKnob(it, on)); lockUi(); ui(); }
   window.__setLock = setLock;
   window.__lk = { LKS, pos: key => { const o = (LKR[key].find(it => visibleUp(it.k)) || LKR[key][0]).k, v = new T.Vector3().setFromMatrixPosition(o.matrixWorld).project(camera), r = renderer.domElement.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, bez: () => { const o = bezRoot(), v = o.localToWorld(new T.Vector3(S.type === 'lever' ? .72 : 1.14, 0, 0)).project(camera), c = new T.Vector3().setFromMatrixPosition(o.matrixWorld).project(camera), r = renderer.domElement.getBoundingClientRect(); const f = q => [r.left + (q.x + 1) / 2 * r.width, r.top + (1 - q.y) / 2 * r.height]; return { p: f(v), c: f(c) }; } };
   { const bk = hw.locks.base.k; bk.rotation.z = -1.05; }   // the base starts ON
@@ -904,7 +905,7 @@
     if (!ip){ ip = ipBuild(); scene.add(ip); }
     ipList = list.slice(); ipT0 = performance.now(); if (!ipRaf) ipRaf = requestAnimationFrame(ipTick);
   };
-  // the fine knob really turns the indicator down: drag it (down = lower = the needle goes plus). A click still locks and unlocks it.
+  // the fine knob really turns the indicator down: drag it (down = lower = the needle goes plus). It cannot be locked: it is only used to fine-drag the indicator down or up.
   const SPOT_BOX = { face: [340, 340], bezel: [220, 220], needle: [190, 150], zero: [130, 130], counter: [140, 140], work: [210, 150] };
   window.__guideSpot = name => {
     const r = renderer.domElement.getBoundingClientRect(), pts = [];
