@@ -794,7 +794,7 @@
 @keyframes gd-march{to{stroke-dashoffset:-15}}
 .gd-hand{position:fixed;left:0;top:0;width:44px;height:44px;transform-origin:12px 1px;font-size:40px;line-height:1;color:#fff;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 2px 3px rgba(0,0,0,.85)) drop-shadow(0 0 1px #000)}
 .gd-hand svg,.gd-hand i{width:40px;height:40px}
-.gd-lbl{position:fixed;left:0;top:0;pointer-events:none;white-space:nowrap;will-change:transform;font-size:13.5px;font-weight:700;letter-spacing:.02em;color:#0b0c0e;background:var(--accent);padding:5px 10px 5px 8px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.55);display:flex;gap:6px;align-items:center}
+.gd-lbl{position:fixed;left:0;top:0;z-index:6;pointer-events:none;white-space:nowrap;will-change:transform;font-size:13.5px;font-weight:700;letter-spacing:.02em;color:#0b0c0e;background:var(--accent);padding:5px 10px 5px 8px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.55);display:flex;gap:6px;align-items:center}
 .gd-track{position:absolute;pointer-events:none;visibility:hidden}
 .gd-card{position:fixed;left:0;top:0;width:min(330px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;background:var(--panel,#16181b);color:var(--ink,#ececee);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:12px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.55);font-size:13.5px;line-height:20px}
 .gd-card h4{margin:0 26px 6px 0;font-size:15px;font-weight:600}
@@ -1601,6 +1601,11 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
       if (Math.abs(ay) < 0.5) ly -= lh + 6;   // a sideways drag: the label sits up out of the path's way
     }
     lx = Math.max(8, Math.min(innerWidth - lw - 8, lx)); ly = Math.max(8, Math.min(innerHeight - lh - 8, ly));
+    // the card never covers the label: if they meet, the label tries the other sides of the start of the drag (above, below, left, right) and takes the first that is on screen and clear of the card
+    if (card && !card.hidden){ const cb = card.getBoundingClientRect(), hit = (x, y) => !(x + lw + 8 <= cb.left || x - 8 >= cb.right || y + lh + 8 <= cb.top || y - 8 >= cb.bottom), fit = (x, y) => x >= 8 && y >= 8 && x + lw <= innerWidth - 8 && y + lh <= innerHeight - 8;
+      if (hit(lx, ly)){ const a = pts[0], mx = dg.turn || dg.look ? (Math.min(...pts.map(q => q.x)) + Math.max(...pts.map(q => q.x))) / 2 : a.x, my = dg.turn || dg.look ? (Math.min(...pts.map(q => q.y)) + Math.max(...pts.map(q => q.y))) / 2 : a.y;
+        const C = [[mx - lw / 2, my - lh - 30], [mx - lw / 2, my + 30], [mx - lw - 30, my - lh / 2], [mx + 30, my - lh / 2], [mx - lw / 2, my - lh - 64], [mx - lw / 2, my + 64]];
+        for (const [x, y] of C){ if (fit(x, y) && !hit(x, y)){ lx = x; ly = y; break; } } } }
     put(dragLbl, 'transform', `translate(${Math.round(lx)}px,${Math.round(ly)}px)`);
   }
 
