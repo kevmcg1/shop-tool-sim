@@ -189,7 +189,7 @@
   { const armM = std(0x2a2d33, .5, .5); xcyl(.28, 6.9, armM, 9.1, 9.9, -6.4); cyl(.42, .42, .4, armM, 12.55, 9.9, -6.4);   // the arm reaches out to the side, then turns toward the user
     { const fw = new T.Mesh(new T.CylinderGeometry(.28, .28, 2.6, 24), armM); fw.rotation.x = Math.PI / 2; fw.position.set(12.55, 9.9, -5.1); scene.add(fw); }
     cyl(.28, .28, 2.3, armM, 12.55, 11, -3.8); cyl(.42, .42, .4, armM, 12.55, 9.9, -3.8);
-    const mon = new T.Group(); mon.position.set(12.75, 14, -3.5); mon.rotation.y = .5; scene.add(mon);
+    const mon = new T.Group(); mon.position.set(12.75, 14, -3.5); mon.rotation.y = 0; scene.add(mon);
     const W = 7.8, H = 4.7, R = .3, D = .5;
     const rr = new T.Shape(); { const x0 = -W / 2, x1 = W / 2, y0 = -H / 2, y1 = H / 2; rr.moveTo(x0 + R, y0); rr.lineTo(x1 - R, y0); rr.quadraticCurveTo(x1, y0, x1, y0 + R); rr.lineTo(x1, y1 - R); rr.quadraticCurveTo(x1, y1, x1 - R, y1); rr.lineTo(x0 + R, y1); rr.quadraticCurveTo(x0, y1, x0, y1 - R); rr.lineTo(x0, y0 + R); rr.quadraticCurveTo(x0, y0, x0 + R, y0); }
     const pn = new T.Group(); pn.rotation.x = -.17; mon.add(pn);                       // the slab leans back a little so the face looks up at you; its front is z = 0 on this group
