@@ -371,17 +371,14 @@
     }
     // a tag beside it that always faces the camera: what this is and, for the ring, the size marked on it
     const top = isRing ? 'SETTING RING' : 'PART BORE', big = isRing ? 'Ø' + f4(ringD()) : '';
-    const tex = keepTag ? null : canvasTex(1024, 400, (g, w, h) => {   // (a big, high-contrast card: a solid colored header with the name (gold = setting ring, blue = part bore), a line saying what it is, then the size or a blank to fill in)
-      const ac = isRing ? '#f0c23a' : '#4f9bff', ac2 = isRing ? '#b88a12' : '#2a5fd0', ink = isRing ? '#1a1403' : '#04122b', rr = (x, y, ww, hh, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + ww, y, x + ww, y + hh, r); g.arcTo(x + ww, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + ww, y, r); g.closePath(); };
-      g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 26; g.shadowOffsetY = 8; rr(16, 12, w - 32, h - 40, 46); const bg = g.createLinearGradient(0, 12, 0, h - 28); bg.addColorStop(0, '#1a2236'); bg.addColorStop(1, '#0a0f1a'); g.fillStyle = bg; g.fill(); g.restore();
-      g.save(); rr(16, 12, w - 32, h - 40, 46); g.clip(); const hg = g.createLinearGradient(0, 0, w, 0); hg.addColorStop(0, ac); hg.addColorStop(1, ac2); g.fillStyle = hg; g.fillRect(16, 12, w - 32, 134); g.restore();
-      rr(16, 12, w - 32, h - 40, 46); g.lineWidth = 7; g.strokeStyle = ac; g.stroke();
-      const cx = 100, cy = 80; g.lineWidth = 9; g.strokeStyle = ink; g.beginPath(); g.arc(cx, cy, 32, 0, 7); g.stroke(); g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, 13, 0, 7); g.stroke();
-      if (!isRing){ g.lineWidth = 6; g.beginPath(); g.moveTo(cx - 50, cy); g.lineTo(cx - 36, cy); g.moveTo(cx + 36, cy); g.lineTo(cx + 50, cy); g.moveTo(cx, cy - 50); g.lineTo(cx, cy - 36); g.moveTo(cx, cy + 36); g.lineTo(cx, cy + 50); g.stroke(); }
-      g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = ink; g.font = '900 84px Inter,sans-serif'; try { g.letterSpacing = '3px'; } catch (e) {} g.fillText(top, 160, 82); try { g.letterSpacing = '0px'; } catch (e) {}
-      g.fillStyle = ac; g.font = '800 42px Inter,sans-serif'; g.textAlign = 'center'; try { g.letterSpacing = '3px'; } catch (e) {} g.fillText(isRing ? 'MASTER  ·  KNOWN SIZE' : 'THE PART  ·  SIZE TO FIND', w / 2, 192); try { g.letterSpacing = '0px'; } catch (e) {}
-      const val = isRing ? big : 'Ø –.––––'; let fs = 170; g.font = '800 ' + fs + 'px Inter,sans-serif'; while (g.measureText(val).width > w - 220 && fs > 60){ fs -= 6; g.font = '800 ' + fs + 'px Inter,sans-serif'; }
-      g.fillStyle = isRing ? '#ffffff' : '#9fb6e6'; g.fillText(val, w / 2 - (isRing ? 30 : 0), 292); if (isRing){ const vw = g.measureText(val).width; g.font = '700 54px Inter,sans-serif'; g.fillStyle = '#a9b4cf'; g.textAlign = 'left'; g.fillText('in', w / 2 - 30 + vw / 2 + 14, 312); }
+    const tex = keepTag ? null : canvasTex(1024, 400, (g, w, h) => {   // (a flat, quiet card: one thin accent bar (gold = setting ring, blue = part bore), the name in small caps, the size big, and one muted line saying what it is)
+      const ac = isRing ? '#f0c23a' : '#4f9bff', rr = (x, y, ww, hh, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + ww, y, x + ww, y + hh, r); g.arcTo(x + ww, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + ww, y, r); g.closePath(); };
+      rr(16, 12, w - 32, h - 40, 40); g.fillStyle = '#0c111b'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#2a3550'; g.stroke();
+      g.save(); rr(16, 12, w - 32, h - 40, 40); g.clip(); g.fillStyle = ac; g.fillRect(16, 12, 14, h - 40); g.restore();
+      g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = ac; g.font = '700 50px Inter,sans-serif'; try { g.letterSpacing = '7px'; } catch (e) {} g.fillText(top, 76, 76); try { g.letterSpacing = '0px'; } catch (e) {}
+      const val = isRing ? big : 'Ø –.––––'; let fs = 150; g.font = '800 ' + fs + 'px Inter,sans-serif'; while (g.measureText(val).width > w - 300 && fs > 60){ fs -= 6; g.font = '800 ' + fs + 'px Inter,sans-serif'; }
+      g.fillStyle = isRing ? '#ffffff' : '#8d9ab8'; g.fillText(val, 76, 208); if (isRing){ const vw = g.measureText(val).width; g.font = '700 50px Inter,sans-serif'; g.fillStyle = '#7d89a6'; g.fillText('in', 76 + vw + 16, 226); }
+      g.fillStyle = '#7d89a6'; g.font = '600 38px Inter,sans-serif'; g.fillText(isRing ? 'Known size' : 'Size to find', 76, 324);
     });
     if (!keepTag){ const tag0 = new T.Sprite(new T.SpriteMaterial({ map: tex, toneMapped: false, depthWrite: false })); tag0.scale.set(1.3, 1.3 * 200 / 512, 1); tg.add(tag0); tg.userData.tag = tag0; tg.userData.tagKey = tkey; }
     { const tw = 1.3, tag = tg.userData.tag; tag.position.set(-(outer + tw / 2 + .09), -d / 2 + .3, .45 * outer); }   // (each card stands just left of its own piece, so the part card sits in the gap between the two and neither runs off the table)
