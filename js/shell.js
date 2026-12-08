@@ -161,7 +161,7 @@ lockDown(window);
   // Switching tools: the open tool dissolves away first (js/dissolve.js), then the new tab's tool shows and builds
   // in. The tab lights up at once; clicking on meanwhile just changes which tool comes next.
   const toolFx = f => { try { return f && f.contentWindow && f.contentWindow.__toolFx; } catch (e) { return null; } };
-  const QUICK_OUT = { ms: 320 }, QUICK_IN = { ms: 480 };   // (a tool changed by its tab dissolves out and in quickly, with no wait for anything to load)
+  const QUICK_OUT = { ms: 780 }, QUICK_IN = { ms: 1100 };   // (a tool changed by its tab dissolves out and in quickly, with no wait for anything to load)
   let pend = null;
   function show(id){
     let a = APPS.find(x => x.id === id) || APPS[0]; if (a.soon) a = firstOpen();
@@ -174,7 +174,7 @@ lockDown(window);
       pend = { id: a.id }; mark(a);
       const go = () => { if (!pend) return; const n = pend.id; pend = null; swap(n); };
       Promise.resolve(fx.out(QUICK_OUT)).then(go, go);
-      setTimeout(go, 1000);   // never stuck on a tool that doesn't answer
+      setTimeout(go, 1900);   // never stuck on a tool that doesn't answer
       return;
     }
     swap(a.id);
