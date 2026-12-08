@@ -364,3 +364,11 @@ body.rail-off > .bar{opacity:0;pointer-events:none;visibility:hidden;transition:
 .title-strip .reset-wrap > .bmc.clg:hover,.title-strip .reset-wrap > .bmc.clg:focus-visible{background:#7fa6e6;color:#e4efff;outline:none}
 .title-strip .reset-wrap > .bmc.clg svg{width:15px;height:15px}
 @media (max-width:1280px){.reset-wrap > .bmc.clg > span{display:none}}
+/* phones: the title sits beside the rail button (never under the header buttons) and the tool names are not split mid-word */
+@media (max-width:640px){
+  .title-strip{justify-content:flex-start}
+  .title-tab{min-width:0;font-size:17px;padding:0 20px;margin-left:46px}
+  body .tabs > .tab{font-size:7.4px;overflow-wrap:break-word}
+}
+@media (max-width:400px){ .title-tab{font-size:15px;padding:0 16px} }
+@media (max-width:340px){ .title-tab{zoom:.74} }
