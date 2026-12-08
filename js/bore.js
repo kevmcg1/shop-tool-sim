@@ -582,6 +582,7 @@
     const stops = ring ? [null] : [.1, .5, .9], names = ['near the mouth', 'in the middle', 'deep'], intro = ['Near the mouth first, where the bore meets the face.', 'Now the middle, halfway down the bore.', 'And now deep, as far down as this part allows.'], rd = [], rv0 = [], got = [];
     for (let i = 0; i < stops.length; i++){
       if (stops[i] !== null){ say(intro[i]); if (!await glide(() => S.depth, v => { S.depth = v; $('dR').value = Math.round(v * 1000); setT(S.t); }, stops[i], 500)) return; await nap(300); if (!alive()) return; }
+      if (!ring){ const sg = Math.random() < .5 ? -1 : 1, lean = sg * Math.round((2 + Math.random() * 3)) / 10; say('No hand holds it perfectly square: the head leans about ' + Math.abs(lean).toFixed(1) + ' degrees.'); if (!await glide(() => S.tilt, v => { S.tilt = v; $('kR').value = Math.round(v * 10); setT(S.t); }, lean, 450)) return; await nap(250); if (!alive()) return; }
       say('The three contacts spread until they just touch the wall: snug, with the steady feel of a good ratchet.');
       if (!await glide(() => S.t, v => setT(v), Math.max(0, tMax()), 800)) return;
       await nap(450); if (!alive()) return;
@@ -607,6 +608,7 @@
         (tp == null ? '' : Math.abs(tp) < .00025 ? 'Straight to within a quarter of a thou. That is fine work.' : 'The bore is ' + (tp > 0 ? 'larger' : 'smaller') + ' deep inside by ' + unit(Math.abs(tp)) + '. Worth knowing before this part goes any further.') + (unset ? ' Set the micrometer on the ring first so these numbers can be trusted.' : ''), unset || (tp != null && Math.abs(tp) >= .00025) ? 'warn' : 'ok'));
       $('autoN').classList.add('ar-hide');
     }
+    if (!ring && !await glide(() => S.tilt, v => { S.tilt = v; $('kR').value = Math.round(v * 10); setT(S.t); }, 0, 450)) return;
     S.auto = false; render(); return true;
   }
   const fm = x => S.mm ? (x * 25.4).toFixed(3) : f4(x);
