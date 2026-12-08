@@ -764,7 +764,7 @@
     ] };
   })();
   /* the three views full height, side by side (Front | Right | Top), with an Exit button: opened by the Front, Right and Top view buttons, closed by Exit, Esc or any other view button */
-  window.__splitView = on => { on = !!on; if (on === !!TRI.big) return; TRI.big = on; if (triEl){ triEl.classList.toggle('big', on); if (!on) ['left', 'top', 'width', 'height', 'right', 'bottom'].forEach(k => { triEl.style[k] = ''; }); } document.body.classList.toggle('splitview', on); if (on !== TRI.on) triSet(on); else triUi(); };
+  window.__splitView = on => { on = !!on; if (on === !!TRI.big) return; if (on) TRI.was = TRI.on; TRI.big = on; if (triEl){ triEl.classList.toggle('big', on); if (!on) ['left', 'top', 'width', 'height', 'right', 'bottom'].forEach(k => { triEl.style[k] = ''; }); } document.body.classList.toggle('splitview', on); const want = on ? true : !!TRI.was; if (want !== TRI.on) triSet(want); else triUi(); };   // (leaving the big split view puts the small Front / Right / Top views back the way they were before it: they used to vanish after looking at all three)
   window.__bore = { autoRun, stage, spot, tri: triSet, S, HEADS, HR, tMax, dEff, Eeff, split, R, setT, status, three: { scene, camera, renderer, mic, head, thimble, sleeve, controls, digMod } };
 
   function size(){
