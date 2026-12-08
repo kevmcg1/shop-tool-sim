@@ -754,3 +754,5 @@ aside .row>button,aside .grid2>button,aside .grid3>button,aside .stack>button{di
 
 /* heavy headings */
 .logo-mark,.cine .ct{font-weight:800}
+/* the go-to box keeps the width its placeholder needs (the flex row squeezed it and clipped the text) */
+.goto input{flex:none}

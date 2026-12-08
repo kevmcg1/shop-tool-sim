@@ -27,3 +27,5 @@
   #view .actions .pbtn,#view .views .pbtn,#view .quick .pbtn{width:32px;padding:0;gap:0;justify-content:center;font-size:0}
   #view .actions .pbtn svg,#view .views .pbtn svg,#view .quick .pbtn svg{width:16px;height:16px;flex:none}
 }
+/* compact HUD: wide enough for the "Enter inches only here" placeholder */
+#view .goto input[placeholder^="Enter"]{width:156px}
