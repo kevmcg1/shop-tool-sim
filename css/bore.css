@@ -180,11 +180,11 @@ body.autodock #view .cvs.std-row{top:auto!important;bottom:calc(var(--pd) + 100p
 #partSpot{position:fixed;inset:0;z-index:2000;pointer-events:none;opacity:0;transition:opacity .3s}
 #partSpot.on{opacity:1}
 #partSpot .ps-ring{position:absolute;border:3px solid #ffd34d;border-radius:12px;box-shadow:0 0 0 9999px rgba(4,6,12,.76),0 0 26px 5px rgba(255,211,77,.55);animation:psPulse 1.1s ease-in-out infinite}
-#partSpot .ps-tip{position:absolute;display:flex;align-items:center;gap:10px;max-width:260px;padding:11px 15px;border-radius:12px;background:#ffd34d;color:#1a1403;font:800 15px/1.3 Inter,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.5)}
-#partSpot .ps-ar{font-size:22px;animation:psNudge .9s ease-in-out infinite}
+#partSpot .ps-tip{position:absolute;display:block;max-width:250px;padding:11px 16px;border-radius:10px;background:#0f1522;border:1.5px solid #ffd34d;color:#f2f5fa;font:600 14px/1.35 Inter,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+#partSpot .ps-tip::before{content:"";position:absolute;left:-8px;top:50%;width:13px;height:13px;margin-top:-7px;background:#0f1522;border-left:1.5px solid #ffd34d;border-bottom:1.5px solid #ffd34d;transform:rotate(45deg);animation:psNudge .9s ease-in-out infinite}
 @keyframes psPulse{50%{box-shadow:0 0 0 9999px rgba(4,6,12,.76),0 0 34px 10px rgba(255,211,77,.8)}}
-@keyframes psNudge{50%{transform:translateX(-7px)}}
-@media (prefers-reduced-motion:reduce){#partSpot .ps-ring,#partSpot .ps-ar{animation:none}}
+@keyframes psNudge{50%{margin-left:-6px}}
+@media (prefers-reduced-motion:reduce){#partSpot .ps-ring,#partSpot .ps-tip::before{animation:none}}
 
 /* request 124: the split view, three full-height panes side by side */
 .tv-x{display:none}
