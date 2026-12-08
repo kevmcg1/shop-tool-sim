@@ -100,7 +100,7 @@ aside p{color:#c9d3e8}
 </head>
 <body>
 <header>
- <h1>[ <b>GD&amp;T</b> SYMBOLS IN 3D ]</h1>
+ <h1>[ <b>TOLERANCES</b> TO <b>GD&amp;T</b> IN 3D ]</h1>
  <span class="hsub">Drag to rotate · right-drag to pan · scroll to zoom</span>
  <a href="index.html">← Shop Tool Sim</a>
 </header>
@@ -131,6 +131,17 @@ const D2R = Math.PI / 180;
 
 /* ---------- icons (all drawn, so no font has to carry the symbols) ---------- */
 const IC = {
+  tol0:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="4" stroke-dasharray="2 2"/>',
+  tol1:'<path d="M6 5V19M18 5V19M6 12H18"/>',
+  tol2:'<path d="M5 12H19M12 6V18"/><path d="M8 9V15M16 9V15"/>',
+  tol3:'<path d="M12 5V19M12 19H5M7 15V19"/>',
+  tol4:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5"/>',
+  tol5:'<path d="M4 8H10V16H4ZM10 8H15V16H10ZM15 8H20V16H15Z"/>',
+  tol6:'<path d="M6 6H18V18H6Z"/><circle cx="12" cy="12" r="6"/>',
+  br1:'<path d="M3 16Q12 5 21 16"/>',
+  br2:'<path d="M3 8H21M3 18H21"/><path d="M3 16Q12 10 21 16"/>',
+  br3:'<path d="M3 7H21V17H3ZM9 7V17M15 7V17"/>',
+  br4:'<path d="M5 19V5M5 19H19M9 19V16M5 15H8"/>',
   straight:'<path d="M3 12H21"/>',
   flat:'<path d="M6 18L9 7H19L16 18Z"/>',
   circ:'<circle cx="12" cy="12" r="8"/>',
@@ -162,6 +173,83 @@ const svg = (k, c) => '<svg viewBox="0 0 24 24" aria-hidden="true"' + (c ? ' cla
 
 /* ---------- the symbols ---------- */
 const S = [
+
+ {cat:"1 · Tolerances: size and fit", id:"tol0", ic:"tol0", name:"Why parts need a tolerance", fcf:["1.000 ±.005"], nolive:true,
+  h:["What it means","The allowed band (blue)","How you check it","Shop tip"],
+  what:"No machine can make a part exactly 1.000 every time. Five shafts cut to the same size on the same lathe still come out a few ten-thousandths apart. A tolerance is the amount you agree the size may wander and still work.",
+  zone:"Each shaft has a blue ring around it: the band of sizes that is allowed. A shaft inside the ring is good. Make the parts vary more, or the band tighter, and watch parts fall out.",
+  check:"Measure each part with a micrometer or a caliper and compare the number with the two limits on the print.",
+  tip:"A tighter tolerance costs more: slower cuts, better tools, more inspection. Ask what the part really needs. Next: the words nominal and limits.",
+  tl:"Allowed band (total)", a2:"How much the parts vary"},
+ {cat:"1 · Tolerances: size and fit", id:"tol1", ic:"tol1", name:"Nominal size and limits", fcf:[".995 – 1.005"], nolive:true,
+  h:["What it means","The allowed band (blue)","How you check it","Shop tip"],
+  what:"The nominal size is the number on the drawing: 1.000. The limits are the smallest and the largest size you may make, here 0.995 (lower limit) and 1.005 (upper limit). The tolerance is the difference between the limits: 0.010.",
+  zone:"The blue ring runs from the lower limit to the upper limit around the white nominal circle. The orange shaft is the part you made. Slide its size and see when it leaves the ring.",
+  check:"Measure the diameter in a few places with a micrometer. Every reading has to land between the two limits.",
+  tip:"Printing both limits (limit dimensions) means nobody has to do arithmetic at the machine. Next: the same thing written as plus and minus.",
+  tl:"Tolerance (total band)", a2:"Shaft size from nominal", s2:{min:-15,max:15,val:3,fmt:v=>(v<0?"−":"+")+"0."+String(Math.abs(v)).padStart(3,"0")+" in"}},
+ {cat:"1 · Tolerances: size and fit", id:"tol2", ic:"tol2", name:"Plus and minus (bilateral)", fcf:["1.000 ±.005"], nolive:true,
+  h:["What it means","The allowed band (blue)","How you check it","Shop tip"],
+  what:"A bilateral tolerance goes both ways from the nominal: ±.005 means up to .005 bigger or .005 smaller. The nominal sits in the middle of the band, so the limits are 0.995 and 1.005.",
+  zone:"The blue ring is centered on the white nominal circle: the same room on both sides.",
+  check:"Subtract the nominal from your reading. The difference, plus or minus, has to be inside the number on the print.",
+  tip:"Most general dimensions are bilateral. Next: when only one direction is safe.",
+  tl:"Tolerance (total band)", a2:"Shaft size from nominal", s2:{min:-15,max:15,val:3,fmt:v=>(v<0?"−":"+")+"0."+String(Math.abs(v)).padStart(3,"0")+" in"}},
+ {cat:"1 · Tolerances: size and fit", id:"tol3", ic:"tol3", name:"One direction only (unilateral)", fcf:["1.000 +.000 −.010"], nolive:true,
+  h:["What it means","The allowed band (blue)","How you check it","Shop tip"],
+  what:"A unilateral tolerance allows change in one direction only. 1.000 +.000 −.010 means the shaft may be as large as 1.000 but never bigger, and as small as 0.990.",
+  zone:"The blue ring sits entirely inside the nominal circle. A shaft even a tenth over nominal falls outside it.",
+  check:"The same micrometer check, but now the nominal is the upper limit, so any reading above it is a reject.",
+  tip:"Used where one size is the one that matters, such as a shaft that has to enter a hole. Next: how two parts fit together.",
+  tl:"Tolerance (total band)", a2:"Shaft size from nominal", s2:{min:-15,max:15,val:-4,fmt:v=>(v<0?"−":"+")+"0."+String(Math.abs(v)).padStart(3,"0")+" in"}},
+ {cat:"1 · Tolerances: size and fit", id:"tol4", ic:"tol4", cam:[1.6, 4.4, 3.2], name:"Fits: clearance, transition, interference", fcf:["Hole 1.000 +.006 −.000"], nolive:true,
+  h:["What it means","The hole band (blue)","How you check it","Shop tip"],
+  what:"A fit is how a shaft sits in a hole. A shaft that is always smaller than the hole slides in (clearance). One that is always bigger has to be pressed in (interference). In between, it may do either (transition).",
+  zone:"The gray plate has the hole. The blue ring is the band the hole size may be in. Slide the shaft size, and the status line tells you which kind of fit you have.",
+  check:"Measure the hole with a bore gage or telescoping gauge and the shaft with a micrometer, then compare the two numbers.",
+  tip:"Slide: shaft at or below the smallest hole. Press: shaft at or above the biggest hole. Next: what happens when many tolerances add up.",
+  tl:"Hole tolerance (above 1.000)", a2:"Shaft size from 1.000", s2:{min:-15,max:15,val:-4,fmt:v=>(v<0?"−":"+")+"0."+String(Math.abs(v)).padStart(3,"0")+" in"}},
+ {cat:"1 · Tolerances: size and fit", id:"tol5", ic:"tol5", name:"Tolerances add up (stack-up)", fcf:["3 × 1.000 ±.005"], nolive:true,
+  h:["What it means","The allowed band (blue)","How you check it","Shop tip"],
+  what:"When parts stack end to end, each one adds its own error. Three blocks of 1.000 ±.005 can stack to 3.015 or 2.985 when every block sits on the same side of its band. That is the worst case.",
+  zone:"The blue slab is the allowed band for the whole stack (three times one block). The orange blocks are drawn with the error you set. The gray row behind them is the nominal.",
+  check:"Measure the finished stack, not only the pieces. Add the limits on paper first to see whether the stack can ever fail.",
+  tip:"Worst case adds the full tolerances. A statistical (root-sum-square) estimate is smaller because every block is rarely off the same way at once. Next: why a square zone is not enough for a hole location.",
+  tl:"Tolerance of each block (total)", a2:"Error of each block"},
+ {cat:"1 · Tolerances: size and fit", id:"tol6", ic:"tol6", cam:[0, 4.2, 1.7], name:"Locating a hole with plus and minus", fcf:["X 2.000 ±.005","Y 1.500 ±.005"], nolive:true,
+  h:["What it means","The allowed area (blue)","How you check it","Shop tip"],
+  what:"Plus-minus dimensions locate a hole from two edges, X and Y. Each one gets its own ±, so the allowed area is a square. The center of the hole may be anywhere inside that square.",
+  zone:"The blue box is the allowed square. Its corner is about 1.4 times farther from the center than its sides. The white circle is a round zone of the same width: a hole in the corner passes the square but fails the circle.",
+  check:"Measure X and Y separately, with a height gage or on a CMM, and check each one against its own ±.",
+  tip:"This is the problem GD&T position solves: one round zone, equal in every direction, so a hole in the corner can no longer sneak through. Next: the bridge to GD&T.",
+  tl:"± on X and on Y (total band)", a2:"Hole off in X and in Y (each)"},
+ {cat:"2 · Bridge to GD&T", id:"br1", ic:"br1", name:"What size limits cannot say", fcf:["1.000 ±.005"], nolive:true,
+  h:["What it means","The size band (blue)","How you check it","Shop tip"],
+  what:"A size tolerance only limits the measured size at each cross-section. A bar can pass the micrometer everywhere and still be bent like a banana, because every cross-section is the right size.",
+  zone:"The thin blue slabs are the size limits at three places along the bar. The bar stays inside every one of them. Raise the bend: it is still in size and clearly not straight.",
+  check:"A micrometer passes this bar. A straightedge, or a surface plate and an indicator, shows the bend.",
+  tip:"Size says how big, not what shape. That gap is why drawings add form controls. Next: the rule that already limits it a little.",
+  tl:"Size tolerance (thickness band)", a2:"Bend of the bar"},
+ {cat:"2 · Bridge to GD&T", id:"br2", ic:"br2", name:"Rule #1: size controls form", fcf:["1.000 ±.005"], nolive:true,
+  h:["What it means","The envelope (blue)","How you check it","Shop tip"],
+  what:"Unless the drawing says otherwise, Rule #1 (the envelope principle) says a part at its maximum material size must be perfectly straight and flat. If it is made smaller it may bend, but never so much that it pokes out of a perfect envelope at the maximum size.",
+  zone:"The blue box is the envelope at the maximum size. The bar has to stay inside it. A bar made smaller than the maximum has room to bend by exactly the amount it is under.",
+  check:"Slide the bar through a gage with a slot at the maximum size, or measure the size and the bend and add them.",
+  tip:"So size gives a little form control for free, but only on sizes (diameters, widths) and only loosely. Next: the first real piece of GD&T, the feature control frame.",
+  tl:"Bar smaller than the maximum size", a2:"Bend of the bar"},
+ {cat:"2 · Bridge to GD&T", id:"br3", ic:"br3", name:"The feature control frame", fcf:[["ic","pos"],"Ø0.010","A","B","C"],
+  h:["What each box says","The tolerance zone","How you check it","Shop tip"],
+  what:"A feature control frame is a sentence in boxes, read left to right. Box 1 is the symbol: the kind of control (here position). Box 2 is the size of the tolerance zone, with Ø when the zone is a cylinder. The boxes after that are the datums, in order, that the measuring starts from.",
+  zone:"The blue cylinder is the zone from box 2. It is located from the green datums named in the last boxes. The axis of the hole has to stay inside it.",
+  check:"Set the part up on datum A, then B, then C, in that order, and measure the feature from them.",
+  tip:"Read it out loud: the hole axis stays inside a Ø.010 cylinder, located from A, then B, then C. Next: what a datum is.",
+  tl:"Position zone Ø", a2:"Axis offset"},
+ {cat:"2 · Bridge to GD&T", id:"br4", ic:"br4", name:"Datums: where measuring starts", fcf:["A","B","C"], nolive:true, nosl:true,
+  h:["What a datum is","The three planes (green)","How you check it","Shop tip"],
+  what:"A datum is the surface you measure from: the part sits on a perfect plane. A is the first plane the part rests on (three high points touch it). B is the second (two points), C is the third (one point). The order locks all six ways the part could move.",
+  zone:"The green planes are the datums A, B and C. Every tolerance that names them is measured from these planes, not from the wavy real surfaces.",
+  check:"Set the part on a surface plate for A, then against an angle plate or fixed stops for B and C.",
+  tip:"The order matters: A then B then C is not the same as C then B then A. Next: the controls that need no datum at all, the form controls."},
  {cat:'Form (no datum)', id:'straight', ic:'straight', name:'Straightness', fcf:[['ic','straight'],'0.005'],
   what:'How straight a line on the surface (or a center axis) is. Each line element must stay between two parallel lines that are the tolerance apart.',
   zone:'Two parallel lines (or, for an axis with a Ø in the frame, one cylinder) around the perfect line.',
@@ -322,6 +410,10 @@ const S = [
   tl:'Tolerance', a2:'Deviation'}
 ];
 
+/* the lessons run from plain size tolerances to full GD&T: renumber the old sections and sort */
+const CATMAP = { 'Form (no datum)': '3 · Form (no datum)', 'Orientation (datum needed)': '4 · Orientation (datum needed)', 'Location': '5 · Location', 'Profile': '6 · Profile', 'Runout (datum axis)': '7 · Runout (datum axis)', 'Modifiers & symbols': '8 · Modifiers & symbols' };
+S.forEach(x => { if (CATMAP[x.cat]) x.cat = CATMAP[x.cat]; });
+S.sort((a, b) => parseInt(a.cat) - parseInt(b.cat));
 /* ---------- navigation and info ---------- */
 const nav = $('nav'), info = $('info');
 let lastCat = '';
@@ -332,9 +424,9 @@ S.forEach((s, i) => {
   b.addEventListener('click', () => select(i));
   nav.appendChild(b);
 });
-const fcfHtml = s => '<div class="fcf" role="img" aria-label="Feature control frame for ' + s.name + '">' + s.fcf.map(c => Array.isArray(c) ? '<span>' + svg(c[1]) + '</span>' : '<span>' + String(c).replace(/<m>(.*?)<\/m>/g, '<i>$1</i>').replace(/[0-9][.][0-9]{3}/, '<b class="ft">$&</b>') + '</span>').join('') + '</div>';
+const fcfHtml = s => '<div class="fcf" role="img" aria-label="Feature control frame for ' + s.name + '">' + s.fcf.map(c => Array.isArray(c) ? '<span>' + svg(c[1]) + '</span>' : '<span>' + String(c).replace(/<m>(.*?)<\/m>/g, '<i>$1</i>').replace(/[0-9][.][0-9]{3}/, s.nolive ? '$&' : '<b class="ft">$&</b>') + '</span>').join('') + '</div>';
 const infoHtml = s => '<div class="cat">' + s.cat + '</div><h3>' + s.name + '</h3>' + fcfHtml(s) +
-  '<h4>What it controls</h4><p>' + s.what + '</p><h4>The tolerance zone</h4><p>' + s.zone + '</p><h4>How you check it</h4><p>' + s.check + '</p><h4>Shop tip</h4><p>' + s.tip + '</p>' +
+  '<h4>' + (s.h ? s.h[0] : 'What it controls') + '</h4><p>' + s.what + '</p><h4>' + (s.h ? s.h[1] : 'The tolerance zone') + '</h4><p>' + s.zone + '</p><h4>' + (s.h ? s.h[2] : 'How you check it') + '</h4><p>' + s.check + '</p><h4>' + (s.h ? s.h[3] : 'Shop tip') + '</h4><p>' + s.tip + '</p>' +
   (s.warn ? '<div class="warn">' + s.warn + '</div>' : '') +
   '<h4>Reading the 3D view</h4><div class="leg"><span style="color:#8fc6ff">■ blue: tolerance zone</span><span style="color:#ffb86b">■ orange: the actual part</span><span style="color:#7fe7a8">■ green: datums</span></div>';
 
@@ -415,6 +507,75 @@ function arcZone(tolW, depth, lo, hi) {                // shell around the arc: 
 const B = {};
 const res = (ok, dev, tol, txt) => ({ ok, msg: ok ? 'Inside the zone: passes. ' + txt : 'Outside the zone by ' + ((dev - tol) / 1000).toFixed(3) + ' in: fails. ' + txt });
 
+
+/* ---------- the tolerance lessons (size, fit, stack-up) and the bridge to GD&T ---------- */
+const D0 = 1.6;                                   // the nominal 1.000 shaft, drawn 1.6 units across
+const ringShell = (r0, band, h) => { const ro = r0 + band / 2, ri = Math.max(.02, r0 - band / 2), sh = new T.Shape(); sh.absarc(0, 0, ro, 0, Math.PI * 2, false); const ho = new T.Path(); ho.absarc(0, 0, ri, 0, Math.PI * 2, true); sh.holes.push(ho);
+  const g = new T.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: 48 }); g.rotateX(-Math.PI / 2); g.translate(0, -h / 2, 0); return withEdges(mesh(g, matZone)); };
+const cylM = (r, h, mat) => mesh(new T.CylinderGeometry(r, r, h, 48), mat);
+const baseSlab = (w, d) => add(gPart, mesh(new T.BoxGeometry(w, .3, d), matPart), 0, -.65, 0);
+const circleLine = (r, y, col) => { const pts = []; for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2; pts.push(new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r)); } return new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: col || 0xffffff })); };
+const bentBar = (L, th, d, f) => { const g = new T.BoxGeometry(L, th, d, 60, 1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + f(p.getX(i))); g.computeVertexNormals(); return g; };
+const inch3 = v => (v / 1000).toFixed(3), mm3 = v => (v * .0254).toFixed(3);
+B.tol0 = c => {
+  const Ds = .7, ks = [-.8, .5, -.1, .9, -.4]; baseSlab(5.6, 2); let n = 0;
+  ks.forEach((k, i) => { const x = -2.2 + i * 1.1, dT = c.ampT * k, ok = Math.abs(dT) <= c.tolT / 2 + 1e-9; if (ok) n++;
+    add(gAct, cylM(Math.max(.05, (Ds + dT * K) / 2), 1, matAct), x, 0, 0);
+    add(gZone, ringShell(Ds / 2, c.tol / 2, 1.1), x, 0, 0); });
+  return { ok: n === 5, msg: n + ' of 5 shafts are inside the allowed band (±' + inch3(c.tolT / 2) + ' in, ±' + mm3(c.tolT / 2) + ' mm).' + (n === 5 ? ' Every part works.' : ' The rest are scrap or rework.') };
+};
+const sizeLesson = mode => c => {
+  const zc = mode === 'uni' ? -c.tolT / 2 : 0, loT = zc - c.tolT / 2, hiT = zc + c.tolT / 2, dT = c.s2;
+  baseSlab(3.6, 3); add(gPart, cylM(D0 / 2, 1, matGhost), 0, 0, 0);
+  add(gAct, cylM(Math.max(.05, (D0 + dT * K) / 2), 1.04, matAct), 0, 0, 0);
+  add(gZone, ringShell((D0 + zc * K) / 2, c.tol / 2, 1.12), 0, 0, 0); gZone.add(circleLine(D0 / 2, .6, 0xffffff));
+  if (mode === 'lim') { const a = label('MAX', '#8fc6ff'); a.position.set((D0 + hiT * K) / 2 + .4, .65, 0); gZone.add(a); const b = label('MIN', '#8fc6ff'); b.position.set(-(D0 + loT * K) / 2 - .4, .65, 0); gZone.add(b); }
+  const ok = dT >= loT - 1e-9 && dT <= hiT + 1e-9;
+  return { ok, msg: 'The shaft measures ' + (1 + dT / 1000).toFixed(3) + ' in. Limits: ' + (1 + loT / 1000).toFixed(3) + ' to ' + (1 + hiT / 1000).toFixed(3) + ' in (tolerance ' + inch3(c.tolT) + ' in, ' + mm3(c.tolT) + ' mm). ' + (ok ? 'Passes.' : dT > hiT ? 'Too big: fails.' : 'Too small: fails.') };
+};
+B.tol1 = sizeLesson('lim'); B.tol2 = sizeLesson('bil'); B.tol3 = sizeLesson('uni');
+B.tol4 = c => {
+  const hh = .5, sT = c.s2, pl = plateWithHole(0, 0, D0, hh); pl.material = matGhost; add(gPart, pl, 0, 0, 0);
+  add(gZone, ringShell((D0 + c.tol / 2) / 2, c.tol / 2, hh + .02), 0, 0, 0);
+  add(gAct, cylM(Math.max(.05, (D0 + sT * K) / 2), 1.5, matAct), 0, .3, 0);
+  const kind = sT <= 0 ? 'Clearance fit: the shaft is always smaller than the hole; the gap is at least ' + inch3(-sT) + ' in, so it slides in.'
+    : sT >= c.tolT ? 'Interference fit: the shaft is bigger than the biggest hole by at least ' + inch3(sT - c.tolT) + ' in, so it has to be pressed in.'
+    : 'Transition fit: depending on the hole it may slide (gap up to ' + inch3(c.tolT - sT) + ' in) or need a press (interference up to ' + inch3(sT) + ' in).';
+  return { ok: true, msg: kind };
+};
+B.tol5 = c => {
+  const wb = 1.2, e = c.ampT, ok = e <= c.tolT / 2 + 1e-9, w = wb + e * K; baseSlab(5.4, 1.8);
+  for (let i = 0; i < 3; i++) { add(gAct, mesh(new T.BoxGeometry(w - .03, .8, 1), matAct), -1.8 + w * (i + .5), 0, .15); add(gPart, mesh(new T.BoxGeometry(wb - .03, .8, .3), matGhost), -1.8 + wb * (i + .5), 0, -.75); }
+  add(gZone, zoneBox(3 * c.tol, 1, 1.5), 1.8, 0, 0);
+  return { ok, msg: 'Each block is ' + (e >= 0 ? '+' : '') + inch3(e) + ' in; the stack is ' + inch3(3 * e) + ' in long over nominal. Worst case allows ±' + inch3(3 * c.tolT / 2) + ' in; root-sum-square estimate ±' + inch3(Math.sqrt(3) * c.tolT / 2) + ' in. ' + (ok ? 'Passes.' : 'Fails.') };
+};
+B.tol6 = c => {
+  const hh = .5, e = c.ampT, ex = e * K, ok = e <= c.tolT / 2 + 1e-9, okRound = Math.hypot(e, e) <= c.tolT / 2 + 1e-9;
+  add(gPart, plateWithHole(ex, ex, .8, hh), 0, 0, 0);
+  add(gZone, zoneBox(c.tol, hh + .6, c.tol), 0, 0, 0); gZone.add(circleLine(c.tol / 2, hh / 2 + .31, 0xffffff));
+  add(gAct, tube([new T.Vector3(ex, -hh / 2 - .25, ex), new T.Vector3(ex, hh / 2 + .25, ex)], .025), 0, 0, 0);
+  return { ok, msg: 'The hole center is off ' + inch3(e) + ' in in X and in Y (' + (Math.hypot(e, e) / 1000).toFixed(4) + ' in straight). The square (±' + inch3(c.tolT / 2) + ') ' + (ok ? 'passes' : 'fails') + '; a round zone of the same width ' + (okRound ? 'passes' : 'fails') + '.' };
+};
+B.br1 = c => {
+  const L = 5, th = .5, f = x => c.amp * (1 - Math.pow(2 * x / L, 2));
+  add(gPart, mesh(bentBar(L, th, .7, f), matPart), 0, 0, 0);
+  [-2, 0, 2].forEach(x => add(gZone, zoneBox(.04, th + c.tol, .9), x, f(x), 0));
+  const pts = []; for (let i = 0; i <= 40; i++) { const x = -L / 2 + L * i / 40; pts.push(new T.Vector3(x, th / 2 + f(x) + .012, 0)); } add(gAct, tube(pts, .018), 0, 0, 0);
+  return { ok: true, msg: 'Every cross-section is in size, so the size tolerance passes. The bar is bent ' + inch3(c.ampT) + ' in, and a size tolerance cannot see that.' };
+};
+B.br2 = c => {
+  const L = 5, T0 = .5, th = Math.max(.05, T0 - c.tol), f = x => c.amp * (1 - Math.pow(2 * x / L, 2));
+  add(gZone, zoneBox(L, T0, .9), 0, 0, 0);
+  add(gPart, mesh(bentBar(L, th, .7, f), matPart), 0, -T0 / 2 + th / 2, 0);
+  const pts = []; for (let i = 0; i <= 40; i++) { const x = -L / 2 + L * i / 40; pts.push(new T.Vector3(x, -T0 / 2 + th + f(x) + .012, 0)); } add(gAct, tube(pts, .018), 0, 0, 0);
+  const sizeOk = c.tolT <= 10, fits = c.ampT <= c.tolT;
+  return { ok: sizeOk && fits, msg: !sizeOk ? 'The bar is ' + inch3(c.tolT) + ' in under the maximum size, more than the .010 allowed: the size fails.' : fits ? 'The bar is ' + inch3(c.tolT) + ' in under maximum and bent ' + inch3(c.ampT) + ' in: it stays inside the envelope. Passes.' : 'The bend (' + inch3(c.ampT) + ' in) is more than the ' + inch3(c.tolT) + ' in the bar is under size: it pokes out of the envelope. Fails.' };
+};
+B.br3 = c => B.pos(c);
+B.br4 = c => {
+  const hh = .5; add(gPart, plateWithHole(.5, -.5, .8, hh), 0, 0, 0); datumTriad(.5, -.5, hh / 2);
+  return { ok: true, msg: 'Datum A is the bottom plane (three high points touch it). B and C stand up against two sides.' };
+};
 B.straight = c => {
   const L = 5, f = x => W(x, 0, 1) * c.amp / 2;
   add(gPart, bumpBox(L, .7, .7, (x, z) => f(x)), 0, 0, 0);
@@ -696,10 +857,11 @@ B.crun = c => runout(c, false); B.trun = c => runout(c, true);
 
 /* ---------- build / controls ---------- */
 const sl = $('sl'), status = $('status');
-const defaults = { straight: [8, 5], flat: [6, 4], circ: [6, 4], cyl: [8, 5], pline: [10, 7], psurf: [10, 7], perp: [8, 5], angl: [8, 5], para: [8, 5], pos: [14, 8], conc: [14, 8], sym: [14, 8], crun: [8, 5], trun: [10, 7], dia: [14, 8], sph: [14, 8], m: [10, 0], l: [10, 0], s: [10, 0], p: [10, 0], f: [30, 0], t: [8, 5], st: [14, 16], u: [10, 6], all: [10, 7], btw: [10, 7] };
+const defaults = { straight: [8, 5], flat: [6, 4], circ: [6, 4], cyl: [8, 5], pline: [10, 7], psurf: [10, 7], perp: [8, 5], angl: [8, 5], para: [8, 5], pos: [14, 8], conc: [14, 8], sym: [14, 8], crun: [8, 5], trun: [10, 7], dia: [14, 8], sph: [14, 8], m: [10, 0], l: [10, 0], s: [10, 0], p: [10, 0], f: [30, 0], t: [8, 5], st: [14, 16], u: [10, 6], all: [10, 7], btw: [10, 7], tol0: [8, 4], tol1: [10, 0], tol2: [10, 0], tol3: [10, 0], tol4: [6, 0], tol5: [10, 4], tol6: [10, 4], br1: [8, 6], br2: [6, 4], br3: [14, 8], br4: [8, 5] };
 let slOn = false;
 function buildSliders(s) {
   const s2 = s.s2, d = defaults[s.id] || [8, 5];
+  sl.style.display = s.nosl ? 'none' : '';
   vals.tol = d[0]; vals.amp = d[1]; vals.s2 = s2 ? s2.val : 0;
   const rows = [['tol', s.tl || 'Tolerance', 1, 30, vals.tol, v => '0.' + String(v).padStart(3, '0') + ' in']];
   if (s2) rows.push(['s2', s.a2, s2.min, s2.max, vals.s2, s2.fmt]); else rows.push(['amp', s.a2 || 'Deviation', 0, 30, vals.amp, v => '0.' + String(v).padStart(3, '0') + ' in']);
@@ -729,7 +891,7 @@ function select(i, noHash) {
   cur = i; const s = S[i];
   [...nav.querySelectorAll('button')].forEach(b => b.classList.toggle('on', +b.dataset.i === i));
   info.innerHTML = infoHtml(s); info.scrollTop = 0;
-  buildSliders(s); build(); resetView();
+  home.p.set.apply(home.p, s.cam || [4.5, 3.1, 5.4]); buildSliders(s); build(); resetView();
   if (!noHash) history.replaceState(null, '', '#' + s.id);
   const on = nav.querySelector('button.on'); if (on) on.scrollIntoView({ block: 'nearest' });
 }
