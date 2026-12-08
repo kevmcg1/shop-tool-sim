@@ -486,10 +486,13 @@
     const k = S.pts.map(p => p.x + ',' + p.y).join(';') + '|' + S.key;
     if (k !== dotKey){ dotKey = k; empty(dots); S.pts.forEach(p => { const m = new T.Mesh(new T.SphereGeometry(.035, 14, 10), dotMat); const t = Math.max.apply(null, part.faces.map(f => f.z)); m.position.set(p.x, p.y, (p.z == null ? t : p.z) + .02); dots.add(m); }); }
   }
+  let sz3W = 0, sz3H = 0, sz3D = 0;
   function size3d(){
     const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); camera.aspect = w / h;
+    const dp = Math.min(window.devicePixelRatio || 1, 2), ch = w !== sz3W || h !== sz3H || dp !== sz3D;   // (the canvas is only resized when it really changed: resizing throws its pixels away)
+    if (ch){ if (dp !== sz3D) renderer.setPixelRatio(dp); sz3W = w; sz3H = h; sz3D = dp; renderer.setSize(w, h, false); } camera.aspect = w / h;
     camera.fov = w / h < .95 ? lim(30 * .95 / (w / h), 30, 52) : 30; camera.updateProjectionMatrix();
+    if (ch){ try { renderer.render(scene, camera); } catch (e) {} }   // (and drawn again right here, before the browser paints, or the picture flashes while a bar is dragged)
   }
   let flatDirty = true;
   function frame(){ if (flatDirty){ flatDirty = false; draw(); scrTex.needsUpdate = true; } controls.update(); if (sv) sv.step(); lightTick(); renderer.render(scene, camera); }

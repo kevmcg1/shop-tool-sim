@@ -676,11 +676,11 @@
     const end = () => { clearInterval(spotT); document.removeEventListener('pointerdown', end, true); document.removeEventListener('keydown', end, true); o.classList.remove('on'); setTimeout(() => o.remove(), 300); };
     spotT = setInterval(() => { place(); if (S.picked) end(); }, 250); setTimeout(end, 9000); setTimeout(() => { document.addEventListener('pointerdown', end, true); document.addEventListener('keydown', end, true); }, 700);
   }
-  const needBore = () => { const h = $('boreHud'); if (!h) return; h.classList.add('need'); setTimeout(() => h.classList.remove('need'), 1800); spotPart(); hudSay('Choose which part you would like to measure, in the Part list on the left. Everything else follows from that one choice.'); };
+  const needBore = () => { const h = $('boreHud'); if (!h) return; h.classList.add('need'); setTimeout(() => h.classList.remove('need'), 1800); spotPart(); hudSay(S.autoAfterPick && performance.now() - S.autoAfterPick < 60000 ? 'Choose which part you would like to measure, in the Part list on the left. The auto measure starts by itself the moment you choose.' : 'Choose which part you would like to measure, in the Part list on the left. Everything else follows from that one choice.'); };
   const modeBtn = m => { const b = document.querySelector('#modeSeg [data-m="' + m + '"]'); if (b){ S.sys = true; b.click(); S.sys = false; } };   // (a click the machine makes itself must not count as the user touching the panel)
   async function autoBoth(){
     if (S.auto){ autoStop(); return; }
-    if (!S.picked){ needBore(); return; }
+    if (!S.picked){ S.autoAfterPick = performance.now(); needBore(); return; }   // (Auto measure was pressed before a part was chosen: choosing one starts it, no second press)
     const hh = S.holes[S.hole] || BUILT[0], pk = bestHeadFor(hh), K = SLOWK();
     if (pk.best < 0){ S.mode = 'hole'; await autoRun(); return; }   // (it explains that no head covers this bore)
     hudSay(''); S.both = true; S.auto = true; resCard(''); AUTOLOG.length = 0; rpEnd(true); $('autoN').classList.remove('ar-hide'); modeBtn('ring');
@@ -695,7 +695,7 @@
   $('panel').addEventListener('input', autoStop, true); $('panel').addEventListener('change', autoStop, true);
   $('panel').addEventListener('click', e => { if (S.auto && !S.sys && !e.target.closest('#autoBtn')) autoStop(); }, true);
   if ($('boreHud')){
-    $('holeSel').addEventListener('change', e => { if (!e.target.value) return; if (S.auto) autoStop(); S.picked = true; S.hole = +e.target.value; modeBtn('hole'); S.inBore = false; render(); const h = S.holes[S.hole]; if (!(window.__inPractice && window.__inPractice())) hudSay('Part chosen: ' + pname(h) + '. Measure the setting ring first, or press Auto measure part and the machine will do both, in the right order.'); });
+    $('holeSel').addEventListener('change', e => { if (!e.target.value) return; if (S.auto) autoStop(); S.picked = true; S.hole = +e.target.value; modeBtn('hole'); S.inBore = false; render(); const h = S.holes[S.hole]; const go = S.autoAfterPick && performance.now() - S.autoAfterPick < 60000; S.autoAfterPick = 0; if (go){ hudSay('Part chosen: ' + pname(h) + '. Starting the auto measure.'); setTimeout(() => { if (S.picked && !S.auto) autoBoth(); }, 500); } else if (!(window.__inPractice && window.__inPractice())) hudSay('Part chosen: ' + pname(h) + '. Measure the setting ring first, or press Auto measure part and the machine will do both, in the right order.'); });
     $('hudRing').addEventListener('click', () => { if (S.auto){ autoStop(); return; } modeBtn('ring'); autoRun(); });
     $('hudIn').addEventListener('click', () => { if (S.auto) autoStop(); if (S.mode === 'hole' && !S.picked){ needBore(); return; } if (!S.inBore) $('insBtn').click(); });
     $('hudOut').addEventListener('click', () => { if (S.auto) autoStop(); if (S.inBore) $('insBtn').click(); });

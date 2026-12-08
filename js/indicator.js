@@ -946,10 +946,13 @@
     { n: 'Work being measured', t: 'The part under the tip, held in a vise on the table. You slide the part under the tip (never the indicator) and watch the needle to see how the surface rises and falls.', at: () => block.getWorldPosition(new V3()), d: 9, dir: [.3, .3, 1] } ] };
   window.__ind = { fineKnob, tap, tapping, S, WORKS, gbins, drawGraph, tick, digging, p, signed, under, touching, trueSwing, set, reset, perRev, pmax, runInfo, clearRun, bands: [pBand, lBand], marks: () => marks, three: { scene, camera, renderer, controls, ind, leverG } };
 
-  function size(){ const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); camera.aspect = w / h;
+  let szW = 0, szH = 0, szD = 0;
+  function size(){ const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h) return; const dp = Math.min(window.devicePixelRatio || 1, 2);
+    // (setting the canvas size, even to what it already is, throws its pixels away: only when it really changed, and the picture is drawn again right here, before the browser paints, or the 3D view flashes while the readings strip is dragged)
+    const ch = w !== szW || h !== szH || dp !== szD; if (ch){ if (dp !== szD) renderer.setPixelRatio(dp); szW = w; szH = h; szD = dp; renderer.setSize(w, h, false); } camera.aspect = w / h;
     const gb = document.getElementById('graphBox'), shift = 0;   // (set to Math.round(gb.offsetWidth * .55) to slide the picture left if the graph ever covers the work; with the camera pulled back it does not)
     if (shift > 0) camera.setViewOffset(w, h, shift, 0, w, h); else camera.clearViewOffset();
-    camera.updateProjectionMatrix(); }
+    camera.updateProjectionMatrix(); if (ch){ try { renderer.render(scene, camera); } catch (e) {} } }
   new ResizeObserver(size).observe(gl); window.addEventListener('resize', size);
   // the whole indicator (everything but the lights) sits in one group, so the shell can dissolve it away when another tool's tab opens and build it back in
   if (Dissolve.tool){ const root = new T.Group(); scene.children.filter(c => !c.isLight).forEach(c => root.add(c)); scene.add(root); Dissolve.tool(root, { frame: () => {} }); }
