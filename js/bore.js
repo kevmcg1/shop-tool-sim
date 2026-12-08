@@ -424,6 +424,7 @@
     stepSec();
     glide = glide || window.__glide(S, { t: 'lin', tilt: 'lin', depth: 'lin' });
     glide(moving => { if (moving){ sync3d(); numbers(); flatDirty = true; } paint(); });   // (the scale cards count through on the way, with the picture)
+    if (RP || ARW.visible) arwUpdate();
     requestAnimationFrame(loop);
   }
   // the two label cards keep one size on the screen however far the camera is: each frame the card is scaled by its distance from the camera, worked out from the field of view and the window height
@@ -556,6 +557,53 @@
   const resCard = html => { const r = $('adRes'); if (r){ r.innerHTML = html || ''; r.classList.toggle('on', !!html); if (html){ dockOpen(true); requestAnimationFrame(fitDock); } } const o = $('autoRes'); if (o){ o.innerHTML = ''; o.classList.remove('on'); } };
   const arChip = (lab, val, sub, cls) => '<div class="ar-c ' + (cls || '') + '"><span>' + lab + '</span><b>' + val + '</b><i>' + sub + '</i></div>';
   const arCard = (title, sub, chips, verdict, vcls) => '<div class="ar-h">' + title + '</div>' + (sub ? '<div class="ar-sub">' + sub + '</div>' : '') + '<div class="ar-grid">' + chips.join('') + '</div>' + (verdict ? '<div class="ar-v ' + (vcls || 'ok') + '">' + verdict + '</div>' : '');
+  /* the replay: every auto measure keeps a list of what it did (a picture of the state at each step); the Step through button walks that list, putting the tool back into each state with blue 3D arrows on the part */
+  const AUTOLOG = []; let RP = null, rpId = 0, rpHtml = '';
+  const rec = (kind, title, text) => AUTOLOG.push({ kind, title, text, mode: S.mode, hole: S.hole, head: S.head, inBore: S.inBore, depth: S.depth, t: S.t, nut: S.nut, tilt: S.tilt });
+  const replayBtn = () => '<button class="ar-step" id="arReplay" type="button"><i class="fa-solid fa-list-ol"></i> Step through what it did</button>';
+  const ARW = new T.Group(); ARW.visible = false; ARW.renderOrder = 999; scene.add(ARW);
+  const arwMat = new T.MeshBasicMaterial({ color: 0x4d9bff, depthTest: false, transparent: true, opacity: .95 });
+  const mkArrow = () => { const g = new T.Group(), sh = new T.Mesh(new T.CylinderGeometry(.075, .075, 1, 12), arwMat), tip = new T.Mesh(new T.ConeGeometry(.22, .5, 16), arwMat); sh.renderOrder = tip.renderOrder = 999; g.add(sh, tip); g.userData = { sh, tip }; g.visible = false; ARW.add(g); return g; };
+  const ARROWS = [mkArrow(), mkArrow(), mkArrow()];
+  const arcG = new T.Group(), arcM = new T.Mesh(new T.TorusGeometry(1, .09, 10, 48, Math.PI * 1.5), arwMat), arcTip = new T.Mesh(new T.ConeGeometry(.3, .6, 16), arwMat); arcM.renderOrder = arcTip.renderOrder = 999; arcTip.scale.setScalar(1.5); arcG.add(arcM, arcTip); arcG.visible = false; ARW.add(arcG);
+  const aV = new T.Vector3(), bV = new T.Vector3(), cV = new T.Vector3(), UP = new T.Vector3(0, 1, 0);
+  function putArrow(g, from, to){ const L = from.distanceTo(to); if (L < .1){ g.visible = false; return; } g.visible = true; aV.copy(to).sub(from).normalize(); g.position.copy(from); g.quaternion.setFromUnitVectors(UP, aV); const sl = Math.max(.02, L - .5); g.userData.sh.scale.y = sl; g.userData.sh.position.y = sl / 2; g.userData.tip.position.y = sl + .25; }
+  function arwUpdate(){
+    if (!RP){ ARW.visible = false; return; } const k = AUTOLOG[RP.i].kind, tg = S.mode === 'ring' ? ringG : holeG; ARW.visible = true; ARW.updateMatrixWorld(true);
+    const pulse = .72 + .28 * Math.sin(performance.now() / 260); arwMat.opacity = pulse; ARROWS.forEach(a => { a.visible = false; }); arcG.visible = false;
+    head.getWorldPosition(cV); const hy = cV.y;
+    if (k === 'head' || k === 'read'){ contacts.forEach((c, i) => { c.userData.pin.getWorldPosition(aV); bV.set(aV.x - cV.x, 0, aV.z - cV.z); if (bV.lengthSq() < 1e-6) bV.set(1, 0, 0); bV.normalize(); const from = aV.clone().addScaledVector(bV, .05), to = aV.clone().addScaledVector(bV, k === 'read' ? .95 : .75); putArrow(ARROWS[i], from, to); }); }
+    else if (k === 'in'){ const top = cV.clone(); top.x += 1.25; top.y = hy + 2.1; const low = top.clone(); low.y = hy + .75; putArrow(ARROWS[0], top, low); }
+    else if (k === 'taper'){ tg.getWorldPosition(aV); const hr = (S.holes[S.hole] ? S.holes[S.hole].d : .5) / 2 * 1.2 + .55, dp = (tg.userData.depth || .75); const top = new T.Vector3(aV.x + hr, aV.y + .6, aV.z), low = new T.Vector3(aV.x + hr, aV.y + .6 - Math.min(2.4, dp * 1.15 + .3), aV.z); putArrow(ARROWS[0], top, low); }
+    else if (k === 'nut'){ (ratGrip || thimble).getWorldPosition(aV); arcG.visible = true; arcG.position.copy(aV); arcG.rotation.set(Math.PI / 2, 0, 0); arcG.scale.setScalar(TR * 1.5); const a = Math.PI * 1.5; arcTip.position.set(Math.cos(a), Math.sin(a), 0); arcTip.rotation.set(0, 0, a + Math.PI); }
+  }
+  function rpShow(){
+    const L = AUTOLOG[RP.i], n = AUTOLOG.length, r = $('adRes'); if (!r) return;
+    r.innerHTML = '<div class="ar-st"><div class="ar-stn">Step ' + (RP.i + 1) + ' of ' + n + '</div><div class="ar-h">' + L.title + '</div><div class="ar-stt">' + L.text + '</div><div class="ar-stb"><button type="button" id="rpPrev"' + (RP.i ? '' : ' disabled') + '>Back</button><button type="button" id="rpNext"' + (RP.i < n - 1 ? '' : ' disabled') + '>Next</button><button type="button" id="rpEnd">Close</button></div></div>';
+    rpApply(L);
+  }
+  function rpEnd(quiet){ if (!RP) return; RP = null; rpId++; ARW.visible = false; const r = $('adRes'); if (r && !quiet && rpHtml) r.innerHTML = rpHtml; }
+  async function rpApply(L){
+    const my = ++rpId, ok = () => my === rpId;
+    if (S.mode !== L.mode) modeBtn(L.mode);
+    S.hole = L.hole;
+    if (S.head !== L.head){ S.inBore = false; S.head = L.head; $('headSel').value = L.head; S.t = spanOf(L.head) / 2; render(); }
+    if (!L.inBore) S.inBore = false; else if (!S.inBore){ setT(0); S.inBore = true; }
+    const a = { t: S.t, d: S.depth, n: S.nut, k: S.tilt }, t0 = performance.now(), ms = 650;
+    for (;;){
+      await frame(); if (!ok()) return; const k = Math.min(1, (performance.now() - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      S.depth = a.d + (L.depth - a.d) * e; $('dR').value = Math.round(S.depth * 1000); S.nut = a.n + (L.nut - a.n) * e; S.tilt = a.k + (L.tilt - a.k) * e; $('kR').value = Math.round(S.tilt * 10);
+      setT(a.t + (L.t - a.t) * e); if (k >= 1) break;
+    }
+  }
+  function rpClick(e){
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'arReplay' && AUTOLOG.length){ rpHtml = $('adRes').innerHTML; RP = { i: 0 }; rpShow(); }
+    else if (RP && b.id === 'rpPrev' && RP.i > 0){ RP.i--; rpShow(); }
+    else if (RP && b.id === 'rpNext' && RP.i < AUTOLOG.length - 1){ RP.i++; rpShow(); }
+    else if (RP && b.id === 'rpEnd') rpEnd();
+  }
+  if ($('adRes')) $('adRes').addEventListener('click', rpClick);
   function bestHeadFor(hh){
     const ds = [.1, .5, .9].map(p => hh.d + hh.err + hh.taper * p * hh.depth); let best = -1, bc = -1, bd = 9;
     HEADS.forEach((h, i) => { const c = ds.filter(d => d >= h - 1e-9 && d <= HEND(i) + 1e-9).length, dm = Math.abs(ds[1] - mid0(i)); if (c > bc || (c === bc && dm < bd)){ bc = c; bd = dm; best = i; } });
@@ -566,7 +614,7 @@
     const say = m => { $('autoN').textContent = m; dockSay(m); };
     const glide = async (get, put, to, ms) => { ms *= K; const a = get(), t0 = performance.now(); for (;;){ await frame(); if (!alive()) return false; const k = Math.min(1, (performance.now() - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; put(a + (to - a) * e); if (k >= 1) return true; } };
     const flash = () => { const c = document.querySelector('#cards .card.big'); if (c){ c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1000 * K); } };
-    hudSay(''); $('autoN').classList.remove('ar-hide'); resCard('');
+    hudSay(''); $('autoN').classList.remove('ar-hide'); resCard(''); rpEnd(true); if (!S.both) AUTOLOG.length = 0;
     S.auto = true; render();
     const ring = S.mode === 'ring', hh = S.holes[S.hole] || BUILT[0];
     if (!ring){ S.spot = window.__spot ? __spot('trimic', .0001) : 0;   // (the part reads a hair different every time; the setting ring is a master and never does)
@@ -577,18 +625,20 @@
       else { say('The ' + unit(HEADS[S.head]) + ' head already fits this bore well. A good choice.'); await nap(600); if (!alive()) return; }
     } else { say('We begin with the setting ring: the master that every honest reading is measured against.'); await nap(900); if (!alive()) return; }
     S.tilt = 0; $('kR').value = 0; S.inBore = false; render();
+    rec('head', ring ? 'The setting ring comes first' : 'Pick the right head', ring ? 'The ring is the master every honest reading is measured against, so it is measured first, with the ' + unit(HEADS[S.head]) + ' head. The blue arrows show the three contacts that will touch the wall.' : 'The ' + unit(HEADS[S.head]) + ' head covers the size of this bore with room to spare. The blue arrows show its three contacts.');
     say('Backing the contacts off first, so the head enters cleanly, without a scratch.'); if (!await glide(() => S.t, v => setT(v), 0, 500)) return;
-    S.inBore = true; S.click = false; render(); say(ring ? 'In it goes, centered and square in the ring.' : 'In it goes, square to the bore.'); await nap(500); if (!alive()) return;
+    S.inBore = true; S.click = false; render(); say(ring ? 'In it goes, centered and square in the ring.' : 'In it goes, square to the bore.'); rec('in', ring ? 'Into the ring' : 'Into the bore', 'The contacts were backed off first, so the head slips in without a scratch. It goes in centered and square. The arrow shows the way in.'); await nap(500); if (!alive()) return;
     const stops = ring ? [null] : [.1, .5, .9], names = ['near the mouth', 'in the middle', 'deep'], intro = ['Near the mouth first, where the bore meets the face.', 'Now the middle, halfway down the bore.', 'And now deep, as far down as this part allows.'], rd = [], rv0 = [], got = [];
     for (let i = 0; i < stops.length; i++){
       if (stops[i] !== null){ say(intro[i]); if (!await glide(() => S.depth, v => { S.depth = v; $('dR').value = Math.round(v * 1000); setT(S.t); }, stops[i], 500)) return; await nap(300); if (!alive()) return; }
-      if (!ring){ const sg = Math.random() < .5 ? -1 : 1, lean = sg * Math.round((2 + Math.random() * 3)) / 10; say('No hand holds it perfectly square: the head leans about ' + Math.abs(lean).toFixed(1) + ' degrees.'); if (!await glide(() => S.tilt, v => { S.tilt = v; $('kR').value = Math.round(v * 10); setT(S.t); }, lean, 450)) return; await nap(250); if (!alive()) return; }
+      let lean = 0; if (!ring){ const sg = Math.random() < .5 ? -1 : 1; lean = sg * Math.round((2 + Math.random() * 3)) / 10; say('No hand holds it perfectly square: the head leans about ' + Math.abs(lean).toFixed(1) + ' degrees.'); if (!await glide(() => S.tilt, v => { S.tilt = v; $('kR').value = Math.round(v * 10); setT(S.t); }, lean, 450)) return; await nap(250); if (!alive()) return; }
       say('The three contacts spread until they just touch the wall: snug, with the steady feel of a good ratchet.');
       if (!await glide(() => S.t, v => setT(v), Math.max(0, tMax()), 800)) return;
       await nap(450); if (!alive()) return;
       const low = dEff() < HEADS[S.head] - 1e-9, high = dEff() > HEND(S.head) + 1e-9;
       rv0.push(low || high ? null : R());
       rd.push(low ? 'too small for this head' : high ? 'too big for this head' : unit(R()));
+      rec('read', ring ? 'Reading the ring' : 'Reading ' + names[i], (stops[i] !== null ? 'Depth ' + Math.round(stops[i] * 100) + ' percent down the bore. ' : '') + 'The three contacts spread until they just touched the wall: snug, with the steady feel of the ratchet.' + (lean ? ' The head leaned about ' + Math.abs(lean).toFixed(1) + ' degrees, as a real hand always does.' : '') + ' Reading: ' + rd[i] + '.');
       flash(); say('Reading taken' + (stops[i] !== null ? ' ' + names[i] : '') + ': ' + rd[i] + '.' + (ring ? '' : ' A clean, repeatable touch.'));
       if (!ring){ got.push(arChip(names[i][0].toUpperCase() + names[i].slice(1), rv0[i] != null ? f4(S.mm ? rv0[i] * 25.4 : rv0[i]) : '—', S.mm ? 'millimeters' : 'inches')); resCard(arCard('Measuring…', hh.name, got)); }
       await sleepMs(K > 1 ? 1200 * K : 250); if (!alive()) return;
@@ -596,16 +646,17 @@
     if (ring){
       const err = R() - ringD(), before = R(); say('It reads ' + rd[0] + ' while the ring is marked ' + unit(ringD()) + '. A small turn of the setting nut will bring the two into agreement.'); await nap(700); if (!alive()) return;
       if (Math.abs(err) > 5e-6 && !await glide(() => S.nut, v => { S.nut = v; render(); }, S.nut + err, 900)) return;
-      S.nut = Math.round(S.nut / MIN_STEP) * MIN_STEP; render(); flash();
+      S.nut = Math.round(S.nut / MIN_STEP) * MIN_STEP; render(); flash(); rec('nut', 'Set the micrometer', 'It read ' + fm(before) + ' while the ring is marked ' + fm(ringD()) + '. The setting nut turned a hair (the arrow) until the two agree. Now it reads ' + fm(R()) + '. Every later reading starts from here.');
       say('Set. The micrometer now reads ' + unit(R()) + ', exactly the size marked on the ring. The nut moved only ' + unit(Math.abs(err)) + '. From here on, every reading you take can be trusted.');
-      resCard(arCard('Setting ring: set', 'The master is ready', [arChip('Ring marked', fm(ringD()), S.mm ? 'millimeters' : 'inches'), arChip('It read', fm(before), 'before setting'), arChip('Now reads', fm(R()), 'on the ring', 'good')], 'The micrometer agrees with the ring. Your measurements start from solid ground.', 'ok'));
+      resCard(arCard('Setting ring: set', 'The master is ready', [arChip('Ring marked', fm(ringD()), S.mm ? 'millimeters' : 'inches'), arChip('It read', fm(before), 'before setting'), arChip('Now reads', fm(R()), 'on the ring', 'good')], 'The micrometer agrees with the ring. Your measurements start from solid ground.', 'ok') + replayBtn());
     } else {
       const rv = rv0, tp = rv[0] != null && rv[2] != null ? rv[2] - rv[0] : null, unset = Math.abs(Eeff()) >= .00005;
       const off = unset ? ' It is not set yet, so every reading is high by ' + unit(Eeff()) + ': set it in the ring first, and the answer will be one you can stand behind.' : '';
       const verdict = tp == null ? '' : Math.abs(tp) < .00025 ? ' The bore is straight to within a quarter of a thou. That is fine work.' : ' The bore is ' + (tp > 0 ? 'larger' : 'smaller') + ' deep inside by ' + unit(Math.abs(tp)) + ': a taper worth knowing about before this part goes any further.';
+      rec('taper', 'The result', rd.map((r, i) => names[i][0].toUpperCase() + names[i].slice(1) + ': ' + r).join('. ') + '.' + (tp != null ? ' Mouth to deep: ' + (tp >= 0 ? '+' : '-') + unit(Math.abs(tp)) + '.' : '') + verdict + off + ' The arrow runs down the bore, the way the readings were taken.');
       say('Done. ' + rd.map((r, i) => names[i][0].toUpperCase() + names[i].slice(1) + ': ' + r).join('. ') + '.' + (tp != null ? ' Change from mouth to deep: ' + (tp >= 0 ? '+' : '-') + unit(Math.abs(tp)) + '.' : '') + verdict + off);
       resCard(arCard('Auto measure complete', hh.name, got.concat([arChip('Mouth to deep', tp == null ? '—' : (tp >= 0 ? '+' : '−') + fm(Math.abs(tp)), S.mm ? 'millimeters' : 'inches', Math.abs(tp || 0) < .00025 ? 'good' : 'warn')]),
-        (tp == null ? '' : Math.abs(tp) < .00025 ? 'Straight to within a quarter of a thou. That is fine work.' : 'The bore is ' + (tp > 0 ? 'larger' : 'smaller') + ' deep inside by ' + unit(Math.abs(tp)) + '. Worth knowing before this part goes any further.') + (unset ? ' Set the micrometer on the ring first so these numbers can be trusted.' : ''), unset || (tp != null && Math.abs(tp) >= .00025) ? 'warn' : 'ok'));
+        (tp == null ? '' : Math.abs(tp) < .00025 ? 'Straight to within a quarter of a thou. That is fine work.' : 'The bore is ' + (tp > 0 ? 'larger' : 'smaller') + ' deep inside by ' + unit(Math.abs(tp)) + '. Worth knowing before this part goes any further.') + (unset ? ' Set the micrometer on the ring first so these numbers can be trusted.' : ''), unset || (tp != null && Math.abs(tp) >= .00025) ? 'warn' : 'ok') + replayBtn());
       $('autoN').classList.add('ar-hide');
     }
     if (!ring && !await glide(() => S.tilt, v => { S.tilt = v; $('kR').value = Math.round(v * 10); setT(S.t); }, 0, 450)) return;
@@ -631,7 +682,7 @@
     if (!S.picked){ needBore(); return; }
     const hh = S.holes[S.hole] || BUILT[0], pk = bestHeadFor(hh), K = SLOWK();
     if (pk.best < 0){ S.mode = 'hole'; await autoRun(); return; }   // (it explains that no head covers this bore)
-    hudSay(''); S.both = true; S.auto = true; resCard(''); $('autoN').classList.remove('ar-hide'); modeBtn('ring');
+    hudSay(''); S.both = true; S.auto = true; resCard(''); AUTOLOG.length = 0; rpEnd(true); $('autoN').classList.remove('ar-hide'); modeBtn('ring');
     if (pk.best !== S.head){ S.inBore = false; S.head = pk.best; S.t = spanOf(pk.best) / 2; $('headSel').value = pk.best; }
     render(); dockSay('First the setting ring, then your bore. We always check the master before we trust the part.'); await sleepMs(900 * K); if (!S.both) return;
     if (!await autoRun() || !S.both){ S.both = false; render(); return; }

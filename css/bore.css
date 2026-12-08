@@ -206,3 +206,13 @@ body.autodock #view .cvs.std-row{top:auto!important;bottom:calc(var(--pd) + 100p
 
 /* the 3D picture ends 122 px above the bottom of the view (the readout and hint sit below it): fade its last 56 px so the table and anything low are never cut by a hard straight line */
 #gl canvas{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent)}
+
+/* auto measure: the step through card */
+.ar .ar-step{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:9px;padding:8px 10px;border-radius:9px;background:transparent;border:1px solid #4d9bff;color:#cfe3ff;font:700 12px Inter,sans-serif;cursor:pointer;transition:background .25s ease,border-color .25s ease,color .25s ease}
+.ar .ar-step:hover{background:rgba(77,155,255,.14);color:#fff}
+.ar .ar-stn{margin-bottom:3px;font:700 9.5px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#4d9bff}
+.ar .ar-stt{margin:5px 0 9px;font:500 12px/1.5 Inter,sans-serif;color:#c9d1e3}
+.ar .ar-stb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.ar .ar-stb button{padding:7px 6px;border-radius:9px;background:transparent;border:1px solid #3a4666;color:#e8ecf6;font:700 12px Inter,sans-serif;cursor:pointer;transition:background .25s ease,border-color .25s ease,color .25s ease,opacity .25s ease}
+.ar .ar-stb button:hover:not(:disabled){background:rgba(255,255,255,.07);border-color:#6b7aa0}
+.ar .ar-stb button:disabled{opacity:.35;cursor:default}
