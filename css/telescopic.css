@@ -172,7 +172,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 
 /* the quick-read micrometer card: it fades in and rises into place */
 .card{position:absolute;right:12px;bottom:12px;width:min(440px,calc(100% - 24px));background:#0b0c0e;border:1px solid #2a2d31;border-radius:10px;padding:12px 14px;z-index:4;opacity:1;transform:none;visibility:visible;transition:opacity .28s ease,transform .34s var(--ease),visibility 0s linear 0s}
-#mic.card{max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain}   /* a tall card (with the red note) scrolls inside the view instead of rising out of the top of it */
+#mic.card{right:64px;bottom:66px;width:min(440px,calc(100% - 140px));max-height:calc(100% - 124px);overflow-y:auto;overscroll-behavior:contain}   /* a tall card (with the red note) scrolls inside the view instead of rising out of the top of it */
 .card.hidden{opacity:0;transform:translateY(12px);visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .24s ease,visibility 0s linear .24s}
 .card h4{margin:0 0 8px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
 .card h4 button{padding:3px 9px;font-size:12px}
