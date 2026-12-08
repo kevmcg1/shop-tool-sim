@@ -608,10 +608,17 @@
   }
 
   /* ---------- keeping the picture in step with the state ---------- */
+  let typeShown = null, typeT = 0;
   function sync(){
     const w = W(), pp = p(), tipFree = -S.pre;                                  // the plunger's free tip position, with the work's top at 0
     const lever = S.type === 'lever', tipPoint = tipFree + pp, tipY = tipPoint + .075;   // the ball rests on the work: its center a ball radius above
-    ind.visible = !lever; leverG.visible = lever;
+    if (typeShown !== S.type){   // plunger <-> lever: the old indicator dissolves out and the new one builds in (the same dissolve as the work piece)
+      const first = typeShown === null, oldT = typeShown, oldG = oldT === 'lever' ? leverG : ind, newG = lever ? leverG : ind; typeShown = S.type;
+      if (first){ ind.visible = !lever; leverG.visible = lever; }
+      else { [ind, leverG].forEach(g => { if (g.userData.dz) g.userData.dz.cancel(); }); oldG.visible = true; newG.visible = true;   // (a quick toggle never leaves a half-built copy behind)
+        clearTimeout(typeT); typeT = setTimeout(() => { if (typeShown === S.type){ ind.visible = S.type !== 'lever'; leverG.visible = S.type === 'lever'; } }, 1500);
+        Dissolve.out(oldG, { cells: 30, ms: 520, frame: () => {}, done: () => { if (typeShown !== oldT) oldG.visible = false; } }); Dissolve.in(newG, { cells: 30, ms: 520, frame: () => {} }); }
+    }
     if (!lever){
       ind.position.set(0, tipFree + .08 + 1.3 + 1.2, 0); const bodyY = ind.position.y;
       ball.position.set(0, tipY + .005 - bodyY, 0); const stemLen = Math.max(.2, -1.2 - (ball.position.y + .24)); stem.scale.set(1, stemLen, 1); stem.position.y = ball.position.y + .24 + stemLen / 2;
@@ -937,7 +944,7 @@
     xp('Post clamp knob', 'post', 5, 'The clamp on the post. Loosen it to slide the arm up or down or swing it round, then tighten it. Keep the arm short and the knobs tight: a long arm sags and shakes.', [.2, .1, 1]),
     xp('Magnetic base knob', 'base', 6, 'The ON/OFF knob on the magnetic base. The magnet only holds when it is turned to ON. At OFF the stand is loose and slides or tips, so turn it ON before you measure and keep it there.', [0, .15, 1]),
     { n: 'Work being measured', t: 'The part under the tip, held in a vise on the table. You slide the part under the tip (never the indicator) and watch the needle to see how the surface rises and falls.', at: () => block.getWorldPosition(new V3()), d: 9, dir: [.3, .3, 1] } ] };
-  window.__ind = { fineKnob, tap, tapping, S, WORKS, gbins, drawGraph, tick, digging, p, signed, under, touching, trueSwing, set, reset, perRev, pmax, runInfo, clearRun, bands: [pBand, lBand], marks: () => marks, three: { scene, camera, renderer, controls } };
+  window.__ind = { fineKnob, tap, tapping, S, WORKS, gbins, drawGraph, tick, digging, p, signed, under, touching, trueSwing, set, reset, perRev, pmax, runInfo, clearRun, bands: [pBand, lBand], marks: () => marks, three: { scene, camera, renderer, controls, ind, leverG } };
 
   function size(){ const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); camera.aspect = w / h;
     const gb = document.getElementById('graphBox'), shift = 0;   // (set to Math.round(gb.offsetWidth * .55) to slide the picture left if the graph ever covers the work; with the camera pulled back it does not)
