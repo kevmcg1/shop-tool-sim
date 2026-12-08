@@ -93,3 +93,14 @@ img,svg{-webkit-user-drag:none}
 /* collapsed (pressed) it keeps a white arrow on the dark fill: the shared pressed style turns the arrow black, which vanished on this solid background */
 #sideBtn[aria-pressed="true"]{color:#fff}
 #panel .dd-btn .dd-t{font:inherit;letter-spacing:inherit;text-transform:none}
+
+/* 2026-12-07 one rhythm for every sidebar: 14px under a heading, 8px between controls, 6px from a label to its control, 16px between groups
+   (measured before: gaps of 0, 2, 4, 5, 7, 12, 14 and 39 px mixed inside single sections) */
+:is(#panel,aside) :is(section,.sec):not(.folded) > h2{margin-bottom:14px!important}
+:is(#panel,aside) :is(section,.sec) > *{margin-bottom:0!important}
+:is(#panel,aside) :is(section,.sec) > * + *{margin-top:8px!important}
+:is(#panel,aside) :is(section,.sec) > :is(h2,h3) + *{margin-top:0!important}
+:is(#panel,aside) :is(section,.sec) > :is(label.pl,label.plab,p.sub,label.chk) + *{margin-top:6px!important}
+:is(#panel,aside) :is(section,.sec) > .hp-sub:not(:first-of-type),:is(#panel,aside) :is(section,.sec) > .bg-set{margin-top:16px!important}
+:is(#panel,aside) :is(section,.sec) > .hp-sub + *{margin-top:8px!important}
+:is(#panel,aside) :is(section,.sec) > h3.sub-h{margin-top:16px!important;margin-bottom:8px!important}
