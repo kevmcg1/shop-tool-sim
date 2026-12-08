@@ -203,3 +203,6 @@ body.autodock #view .cvs.std-row{top:auto!important;bottom:calc(var(--pd) + 100p
 #panel .sec #autoN,#panel .sec #autoRes{margin-top:10px}
 /* a 1280-wide window (a 1080p laptop at 150%): the readout card would touch the Rotate / Pan / Zoom row, so it sits a little further right */
 @media (min-width:901px) and (max-width:1340px){#view #cards{left:130px}}
+
+/* the 3D picture ends 122 px above the bottom of the view (the readout and hint sit below it): fade its last 56 px so the table and anything low are never cut by a hard straight line */
+#gl canvas{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent)}
