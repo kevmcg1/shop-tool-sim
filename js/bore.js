@@ -205,12 +205,13 @@
   const HW = 1.2, HH = 1.0, HD = .34, HB = .045, PW = HW - 2 * HB - .02, PH = HH - 2 * HB - .02, HK = 512 / PW, LY = .1, KY = -.31;
   const rr = (w, h, r) => { const p = new T.Shape(); p.moveTo(-w / 2 + r, -h / 2); p.lineTo(w / 2 - r, -h / 2); p.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); p.lineTo(w / 2, h / 2 - r); p.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); p.lineTo(-w / 2 + r, h / 2); p.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); p.lineTo(-w / 2, -h / 2 + r); p.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return p; };
   const fy = y => (PH / 2 - y) * HK;   // a height on the face (inches above the middle) to a canvas row
-  const housTex = canvasTex(512, Math.round(PH * HK), (g, w, h) => { const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#1d2027'); bg.addColorStop(1, '#14161b'); g.fillStyle = bg; g.fillRect(0, 0, w, h); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#aab3c4'; g.font = '800 23px Inter,sans-serif'; g.fillText('TRI MIC', w * .1, fy(.402));   // the row sits well inside the face: at .425 in the letters ran into the top edge and were cut
-    g.strokeStyle = '#6f7889'; g.lineWidth = 2.5; g.strokeRect(w * .76, fy(.402) - 12, w * .14, 24); g.textAlign = 'center'; g.font = '800 15px Inter,sans-serif'; g.fillText('IP65', w * .83, fy(.402));
-    g.strokeStyle = '#2d323c'; g.lineWidth = 2; g.beginPath(); g.moveTo(w * .08, fy(.365)); g.lineTo(w * .92, fy(.365)); g.stroke(); g.beginPath(); g.moveTo(w * .08, fy(-.2)); g.lineTo(w * .92, fy(-.2)); g.stroke(); });
+  const housTex = canvasTex(512, Math.round(PH * HK), (g, w, h) => { const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#c3c8d0'); bg.addColorStop(1, '#a9aeb7'); g.fillStyle = bg; g.fillRect(0, 0, w, h); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#2b303a'; g.font = '800 23px Inter,sans-serif'; g.fillText('TRI MIC', w * .1, fy(.402));   // the row sits well inside the face: at .425 in the letters ran into the top edge and were cut
+    g.strokeStyle = '#4a515e'; g.lineWidth = 2.5; g.strokeRect(w * .76, fy(.402) - 12, w * .14, 24); g.textAlign = 'center'; g.font = '800 15px Inter,sans-serif'; g.fillText('IP65', w * .83, fy(.402));
+    g.strokeStyle = '#868c97'; g.lineWidth = 2; g.beginPath(); g.moveTo(w * .08, fy(.365)); g.lineTo(w * .92, fy(.365)); g.stroke(); g.beginPath(); g.moveTo(w * .08, fy(-.2)); g.lineTo(w * .92, fy(-.2)); g.stroke(); });
+  const bodyM = new T.MeshStandardMaterial({ color: 0xb4b9c1, metalness: .6, roughness: .44 }), sleeveM = new T.MeshStandardMaterial({ color: 0xd3d7dd, metalness: .5, roughness: .46 });   // (the display housing, its swell and the plain sleeve are one material, the same silver as the thimble barrel and the sleeve: one instrument body)
   const blackM = steel(0x121418, .25, .55), rubber = new T.MeshStandardMaterial({ color: 0x3b3f47, metalness: .05, roughness: .85 }), rubberHi = new T.MeshStandardMaterial({ color: 0x565c68, metalness: .05, roughness: .8 });
   const hg = new T.ExtrudeGeometry(rr(HW - 2 * HB, HH - 2 * HB, .16), { depth: HD - 2 * HB, bevelEnabled: true, bevelThickness: HB, bevelSize: HB, bevelSegments: 4, curveSegments: 14 }); hg.translate(0, 0, -(HD - 2 * HB) / 2);
-  const housing = new T.Mesh(hg, blackM); dm.add(housing);
+  const housing = new T.Mesh(hg, bodyM); dm.add(housing);
   const faceG = new T.ShapeGeometry(rr(PW, PH, .14), 12); { const fp = faceG.attributes.position, fu = faceG.attributes.uv; for (let i = 0; i < fp.count; i++) fu.setXY(i, fp.getX(i) / PW + .5, fp.getY(i) / PH + .5); }   // rounded like the shell, so its corners no longer poke out past it
   const face = new T.Mesh(faceG, new T.MeshStandardMaterial({ map: housTex, metalness: .3, roughness: .5 })); face.position.set(0, 0, HD / 2 + .002); dm.add(face);
   // the LCD: a recessed black bezel with a thin steel lip, the glass over the screen
@@ -231,8 +232,8 @@
   const slide = new T.Mesh(new T.BoxGeometry(.05, .2, .1), steel(0x0b0c10, .3, .6)); slide.position.set(HW / 2 + .02, .1, 0); dm.add(slide);
   const thumb = new T.Mesh(new T.BoxGeometry(.06, .08, .07), steel(0x7a8394, .5, .5)); thumb.position.set(HW / 2 + .05, .14, 0); dm.add(thumb); slide.userData.key = 'units'; thumb.userData.key = 'units';
   // two rubber collars where the module grips the sleeve (placed in lcdUpdate: they follow the sleeve's width)
-  const collTop = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 64), blackM), collBot = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 64), blackM); digMod.add(collTop); digMod.add(collBot);
-  const plainSl = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 96), satin); digMod.add(plainSl);   // the sleeve has no scale on the digital one: a plain cover over it
+  const collTop = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 64), bodyM), collBot = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 64), bodyM); collBot.visible = false; digMod.add(collTop); digMod.add(collBot);   // (collTop is now the swell of the sleeve itself that the housing grows out of; the black rubber bands are gone)
+  const plainSl = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 96), sleeveM); digMod.add(plainSl);   // the sleeve has no scale on the digital one: a plain cover over it
   const SEG7 = { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g' };
   function draw7(g, txt, right, y0, h){
     const dw = h * .5, t = h * .12, gap = h * .2, ink = '#18200f', ghost = 'rgba(24,32,15,.075)';
@@ -250,7 +251,7 @@
     digMod.position.set(sleeveG.position.x, Y0 - .07 - HW * sc / 2, sleeveG.position.z + SR + .15);   // the display hangs on the body just under the lowest the thimble ever comes, so the thimble never slides over it
     const zc = -(SR + .15) / sc;
     plainSl.scale.set((SR + .008) / sc, SLEEVE_LEN / sc, (SR + .008) / sc); plainSl.position.set(0, ((sleeveG.position.y + SLEEVE_LEN * .5 - SKIRT) - digMod.position.y) / sc, zc);
-    [[collTop, 1], [collBot, -1]].forEach(([c, sg]) => { c.scale.set((SR + .035) / sc, .1 / sc, (SR + .035) / sc); c.position.set(0, sg * (HW / 2 - .05), zc); });
+    collTop.scale.set((SR + .03) / sc, (HW - .12) / sc, (SR + .03) / sc); collTop.position.set(0, 0, zc);
     const fine = HEADS[S.head] >= .5 && HEADS[S.head] < 2, dv = dispVal(), lab = S.zr != null ? 'INC' : S.pre != null ? 'PRE' : 'ABS', txt = S.mm ? (dv * 25.4).toFixed(3) : f4(dv) + (fine ? '0' : ''), key = txt + S.mm + lab + (S.hold != null); if (key === lcdKey) return; lcdKey = key;
     const g = lcdCv.getContext('2d'); g.fillStyle = '#b4c4aa'; g.fillRect(0, 0, 512, 200);
     const grd = g.createLinearGradient(0, 0, 0, 200); grd.addColorStop(0, 'rgba(255,255,255,.18)'); grd.addColorStop(.5, 'rgba(255,255,255,0)'); grd.addColorStop(1, 'rgba(0,0,0,.08)'); g.fillStyle = grd; g.fillRect(0, 0, 512, 200);
