@@ -563,14 +563,14 @@
   const replayBtn = () => '<button class="ar-step" id="arReplay" type="button"><i class="fa-solid fa-list-ol"></i> Step through what it did</button>';
   const ARW = new T.Group(); ARW.visible = false; ARW.renderOrder = 999; scene.add(ARW);
   const arwMat = new T.MeshBasicMaterial({ color: 0x4d9bff, depthTest: false, transparent: true, opacity: .95 });
-  const mkArrow = () => { const g = new T.Group(), sh = new T.Mesh(new T.CylinderGeometry(.075, .075, 1, 12), arwMat), tip = new T.Mesh(new T.ConeGeometry(.22, .5, 16), arwMat); sh.renderOrder = tip.renderOrder = 999; g.add(sh, tip); g.userData = { sh, tip }; g.visible = false; ARW.add(g); return g; };
+  const mkArrow = () => { const g = new T.Group(), sh = new T.Mesh(new T.CylinderGeometry(.03, .03, 1, 12), arwMat), tip = new T.Mesh(new T.ConeGeometry(.1, .26, 16), arwMat); sh.renderOrder = tip.renderOrder = 999; g.add(sh, tip); g.userData = { sh, tip }; g.visible = false; ARW.add(g); return g; };
   const ARROWS = [mkArrow(), mkArrow(), mkArrow()];
-  const arcG = new T.Group(), arcM = new T.Mesh(new T.TorusGeometry(1, .09, 10, 48, Math.PI * 1.5), arwMat), arcTip = new T.Mesh(new T.ConeGeometry(.3, .6, 16), arwMat); arcM.renderOrder = arcTip.renderOrder = 999; arcTip.scale.setScalar(1.5); arcG.add(arcM, arcTip); arcG.visible = false; ARW.add(arcG);
+  const arcG = new T.Group(), arcM = new T.Mesh(new T.TorusGeometry(1, .026, 10, 64, Math.PI * 1.5), arwMat), arcTip = new T.Mesh(new T.ConeGeometry(.1, .24, 16), arwMat); arcM.renderOrder = arcTip.renderOrder = 999; arcG.add(arcM, arcTip); arcG.visible = false; ARW.add(arcG);
   const aV = new T.Vector3(), bV = new T.Vector3(), cV = new T.Vector3(), UP = new T.Vector3(0, 1, 0);
-  function putArrow(g, from, to){ const L = from.distanceTo(to); if (L < .1){ g.visible = false; return; } g.visible = true; aV.copy(to).sub(from).normalize(); g.position.copy(from); g.quaternion.setFromUnitVectors(UP, aV); const sl = Math.max(.02, L - .5); g.userData.sh.scale.y = sl; g.userData.sh.position.y = sl / 2; g.userData.tip.position.y = sl + .25; }
+  function putArrow(g, from, to){ const L = from.distanceTo(to); if (L < .1){ g.visible = false; return; } g.visible = true; aV.copy(to).sub(from).normalize(); g.position.copy(from); g.quaternion.setFromUnitVectors(UP, aV); const sl = Math.max(.02, L - .26); g.userData.sh.scale.y = sl; g.userData.sh.position.y = sl / 2; g.userData.tip.position.y = sl + .13; }
   function arwUpdate(){
     if (!RP){ ARW.visible = false; return; } const k = AUTOLOG[RP.i].kind, tg = S.mode === 'ring' ? ringG : holeG; ARW.visible = true; ARW.updateMatrixWorld(true);
-    const pulse = .72 + .28 * Math.sin(performance.now() / 260); arwMat.opacity = pulse; ARROWS.forEach(a => { a.visible = false; }); arcG.visible = false;
+    const pulse = .72 + .28 * Math.sin(performance.now() / 260); arwMat.opacity = .6 + (pulse - .72) * .5 + .12; ARROWS.forEach(a => { a.visible = false; }); arcG.visible = false;
     head.getWorldPosition(cV); const hy = cV.y;
     if (k === 'head' || k === 'read'){ contacts.forEach((c, i) => { c.userData.pin.getWorldPosition(aV); bV.set(aV.x - cV.x, 0, aV.z - cV.z); if (bV.lengthSq() < 1e-6) bV.set(1, 0, 0); bV.normalize(); const from = aV.clone().addScaledVector(bV, .05), to = aV.clone().addScaledVector(bV, k === 'read' ? .95 : .75); putArrow(ARROWS[i], from, to); }); }
     else if (k === 'in'){ const top = cV.clone(); top.x += 1.25; top.y = hy + 2.1; const low = top.clone(); low.y = hy + .75; putArrow(ARROWS[0], top, low); }

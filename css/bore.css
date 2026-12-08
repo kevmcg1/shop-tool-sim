@@ -17,7 +17,7 @@
 
 /* the close-up is a minimap in the top right of the 3D view (under "Show actual"); the picture is centered in what is left of it, the cards run along the bottom */
 #view{--mw:clamp(270px,32%,380px);--mh:214px}#view.mapbig{--mw:min(56%,640px);--mh:min(52vh,380px)}
-#stage{top:0;bottom:122px}
+#stage{top:0;bottom:146px}
 #flatBox{position:absolute;right:12px;top:48px;width:var(--mw);height:var(--mh);background:#0b0e14;border:1px solid #283044;border-radius:12px;overflow:hidden;z-index:2}
 #flatBox canvas{position:absolute;left:0;top:32px;width:100%;height:calc(100% - 32px);display:block}#flatBox .ft{top:10px;right:76px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .mapb{position:absolute;top:4px;width:26px;height:24px;padding:0;background:#141a26;border:1px solid #283044;border-radius:7px;color:var(--mu);font:600 13px/1 Inter,sans-serif;cursor:pointer;z-index:2}.mapb:hover,.mapb[aria-pressed="true"]{color:var(--tx);border-color:var(--bl)}#mapBig{right:38px}#mapHide{right:6px}
@@ -46,9 +46,9 @@
 
 /* 2026-12-06: the close-up minimap sits in the BOTTOM right of the 3D view, just above the cards (user ask) */
 @media (min-width:621px){
-#flatBox{top:auto;bottom:122px}
+#flatBox{top:auto;bottom:146px}
 #view.mapoff #flatBox{transform:translateY(14px) scale(.97)}
-#mapShow{top:auto;bottom:122px}
+#mapShow{top:auto;bottom:146px}
 }
 
 #flatBox.warm{visibility:hidden!important;transition:none!important}
