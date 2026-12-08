@@ -22,6 +22,8 @@
     '<button type="button" class="xm-b" id="labelsBtn" aria-pressed="true"><i class="fa-solid fa-tags"></i><span>Labels</span></button><button type="button" class="xm-b" id="exitExam"><i class="fa-solid fa-xmark"></i><span>Exit</span></button></div>');
   const bot = el('div', 'xm-bot', '<span class="xm-hint" id="xHint">Left-drag to rotate · right-drag to pan · scroll to zoom · Esc to exit</span>');
   view.append(layer, top, bot);
+  // (a page may have a button of its own with the same id, the indicator's Spin it: Examine always uses its own buttons in the panel above the view, unless the page's one is already an Examine-style button)
+  const xb = id => { const a = document.getElementById(id); return a && (a.classList.contains('xm-b') || a.classList.contains('pbtn')) ? a : (top.querySelector('#' + id) || a); };
 
   // one short line per part for its label card (the long text stays with the part for anything that wants it)
   const SUB = {
@@ -45,8 +47,8 @@
     (function step() { if (tw !== my) return; const q = Math.min(1, (my.a = (my.a || 0) + Math.min(performance.now() - (my.l || t0), 34), my.l = performance.now(), my.a) / (ms || 800)), e = q * q * (3 - 2 * q); camera.position.lerpVectors(p0, p1, e); controls.target.lerpVectors(a0, a1, e); controls.update(); if (q < 1) requestAnimationFrame(step); })();
   }
   function overview() { const h = X.home(); const k = camera.aspect < 1.1 ? 1.45 : .86; const a = new T.Vector3(...h.at), p = new T.Vector3(...h.pos).sub(a).multiplyScalar(k).add(a); fly([p.x, p.y, p.z], h.at); }
-  function spin(v) { controls.autoRotate = v; controls.autoRotateSpeed = 1.1; $('spinBtn').setAttribute('aria-pressed', String(v)); }
-  function showLabels(v) { labels = v; layer.classList.toggle('off', !v); $('labelsBtn').setAttribute('aria-pressed', String(v)); }
+  function spin(v) { controls.autoRotate = v; controls.autoRotateSpeed = 1.1; xb('spinBtn').setAttribute('aria-pressed', String(v)); }
+  function showLabels(v) { labels = v; layer.classList.toggle('off', !v); xb('labelsBtn').setAttribute('aria-pressed', String(v)); }
 
   // the labels: each card goes beside its dot, away from the middle of the picture; if that spot is taken (by another card, or by any dot) it moves to the nearest free one
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -96,7 +98,7 @@
       fly(saved.pos, saved.at, 700);
     }
   }
-  btn.onclick = () => set(true); $('exitExam').onclick = () => set(false); $('spinBtn').onclick = () => spin(!controls.autoRotate); $('labelsBtn').onclick = () => showLabels(!labels);
+  btn.onclick = () => set(true); xb('exitExam').onclick = () => set(false); xb('spinBtn').onclick = () => spin(!controls.autoRotate); xb('labelsBtn').onclick = () => showLabels(!labels);
   controls.addEventListener('start', () => { tw = null; if (controls.autoRotate) spin(false); });
   document.addEventListener('keydown', e => {
     if (!on || e.key !== 'Escape') return; set(false); e.preventDefault(); e.stopPropagation();
