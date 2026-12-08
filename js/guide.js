@@ -1030,7 +1030,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
       <button type="button" class="gd-max" hidden><i class="fa-solid fa-expand ic-grow"></i><i class="fa-solid fa-compress ic-shrink"></i><span>Expand the minimap</span></button>
       <div class="gd-opts" hidden role="group" aria-label="Ways to hold it"><button type="button" data-opt="1">Option 1<small>Left hand on the frame, right hand on the ratchet</small></button><button type="button" data-opt="2">Option 2<small>Right hand holds the micrometer, left hand holds the part</small></button></div>
       <button type="button" class="gd-hands" hidden aria-pressed="false"><i class="fa-solid fa-eye ic-eye"></i><i class="fa-solid fa-eye-slash ic-eyeoff"></i><span>Hide the hands</span></button>
-      <div class="gd-foot"><span class="gd-count"></span><button type="button" class="gd-ptr" aria-label="Pointers on the screen" data-tip="Pointers: on"><i class="fa-solid fa-location-crosshairs ic-on"></i><i class="fa-solid fa-eye-slash ic-off"></i></button><button type="button" class="gd-back">Back</button><button type="button" class="gd-next primary">Next</button></div>`;
+      <div class="gd-foot"><span class="gd-count"></span><button type="button" class="gd-ptr" aria-label="Pointers on the screen" data-tip="Pointers: on"><i class="fa-solid fa-eye ic-on"></i><i class="fa-solid fa-eye-slash ic-off"></i></button><button type="button" class="gd-back">Back</button><button type="button" class="gd-next primary">Next</button></div>`;
     card.querySelector('.gd-x').addEventListener('click', stop);
     if (window.__guideBot) window.__guideBot.mount(card);
     card._gdForce = () => { lastText = null; };
