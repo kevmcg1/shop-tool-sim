@@ -668,6 +668,14 @@
     const onThimble = e => hitKind(e) === 'thimble';
     const pxPerIn = () => { if (S.digital) return 1100; thimble.getWorldPosition(a0); a1.copy(a0).add(up.set(0, 1, 0)); const r = el.getBoundingClientRect(); a0.project(camera); a1.project(camera); return Math.abs(a1.y - a0.y) / 2 * r.height * PVIS(S.head); };
     const ratC = () => { const r = el.getBoundingClientRect(); thimble.updateMatrixWorld(true); (ratGrip || thimble).getWorldPosition(a0); a0.project(camera); return { x: r.left + (a0.x + 1) / 2 * r.width, y: r.top + (1 - a0.y) / 2 * r.height }; };
+    // the drag the walkthrough's hand shows (guide.js asks for it): the whole tool dragged down into the bore, the ratchet turned in circles, or the thimble dragged along its length; the hand is drawn from where that part really is on the screen
+    const scr = o => { const r = el.getBoundingClientRect(); o.updateMatrixWorld(true); o.getWorldPosition(a0); a0.project(camera); return { x: r.left + (a0.x + 1) / 2 * r.width, y: r.top + (1 - a0.y) / 2 * r.height }; };
+    window.__guideDrag = s => {
+      if (!s || !s.dragKind) return null; const k = typeof s.dragKind === 'function' ? s.dragKind() : s.dragKind;
+      if (k === 'turn'){ const c = ratC(), R0 = 26, pts = []; for (let i = 0; i <= 28; i++){ const u = -Math.PI / 2 + i / 28 * Math.PI * 2; pts.push({ x: c.x + Math.cos(u) * R0, y: c.y + Math.sin(u) * R0 }); } return { pts, turn: true }; }
+      if (k === 'thimble'){ const a = scr(thimble); return { pts: [{ x: a.x, y: a.y - 18 }, { x: a.x, y: a.y + 190 }] }; }
+      const a = scr(S.digital ? digMod : sleeveG); return { pts: [{ x: a.x, y: a.y }, { x: a.x, y: a.y + 190 }] };
+    };
     const keyPress = nm => {
       if (nm === 'units'){ tu(); return; }
       const km = keyMeshes[['preset', 'zero', 'hold'].indexOf(nm)]; if (km){ const z0 = km.userData.z0 == null ? (km.userData.z0 = km.position.z) : km.userData.z0, t0 = performance.now(); (function dn(){ const u = Math.min(1, (performance.now() - t0) / 260), d = u < .4 ? u / .4 : 1 - (u - .4) / .6; km.position.z = z0 - .014 * d; if (u < 1) requestAnimationFrame(dn); else km.position.z = z0; })(); }
