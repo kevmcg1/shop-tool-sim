@@ -160,7 +160,7 @@ body.resizing{cursor:row-resize;user-select:none}
 /* 2026-12-06 (request 86): on a 1024 px laptop window the bottom hint line sat on the Swing card; the legend above it already says the same */
 @media (max-width:900px){#view .hint{display:none}}
 /* 2026-12-06: the hint line sits in the gap under the cards (it wrapped to two lines and crossed the Swing card at 1280x720) */
-#view #hint{bottom:8px;white-space:nowrap;font-size:11.5px;line-height:14px}
+#view #hint{bottom:6px;white-space:normal;overflow:visible;text-overflow:clip;max-height:28px;font-size:11.5px;line-height:14px}   /* a long hint wraps to a second line instead of ending in an ellipsis */
 
 #panel .lk[hidden]{display:none}
 
