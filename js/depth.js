@@ -2154,6 +2154,10 @@ function layoutOverlays(){
     it.el.classList.toggle('ov-top', topSide); it.el.classList.toggle('ov-bottom', !topSide);
     it.r = r; it.topSide = topSide;
   }
+  { const wr = wrap.getBoundingClientRect();   // the legend and the view buttons can sit in the left-hand stack (.vstack, static inside it): take their real spot, not the one just assigned
+    for (const o of result){ const el = o.it.el, vs = el.closest(".vstack"); if (!vs || getComputedStyle(el).position !== "static" || getComputedStyle(vs).display === "contents") continue;
+      const b = vs.getBoundingClientRect(); if (b.width < 2) continue;
+      o.r.x = b.left - wr.left; o.r.y = b.top - wr.top; o.r.w = b.width; o.r.h = b.height; } }
   for (const { it, r } of result){   // guard: re-measure each bar at its final spot (it can wrap onto a second row once placed) and never let it hang past the view
     const el = it.el; if (el.classList.contains('ov-hide') || getComputedStyle(el).display === 'none') continue;
     const h2 = el.offsetHeight; if (h2 > r.h + 1) r.h = h2;
