@@ -504,7 +504,7 @@
   function numbers(){
     const sp = split(), hs = HEADS[S.head];
     $('cS').textContent = f3(hs + sp.n * .025); $('cSn').textContent = 'last line covered'; $('cT').textContent = f3(sp.k * .001); $('cTn').textContent = sp.k + ' × .001'; $('cV').textContent = f4(sp.j * .0001); $('cVn').textContent = sp.j + ' × .0001';
-    { const dv = S.digital ? dispVal() : R(), fn = S.digital && HEADS[S.head] >= .5 && HEADS[S.head] < 2; $('cR').textContent = S.mm ? (dv * 25.4).toFixed(3) : f4(dv) + (fn ? '0' : ''); }   // the big reading is always exactly what the LCD shows $('cRu').textContent = S.mm ? 'millimeters' : 'inches';
+    { const dv = S.digital ? dispVal() : R(), fn = S.digital && HEADS[S.head] >= .5 && HEADS[S.head] < 2; $('cR').textContent = S.mm ? (dv * 25.4).toFixed(3) : f4(dv) + (fn ? '0' : ''); } $('cRu').textContent = S.mm ? 'millimeters' : 'inches';   // (the big reading is always exactly what the LCD shows)
   }
   function ui(){
     const s = status(), hs = HEADS[S.head]; numbers();
