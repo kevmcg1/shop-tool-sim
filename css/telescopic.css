@@ -475,3 +475,7 @@ main{overflow-y:auto;overflow-x:hidden}
 .gd-cursor i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:2px solid var(--accent);opacity:0}
 .gd-cursor.click i{animation:gdRip .5s ease-out}
 @keyframes gdRip{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+
+/* a narrower bottom panel (a 1366 wide screen): the two drag checkboxes take their own line, flush left with the controls above, instead of hanging at the right edge */
+.ctl{container-type:inline-size}
+@container (max-width:1100px){ .ctl .drags{flex-basis:100%;margin-left:0} }
