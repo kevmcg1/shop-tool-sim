@@ -646,7 +646,7 @@
     if (ring){
       const err = R() - ringD(), before = R(); say('It reads ' + rd[0] + ' while the ring is marked ' + unit(ringD()) + '. A small turn of the setting nut will bring the two into agreement.'); await nap(700); if (!alive()) return;
       if (Math.abs(err) > 5e-6 && !await glide(() => S.nut, v => { S.nut = v; render(); }, S.nut + err, 900)) return;
-      S.nut = Math.round(S.nut / MIN_STEP) * MIN_STEP; render(); flash(); rec('nut', 'Set the micrometer', 'It read ' + fm(before) + ' while the ring is marked ' + fm(ringD()) + '. The setting nut turned a hair (the arrow) until the two agree. Now it reads ' + fm(R()) + '. Every later reading starts from here.');
+      S.nut = Math.round(S.nut / MIN_STEP) * MIN_STEP; render(); flash(); rec('nut', 'Set the micrometer', 'It read ' + unit(before) + ' while the ring is marked ' + unit(ringD()) + '. The setting nut turned a hair (the arrow) until the two agree. Now it reads ' + unit(R()) + '. Every later reading starts from here.');
       say('Set. The micrometer now reads ' + unit(R()) + ', exactly the size marked on the ring. The nut moved only ' + unit(Math.abs(err)) + '. From here on, every reading you take can be trusted.');
       resCard(arCard('Setting ring: set', 'The master is ready', [arChip('Ring marked', fm(ringD()), S.mm ? 'millimeters' : 'inches'), arChip('It read', fm(before), 'before setting'), arChip('Now reads', fm(R()), 'on the ring', 'good')], 'The micrometer agrees with the ring. Your measurements start from solid ground.', 'ok') + replayBtn());
     } else {
