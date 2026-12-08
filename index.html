@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="en" class="intro-on">
+<head>
+<script src="js/stabilize.js?v=20"></script>
+<script src="js/bubbles.js?v=12"></script>
+<script>
+// the tool that opens first has its stylesheets asked for now, alongside this page's own, so its frame (made a moment later) finds them
+// already on the way and its bubbles can start straight away. (Keep these in step with the css/ links in the tools' pages below.)
+(function(){
+  var CSS = { caliper: 'caliper.css?v=57', vernier: 'caliper.css?v=57', micrometer: 'micrometer.css?v=57', depth: 'depth.css?v=58', height: 'height.css?v=57', telescopic: 'telescopic.css?v=79' };
+  var id = location.hash.slice(1); if (!CSS[id]){ try { id = localStorage.getItem('precision-tools-last'); } catch (e) {} } if (!CSS[id]) id = 'caliper';
+  ['css/' + CSS[id], 'css/embeds.css?v=3'].forEach(function(u){ var l = document.createElement('link'); l.rel = 'preload'; l.as = 'style'; l.href = u; document.head.appendChild(l); });
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noai, noimageai">
+<title>Shop Tool Sim</title>
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<script>
+// opened straight from disk, the browser refuses local fonts (the page has no origin): they come from Google Fonts then, as they used to
+if (location.protocol === 'file:'){
+    var st = [].slice.call(document.head.querySelectorAll('style')).filter(function(x){ return /@font-face/.test(x.textContent); })[0]; if (st) st.remove();
+  var g = document.createElement('link'); g.rel = 'stylesheet'; g.href = 'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap'; document.head.appendChild(g);
+}
+</script>
+<style id="introCss">
+/* opening screen: the bracketed logo and its bar are drawn by the cover in js/stabilize.js (so the same screen carries on as the loading screen, with the bar
+   showing the real progress); this layer only keeps time and takes the click / key press that skips ahead. It holds, then fades out at 1.9 s.
+   The real brand stays hidden until then (html.intro-on); a timer in the script below drops that class if anything goes wrong. */
+.intro{position:fixed;inset:0;z-index:99999;overflow:hidden;pointer-events:auto;contain:strict}
+.intro-on-go .intro{animation:introOut .45s ease 1.9s forwards}
+.intro-on-go .intro.now{animation-delay:0s}
+@keyframes introOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.intro-on-go .intro{animation-delay:1s}.intro-on-go .intro.now{animation-delay:0s}}
+</style>
+<!-- every css/ and js/ link on this page (the tools' pages below included) carries ?v=N. Browsers keep their
+     old copies of these files for a while after a change goes live, which mixes new pages with old code;
+     raise N everywhere (find and replace "?v=50") whenever anything in css/ or js/ changes -->
+<link rel="stylesheet" href="css/shell.css?v=115">
+<link rel="stylesheet" href="css/icons.css?v=55">
+<link rel="stylesheet" href="css/chrome.css?v=8">
+<link rel="stylesheet" href="css/checkbox.css?v=3">
+<style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
+<style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important}</style>
+</head>
+<body>
+<div class="intro" id="intro" aria-hidden="true"></div>
+<script>
+(function(){
+  var root = document.documentElement, ov = document.getElementById('intro');
+  var started = false, over = false, after = [];
+  function finish(){ if (over) return; over = true; root.classList.remove('intro-on'); if (ov.parentNode) ov.remove(); after.splice(0).forEach(function(f){ f(); }); }
+  window.__afterIntro = function(f){ if (over) f(); else after.push(f); };   // the page's own start-up waits here
+  function start(){ if (started) return; started = true; root.classList.add('intro-on-go'); }
+  function ready(){
+    var f = (document.fonts && document.fonts.load) ? document.fonts.load('1em "Bebas Neue"').catch(function(){}) : Promise.resolve();
+    Promise.race([f, new Promise(function(r){ setTimeout(r, 1500); })]).then(start);
+  }
+  if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready);
+  ov.addEventListener('animationend', function(e){ if (e.target === ov && e.animationName === 'introOut') finish(); });
+  function skip(){ if (started) ov.classList.add('now'); }
+  ov.addEventListener('click', skip);
+  window.addEventListener('keydown', skip, { once: true });
+  setTimeout(finish, 12000);   // safety: the real brand always comes back
+  window.__introFly = skip;
+  window.__introEnd = finish;   // (Skip on the loading screen ends the opening at once)
+})();
+</script>
+<div class="title-strip" role="presentation"><a class="site-link" href="https://kevmcg1.github.io/portfolio" target="_top" aria-label="Back to the portfolio at kevmcg1.github.io">KEVMCG1.GITHUB.IO</a><h1 class="title-tab" aria-label="Shop Tool Sim"><span class="brk" aria-hidden="true">[</span><span class="top">Shop Tool</span><span class="bot">Sim</span><span class="brk" aria-hidden="true">]</span></h1>
+  <div class="reset-wrap">
+    <button type="button" class="reset-all" id="resetAll" aria-describedby="resetPop"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg><span class="ra-t">Reset all</span></button>
+    <div class="reset-pop" id="resetPop" role="tooltip"><b>Hold for 3 seconds to reset everything.</b> Every tool, part and setting goes back to how it started. Use it if you’re stuck and there’s no way out.</div>
+  </div>
+</div>
+<header class="bar">
+  <nav class="tabs" role="tablist" aria-orientation="vertical" aria-label="Instruments" id="tabs"></nav>
+</header>
+<main class="stage" id="stage"></main>
+<div class="foot-strip"><footer class="foot"><span>Shop Tool Sim is released under GitHub’s <a href="https://github.com/github/choosealicense.com/blob/gh-pages/_licenses/cc0-1.0.txt" target="_blank" rel="license noopener noreferrer">Creative Commons Zero v1.0 Universal</a> license. All rights reserved. · <a href="gdt.html">GD&amp;T symbols in 3D</a></span></footer></div>
+<!-- each tool's page; its styles are in css/ and its code in js/ -->
+<script type="text/html" id="tool-caliper">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/bubbles.js?v=12"><\/script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dial Caliper Trainer</title>
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="stylesheet" href="css/caliper.css?v=63">
+<link rel="stylesheet" href="css/embeds.css?v=3">
+<link rel="stylesheet" href="css/icons.css?v=55">
+<link rel="stylesheet" href="css/chrome.css?v=8">
+<link rel="stylesheet" href="css/hud.css?v=4">
+<link rel="stylesheet" href="css/checkbox.css?v=3">
+<link rel="stylesheet" href="css/sidebar.css?v=10">
+<style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
+<style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important}</style>
+<link rel="stylesheet" href="css/controls.css?v=5">
+</head>
+<body>
+<div class="app">
+  <aside id="panel">
+    <header class="logo">
+      <h1 class="logo-mark" id="logoMark" aria-label="Dial caliper">
+        <span class="logo-brk" aria-hidden="true">[</span>
+        <span class="logo-stack" aria-hidden="true"><span class="logo-top" id="logoTop">Dial</span><span class="logo-bot">Caliper</span></span>
+        <span class="logo-brk" aria-hidden="true">]</span>
+      </h1>
+      <div class="stable-row"><span class="stable-tag" data-tip="This is the stable release of Shop Tool Sim">Stable release</span></div>
+      <div class="logo-rule" aria-hidden="true"></div>
+      <div class="logo-foot"><span class="logo-range">0–6″ / 0–150 <span class="u-mm">MM</span></span></div>
+    </header>
+
+    <section>
+      <h2>Slider</h2>
+      <input type="range" id="slider" min="0" max="6300" step="1" aria-label="Jaw opening">
+      <button class="tgl" id="fineBtn" aria-pressed="false" data-tip="Fine adjust&#10;Slows the slider, thumb wheel, bezel and arrow keys down about 10× for hairline moves."><i class="fa-solid fa-feather-pointed"></i><span>Fine adjust</span><em>off</em></button>
+      <p class="note fine-note" id="fineWin"></p>
+      <div class="units" role="group" aria-label="Units"><button type="button" data-units="in" aria-pressed="true">Inches</button><button type="button" data-units="mm" aria-pressed="false">Millimeters</button></div>
+      <div class="grid3">
+        <button data-step="-0.1">−.100</button>
+        <button data-step="-0.01">−.010</button>
+        <button data-step="-0.001">−.001</button>
+        <button data-step="0.1">+.100</button>
+        <button data-step="0.01">+.010</button>
+        <button data-step="0.001">+.001</button>
+      </div>
+      <div class="row">
+        <button id="closeBtn">Close jaws</button>
+        <button id="openBtn">Open fully</button>
+      </div>
+      <div class="row">
+        <button id="lockBtn" aria-pressed="false">Lock slider</button>
+        <button id="bezelLockBtn" aria-pressed="false" data-inst="dial">Lock bezel</button>
+      </div>
+    </section>
+
+    <section data-inst="dial">
+      <h2>Dial bezel</h2>
+      <div class="bezel-val"><span>Bezel offset</span><b id="bezelVal">0.000″</b></div>
+      <input type="range" id="bezelRange" min="-50" max="50" step="1" value="0" aria-label="Bezel offset in thou">
+      <div class="row">
+        <button id="zeroBtn">Zero bezel</button>
+        <button id="skewBtn">Random offset</button>
+      </div>
+      <button id="bezelResetBtn" class="bezel-reset" data-tip="Reset to zero&#10;Turns the bezel back to zero, even while it is locked."><i class="fa-solid fa-rotate-left"></i> Reset to zero</button>
+      <p class="note" style="margin:8px 0 0">Close the jaws before measuring. If the needle isn't on 0, turn the bezel until it is, then lock it.</p>
+    </section>
+
+    <section data-inst="vern">
+      <h2>Zero</h2>
+      <button id="resetZeroBtn" class="bezel-reset" data-tip="Reset to zero&#10;Closes the jaws all the way, so the vernier’s 0 line meets the beam’s 0 line."><i class="fa-solid fa-rotate-left"></i> Reset to zero</button>
+      <p class="note" style="margin:8px 0 0">Closes the jaws all the way, so the vernier’s 0 line sits on the beam’s 0 line.</p>
+    </section>
+
+    <section class="sample-sec">
+      <h2>Part</h2>
+      <select id="sampleSel" aria-label="Part to measure">
+        <option value="none">No part</option>
+        <optgroup label="Outside jaws">
+          <option value="pin">Gauge pin</option>
+          <option value="hex">Hex bar</option>
+          <option value="block">Gage block</option>
+          <option value="ball">Steel ball</option>
+          <option value="tgauge">Telescopic gauge</option>
+          <option value="tube">Aluminum tube</option>
+        </optgroup>
+        <optgroup label="Inside jaws">
+          <option value="ring">Ring gauge</option>
+          <option value="bearing">Ball bearing</option>
+          <option value="slot">Slotted block</option>
+          <option value="coupling">Brass coupling</option>
+        </optgroup>
+        <optgroup label="Depth rod">
+          <option value="pocket">Pocket block</option>
+          <option value="hole">Round boss</option>
+          <option value="shoulder">Shouldered block</option>
+          <option value="channel">Channel block</option>
+        </optgroup>
+      </select>
+      <div class="row">
+        <button id="newVals">New random size</button>
+        <button id="revealBtn">Show actual</button>
+      </div>
+      <div id="feats"></div>
+    </section>
+
+    <section class="answer">
+      <h2>Highlights</h2>
+      <div class="hlcards">
+        <label class="hlcard" style="--c:var(--hl-inch)"><input type="checkbox" data-hl="inch"><span><b>Inch number</b><small>Last whole inch the slider edge has passed</small></span></label>
+        <label class="hlcard" style="--c:var(--hl-tenth)"><input type="checkbox" data-hl="tenth"><span><b>Hundred thou line</b><small data-inst="dial">Last hundred-thou line (0.100″) left of the slider edge</small><small data-inst="vern">Last beam digit, a hundred thou (0.100″) each, left of the vernier zero</small></span></label>
+        <label class="hlcard" style="--c:var(--hl-dial)" data-inst="dial"><input type="checkbox" data-hl="dial"><span><b>Dial reading</b><small>The dial mark under the needle, one thou (0.001″) per mark</small></span></label>
+        <label class="hlcard" style="--c:var(--hl-sub)" data-inst="vern"><input type="checkbox" data-hl="sub"><span><b>25-thou lines</b><small>Short beam lines passed after that digit, 25 thou (0.025″) each</small></span></label>
+        <label class="hlcard" style="--c:var(--hl-vern)" data-inst="vern"><input type="checkbox" data-hl="vern"><span><b>Vernier line</b><small>The vernier line that meets a beam line, one thou (0.001″) per line</small></span></label>
+        <label class="hlcard" style="--c:#c9ced4"><input type="checkbox" data-hl="outline"><span><b>Part outline</b><small>Colored outline around the part being measured</small></span></label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Graphics</h2>
+      <select id="gfxSel" aria-label="Graphics quality">
+        <option value="high" selected>High</option>
+        <option value="medium">Balanced</option>
+        <option value="low">Low</option>
+      </select>
+      <p class="note" id="gfxInfo" style="margin:8px 0 0">Resolution adapts automatically to hold 60 fps.</p>
+      <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="realChk"> Shop graphics</label>
+      <p class="note" style="margin:6px 0 0">Adds real turning and grinding marks. Off keeps the markings clear and easy to read.</p>
+    </section>
+
+    <section class="help">
+      <h2>Reading the caliper</h2>
+      <div data-inst="dial">
+      <div class="hp-sub">Reading it</div>
+      <dl class="hp-list">
+        <div><dt>Beam numbers</dt><dd>Whole inches. Each <b>line</b> between them is a hundred thou (0.100″). Read the last line to the left of the slider edge.</dd></div>
+        <div><dt>The dial</dt><dd>Adds the thou: each mark is one thou (0.001″), and one full turn of the needle is a hundred thou (0.100″).</dd></div>
+        <div><dt>Reading</dt><dd class="eq">Inches + hundred thou + dial. For example 1″ + 300 thou + 47 thou = 1.347″, said “one inch, three hundred forty-seven thou.”</dd></div>
+      </dl>
+      <div class="hp-sub">Mouse</div>
+      <ul class="hp-acts">
+        <li><b>Drag the slider, dial or thumb wheel</b> to move the jaws.</li>
+        <li><b>Scroll over the thumb wheel</b> for one-thou (0.001″) steps.</li>
+        <li><b>Drag the knurled bezel</b> to turn the dial face.</li>
+        <li><b>Click a lock screw</b> to lock it.</li>
+        <li><b>Hold Shift</b> for fine control.</li>
+      </ul>
+      </div>
+      <div data-inst="vern">
+      <div class="hp-sub">Reading it</div>
+      <dl class="hp-list">
+        <div><dt>Beam numbers</dt><dd>Whole inches. The <b>small digits</b> are a hundred thou (0.100″) each, and the <b>short lines</b> between digits are 25 thou (0.025″) each. Read them all at the vernier’s 0 line.</dd></div>
+        <div><dt>The vernier</dt><dd>Adds the thou: find the one vernier line that meets a beam line exactly. Its number is the thou, 0 to 24.</dd></div>
+        <div><dt>Reading</dt><dd class="eq">Inches + hundred thou + 25-thou lines + vernier. For example 1″ + 300 thou + 50 thou + 12 thou = 1.362″, said “one inch, three hundred sixty-two thou.”</dd></div>
+      </dl>
+      <div class="hp-sub">Mouse</div>
+      <ul class="hp-acts">
+        <li><b>Drag the slider or thumb wheel</b> to move the jaws.</li>
+        <li><b>Scroll over the thumb wheel</b> for one-thou (0.001″) steps.</li>
+        <li><b>Click the lock screw</b> to lock it.</li>
+        <li><b>Hold Shift</b> for fine control.</li>
+      </ul>
+      </div>
+      <div class="hp-sub">Keys</div>
+      <dl class="hp-keys">
+        <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>0.001″ (0.0001″ in fine adjust)</dd></div>
+        <div><dt><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd></dt><dd>0.010″</dd></div>
+        <div><dt><kbd>PgUp</kbd> <kbd>PgDn</kbd></dt><dd>0.100″</dd></div>
+        <div><dt><kbd>F</kbd></dt><dd>Fine adjust</dd></div>
+        <div><dt><kbd>L</kbd></dt><dd>Lock the slider</dd></div>
+        <div data-inst="dial"><dt><kbd>B</kbd></dt><dd>Lock the bezel</dd></div>
+        <div data-inst="dial"><dt><kbd>Z</kbd></dt><dd>Zero the bezel</dd></div>
+        <div><dt><kbd>A</kbd></dt><dd>Auto measure</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Dismiss</dd></div>
+      </dl>
+      <p class="hp-note"><b>Fine adjust</b> slows every control down about 10×: the slider covers a 0.100″ window, and the wheel steps 0.0001″, so it takes several steps to move the needle to the next mark.</p>
+    </section>
+  </aside>
+
+  <main>
+    <div id="view">
+      <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the 3D engine…</span><div class="ld-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ldFill"></i></div><span class="ld-p" id="ldP">0%</span><span class="ld-c" id="ldC" hidden></span></div></div>
+      <script src="js/loading.js?v=56"><\/script>
+      <script src="js/hudguard.js?v=9"><\/script>
+      <div class="actions">
+        <button class="ib" id="sideBtn" aria-pressed="false" aria-label="Hide the side panel" data-tip="Hide the side panel&#10;Gives the 3D view the whole width."><i class="fa-solid fa-angles-left ic-off"></i><i class="fa-solid fa-angles-right ic-on"></i></button>
+        <button class="ib" id="autoBtn" aria-label="Auto measure" data-tip="Auto measure&#10;Opens the jaws, then closes them gently on the part."><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+        <button class="pbtn" id="examBtn" data-tip="Examination&#10;Cinematic tour with labels on every part. Rotate, pan and zoom freely."><i class="fa-solid fa-binoculars"></i><span>Examine</span></button>
+        <button class="pbtn" id="practiceBtn" aria-pressed="false" data-tip="Practice reading&#10;Hides the answers, picks a random part and size, and puts an answer box in the reading bar."><i class="fa-solid fa-graduation-cap"></i><span>Practice</span></button>
+        <button class="ib" id="pullBtn" aria-label="Remove part" data-tip="Remove part&#10;Takes the part off the caliper."><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+      </div>
+      <div class="views" role="group" aria-label="Camera views">
+        <button class="ib" data-view="iso" aria-label="Iso view" data-tip="Iso view&#10;Angled overview of the whole caliper."><i class="fa-solid fa-cube"></i></button>
+        <button class="ib" data-view="front" aria-label="Front view" data-tip="Front view&#10;Straight-on view of the caliper."><i class="fa-solid fa-vector-square"></i></button>
+        <button class="ib" data-view="scale" aria-label="Scale view" data-tip="Scale view&#10;Close-up of the beam scale at the slider edge."><i class="fa-solid fa-ruler-horizontal"></i></button>
+        <button class="ib" data-view="dial" id="fineViewBtn" aria-label="Dial view" data-tip="Dial view&#10;Close-up of the dial and needle."><span class="ic-dial"><i class="fa-solid fa-gauge"></i></span><span class="ic-vern"><i class="fa-solid fa-ruler-combined"></i></span></button>
+        <button class="ib" data-view="jaws" aria-label="Jaws view" data-tip="Jaws view&#10;Close-up of the jaws or depth rod on the part."><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+      </div>
+      <div class="xlayer" id="xlayer" aria-hidden="true"><svg id="xsvg"></svg></div>
+      <div class="cine top"><span class="ct">Examination</span><div class="cc">
+        <button class="pbtn" id="spinBtn" aria-pressed="false" aria-label="Auto-rotate"><i class="fa-solid fa-rotate"></i><span>Auto-rotate</span></button>
+        <button class="pbtn" id="labelsBtn" aria-pressed="true" aria-label="Labels"><i class="fa-solid fa-tags"></i><span>Labels</span></button>
+        <button class="pbtn" id="exitExam" aria-label="Exit examination"><i class="fa-solid fa-xmark"></i><span>Exit</span></button></div></div>
+      <div class="cine bot"><span class="hint"><span class="m-only">Left-drag to rotate · right-drag to pan · scroll to zoom</span><span class="t-only">Drag to rotate · two fingers to pan · pinch to zoom</span> · Esc to exit</span></div>
+      <div class="coach" aria-hidden="true"></div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="legend" aria-label="Mouse controls">
+        <span class="mk"><span class="mouse l" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span>Rotate</span>
+        <span class="mk"><span class="mouse r" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span>Pan</span>
+        <span class="mk"><span class="mouse m" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span>Zoom</span>
+      </div>
+      <div class="quick" role="group" aria-label="Slider controls">
+        <div class="hlbar" role="group" aria-label="Highlight colors"></div>
+        <button class="ib" id="panelBtn" aria-pressed="false" aria-label="Hide the reading panel" data-tip="Hide the reading panel&#10;Gives the 3D view the whole height."><i class="fa-solid fa-angles-down ic-off"></i><i class="fa-solid fa-angles-up ic-on"></i></button>
+        <button class="ib" id="closeQuick" aria-label="Close jaws" data-tip="Close jaws&#10;Closes the jaws, or until they touch the part."><i class="fa-solid fa-down-left-and-up-right-to-center"></i></button>
+        <button class="ib" id="openQuick" aria-label="Open fully" data-tip="Open fully&#10;Opens the jaws as far as they go."><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+        <button class="ib" id="lockQuick" aria-label="Lock slider" aria-pressed="false" data-tip="Lock slider&#10;Tightens the lock screw so the slider can’t move."><i class="fa-solid fa-lock-open ic-off"></i><i class="fa-solid fa-lock ic-on"></i></button>
+        <div class="goto" role="group" aria-label="Go to a reading"><input type="text" id="setTo" placeholder="Go to 1.234 in" inputmode="decimal" aria-label="Move slider to reading"><button class="ib" id="goBtn" aria-label="Go to that reading">Go</button></div>
+        <button class="ib" id="fineQuick" aria-label="Fine adjust" aria-pressed="false" data-tip="Fine adjust&#10;Slows the slider, thumb wheel, bezel and arrow keys down about 10× for hairline moves."><i class="fa-solid fa-feather-pointed"></i></button>
+      </div>
+      <div class="flat" id="flat">
+        <div class="flat-h"><span id="flatTitle">Beam &amp; dial, flat view</span><span class="flat-btns"><button class="ib sm" id="flatMaxBtn" aria-pressed="false" aria-label="Maximize flat view" data-tip="Maximize flat view&#10;Stretches it to the full height of the 3D view."><i class="fa-solid fa-expand ic-off"></i><i class="fa-solid fa-compress ic-on"></i></button><button class="ib sm" id="flatBtn" aria-label="Hide flat view" aria-expanded="true" data-tip="Hide flat view"><i class="fa-solid fa-eye-slash ic-on"></i><i class="fa-solid fa-eye ic-off"></i></button></span></div>
+        <div class="flat-units" role="group" aria-label="Flat view units" data-inst="vern"><button type="button" data-funits="in" aria-pressed="true">Inches</button><button type="button" data-funits="mm" aria-pressed="false">Metric</button></div>
+        <canvas id="flatCv" width="260" height="280" role="img" aria-label="Beam scale at the slider edge and the dial face"></canvas>
+      </div>
+    </div>
+
+    <div class="flat-dock" id="flatDock"></div>
+    <div class="split" id="split" role="separator" aria-orientation="horizontal" aria-label="Resize the reading panel" tabindex="0"><span></span></div>
+    <section class="reading" id="reading" aria-live="polite">
+      <div class="value">
+        <div class="answer"><span class="num" id="lcd">1.000</span><span class="unit">in</span><span class="mm" id="lcdmm"></span></div>
+        <div class="pract">
+          <div class="ptools" role="group" aria-label="Practice with">
+            <span class="pl">Practice with</span>
+            <button type="button" class="ptool" data-ptool="od" aria-pressed="true">Outside jaws</button>
+            <button type="button" class="ptool" data-ptool="id" aria-pressed="true">Inside jaws</button>
+            <button type="button" class="ptool" data-ptool="depth" aria-pressed="true">Depth rod</button>
+          </div>
+          <label class="pl" for="guess">Your reading</label>
+          <div class="prow">
+            <input type="text" id="guess" placeholder="0.000" inputmode="decimal" autocomplete="off" aria-describedby="feedback">
+            <button class="pgo" id="checkBtn"><i class="fa-solid fa-check"></i><span>Check</span></button>
+            <button class="pgo alt" id="randomBtn" data-tip="Next part&#10;Random part and size, using the tools picked above."><i class="fa-solid fa-shuffle"></i><span>Next</span></button>
+          </div>
+        </div>
+        <div class="status" id="status">Slider free</div>
+      </div>
+      <div class="bd">
+        <div class="cell feat" id="featCell"><span class="k" id="fK">Measuring</span><span class="v" id="fV">—</span><span class="h" id="fH"></span></div>
+        <div class="cell answer" data-c="inch"><span class="k">Inches</span><span class="v" id="vA"></span><span class="h" id="hA"></span></div>
+        <span class="op answer">+</span>
+        <div class="cell answer" data-c="tenth"><span class="k">Hundred thou</span><span class="v" id="vB"></span><span class="h" id="hB"></span></div>
+        <span class="op answer" data-inst="dial">+</span>
+        <div class="cell answer" data-c="dial" data-inst="dial"><span class="k">Dial</span><span class="v" id="vC"></span><span class="h" id="hC"></span></div>
+        <span class="op answer" data-inst="vern">+</span>
+        <div class="cell answer" data-c="sub" data-inst="vern"><span class="k">25-thou lines</span><span class="v" id="vS"></span><span class="h" id="hS"></span></div>
+        <span class="op answer" data-inst="vern">+</span>
+        <div class="cell answer" data-c="vern" data-inst="vern"><span class="k">Vernier</span><span class="v" id="vV"></span><span class="h" id="hV"></span></div>
+        <span class="op answer">=</span>
+        <div class="cell total answer"><span class="k">Reading</span><span class="v" id="vT"></span><span class="h">inches</span></div>
+        <div class="cell answer" data-c="bezel" id="bezelCell" hidden><span class="k">Bezel error</span><span class="v" id="vD"></span><span class="h">zero the bezel</span></div>
+      </div>
+      <div class="meta answer">Actual jaw opening <b id="gap"></b></div>
+      <div class="pfb" id="feedback" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+</div>
+
+
+<script src="js/icons.js?v=3"><\/script>
+<script src="js/popmotion.js?v=2"><\/script>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.min.js?v=1",
+  "three/addons/": "./vendor/three/addons/"
+} }
+<\/script>
+<script src="js/dissolve.js?v=58"><\/script>
+<script src="js/holo.js?v=55"><\/script>
+<script src="js/plate.js?v=53"><\/script>
+<script src="js/bg-gradient.js?v=6"><\/script>
+<script src="js/mouse-settings.js?v=9"><\/script>
+<script src="js/viewfx.js?v=20"><\/script>
+<script src="js/pivot.js?v=52"><\/script>
+<script src="js/smooth.js?v=4"><\/script>
+<script src="js/tgauge.js?v=67"><\/script>
+<script src="js/paper.js?v=6"><\/script>
+<script src="js/spot.js?v=1"><\/script>
+<script src="js/ortho.js?v=1"><\/script>
+<script src="js/caliper.js?v=106"><\/script>
+<script src="js/color-dots.js?v=51"><\/script>
+<script src="js/dropdowns.js?v=53"><\/script>
+<script src="js/range-fill.js?v=52"><\/script>
+<script src="js/quips.js?v=6"><\/script>
+<script src="js/gdrich.js?v=39"><\/script>
+<script src="js/guidebot.js?v=6"><\/script>
+<script src="js/guide.js?v=240"><\/script>
+<script src="js/tips.js?v=56"><\/script>
+<script src="js/howread.js?v=6"><\/script>
+<script src="js/flat-units.js?v=51"><\/script>
+<script src="js/version.js?v=115"><\/script>
+<script src="js/seeyou.js?v=3"><\/script>
+<script src="js/collapse.js?v=6"><\/script>
+<script src="js/changelog.js?v=58"><\/script>
+<script src="js/glide.js?v=2"><\/script>
+</body>
+</html>
+</script>
+<script type="text/html" id="tool-micrometer">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/bubbles.js?v=12"><\/script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vernier Micrometer · 3D</title>
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="stylesheet" href="css/micrometer.css?v=63">
+<link rel="stylesheet" href="css/embeds.css?v=3">
+<link rel="stylesheet" href="css/icons.css?v=55">
+<link rel="stylesheet" href="css/chrome.css?v=8">
+<link rel="stylesheet" href="css/hud.css?v=4">
+<link rel="stylesheet" href="css/checkbox.css?v=3">
+<link rel="stylesheet" href="css/sidebar.css?v=10">
+<style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
+<style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important}</style>
+<link rel="stylesheet" href="css/controls.css?v=5">
+</head>
+<body>
+<div class="app">
+  <aside id="panel">
+    <header class="logo">
+      <h1 class="logo-mark" aria-label="Outside micrometer">
+        <span class="logo-brk" aria-hidden="true">[</span>
+        <span class="logo-stack"><span class="logo-top">Outside</span><span class="logo-bot">Micrometer</span></span>
+        <span class="logo-brk" aria-hidden="true">]</span>
+      </h1>
+      <div class="stable-row"><span class="stable-tag" data-tip="This is the stable release of Shop Tool Sim">Stable release</span></div>
+      <div class="logo-rule" aria-hidden="true"></div>
+      <div class="logo-foot"><span class="logo-range" id="brand">0–1″ / 0–25 <span class="u-mm">MM</span></span></div>
+    </header>
+
+
+    <section>
+      <h2>Frame size</h2>
+      <div class="grid3" role="group" aria-label="Frame size">
+        <button data-range="0" aria-pressed="true">0–1″</button>
+        <button data-range="1" aria-pressed="false">1–2″</button>
+        <button data-range="2" aria-pressed="false">2–3″</button>
+        <button data-range="3" aria-pressed="false">3–4″</button>
+        <button data-range="4" aria-pressed="false">4–5″</button>
+        <button data-range="5" aria-pressed="false">5–6″</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Spindle</h2>
+      <button class="tgl" id="fineBtn" aria-pressed="false" data-tip="Fine adjust&#10;Slows the thimble, the ratchet and the arrow keys down about 10× so you can creep onto a line."><i class="fa-solid fa-feather-pointed"></i><span>Fine adjust</span><em>off</em></button>
+      <input type="range" id="slider" min="0" max="10000" step="1" aria-label="Spindle position">
+      <div class="units" role="group" aria-label="Units"><button type="button" data-units="in" aria-pressed="true">Inches</button><button type="button" data-units="mm" aria-pressed="false">Millimeters</button></div>
+      <div class="grid3">
+        <button data-step="-0.025">−.025</button>
+        <button data-step="-0.001">−.001</button>
+        <button data-step="-0.0001">−.0001</button>
+        <button data-step="0.025">+.025</button>
+        <button data-step="0.001">+.001</button>
+        <button data-step="0.0001">+.0001</button>
+      </div>
+      <div class="row">
+        <button id="closeBtn">Close to max</button>
+        <button id="openBtn">Open to max</button>
+      </div>
+      <div class="row">
+        <button id="ratchetBtn">Close with ratchet</button>
+        <button id="lockBtn" aria-pressed="false">Lock spindle</button>
+      </div>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="coachChk" checked> Remind me to use the ratchet</label>
+    </section>
+
+    <section>
+      <h2>Zero</h2>
+      <button id="resetZeroBtn" class="bezel-reset" data-tip="Reset to zero&#10;Winds the spindle all the way back to this frame’s zero."><i class="fa-solid fa-rotate-left"></i> Reset to zero</button>
+      <p class="note" style="margin:8px 0 0">Winds the spindle back to this frame’s zero.</p>
+    </section>
+
+    <section class="sample-sec">
+      <h2>Sample</h2>
+      <select id="sampleSel" aria-label="Sample to measure"></select>
+      <div class="row"><button id="newVals">New random values</button><button id="revealBtn">Show actual</button></div>
+      <h3 class="sub-h">Features</h3>
+      <div id="feats"></div>
+      <p class="note">Click a feature to measure it, or drag the part through the micrometer yourself. The part slides against the anvil and the feature under the faces is detected. Sizes change every time, within ±0.0100″ of nominal.</p>
+    </section>
+
+    <section class="answer">
+      <h2>Highlights</h2>
+      <div class="hlcards">
+        <label class="hlcard" style="--c:var(--hl-num)"><input type="checkbox" data-hl="num"><span><b>Sleeve number</b><small>Last number showing on the sleeve</small></span></label>
+        <label class="hlcard" style="--c:var(--hl-line)"><input type="checkbox" data-hl="line"><span><b>Sleeve line</b><small>Last line showing past that number</small></span></label>
+        <label class="hlcard" style="--c:var(--hl-thimble)"><input type="checkbox" data-hl="thimble"><span><b>Thimble line</b><small>The thimble line at the index line</small></span></label>
+        <label class="hlcard" style="--c:var(--hl-vernier)"><input type="checkbox" data-hl="vernier"><span><b>Vernier line</b><small>The vernier line and the thimble line it matches</small></span></label>
+        <label class="hlcard" style="--c:#c9ced4"><input type="checkbox" data-hl="outline"><span><b>Part outline</b><small>Colored outline around the feature being measured</small></span></label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Settings</h2>
+      <label class="pl" for="gfxSel">Graphics</label>
+      <select id="gfxSel" aria-label="Graphics quality">
+        <option value="high" selected>High</option>
+        <option value="medium">Balanced</option>
+        <option value="low">Low</option>
+      </select>
+      <p class="note" id="gfxInfo" style="margin:8px 0 0">Resolution adapts automatically to hold 60 fps.</p>
+      <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="soundChk"> Sound effects</label>
+      <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="realChk"> Shop graphics</label>
+      <p class="note" style="margin:6px 0 0">Adds real turning and grinding marks. Off keeps the markings clear and easy to read.</p>
+      <p class="note" style="margin:4px 0 0">The ratchet clicks as it slips. Off by default.</p>
+      <!-- the 3D hands are switched off: to bring them back, put this block, the Hands button and js/hands.js back in the page
+      <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="handsChk" checked> Hands in Show me</label>
+      <p class="note" style="margin:6px 0 0">The 3D hands that show how to hold the micrometer. You can also hide them on the Hands button while Show me is on that step.</p>
+      -->
+    </section>
+
+    <section class="help">
+      <h2>Reading the scales</h2>
+      <div class="hp-sub">Reading it</div>
+      <dl class="hp-list">
+        <div><dt>Frame size</dt><dd>The starting inch: a 2–3″ micrometer adds 2.0000″ to what the scales show.</dd></div>
+        <div><dt>Sleeve</dt><dd>Numbers are a hundred thou (0.100″) each. Each line between them adds 25 thou (0.025″).</dd></div>
+        <div><dt>Thimble</dt><dd>Lines add one thou (0.001″) each. One turn is 25 thou.</dd></div>
+        <div><dt>Vernier</dt><dd>Lines on top of the sleeve: the one that lines up with a thimble line gives the tenths digit (0.0001″ each).</dd></div>
+      </dl>
+      <div class="hp-sub">Mouse</div>
+      <ul class="hp-acts">
+        <li><b>Drag the thimble or ratchet</b> to turn it.</li>
+        <li><b>Click the lock lever</b> to hold the reading.</li>
+        <li><b>Drag the sample</b> in and out of the faces.</li>
+        <li><b>Hold Shift</b> for fine control.</li>
+      </ul>
+      <div class="hp-sub">Keys</div>
+      <dl class="hp-keys">
+        <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>0.001″</dd></div>
+        <div><dt><kbd>Shift</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>0.0001″</dd></div>
+        <div><dt><kbd>PgUp</kbd> <kbd>PgDn</kbd></dt><dd>0.025″</dd></div>
+        <div><dt><kbd>R</kbd></dt><dd>Ratchet</dd></div>
+        <div><dt><kbd>L</kbd></dt><dd>Lock</dd></div>
+        <div><dt><kbd>A</kbd></dt><dd>Auto measure</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Dismiss</dd></div>
+      </dl>
+    </section>
+  </aside>
+
+  <main>
+    <div id="view">
+      <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the 3D engine…</span><div class="ld-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ldFill"></i></div><span class="ld-p" id="ldP">0%</span><span class="ld-c" id="ldC" hidden></span></div></div>
+      <script src="js/loading.js?v=56"><\/script>
+      <script src="js/hudguard.js?v=9"><\/script>
+      <div class="actions">
+        <button class="ib" id="sideBtn" aria-pressed="false" aria-label="Hide the side panel" data-tip="Hide the side panel&#10;Gives the 3D view the whole width."><i class="fa-solid fa-angles-left ic-off"></i><i class="fa-solid fa-angles-right ic-on"></i></button>
+        <button class="ib" id="autoBtn" aria-label="Auto measure" data-tip="Auto measure&#10;Slides the selected feature between the faces, then closes with the ratchet."><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+        <button class="pbtn" id="examBtn" data-tip="Examination&#10;Cinematic tour with labels on every part. Rotate, pan and zoom freely."><i class="fa-solid fa-binoculars"></i><span>Examine</span></button>
+        <button class="pbtn" id="practiceBtn" aria-pressed="false" data-tip="Practice reading&#10;Hides the answers, picks a random frame size and part, and puts an answer box in the reading bar."><i class="fa-solid fa-graduation-cap"></i><span>Practice</span></button>
+        <button class="ib" id="pullBtn" aria-label="Slide out" data-tip="Slide out&#10;Moves the part back out from between the faces."><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+        <!-- Hands button (switched off): <button class="pbtn" id="handsBtn" aria-pressed="false" data-tip="Hands&#10;Shows or hides 3D hands holding the micrometer, so you can see how to hold it. Works any time, and in Show me."><i class="fa-solid fa-hand"></i><span>Show hands</span></button> -->
+      </div>
+      <div class="views" role="group" aria-label="Camera views">
+        <button class="ib" data-view="iso" aria-label="Iso view" data-tip="Iso view&#10;Angled overview of the whole micrometer."><i class="fa-solid fa-cube"></i></button>
+        <button class="ib" data-view="front" aria-label="Front view" data-tip="Front view&#10;Straight-on view of the frame."><i class="fa-solid fa-vector-square"></i></button>
+        <button class="ib" data-view="scale" aria-label="Scale view" data-tip="Scale view&#10;Close-up of the sleeve numbers, lines and thimble."><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+        <button class="ib" data-view="vernier" aria-label="Vernier view" data-tip="Vernier view&#10;Looks down on the vernier lines on top of the sleeve."><i class="fa-solid fa-ruler-horizontal"></i></button>
+      </div>
+      <div class="coach" role="alertdialog" aria-labelledby="coachTitle">
+        <h3 id="coachTitle">Use the ratchet stop</h3>
+        <p><span class="ln">The faces are about to touch. Turning the thimble here over-tightens and changes the reading.</span><span class="ln">Turn the highlighted ratchet at the end instead — it clicks when the <u>pressure is right</u>.</span></p>
+        <button class="primary" id="coachOk">Got it</button>
+      </div>
+      <div class="xlayer" id="xlayer" aria-hidden="true"><svg id="xsvg"></svg></div>
+      <div class="cine top"><span class="ct">Examination</span><div class="cc">
+        <button class="pbtn" id="spinBtn" aria-pressed="false"><i class="fa-solid fa-rotate"></i><span>Auto-rotate</span></button>
+        <button class="pbtn" id="labelsBtn" aria-pressed="true"><i class="fa-solid fa-tags"></i><span>Labels</span></button>
+        <button class="pbtn" id="exitExam"><i class="fa-solid fa-xmark"></i><span>Exit</span></button></div></div>
+      <div class="cine bot"><span class="hint">Left-drag to rotate · right-drag to pan · scroll to zoom · Esc to exit</span></div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="legend" aria-label="Mouse controls">
+        <span class="mk"><span class="mouse l" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span>Rotate</span>
+        <span class="mk"><span class="mouse r" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span>Pan</span>
+        <span class="mk"><span class="mouse m" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span>Zoom</span>
+      </div>
+      <div class="quick" role="group" aria-label="Spindle controls">
+        <div class="hlbar" role="group" aria-label="Highlight colors"></div>
+        <button class="ib" id="panelBtn" aria-pressed="false" aria-label="Hide the reading panel" data-tip="Hide the reading panel&#10;Gives the 3D view the whole height."><i class="fa-solid fa-angles-down ic-off"></i><i class="fa-solid fa-angles-up ic-on"></i></button>
+        <button class="ib" id="closeQuick" aria-label="Close to max" data-tip="Close to max&#10;Closes the spindle to the lowest reading, or until it touches the part."><i class="fa-solid fa-down-left-and-up-right-to-center"></i></button>
+        <button class="ib" id="openQuick" aria-label="Open all the way" data-tip="Open all the way&#10;Opens the spindle to the top of this frame’s range."><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+        <button class="ib" id="fineQuick" aria-label="Fine adjust" aria-pressed="false" data-tip="Fine adjust&#10;Slows every control down about 10× for hairline moves."><i class="fa-solid fa-feather-pointed"></i></button>
+        <button class="ib" id="lockQuick" aria-label="Lock spindle" aria-pressed="false" data-tip="Lock spindle&#10;Flips the lock lever so the spindle can’t turn. The lever turns red while locked."><i class="fa-solid fa-lock-open ic-off"></i><i class="fa-solid fa-lock ic-on"></i></button>
+        <div class="goto" role="group" aria-label="Go to a reading"><input type="text" id="setTo" placeholder="Go to 0.6254 in" inputmode="decimal" aria-label="Move spindle to reading"><button class="ib" id="goBtn" aria-label="Go to that reading">Go</button></div>
+      </div>
+      <div class="flat" id="flat">
+        <div class="flat-h"><span>Sleeve &amp; thimble, flat view</span><span class="flat-btns"><button class="ib sm" id="flatMaxBtn" aria-pressed="false" aria-label="Maximize flat view" data-tip="Maximize flat view&#10;Stretches it to the full height of the 3D view."><i class="fa-solid fa-expand ic-off"></i><i class="fa-solid fa-compress ic-on"></i></button><button class="ib sm" id="flatBtn" aria-label="Hide flat view" aria-expanded="true" data-tip="Hide flat view"><i class="fa-solid fa-eye-slash ic-on"></i><i class="fa-solid fa-eye ic-off"></i></button></span></div>
+        <canvas id="flatCv" width="260" height="280" role="img" aria-label="Unrolled sleeve and thimble scales"></canvas>
+      </div>
+    </div>
+
+    <div class="flat-dock" id="flatDock"></div>
+    <div class="split" id="split" role="separator" aria-orientation="horizontal" aria-label="Resize the reading panel" tabindex="0"><span></span></div>
+    <section class="reading" id="reading" aria-live="polite">
+      <div class="value">
+        <div class="answer"><span class="num" id="lcd">0.2500</span><span class="unit">in</span><span class="mm" id="lcdmm"></span></div>
+        <div class="pract">
+          <label class="pl" for="guess">Your reading</label>
+          <div class="prow">
+            <input type="text" id="guess" placeholder="0.0000" inputmode="decimal" autocomplete="off" aria-describedby="feedback">
+            <button class="pgo" id="checkBtn"><i class="fa-solid fa-check"></i><span>Check</span></button>
+            <button class="pgo alt" id="randomBtn" data-tip="New part&#10;Random frame size, part and feature."><i class="fa-solid fa-shuffle"></i><span>Next</span></button>
+          </div>
+        </div>
+        <div class="status" id="status">Spindle free</div>
+      </div>
+      <div class="bd">
+        <div class="cell feat" id="featCell"><span class="k" id="fK">Measuring</span><span class="v" id="fV">—</span><span class="h" id="fH"></span></div>
+        <div class="cell answer"><span class="k">Frame size</span><span class="v" id="vBase"></span><span class="h" id="hBase"></span></div>
+        <span class="op answer">+</span>
+        <div class="cell answer" data-c="num"><span class="k">Sleeve number</span><span class="v" id="vA"></span><span class="h" id="hA"></span></div>
+        <span class="op answer">+</span>
+        <div class="cell answer" data-c="line"><span class="k">Sleeve lines</span><span class="v" id="vB"></span><span class="h" id="hB"></span></div>
+        <span class="op answer">+</span>
+        <div class="cell answer" data-c="thimble"><span class="k">Thimble</span><span class="v" id="vC"></span><span class="h" id="hC"></span></div>
+        <span class="op answer">+</span>
+        <div class="cell answer" data-c="vernier"><span class="k">Vernier</span><span class="v" id="vD"></span><span class="h" id="hD"></span></div>
+        <span class="op answer">=</span>
+        <div class="cell total answer"><span class="k">Reading</span><span class="v" id="vT"></span><span class="h">inches</span></div>
+      </div>
+      <div class="meta answer">Actual gap between faces <b id="gap"></b></div>
+      <div class="pfb" id="feedback" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+</div>
+
+
+<script src="js/icons.js?v=3"><\/script>
+<script src="js/popmotion.js?v=2"><\/script>
+<script src="vendor/three.r128.min.js?v=1"><\/script>
+<script src="vendor/OrbitControls.r128.js?v=1"><\/script>
+<script src="vendor/BufferGeometryUtils.r128.js?v=1"><\/script>
+<script src="js/dissolve.js?v=58"><\/script>
+<script src="js/holo.js?v=55"><\/script>
+<script src="js/plate.js?v=53"><\/script>
+<script src="js/bg-gradient.js?v=6"><\/script>
+<script src="js/mouse-settings.js?v=9"><\/script>
+<script src="js/viewfx.js?v=20"><\/script>
+<script src="js/pivot.js?v=52"><\/script>
+<script src="js/smooth.js?v=4"><\/script>
+<script src="js/tgauge.js?v=67"><\/script>
+<!-- js/hands.js?v=73 (the 3D hands, switched off: load it with a script tag here to bring them back) -->
+<script src="js/paper.js?v=6"><\/script>
+<script src="js/spot.js?v=1"><\/script>
+<script src="js/micrometer.js?v=143"><\/script>
+<script src="js/color-dots.js?v=51"><\/script>
+<script src="js/dropdowns.js?v=53"><\/script>
+<script src="js/range-fill.js?v=52"><\/script>
+<script src="js/quips.js?v=6"><\/script>
+<script src="js/gdrich.js?v=39"><\/script>
+<script src="js/guidebot.js?v=6"><\/script>
+<script src="js/guide.js?v=240"><\/script>
+<script src="js/tips.js?v=56"><\/script>
+<script src="js/howread.js?v=6"><\/script>
+<script src="js/version.js?v=115"><\/script>
+<script src="js/seeyou.js?v=3"><\/script>
+<script src="js/collapse.js?v=6"><\/script>
+<script src="js/changelog.js?v=58"><\/script>
+<script src="js/glide.js?v=2"><\/script>
+</body>
+</html>
+</script>
+<script type="text/html" id="tool-depth">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/bubbles.js?v=12"><\/script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Depth Micrometer · 3D</title>
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="stylesheet" href="css/depth.css?v=64">
+<link rel="stylesheet" href="css/embeds.css?v=3">
+<link rel="stylesheet" href="css/icons.css?v=55">
+<link rel="stylesheet" href="css/chrome.css?v=8">
+<link rel="stylesheet" href="css/hud.css?v=4">
+<link rel="stylesheet" href="css/checkbox.css?v=3">
+<link rel="stylesheet" href="css/sidebar.css?v=10">
+<style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
+<style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important}</style>
+<link rel="stylesheet" href="css/controls.css?v=5">
+</head>
+<body>
+<div class="app">
+  <aside id="panel">
+    <header class="logo">
+      <h1 class="logo-mark" aria-label="Depth micrometer">
+        <span class="logo-brk" aria-hidden="true">[</span>
+        <span class="logo-stack"><span class="logo-top">Depth</span><span class="logo-bot">Micrometer</span></span>
+        <span class="logo-brk" aria-hidden="true">]</span>
+      </h1>
+      <div class="stable-row"><span class="stable-tag" data-tip="This is the stable release of Shop Tool Sim">Stable release</span></div>
+      <div class="logo-rule" aria-hidden="true"></div>
+      <div class="logo-foot"><span class="logo-range" id="brand">0–1″ / 0–25 <span class="u-mm">MM</span></span></div>
+    </header>
+
+    <section>
+      <h2>Measuring rod</h2>
+      <div class="grid3" role="group" aria-label="Measuring rod">
+        <button data-range="0" aria-pressed="true">0–1″</button>
+        <button data-range="1" aria-pressed="false">1–2″</button>
+        <button data-range="2" aria-pressed="false">2–3″</button>
+        <button data-range="3" aria-pressed="false">3–4″</button>
+        <button data-range="4" aria-pressed="false">4–5″</button>
+        <button data-range="5" aria-pressed="false">5–6″</button>
+      </div>
+      <p class="note" style="margin:8px 0 0">Rods swap in 1″ steps and screw in under the ratchet cap. The rod you fit is added to the scales.</p>
+    </section>
+
+    <section>
+      <h2>Rod travel</h2>
+      <button class="tgl" id="fineBtn" aria-pressed="false" data-tip="Fine adjust&#10;Slows the thimble, the ratchet and the arrow keys down about 10× so you can creep onto a line."><i class="fa-solid fa-feather-pointed"></i><span>Fine adjust</span><em>off</em></button>
+      <input type="range" id="slider" min="0" max="1000" step="1" aria-label="Rod extension">
+      <div class="units" role="group" aria-label="Units"><button type="button" data-units="in" aria-pressed="true">Inches</button><button type="button" data-units="mm" aria-pressed="false">Millimeters</button></div>
+      <div class="grid3">
+        <button data-step="-0.100">−.100</button>
+        <button data-step="-0.025">−.025</button>
+        <button data-step="-0.001">−.001</button>
+        <button data-step="0.100">+.100</button>
+        <button data-step="0.025">+.025</button>
+        <button data-step="0.001">+.001</button>
+      </div>
+      <div class="row">
+        <button id="closeBtn">Retract fully</button>
+        <button id="openBtn">Extend fully</button>
+      </div>
+      <div class="row">
+        <button id="ratchetBtn">Run down with ratchet</button>
+        <button id="lockBtn" aria-pressed="false">Lock rod</button>
+      </div>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="coachChk" checked> Remind me to use the ratchet</label>
+    </section>
+
+    <section>
+      <h2>Zero</h2>
+      <button id="resetZeroBtn" class="bezel-reset" data-tip="Reset to zero&#10;Winds the rod all the way back to zero on the sleeve."><i class="fa-solid fa-rotate-left"></i> Reset to zero</button>
+      <p class="note" style="margin:8px 0 0">Winds the rod back to zero on the sleeve.</p>
+    </section>
+
+    <section class="sample-sec">
+      <h2>Part</h2>
+      <select id="sampleSel" aria-label="Part to measure"></select>
+      <div class="row"><button id="newVals">New random depths</button><button id="revealBtn">Show actual</button></div>
+      <h3 class="sub-h">Features</h3>
+      <div id="feats"></div>
+      <p class="note">Click a feature to measure it, or drag the part under the base yourself. The micrometer lifts while the part moves, then the base seats on the top face. Depths change every time, within ±0.010″ of nominal.</p>
+    </section>
+
+    <section>
+      <h2>Section view</h2>
+      <div class="reveal">
+        <button type="button" id="revealInside"><i class="fa-solid fa-eye"></i> Reveal inside</button>
+        <div class="reveal-dir" role="group" aria-label="Cut direction">
+          <button type="button" data-cutdir="+z" aria-pressed="false">Front</button>
+          <button type="button" data-cutdir="+x" aria-pressed="false">Side</button>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="sectionChk"> Section the part</label>
+      <input type="range" id="cutT" min="0" max="100" step="1" value="45" aria-label="How far to cut in from the chosen face" disabled>
+      <p class="note" id="cutNote" style="margin:0">Switch it on and pick Front or Side to choose where it cuts in from, then slide: the part dissolves away in that direction and the cut face is hatched.</p>
+    </section>
+
+    <section class="answer">
+      <h2>Highlights</h2>
+      <div class="hlcards">
+        <label class="hlcard" style="--c:var(--hl-num)"><input type="checkbox" data-hl="num"><span><b>Sleeve number</b><small>Last number the thimble has covered, shown through it</small></span></label>
+        <label class="hlcard" style="--c:var(--hl-line)"><input type="checkbox" data-hl="line"><span><b>Sleeve line</b><small>Last line covered past that number</small></span></label>
+        <label class="hlcard" style="--c:var(--hl-thimble)"><input type="checkbox" data-hl="thimble"><span><b>Thimble line</b><small>The thimble line at the index line</small></span></label>
+        <label class="hlcard" style="--c:var(--hl-floor)"><input type="checkbox" data-hl="outline" checked><span><b>Measured face</b><small>Tints green the floor the rod is touching</small></span></label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Settings</h2>
+      <label class="pl" for="gfxSel">Graphics</label>
+      <select id="gfxSel" aria-label="Graphics quality">
+        <option value="high" selected>High</option>
+        <option value="medium">Balanced</option>
+        <option value="low">Low</option>
+      </select>
+      <p class="note" id="gfxInfo" style="margin:8px 0 0">Resolution adapts automatically to hold 60 fps.</p>
+      <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="soundChk"> Sound effects</label>
+      <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="realChk"> Shop graphics</label>
+      <p class="note" style="margin:6px 0 0">Adds real turning and grinding marks. Off keeps the markings clear and easy to read.</p>
+      <p class="note" style="margin:4px 0 0">The ratchet clicks as it slips. Off by default.</p>
+    </section>
+
+    <section class="help">
+      <h2>Reading the scales</h2>
+      <div class="hp-sub">Reading it</div>
+      <dl class="hp-list">
+        <div><dt>Rod size</dt><dd>The starting inch: a 2–3″ rod adds 2.000″ to what the scales show.</dd></div>
+        <div><dt>The sleeve runs backwards</dt><dd>Numbers count toward the base, and the thimble <i>covers</i> the reading as the rod goes down. Read the last number the thimble has covered (0.100″ each), then the covered lines past it (0.025″ each).</dd></div>
+        <div><dt>Thimble</dt><dd>Lines add 0.001″ each. One turn is 0.025″ (40 TPI).</dd></div>
+      </dl>
+      <div class="hp-sub">Mouse</div>
+      <ul class="hp-acts">
+        <li><b>Drag the thimble or ratchet</b> to turn it.</li>
+        <li><b>Click the knurled clamp ring</b> above the base to hold the reading.</li>
+        <li><b>Drag the part</b> under the base.</li>
+        <li><b>Hold Shift</b> for fine control.</li>
+      </ul>
+      <div class="hp-sub">Keys</div>
+      <dl class="hp-keys">
+        <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>0.001″</dd></div>
+        <div><dt><kbd>Shift</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>0.010″</dd></div>
+        <div><dt><kbd>PgUp</kbd> <kbd>PgDn</kbd></dt><dd>0.025″</dd></div>
+        <div><dt><kbd>R</kbd></dt><dd>Ratchet</dd></div>
+        <div><dt><kbd>L</kbd></dt><dd>Lock</dd></div>
+        <div><dt><kbd>A</kbd></dt><dd>Auto measure</dd></div>
+        <div><dt><kbd>C</kbd></dt><dd>Section view</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Dismiss</dd></div>
+      </dl>
+    </section>
+  </aside>
+
+  <main>
+    <div id="view">
+      <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the 3D engine…</span><div class="ld-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ldFill"></i></div><span class="ld-p" id="ldP">0%</span><span class="ld-c" id="ldC" hidden></span></div></div>
+      <script src="js/loading.js?v=56"><\/script>
+      <script src="js/hudguard.js?v=9"><\/script>
+      <div class="actions">
+        <button class="ib" id="sideBtn" aria-pressed="false" aria-label="Hide the side panel" data-tip="Hide the side panel&#10;Gives the 3D view the whole width."><i class="fa-solid fa-angles-left ic-off"></i><i class="fa-solid fa-angles-right ic-on"></i></button>
+        <button class="ib" id="autoBtn" aria-label="Auto measure" data-tip="Auto measure&#10;Backs the rod off, lifts, slides the part under the base and runs the rod down with the ratchet."><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+        <button class="pbtn" id="examBtn" data-tip="Examination&#10;Cinematic tour with labels on every part. Rotate, pan and zoom freely."><i class="fa-solid fa-binoculars"></i><span>Examine</span></button>
+        <button class="pbtn" id="practiceBtn" aria-pressed="false" data-tip="Practice reading&#10;Hides the answers, picks a random rod and part, and puts an answer box in the reading bar."><i class="fa-solid fa-graduation-cap"></i><span>Practice</span></button>
+        <button class="pbtn" id="faceBtn" aria-pressed="false" data-tip="Click face to measure&#10;Click any flat face on the part and the tool moves there and measures it. Dragging the part still slides it."><i class="fa-solid fa-hand-pointer"></i><span>Click face</span></button>
+        <button class="ib" id="pullBtn" aria-label="Move the part away" data-tip="Move the part away&#10;Lifts the micrometer and slides the part out from under the base."><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+      </div>
+      <div class="views" role="group" aria-label="Camera views">
+        <button class="ib" data-view="iso" aria-label="Iso view" data-tip="Iso view&#10;Angled overview of the whole micrometer."><i class="fa-solid fa-cube"></i></button>
+        <button class="ib" data-view="front" aria-label="Front view" data-tip="Front view&#10;Straight-on view of the base and part."><i class="fa-solid fa-vector-square"></i></button>
+        <button class="ib" data-view="scale" aria-label="Scale view" data-tip="Scale view&#10;Close-up of the sleeve numbers, lines and thimble."><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+        <button class="ib" data-view="tip" aria-label="Rod tip view" data-tip="Rod tip view&#10;Close-up of the rod end on the floor it is measuring."><i class="fa-solid fa-ruler-vertical"></i></button>
+        <div class="cut-col">
+          <button class="ib" id="cutBtn" aria-pressed="false" aria-label="Section view" data-tip="Section view&#10;Cuts the part open so you can see the rod inside.&#10;Pick Front or Side below to choose where it cuts from."><i class="fa-solid fa-scissors"></i></button>
+          <button class="ib cutdir" data-cutdir="+z" aria-pressed="false" data-tip="Section from the front&#10;Cuts straight in from the front face.">Front</button>
+          <button class="ib cutdir" data-cutdir="+x" aria-pressed="false" data-tip="Section from the side&#10;Cuts straight in from the right-hand side.">Side</button>
+        </div>
+      </div>
+      <div class="coach" role="alertdialog" aria-labelledby="coachTitle">
+        <h3 id="coachTitle">Use the ratchet stop</h3>
+        <p>The rod is about to touch the floor. Turning the thimble from here pushes the base off the part and changes the reading. Turn the highlighted ratchet on top instead — it clicks when the pressure is right.</p>
+        <button class="primary" id="coachOk">Got it</button>
+      </div>
+      <div class="xlayer" id="xlayer" aria-hidden="true"><svg id="xsvg"></svg></div>
+      <div class="cine top"><span class="ct">Examination</span><div class="cc">
+        <button class="pbtn" id="spinBtn" aria-pressed="false"><i class="fa-solid fa-rotate"></i><span>Auto-rotate</span></button>
+        <button class="pbtn" id="labelsBtn" aria-pressed="true"><i class="fa-solid fa-tags"></i><span>Labels</span></button>
+        <button class="pbtn" id="exitExam"><i class="fa-solid fa-xmark"></i><span>Exit</span></button></div></div>
+      <div class="cine bot"><span class="hint">Left-drag to rotate · right-drag to pan · scroll to zoom · Esc to exit</span></div>
+      <div class="warn-card" id="gbWarn" role="note" hidden><i class="fa-solid fa-triangle-exclamation"></i><div><b>Use a micro-hite or a height gage for this kind of inspection setup, this isn't ideal for depth mics</b><span>This is only to get an idea how to use the tool itself</span></div></div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="legend" aria-label="Mouse controls">
+        <span class="mk"><span class="mouse l" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span>Rotate</span>
+        <span class="mk"><span class="mouse r" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span>Pan</span>
+        <span class="mk"><span class="mouse m" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span>Zoom</span>
+      </div>
+      <div class="quick" role="group" aria-label="Rod controls">
+        <div class="hlbar" role="group" aria-label="Highlight colors"></div>
+        <button class="ib" id="panelBtn" aria-pressed="false" aria-label="Hide the reading panel" data-tip="Hide the reading panel&#10;Gives the 3D view the whole height."><i class="fa-solid fa-angles-down ic-off"></i><i class="fa-solid fa-angles-up ic-on"></i></button>
+        <button class="ib" id="closeQuick" aria-label="Retract fully" data-tip="Retract fully&#10;Winds the rod back to zero on the sleeve."><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+        <button class="ib" id="openQuick" aria-label="Extend to the floor" data-tip="Extend to the floor&#10;Runs the rod down until it touches, or to the end of its 1″ travel."><i class="fa-solid fa-down-left-and-up-right-to-center"></i></button>
+        <button class="ib" id="fineQuick" aria-label="Fine adjust" aria-pressed="false" data-tip="Fine adjust&#10;Slows every control down about 10× for hairline moves."><i class="fa-solid fa-feather-pointed"></i></button>
+        <button class="ib" id="lockQuick" aria-label="Lock rod" aria-pressed="false" data-tip="Lock rod&#10;Twists the knurled clamp ring so the rod can’t move. The ring turns red while locked."><i class="fa-solid fa-lock-open ic-off"></i><i class="fa-solid fa-lock ic-on"></i></button>
+        <div class="goto" role="group" aria-label="Go to a reading"><input type="text" id="setTo" placeholder="Enter inches only here" data-tip="The depth micrometer reads in inches only" inputmode="decimal" aria-label="Move the rod to a reading"><button class="ib" id="goBtn" aria-label="Go to that reading">Go</button></div>
+      </div>
+      <div class="flat" id="flat">
+        <div class="flat-h"><span>Sleeve &amp; thimble, flat view</span><span class="flat-btns"><button class="ib sm" id="flatMaxBtn" aria-pressed="false" aria-label="Maximize flat view" data-tip="Maximize flat view&#10;Stretches it to the full height of the 3D view."><i class="fa-solid fa-expand ic-off"></i><i class="fa-solid fa-compress ic-on"></i></button><button class="ib sm" id="flatBtn" aria-label="Hide flat view" aria-expanded="true" data-tip="Hide flat view"><i class="fa-solid fa-eye-slash ic-on"></i><i class="fa-solid fa-eye ic-off"></i></button></span></div>
+        <canvas id="flatCv" width="260" height="280" role="img" aria-label="Unrolled sleeve and thimble scales"></canvas>
+      </div>
+    </div>
+
+    <div class="flat-dock" id="flatDock"></div>
+    <div class="warn-dock" id="warnDock"></div>
+    <div class="split" id="split" role="separator" aria-orientation="horizontal" aria-label="Resize the reading panel" tabindex="0"><span></span></div>
+    <section class="reading" id="reading" aria-live="polite">
+      <div class="value">
+        <div class="answer"><span class="num" id="lcd">0.000</span><span class="unit">in</span><span class="mm" id="lcdmm"></span></div>
+        <div class="pract">
+          <label class="pl" for="guess">Your reading</label>
+          <div class="prow">
+            <input type="text" id="guess" placeholder="0.000" inputmode="decimal" autocomplete="off" aria-describedby="feedback">
+            <button class="pgo" id="checkBtn"><i class="fa-solid fa-check"></i><span>Check</span></button>
+            <button class="pgo alt" id="randomBtn" data-tip="New part&#10;Random rod, part and feature."><i class="fa-solid fa-shuffle"></i><span>Next</span></button>
+          </div>
+        </div>
+        <div class="status" id="status">Rod free</div>
+      </div>
+      <div class="bd">
+        <div class="cell feat" id="featCell"><span class="k" id="fK">Measuring</span><span class="v" id="fV">—</span><span class="h" id="fH"></span></div>
+        <div class="cell answer"><span class="k">Rod size</span><span class="v" id="vBase"></span><span class="h" id="hBase"></span></div>
+        <span class="op answer">+</span>
+        <div class="cell answer" data-c="num"><span class="k">Sleeve number</span><span class="v" id="vA"></span><span class="h" id="hA"></span></div>
+        <span class="op answer">+</span>
+        <div class="cell answer" data-c="line"><span class="k">Sleeve lines</span><span class="v" id="vB"></span><span class="h" id="hB"></span></div>
+        <span class="op answer">+</span>
+        <div class="cell answer" data-c="thimble"><span class="k">Thimble</span><span class="v" id="vC"></span><span class="h" id="hC"></span></div>
+        <span class="op answer">=</span>
+        <div class="cell total answer"><span class="k">Reading</span><span class="v" id="vT"></span><span class="h">inches</span></div>
+      </div>
+      <div class="meta answer">Depth under the rod <b id="gap"></b></div>
+      <div class="pfb" id="feedback" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+</div>
+
+
+<script src="js/icons.js?v=3"><\/script>
+<script src="js/popmotion.js?v=2"><\/script>
+<script src="vendor/three.r128.min.js?v=1"><\/script>
+<script src="vendor/OrbitControls.r128.js?v=1"><\/script>
+<script src="vendor/BufferGeometryUtils.r128.js?v=1"><\/script>
+<script src="vendor/clipper.js?v=1"><\/script>
+<script src="js/dissolve.js?v=58"><\/script>
+<script src="js/holo.js?v=55"><\/script>
+<script src="js/plate.js?v=53"><\/script>
+<script src="js/bg-gradient.js?v=6"><\/script>
+<script src="js/mouse-settings.js?v=9"><\/script>
+<script src="js/viewfx.js?v=20"><\/script>
+<script src="js/pivot.js?v=52"><\/script>
+<script src="js/smooth.js?v=4"><\/script>
+<script src="js/spot.js?v=1"><\/script>
+<script src="js/depth.js?v=95"><\/script>
+<script src="js/color-dots.js?v=51"><\/script>
+<script src="js/dropdowns.js?v=53"><\/script>
+<script src="js/range-fill.js?v=52"><\/script>
+<script src="js/quips.js?v=6"><\/script>
+<script src="js/gdrich.js?v=39"><\/script>
+<script src="js/guidebot.js?v=6"><\/script>
+<script src="js/guide.js?v=240"><\/script>
+<script src="js/tips.js?v=56"><\/script>
+<script src="js/howread.js?v=6"><\/script>
+<script src="js/version.js?v=115"><\/script>
+<script src="js/seeyou.js?v=3"><\/script>
+<script src="js/collapse.js?v=6"><\/script>
+<script src="js/changelog.js?v=58"><\/script>
+<script src="js/glide.js?v=2"><\/script>
+</body>
+</html>
+</script>
+<script type="text/html" id="tool-height">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/bubbles.js?v=12"><\/script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vernier Height Gage · 3D</title>
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="stylesheet" href="css/height.css?v=63">
+<link rel="stylesheet" href="css/embeds.css?v=3">
+<link rel="stylesheet" href="css/icons.css?v=55">
+<link rel="stylesheet" href="css/chrome.css?v=8">
+<link rel="stylesheet" href="css/hud.css?v=4">
+<link rel="stylesheet" href="css/checkbox.css?v=3">
+<link rel="stylesheet" href="css/sidebar.css?v=10">
+<style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
+<style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important}</style>
+<link rel="stylesheet" href="css/controls.css?v=5">
+</head>
+<body>
+<div class="app">
+  <aside>
+    <header class="logo">
+      <h1 class="logo-mark" aria-label="Height gage">
+        <span class="logo-brk" aria-hidden="true">[</span>
+        <span class="logo-stack"><span>Height</span><span class="logo-bot">Gage</span></span>
+        <span class="logo-brk" aria-hidden="true">]</span>
+      </h1>
+      <div class="stable-row"><span class="stable-tag" data-tip="This is the stable release of Shop Tool Sim">Stable release</span></div>
+      <div class="logo-rule" aria-hidden="true"></div>
+      <span class="logo-range">0–12″ / 0–300 <span class="u-mm">MM</span></span>
+      <div id="guideSlot"></div>
+    </header>
+
+    <section>
+      <h2>Slider</h2>
+      <div class="units" role="group" aria-label="Units"><button type="button" data-units="in" aria-pressed="true">Inches</button><button type="button" data-units="mm" aria-pressed="false">Millimeters</button></div>
+      <div class="grid3">
+        <button data-move="-25.4">−1″</button>
+        <button data-move="-2.54">−.100″</button>
+        <button data-move="-0.254">−.010″</button>
+        <button data-move="25.4">+1″</button>
+        <button data-move="2.54">+.100″</button>
+        <button data-move="0.254">+.010″</button>
+      </div>
+      <div class="row">
+        <button id="lowerBtn" class="primary">Bring down onto the part</button>
+      </div>
+      <div class="row"><button class="tgl" id="fineBtn" aria-pressed="false" data-tip="Fine adjust&#10;Slows the slider, the fine-feed nut, the scale knob and the arrow keys down about 10× so you can creep onto a line."><i class="fa-solid fa-feather-pointed"></i><span>Fine adjust</span><em>off</em></button></div>
+      <p class="sub">Clamps</p>
+      <div class="grid2">
+        <button id="clampUnit" class="lock" aria-pressed="false">Clamp fine-feed unit</button>
+        <button id="clampSlider" class="lock" aria-pressed="false">Clamp slider</button>
+      </div>
+      <p class="sub">Fine feed (unit clamped)</p>
+      <div class="grid2">
+        <button data-fine="-1" data-tip="Turn the fine-feed nut: slider down">Nut ↓ slider down</button>
+        <button data-fine="1" data-tip="Turn the fine-feed nut: slider up">Nut ↑ slider up</button>
+      </div>
+      <p class="note">Coarse: drag the slider. Fine: clamp the upper unit, then turn the knurled nut on top of it (drag it or scroll over it). Clamp the slider to hold the reading.</p>
+    </section>
+
+    <section>
+      <h2>Main scale zero</h2>
+      <input type="range" id="zeroAdj" min="-750" max="750" step="1" value="0" aria-label="Main scale adjustment">
+      <div class="row">
+        <button id="zeroBtn">Set zero on the plate</button>
+        <button id="resetZeroBtn" data-tip="Reset to zero&#10;Puts the main scale back where it started, with no adjustment."><i class="fa-solid fa-rotate-left"></i> Reset to zero</button>
+        <button id="reclampBtn" data-tip="Loosen and re-tighten the scriber clamp: the scriber ends up slightly high or low">Re-clamp scriber</button>
+      </div>
+      <p class="note" id="zeroNote">The whole main scale slides up to 0.30 in (7.5 mm) either way on the knob at the top of the beam, so the gage can be zeroed on the plate.</p>
+    </section>
+
+    <section>
+      <h2>Part</h2>
+      <select id="partSel" aria-label="Part to measure"></select>
+      <div class="row"><button id="newVals">New random heights</button><button id="revealBtn">Show actual</button></div>
+      <h3 class="sub-h">Features</h3>
+      <div id="feats"></div>
+    </section>
+
+    <section class="answer">
+      <h2>Highlights</h2>
+      <div class="hlcards">
+        <label class="hlcard" style="--c:var(--hl-main)"><input type="checkbox" data-hl="imain"><span><b>Inch main scale</b><small>Last 0.050″ line below the vernier 0</small></span></label>
+        <label class="hlcard" style="--c:var(--hl-vern)"><input type="checkbox" data-hl="ivern"><span><b>Inch vernier</b><small>The line that lines up — 0.001″ each</small></span></label>
+        <label class="hlcard" style="--c:var(--hl-mmain)"><input type="checkbox" data-hl="mmain"><span><b>Metric main scale</b><small>Last 1 mm line below the vernier 0</small></span></label>
+        <label class="hlcard" style="--c:#2fd36b"><input type="checkbox" data-hl="face" checked><span><b>Measured face</b><small>Tints green the part face the scriber is on</small></span></label>
+        <label class="hlcard" style="--c:var(--hl-mvern)"><input type="checkbox" data-hl="mvern"><span><b>Metric vernier</b><small>The line that lines up — 0.02 mm each</small></span></label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Settings</h2>
+      <label class="chk" style="margin:0"><input type="checkbox" id="realChk"> Shop graphics</label>
+      <p class="note" style="margin:6px 0 0">Adds real turning and grinding marks. Off keeps the markings clear and easy to read.</p>
+    </section>
+    <section class="help">
+      <h2>Reading a vernier height gage</h2>
+      <div class="hp-sub">Reading it</div>
+      <dl class="hp-list">
+        <div><dt>Inch <small>left</small></dt><dd>The main scale is in 0.050″ steps. Take the last line below the vernier 0, then add the vernier line that lines up exactly with a main-scale line. Each one is 0.001″.</dd></div>
+        <div><dt>Metric <small>right</small></dt><dd>Whole millimeters from the main scale, plus the lined-up vernier line × 0.02 mm. The vernier’s big numbers are tenths of a millimeter.</dd></div>
+      </dl>
+      <div class="hp-sub">Mouse</div>
+      <ul class="hp-acts">
+        <li><b>Drag the part</b> to slide it around the plate. The scriber lifts to 0.100″ above its tallest point, and the face it will land on turns green. Hold still for a moment, or let go, to measure it.</li>
+        <li><b>Drag the slider or scriber</b> to move it.</li>
+        <li><b>Drag or scroll the fine-feed nut</b> for small moves.</li>
+        <li><b>Click a clamp knob</b> to lock it.</li>
+        <li><b>Turn the knob at the top of the beam</b> to shift the main scale.</li>
+      </ul>
+      <div class="hp-sub">Keys</div>
+      <dl class="hp-keys">
+        <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>0.001″ (0.02 mm in millimeters; the fine nut when the unit is clamped)</dd></div>
+        <div><dt><kbd>Shift</kbd></dt><dd>0.050″ steps (1 mm)</dd></div>
+        <div><dt><kbd>F</kbd></dt><dd>Fine adjust</dd></div>
+        <div><dt><kbd>U</kbd></dt><dd>Clamp the upper unit</dd></div>
+        <div><dt><kbd>S</kbd></dt><dd>Clamp the slider</dd></div>
+        <div><dt><kbd>V</kbd></dt><dd>Vernier view</dd></div>
+      </dl>
+    </section>
+  </aside>
+
+  <main>
+    <div id="view">
+      <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the 3D engine…</span><div class="ld-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ldFill"></i></div><span class="ld-p" id="ldP">0%</span><span class="ld-c" id="ldC" hidden></span></div></div>
+      <script src="js/loading.js?v=56"><\/script>
+      <script src="js/hudguard.js?v=9"><\/script>
+      <div class="actions">
+        <button class="ib" id="sideBtn" aria-pressed="false" aria-label="Hide the side panel" data-tip="Hide the side panel&#10;Gives the 3D view the whole width."><i class="fa-solid fa-angles-left ic-off"></i><i class="fa-solid fa-angles-right ic-on"></i></button>
+        <button class="pbtn" id="examBtn" data-tip="Examination&#10;Cinematic tour with labels on every part. Rotate, pan and zoom freely."><i class="fa-solid fa-binoculars"></i><span>Examine</span></button>
+        <button class="pbtn" id="practiceBtn" aria-pressed="false" data-tip="Practice reading&#10;Hides the readings and picks a random part and height."><i class="fa-solid fa-graduation-cap"></i><span>Practice</span></button>
+        <button class="pbtn" id="faceBtn" aria-pressed="false" data-tip="Click face to measure&#10;Click any flat face on the part and the tool moves there and measures it. Dragging the part still slides it."><i class="fa-solid fa-hand-pointer"></i><span>Click face</span></button>
+      </div>
+      <div class="quick" role="group" aria-label="Panel controls">
+        <div class="hlbar" role="group" aria-label="Highlight colors"></div>
+        <button class="ib" id="panelBtn" aria-pressed="false" aria-label="Hide the reading panel" data-tip="Hide the reading panel&#10;Gives the 3D view the whole height."><i class="fa-solid fa-angles-down ic-off"></i><i class="fa-solid fa-angles-up ic-on"></i></button>
+        <div class="goto" role="group" aria-label="Go to a reading"><input type="text" id="setTo" placeholder="Go to 3.742 in" inputmode="decimal" aria-label="Move the scriber to a reading"><button class="ib" id="goBtn" aria-label="Go to that reading">Go</button></div>
+      </div>
+      <div class="xlayer" id="xlayer" aria-hidden="true"><svg id="xsvg"></svg></div>
+      <div class="cine top"><span class="ct">Examination</span><div class="cc">
+        <button class="pbtn" id="spinBtn" aria-pressed="false"><i class="fa-solid fa-rotate"></i><span class="lbl">Auto-rotate</span></button>
+        <button class="pbtn" id="labelsBtn" aria-pressed="true"><i class="fa-solid fa-tags"></i><span class="lbl">Labels</span></button>
+        <button class="pbtn" id="exitExam" aria-label="Exit examination"><i class="fa-solid fa-xmark"></i><span class="lbl">Exit</span></button></div></div>
+      <div class="cine bot"><span class="chint">Left-drag to rotate · right-drag to pan · scroll to zoom · Esc to exit</span></div>
+      <div class="views" role="group" aria-label="Camera views">
+        <button class="ib" data-view="iso" aria-label="Iso view" data-tip="Iso view"><i class="fa-solid fa-cube"></i></button>
+        <button class="ib" data-view="front" aria-label="Front view" data-tip="Front view"><i class="fa-solid fa-vector-square"></i></button>
+        <button class="ib" data-view="vernier" aria-label="Vernier view" data-tip="Vernier close-up&#10;Both scales and both verniers."><i class="fa-solid fa-ruler-vertical"></i></button>
+        <button class="ib" data-view="scriber" aria-label="Scriber view" data-tip="Scriber close-up&#10;The carbide tip on the part."><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+        <button class="ib" id="tableBtn" aria-pressed="false" aria-label="Hide the table" data-tip="Hide the table&#10;Takes the granite table out of the picture."><i class="fa-solid fa-eye ic-off"></i><i class="fa-solid fa-eye-slash ic-on"></i></button>
+      </div>
+      <div class="flat" id="flat">
+        <div class="flat-h"><span>Scales, flat view</span><span class="flat-btns"><button class="ib sm" id="flatMaxBtn" aria-pressed="false" aria-label="Maximize flat view" data-tip="Maximize flat view&#10;Stretches it to the full height of the 3D view."><i class="fa-solid fa-expand ic-off"></i><i class="fa-solid fa-compress ic-on"></i></button><button class="ib sm" id="flatBtn" aria-label="Hide flat view" aria-expanded="true" data-tip="Hide flat view"><i class="fa-solid fa-eye-slash"></i></button></span></div>
+        <canvas id="loupeCv" width="260" height="116" role="img" aria-label="Close-up of the vernier lines that line up, inch and metric"></canvas>
+        <canvas id="flatCv" width="260" height="280" role="img" aria-label="Main scales and verniers, drawn flat"></canvas>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="legend" aria-label="Mouse controls">
+        <span class="mk"><span class="mouse l" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span>Rotate</span>
+        <span class="mk"><span class="mouse r" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span>Pan</span>
+        <span class="mk"><span class="mouse m" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span>Zoom</span>
+      </div>
+      <div class="hint" id="hint" hidden></div>
+    </div>
+    <div class="flat-dock" id="flatDock"></div>
+    <section class="reading" id="reading" aria-live="polite">
+      <div class="rgroup answer">
+        <span class="rtitle">Inch</span>
+        <div class="cell" style="--c:var(--hl-main)"><span class="k">Main scale</span><span class="v" id="iMain"></span><span class="h" id="iMainH"></span></div>
+        <span class="op">+</span>
+        <div class="cell" style="--c:var(--hl-vern)"><span class="k">Vernier</span><span class="v" id="iVern"></span><span class="h" id="iVernH"></span></div>
+        <span class="op">=</span>
+        <div class="cell total"><span class="k">Reading</span><span class="v" id="iTot"></span><span class="h">inches</span></div>
+      </div>
+      <div class="rgroup answer">
+        <span class="rtitle">Metric</span>
+        <div class="cell" style="--c:var(--hl-mmain)"><span class="k">Main scale</span><span class="v" id="mMain"></span><span class="h" id="mMainH"></span></div>
+        <span class="op">+</span>
+        <div class="cell" style="--c:var(--hl-mvern)"><span class="k">Vernier</span><span class="v" id="mVern"></span><span class="h" id="mVernH"></span></div>
+        <span class="op">=</span>
+        <div class="cell total"><span class="k">Reading</span><span class="v" id="mTot"></span><span class="h">millimeters</span></div>
+      </div>
+      <div class="rstat">
+        <span class="status-chip" id="status">Slider free</span>
+        <span class="status-chip" id="contact">Scriber in the air</span>
+      </div>
+      <div class="pract">
+        <select id="pUnit" aria-label="Answer units"><option value="in">Inch</option><option value="mm">Metric</option></select>
+        <input type="text" id="guess" inputmode="decimal" autocomplete="off" placeholder="0.000" aria-label="Your reading">
+        <button class="primary" id="checkBtn">Check</button>
+        <button id="nextBtn">Next</button>
+        <div id="pfb" aria-live="polite"><p class="pintro">Read the gage and type the height.</p></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+
+<script src="js/icons.js?v=3"><\/script>
+<script src="js/popmotion.js?v=2"><\/script>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.min.js?v=1",
+  "three/addons/": "./vendor/three/addons/"
+} }
+<\/script>
+<script src="js/dissolve.js?v=58"><\/script>
+<script src="js/holo.js?v=55"><\/script>
+<script src="js/plate.js?v=53"><\/script>
+<script src="js/bg-gradient.js?v=6"><\/script>
+<script src="js/mouse-settings.js?v=9"><\/script>
+<script src="js/viewfx.js?v=20"><\/script>
+<script src="js/pivot.js?v=52"><\/script>
+<script src="js/smooth.js?v=4"><\/script>
+<script src="js/height.js?v=83"><\/script>
+<script src="js/color-dots.js?v=51"><\/script>
+<script src="js/dropdowns.js?v=53"><\/script>
+<script src="js/range-fill.js?v=52"><\/script>
+<script src="js/quips.js?v=6"><\/script>
+<script src="js/gdrich.js?v=39"><\/script>
+<script src="js/guidebot.js?v=6"><\/script>
+<script src="js/guide.js?v=240"><\/script>
+<script src="js/tips.js?v=56"><\/script>
+<script src="js/howread.js?v=6"><\/script>
+
+<script src="js/version.js?v=115"><\/script>
+<script src="js/seeyou.js?v=3"><\/script>
+<script src="js/collapse.js?v=6"><\/script>
+<script src="js/changelog.js?v=58"><\/script>
+<script src="js/glide.js?v=2"><\/script>
+</body>
+</html>
+</script>
+<script type="text/html" id="tool-telescopic">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/bubbles.js?v=12"><\/script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telescopic Gauge</title>
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="stylesheet" href="css/telescopic.css?v=83">
+<link rel="stylesheet" href="css/embeds.css?v=3">
+<link rel="stylesheet" href="css/icons.css?v=55">
+<link rel="stylesheet" href="css/chrome.css?v=8">
+<link rel="stylesheet" href="css/hud.css?v=4">
+<link rel="stylesheet" href="css/checkbox.css?v=3">
+<link rel="stylesheet" href="css/sidebar.css?v=10">
+<style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
+<style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important}</style>
+<link rel="stylesheet" href="css/controls.css?v=5">
+</head>
+<body>
+<div class="app">
+  <aside id="panel">
+    <header class="logo">
+      <h1 class="logo-mark" aria-label="Telescopic gauge">
+        <span class="logo-brk" aria-hidden="true">[</span>
+        <span class="logo-stack" aria-hidden="true"><span class="logo-top">Telescopic</span><span class="logo-bot">Gauge</span></span>
+        <span class="logo-brk" aria-hidden="true">]</span>
+      </h1>
+      <div class="stable-row"><span class="stable-tag" data-tip="This is the stable release of Shop Tool Sim">Stable release</span></div>
+      <div class="logo-rule" aria-hidden="true"></div>
+      <div class="logo-foot"><span class="logo-range">5/16–6″ / 8–150 <span class="u-mm">MM</span></span>
+        <span class="gd-pair"><button id="guideBtn" type="button" aria-label="How do I use it? A guided walkthrough of measuring a hole" data-tip="How do I use it?&#10;Walks you through measuring a hole, step by step."><span class="gd-q" aria-hidden="true">?</span><span>How do I use it?</span></button></span>
+      </div>
+    </header>
+
+    <section class="sec-part">
+      <h2>Part</h2>
+      <select id="sampleSel" aria-label="Part to measure"></select>
+      <div class="row">
+        <button id="btnReroll" type="button">New random sizes</button>
+        <button id="revealBtn" type="button">Show actual</button>
+      </div>
+      <div id="pcard"></div>
+    </section>
+
+    <section class="sec-gauge">
+      <h2>Gauge</h2>
+      <label class="chk"><input type="checkbox" id="auto" checked> Auto-pick the best size</label>
+      <div class="grid3" id="gset"></div>
+      <p class="note" id="gnote" style="margin:8px 0 0"></p>
+    </section>
+
+    <section class="sec-measure">
+      <h2>Measure the gauge</h2>
+      <p class="note">Lock it in the hole, take it out, then put it into a tool to read its length.</p>
+      <div class="stack">
+        <button type="button" data-send="micrometer">Outside micrometer</button>
+        <button type="button" data-send="caliper">Dial caliper</button>
+        <button type="button" data-send="vernier">Vernier caliper</button>
+      </div>
+      <div class="row"><button id="btnMeasure" type="button" data-tip="A built-in micrometer that also shows the actual hole">Quick read <kbd>M</kbd></button></div>
+    </section>
+
+    <section class="sec-view">
+      <h2>View</h2>
+      <div class="grid3" id="viewS" role="group" aria-label="Part view">
+        <button type="button" data-v="cut" aria-pressed="true">Cutaway</button>
+        <button type="button" data-v="xray" aria-pressed="false">X-ray</button>
+        <button type="button" data-v="solid" aria-pressed="false">Solid</button>
+      </div>
+    </section>
+
+    <section class="sec-set">
+      <h2>Units &amp; aids</h2>
+      <div class="grid2" id="unitSeg" role="group" aria-label="Units">
+        <button type="button" data-u="in" aria-pressed="true">Inches</button>
+        <button type="button" data-u="mm" aria-pressed="false">Millimeters</button>
+      </div>
+      <div style="margin-top:12px">
+        <label class="chk"><input type="checkbox" id="aids" checked> Training aids</label>
+        <label class="chk"><input type="checkbox" id="lblTgl"> Part labels</label>
+        <label class="chk"><input type="checkbox" id="realChk"> Shop graphics</label>
+      </div>
+    </section>
+
+    <section class="help">
+      <h2>Using the gauge</h2>
+      <div class="hp-sub">The steps</div>
+      <ol class="hp-steps">
+        <li><b>Unlock</b> the knurled knob, and the springs push both rods out.</li>
+        <li><b>Insert</b> it tilted, then <b>rock</b> the handle across the bore.</li>
+        <li>The heads span <b>D ÷ cos θ</b>, so they’re shortest when the gauge is square.</li>
+        <li><b>Lock</b> it there and take it out, then measure across the heads.</li>
+      </ol>
+      <p class="hp-note">In a hurry? <b>Auto measure</b> does the whole job for you. Touch anything to take over.</p>
+      <div class="hp-sub">Mouse</div>
+      <ul class="hp-acts">
+        <li><b>Drag empty space</b> to swing the view. The camera always follows the gauge.</li>
+        <li><b>Right-drag or Shift-drag</b> to pan.</li>
+        <li><b>Scroll or pinch</b> to zoom.</li>
+        <li><b>Drag the gauge</b> to rock it (<i>Rock left and right</i>) or to move it down into the hole and back up (<i>Move up and down</i>).</li>
+        <li><b>Click the knurled knob</b> to lock or unlock.</li>
+      </ul>
+      <div class="hp-sub">Keys</div>
+      <dl class="hp-keys">
+        <div><dt><kbd>A</kbd></dt><dd>Auto measure</dd></div>
+        <div><dt><kbd>L</kbd></dt><dd>Lock</dd></div>
+        <div><dt><kbd>I</kbd></dt><dd>Insert</dd></div>
+        <div><dt><kbd>M</kbd></dt><dd>Measure</dd></div>
+        <div><dt><kbd>R</kbd></dt><dd>Reset</dd></div>
+        <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Rock</dd></div>
+        <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Depth</dd></div>
+      </dl>
+    </section>
+  </aside>
+
+  <main>
+    <div id="view">
+      <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the 3D engine…</span><div class="ld-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ldFill"></i></div><span class="ld-p" id="ldP">0%</span><span class="ld-c" id="ldC" hidden></span></div></div>
+      <script src="js/loading.js?v=56"><\/script>
+      <script src="js/hudguard.js?v=9"><\/script>
+      <canvas id="cv" tabindex="0"></canvas>
+      <div id="labels"></div>
+      <div class="hud" id="hud">
+        <div class="h-id"><span class="h-badge" id="hBadge">A</span><div class="h-name"><b id="hName">Gauge A</b><small id="hRange"></small></div></div>
+        <div class="h-sec" id="aidBox">
+          <div class="h-row h-tilt"><span>Handle tilt</span><b id="hTilt">0.0°</b></div>
+          <div id="tbar"><div id="tdot"></div></div>
+          <div class="h-ends"><span>−25°</span><span class="h-sq">SQUARE</span><span>+25°</span></div>
+          <div class="h-row h-min"><span>Shortest so far</span><b id="hMin">–</b></div>
+        </div>
+        <div class="st" id="hStat"></div>
+        <div class="legend" aria-label="Mouse controls">
+          <span class="mk"><span class="mouse l" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span>Rotate</span>
+          <span class="mk"><span class="mouse r" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span>Pan</span>
+          <span class="mk"><span class="mouse m" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span>Zoom</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="ib" type="button" id="sideBtn" aria-pressed="false" aria-label="Hide the side panel" data-tip="Hide the side panel&#10;Gives the 3D view the whole width."><i class="fa-solid fa-angles-left ic-off"></i><i class="fa-solid fa-angles-right ic-on"></i></button>
+        <button class="pbtn" type="button" id="examBtn" data-tip="Examination&#10;Cinematic tour with labels on every part. Rotate, pan and zoom freely."><i class="fa-solid fa-binoculars"></i><span>Examine</span></button>
+        <button class="pbtn" type="button" id="practiceBtn" aria-pressed="false" data-tip="Practice measuring&#10;Hides the readings and picks a random hole. Measure it, then type its size."><i class="fa-solid fa-graduation-cap"></i><span>Practice</span></button>
+      </div>
+      <div class="views" role="group" aria-label="Camera views">
+        <button class="ib" type="button" data-view="overview" aria-label="Overview" data-tip="Overview&#10;The whole bench."><i class="fa-solid fa-cube"></i></button>
+        <button class="ib" type="button" data-view="gauge" aria-label="Gauge view" data-tip="Gauge view&#10;Close-up of the gauge."><i class="fa-solid fa-vector-square"></i></button>
+        <button class="ib" type="button" data-view="hole" aria-label="Hole view" data-tip="Hole view&#10;Close-up of the hole."><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+        <button class="ib" type="button" data-view="top" aria-label="Top view" data-tip="Top view&#10;Looking down into the hole."><i class="fa-solid fa-circle-dot"></i></button>
+      </div>
+      <div class="quick" role="group" aria-label="Gauge controls">
+        <button class="ib" type="button" id="panelBtn" aria-pressed="false" aria-label="Hide the reading panel" data-tip="Hide the reading panel&#10;Gives the 3D view the whole height."><i class="fa-solid fa-angles-down ic-off"></i><i class="fa-solid fa-angles-up ic-on"></i></button>
+        <button class="ib" type="button" id="insQuick" aria-pressed="false" aria-label="Insert in hole" data-tip="Insert in hole&#10;Pushes the heads in, locks the knob and slides the gauge into the hole. Press again to take it out."><i class="fa-solid fa-arrows-up-down"></i></button>
+        <button class="ib" type="button" id="squareQuick" aria-label="Square up" data-tip="Square up&#10;Stands the handle straight, where the heads are closest together."><i class="fa-solid fa-crosshairs"></i></button>
+        <button class="ib" type="button" id="fineQuick" aria-pressed="false" aria-label="Fine adjust" data-tip="Fine adjust&#10;Slows rocking and depth about 10× for hairline moves."><i class="fa-solid fa-feather-pointed"></i></button>
+        <button class="ib lock" type="button" id="lockQuick" aria-pressed="true" aria-label="Lock the knob" data-tip="Lock the knob&#10;Locks the knurled knob so the heads stay at their length. The lock turns red while it is locked."><i class="fa-solid fa-lock-open ic-off"></i><i class="fa-solid fa-lock ic-on"></i></button>
+        <div class="goto" role="group" aria-label="Go to a depth"><input type="text" id="setTo" placeholder="Go to depth 0.55 in" inputmode="decimal" autocomplete="off" aria-label="Move the gauge to a depth in the bore"><button class="ib" type="button" id="goBtn" aria-label="Go to that depth">Go</button></div>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="cine top"><span class="ct">Examination</span><div class="cc">
+        <button class="pbtn" type="button" id="spinBtn" aria-pressed="false"><i class="fa-solid fa-rotate"></i><span class="lbl">Auto-rotate</span></button>
+        <button class="pbtn" type="button" id="labelsBtn" aria-pressed="true"><i class="fa-solid fa-tags"></i><span class="lbl">Labels</span></button>
+        <button class="pbtn" type="button" id="exitExam" aria-label="Exit examination"><i class="fa-solid fa-xmark"></i><span class="lbl">Exit</span></button></div></div>
+      <div class="cine bot"><span class="chint">Left-drag to rotate · right-drag to pan · scroll to zoom · Esc to exit</span></div>
+      <div class="dockhint" id="dockHint" role="note"><b>Where did the sidebar go?</b><span>It folds away to make room for the tool on the right. Close that panel and it slides back in.</span><div class="dh-btns"><button type="button" id="seeWhere">Show me where</button><button type="button" id="bringBack">Bring it back</button></div></div>
+      <div class="card hidden" id="mic">
+        <h4><span>Quick read: micrometer</span><button type="button" id="micX">Close</button></h4>
+        <canvas id="micCv"></canvas>
+        <div id="lcd">0.00</div>
+        <dl id="res"></dl>
+        <div id="verdict"></div>
+      </div>
+    </div>
+
+    <section class="reading" id="reading" aria-live="polite">
+      <div class="value">
+        <div><span class="num" id="lenNum">–</span><span class="unit" id="lenUnit">mm</span><span class="alt" id="lenAlt"></span></div>
+        <div class="status" id="status">Locked</div>
+      </div>
+      <div class="ctl">
+        <div class="row btns">
+          <button id="btnAuto" type="button" class="primary" data-tip="Picks a gauge, unlocks, inserts, rocks through square, locks and takes it out for you">Auto measure <kbd>A</kbd></button>
+          <button id="btnLock" type="button">Unlock knob <kbd>L</kbd></button>
+          <button id="btnInsert" type="button">Insert in hole <kbd>I</kbd></button>
+          <button id="btnReset" type="button">Reset gauge <kbd>R</kbd></button>
+        </div>
+        <div class="take">
+          <button id="btnTake" type="button" class="primary" data-tip="Takes the gauge's length as it is right now and puts it in the tool you chose">Measure <kbd>M</kbd></button>
+          <div class="seg-in" id="toolSeg" role="group" aria-label="Tool to measure the gauge with"><span>into</span>
+            <button type="button" data-t="micrometer" aria-pressed="true">Micrometer</button>
+            <button type="button" data-t="caliper" aria-pressed="false">Dial caliper</button>
+            <button type="button" data-t="vernier" aria-pressed="false">Vernier</button>
+          </div>
+          <div class="drags" role="group" aria-label="What dragging the gauge does">
+            <label class="chk"><input type="checkbox" id="dragY" checked> Move up and down</label>
+            <label class="chk"><input type="checkbox" id="dragR" checked> Rock left and right</label>
+          </div>
+        </div>
+        <div class="sl">
+          <label id="rockWrap">Rock the handle <output id="tiltOut">0.0°</output>
+            <input type="range" id="tilt" min="-25" max="25" step="0.1" value="0">
+            <small>or drag the gauge in 3D · ←  →</small></label>
+          <label id="depthWrap">Depth in bore <output id="depthOut">0.55 in (14 mm)</output>
+            <input type="range" id="depth" min="6" max="40" step="0.5" value="14">
+            <small>how far down the gauge sits · ↑ ↓</small></label>
+        </div>
+      </div>
+      <div class="pract">
+        <input type="text" id="guess" inputmode="decimal" autocomplete="off" placeholder="0.000" aria-label="The hole’s size, as you read it on the tool">
+        <button class="primary" type="button" id="checkBtn">Check</button>
+        <button type="button" id="nextBtn">Next hole</button>
+        <div id="pfb" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+
+<div class="tut" id="ask" role="dialog" aria-modal="true" aria-labelledby="askTitle" hidden>
+  <div class="tut-card">
+    <h3 id="askTitle">Before I measure…</h3>
+    <p>I’ll pick the gauge, rock it through square, lock it and take it out.<br>Which tool do you want to measure the gauge with when I’m done?</p>
+    <div class="stack">
+      <button type="button" data-ask="micrometer">Outside micrometer<small>reads to 0.001″</small></button>
+      <button type="button" data-ask="caliper">Dial caliper<small>reads to 0.001″</small></button>
+      <button type="button" data-ask="vernier">Vernier caliper<small>reads to 0.001″</small></button>
+      <button type="button" data-ask="none">Decide later<small>just measure the hole</small></button>
+    </div>
+  </div>
+</div>
+
+<script src="js/icons.js?v=3"><\/script>
+<script src="js/popmotion.js?v=2"><\/script>
+<script src="vendor/three.r128.min.js?v=1"><\/script>
+<script src="js/dissolve.js?v=58"><\/script>
+<script src="js/holo.js?v=55"><\/script>
+<script src="js/plate.js?v=53"><\/script>
+<script src="js/bg-gradient.js?v=6"><\/script>
+<script src="js/dropdowns.js?v=53"><\/script>
+<script src="js/range-fill.js?v=52"><\/script>
+<script src="js/tgauge.js?v=67"><\/script>
+<script src="js/viewfx.js?v=20"><\/script>
+<script src="js/quips.js?v=6"><\/script>
+<script src="js/gdrich.js?v=39"><\/script>
+<script src="js/paper.js?v=6"><\/script>
+<script src="js/mouse-settings.js?v=9"><\/script>
+<script src="js/guidebot.js?v=6"><\/script>
+<script src="js/spot.js?v=1"><\/script>
+<script src="js/telescopic.js?v=135"><\/script>
+<script src="js/tips.js?v=56"><\/script>
+<script src="js/howread.js?v=6"><\/script>
+<script src="js/version.js?v=115"><\/script>
+<script src="js/seeyou.js?v=3"><\/script>
+<script src="js/collapse.js?v=6"><\/script>
+<script src="js/changelog.js?v=58"><\/script>
+<script src="js/glide.js?v=2"><\/script>
+</body>
+</html>
+</script>
+<script type="text/html" id="tool-indicator">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dial Indicator</title>
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
+<link rel="stylesheet" href="css/comparator.css?v=42">
+<link rel="stylesheet" href="css/bore.css?v=32">
+<link rel="stylesheet" href="css/indicator.css?v=41">
+<link rel="stylesheet" href="css/sidebar.css?v=10">
+<style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
+<style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important}</style>
+<link rel="stylesheet" href="css/icons.css?v=55">
+<link rel="stylesheet" href="css/controls.css?v=5">
+<link rel="stylesheet" href="css/examine.css?v=4">
+</head>
+<body>
+<aside id="panel">
+  <header class="logo logo-new">
+    <h1 class="logo-mark" aria-label="Dial indicator"><span class="logo-brk" aria-hidden="true">[</span><span class="logo-stack" aria-hidden="true"><span class="logo-top">Dial</span><span class="logo-bot">Indicator</span></span><span class="logo-brk" aria-hidden="true">]</span></h1>
+    <div class="stable-row"><span class="stable-tag new">Alpha tool</span></div>
+    <div class="logo-rule" aria-hidden="true"></div>
+    <div class="logo-foot" id="guideSlot"><span class="logo-range">.0005″ or .0001″</span></div></header>
+
+  <section class="sec" data-k="type"><h2>Indicator type</h2>
+    <div class="seg" id="typeSeg"><button data-t="plunger" class="on" data-tip="The plunger moves straight in and out, along its own line">Plunger</button><button data-t="lever" data-tip="A test indicator: a stylus on a pivot, small travel, dragged one way only">Lever (test)</button></div>
+    <div class="note" id="typeNote"></div></section>
+
+  <section class="sec" data-k="grad"><h2>Graduation</h2>
+    <div class="seg" id="gradSeg"><button data-g="0.0005">0.0005″</button><button data-g="0.0001" class="on">0.0001″</button></div>
+    <div class="note" id="gradNote"></div>
+    <div id="numRow"><div class="note">Dial numbers: thousandths (0 1 2 … 9) or tenths (0 10 20 … 90).</div>
+    <div class="seg" id="numSeg"><button data-n="thou" class="on" data-tip="Numbers in thousandths: 0 1 2 ... 9">Thousandths</button><button data-n="tenth" data-tip="Numbers in tenths: 0 10 20 ... 90">Tenths</button></div></div></section>
+
+  <section class="sec" data-k="work"><h2>Work <span class="u" id="uBtn" role="button" tabindex="0" data-tip="Inch or millimeter">in</span></h2>
+    <select id="workSel"></select>
+    <div class="note" id="workNote"></div>
+    <div id="lenRow" hidden><div class="seg" id="lenSeg"><button data-l="spot" class="on" data-tip="Read the runout at the one spot under the tip">One spot</button><button data-l="range" data-tip="Read the runout across a stretch of the shaft you choose">A length</button><button data-l="whole" data-tip="Read the runout from one end of the shaft to the other">Whole length</button></div>
+      <div id="lenSl" hidden><label class="ax">From <b id="lenAv"></b><input type="range" id="lenA" min="-2200" max="2200" value="-1000"></label><label class="ax">To <b id="lenBv"></b><input type="range" id="lenB" min="-2200" max="2200" value="1000"></label></div>
+      <div class="note" id="lenN"></div></div>
+    <div class="row2"><button id="sweepBtn" class="wide" aria-pressed="false" data-tip="The machine runs the whole pass for you at a steady speed">Auto sweep</button></div>
+    <div class="note" id="sweepN"></div>
+    <label class="ax">Along the work<input type="range" id="xR" min="-2200" max="2200" value="0"></label>
+    <div class="nudge" data-ax="x"><button data-d="-100">−.100</button><button data-d="-10">−.010</button><button data-d="-1">−.001</button><button data-d="1">+.001</button><button data-d="10">+.010</button><button data-d="100">+.100</button></div>
+    <div class="row2" id="spinRow"><button id="spinBtn" class="wide">Spin it</button><button id="dirBtn" class="wide" data-tip="Which way the shaft turns">Turn: forward</button></div>
+    <label class="ax" id="rpmLbl">Speed<input type="range" id="rpmR" min="0" max="120" value="30"></label>
+    <label class="ax" id="angLbl">Turn it by hand<input type="range" id="angR" min="0" max="360" value="0"></label></section>
+
+  <section class="sec" data-k="pre"><h2>Indicator height</h2>
+    <label class="ax">Down onto the work (+) or up (−)<input type="range" id="hR" min="-500" max="1500" value="-100"></label>
+    <div class="nudge" data-ax="h"><button data-d="-100">−.010</button><button data-d="-10">−.001</button><button data-d="-1">−.0001</button><button data-d="1">+.0001</button><button data-d="10">+.001</button><button data-d="100">+.010</button></div>
+    <div class="chip" id="stat">Not touching</div><div class="row2"><button id="tapBtn" class="wide" data-tip="Flick the tip and let go: the needle must come back to the same mark">Tap the plunger</button></div></section>
+
+  <section class="sec" data-k="run"><h2>Runout mode</h2>
+    <div class="row2"><button id="runBtn" class="wide" aria-pressed="false" data-tip="Color the dial marks the needle reaches">Runout mode: off</button><button id="runRst" class="wide" data-tip="Clear the colored band and start again">Reset runout</button></div>
+    <div class="note" id="runN"></div></section>
+
+  <section class="sec" data-k="sty" id="styRow" hidden><h2>Stylus angle</h2>
+    <label class="ax">Level (left) to steep (right)<input type="range" id="sAng" min="6" max="40" value="15"></label>
+    <div class="note" id="sAngN"></div></section>
+
+  <section class="sec" data-k="bezel"><h2>Bezel (zero)</h2>
+    <label class="ax">Turn the bezel<input type="range" id="bR" min="-1800" max="1800" value="0"></label>
+    <div class="row2"><button id="zeroBtn" class="wide">Zero here</button><button id="rstBtn" class="wide">Reset peaks</button></div>
+    <div class="note">Drag the black ring round the dial in the 3D view, or use the slider. Set 0 under the needle once the tip is pushed in a little (the preload).</div></section>
+
+  <section class="sec" data-k="locks"><h2>Clamps</h2>
+    <div class="lkg" id="lkg">
+      <button type="button" class="lk" data-lk="bezel" aria-pressed="false" data-tip="Bezel clamp
+The small screw on the case. Locked: the bezel cannot turn, so the zero stays put. Unlock it to turn the bezel and set zero."><span>Bezel clamp</span><b></b></button>
+      <button type="button" class="lk" data-lk="post" aria-pressed="false" data-tip="Post clamp
+The big knob where the arm meets the post. Locked: the arm cannot move up or down. Unlock it to bring the indicator down onto the work."><span>Post clamp</span><b></b></button>
+      <button type="button" class="lk" data-lk="fine" aria-pressed="false" data-tip="Fine adjuster
+The small screw under the arm. Locked: the fine up and down steps are off. Lock the post clamp, then use the fine steps."><span>Fine adjuster</span><b></b></button>
+      <button type="button" class="lk" data-lk="slide" aria-pressed="false" hidden data-tip="Slide position
+Holds the tip at one spot along the shaft. Locked: the slider, the arrow buttons and dragging cannot move it along the shaft, but you can still turn the shaft. Use it for circular runout at one spot."><span>Slide position</span><b></b></button>
+      <button type="button" class="lk" data-lk="clamp" aria-pressed="true" data-tip="Indicator clamp
+The knob on the block that grips the indicator. Locked: the indicator is held. Unlock it to tilt a lever indicator&#39;s stylus; a loose clamp lets a plunger indicator slip."><span>Indicator clamp</span><b></b></button>
+      <button type="button" class="lk" data-lk="base" aria-pressed="true" data-tip="Magnetic base
+The ON / OFF knob. ON: the base grips the table. Turn it ON before you measure."><span>Magnetic base</span><b></b></button>
+      <button type="button" class="lk" data-lk="vise" aria-pressed="false" data-tip="Vise
+The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock it to put in a different part."><span>Vise</span><b></b></button>
+    </div>
+    <div class="note">Click a knob in the 3D view, or use these rows. Locked means the screw is tight and that adjustment will not move.</div></section>
+</aside>
+
+<main id="view">
+  <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the dial indicator…</span></div></div>
+  <div id="stage"><div id="gl"></div></div>
+  <div id="cards">
+    <div class="card"><span>Reading</span><b id="cNow">0.0000</b><i id="cNowN">0 div</i></div>
+    <div class="card"><span>High</span><b id="cHi">—</b><i>since reset</i></div>
+    <div class="card"><span>Low</span><b id="cLo">—</b><i>since reset</i></div>
+    <div class="card big"><span>Swing (high − low)</span><b id="cTir">—</b><i id="cTirN">inches</i></div>
+  </div>
+  <div id="graphBox"><canvas id="gr" role="img" aria-label="Indication graph: how high or low the surface reads"></canvas></div>
+  <div id="dialMap"><div class="dmt">Dial close-up</div><canvas id="dm" width="260" height="260" role="img" aria-label="The dial and its needle, close up"></canvas></div>
+  <button id="revBtn" class="rev" data-tip="Show the true size of the swing">Show actual</button>
+  <div class="cvs" role="group" aria-label="Camera views">
+    <button class="ib" type="button" data-view="iso" aria-label="Whole stand" data-tip="Whole stand&#10;Overview of the indicator on its stand."><i class="fa-solid fa-cube"></i></button>
+    <button class="ib" type="button" data-view="dial" aria-label="Dial" data-tip="Dial&#10;Close-up of the dial and needle."><i class="fa-solid fa-gauge"></i></button>
+    <button class="ib" type="button" data-view="tip" aria-label="Tip" data-tip="Tip&#10;Close-up of the stylus on the work."><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+    <button class="ib" type="button" data-view="work" aria-label="Work" data-tip="Work&#10;The work on the surface plate."><i class="fa-solid fa-industry"></i></button>
+    <div class="legend" aria-label="Mouse controls"><span class="mk" data-tip="Rotate"><span class="mouse l" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span><span class="mk-t">Rotate</span></span><span class="mk" data-tip="Pan"><span class="mouse r" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span><span class="mk-t">Pan</span></span><span class="mk" data-tip="Zoom"><span class="mouse m" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span><span class="mk-t">Zoom</span></span></div>
+  </div>
+  <div class="hint" id="hint">Bring the indicator down until the needle moves, then zero the bezel. Drag to orbit, scroll to zoom.</div>
+</main>
+<script src="vendor/three.r128.min.js?v=1"><\/script>
+<script src="vendor/OrbitControls.r128.js?v=1"><\/script>
+<script src="js/icons.js?v=3"><\/script>
+<script src="js/range-fill.js?v=52"><\/script>
+<script src="js/glide.js?v=2"><\/script>
+<script src="js/dissolve.js?v=58"><\/script>
+<script src="js/tips.js?v=56"><\/script>
+<script src="js/mouse-settings.js?v=9"><\/script>
+<script src="js/pivot.js?v=52"><\/script>
+<script src="js/smooth.js?v=4"><\/script>
+<script src="js/indicator-body.js?v=5x"><\/script>
+<script src="js/spot.js?v=1"><\/script>
+<script src="js/ortho.js?v=1"><\/script>
+<script src="js/plate.js?v=53"><\/script>
+<script src="js/holo.js?v=55"><\/script>
+<script src="js/indicator.js?v=116"><\/script>
+<script src="js/ind-split.js?v=2"><\/script>
+<script src="js/practice3.js?v=40"><\/script>
+<script src="js/examine.js?v=5"><\/script>
+<script src="js/dropdowns.js?v=53"><\/script>
+<script src="js/quips.js?v=6"><\/script>
+<script src="js/gdrich.js?v=39"><\/script>
+<script src="js/guidebot.js?v=6"><\/script>
+<script src="js/collapse.js?v=6"><\/script>
+<script src="js/folds.js?v=2"><\/script>
+<script src="js/hudstd.js?v=7"><\/script>
+<script src="js/hudguard.js?v=9"><\/script>
+<script src="js/guide.js?v=240"><\/script>
+</body>
+</html>
+</script>
+<script type="text/html" id="tool-bore">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tri Mic</title>
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
+<link rel="stylesheet" href="css/comparator.css?v=42">
+<link rel="stylesheet" href="css/examine.css?v=4">
+<link rel="stylesheet" href="css/bore.css?v=36">
+<link rel="stylesheet" href="css/sidebar.css?v=10">
+<style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
+<style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important}</style>
+<link rel="stylesheet" href="css/icons.css?v=55">
+<link rel="stylesheet" href="css/controls.css?v=5">
+<style id="hudstd">#view .cvs.std-top{top:12px;left:12px;transform:none;flex-direction:row;align-items:center;gap:8px}#view .cvs.std-row{top:auto;bottom:140px;left:12px;transform:none;flex-direction:row;align-items:center;gap:8px}#view .cvs.std-row .legend{flex-direction:row;align-items:center;gap:8px}#view .cvs.std-row .legend .mk{gap:8px;padding-right:6px}#view .cvs.std-row .legend .mk-t{display:inline;font-size:12.5px;font-weight:600;color:#e6e9ef}#view .cvs.std-row .legend .ms-panel{left:0;top:auto;bottom:calc(100% + 10px)}@media (max-width:620px){#view .cvs.std-row{display:none}}</style>
+</head>
+<body>
+<aside id="panel">
+  <header class="logo logo-new">
+    <h1 class="logo-mark" aria-label="Tri Mic"><span class="logo-brk" aria-hidden="true">[</span><span class="logo-stack" aria-hidden="true"><span class="logo-top">Tri Mic</span></span><span class="logo-brk" aria-hidden="true">]</span></h1>
+    <div class="stable-row"><span class="stable-tag new">Alpha tool</span></div>
+    <div class="logo-rule" aria-hidden="true"></div>
+    <div class="logo-foot" id="guideSlot"><span class="logo-range">0.275–2.000″ · .0001″</span></div></header>
+
+  <section class="sec" data-k="head"><h2>Head</h2>
+    <select id="headSel"></select>
+    <div class="note" id="headNote"></div>
+    <div class="note">A cone on the end of the spindle pushes all three anvils out by the same amount, so the head centers itself in the bore.</div></section>
+
+  <section class="sec" data-k="meas"><h2>Measuring <span class="u" id="uBtn" role="button" tabindex="0" data-tip="Inch or millimeter">in</span></h2>
+    <div class="seg" id="modeSeg"><button data-m="ring" class="on" data-tip="The setting ring: a ring of known size, for setting the micrometer">Setting ring</button><button data-m="hole" data-tip="A bore in the part">Part bore</button></div>
+    <div class="ringdia" id="ringDia" data-tip="The size marked on the setting ring"></div>
+    <div class="seg" id="rdSeg" data-tip="Read it from the scales, or from a digital display"><button data-r="a" title="Analog tri mics are currently in active development">Analog scales <small class="soon">in development</small></button><button data-r="d" class="on">Digital display</button></div><div class="rdn" id="rdNote" hidden role="status">Analog tri mics are currently in active development. For now the tri mic is digital only: read the number on the display.</div>
+    <label class="plab" for="holeSel">Part</label><select id="holeSel" aria-label="Part to measure"></select>
+    <div class="note" id="holeNote"></div>
+    <div class="row2"><button id="secRingBtn" class="wide on" aria-pressed="true" data-tip="Cut a quarter out of the setting ring so you can see inside it">Ring section: on</button><button id="secHoleBtn" class="wide on" aria-pressed="true" data-tip="Cut a quarter out of the part bore so you can see inside it">Bore section: on</button></div>
+    <div class="row2"><button id="autoBtn" class="wide" data-tip="The machine picks the head, measures the setting ring first, then goes to the part, snugs the ratchet and reads for you">Auto measure</button></div>
+    <div class="note" id="autoN"></div><div class="ar" id="autoRes"></div></section>
+
+  <section class="sec" data-k="thimble"><h2>Thimble</h2>
+    <label class="ax">Spread the contacts<input type="range" id="tR" min="0" max="2500" value="1250"></label>
+    <div class="nudge" data-ax="t"><button data-d="-100">−.010</button><button data-d="-10">−.001</button><button data-d="-1">−.0001</button><button data-d="1">+.0001</button><button data-d="10">+.001</button><button data-d="100">+.010</button></div>
+    <div class="row2"><button id="insBtn" class="wide">Put it in</button><button id="ratBtn" class="wide" disabled>Ratchet to snug</button></div>
+    <div class="chip" id="stat">Free in the air</div></section>
+
+  <section class="sec" data-k="set"><h2>Setting nut</h2>
+    <label class="ax">Adjust the reading<input type="range" id="nR" min="-20" max="20" value="0"></label>
+    <div class="note" id="setNote">Put it in the setting ring and turn until snug. The reading must match the size marked on the ring. If not, turn the setting nut.</div></section>
+
+  <section class="sec" data-k="depth"><h2>In the bore</h2>
+    <label class="ax">Depth into the bore<input type="range" id="dR" min="0" max="1000" value="0"></label>
+    <label class="ax">Tilt of the head<input type="range" id="kR" min="-60" max="60" value="0"></label>
+    <div class="note">Keep the head square to the bore. A cocked head reads long.</div></section>
+</aside>
+
+<main id="view">
+  <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the tri mic…</span></div></div>
+  <div id="stage"><div id="gl"></div></div>
+  <div id="flatBox"><div class="ft">Sleeve &amp; thimble, flat view</div><button type="button" id="mapBig" class="mapb" data-tip="Enlarge the close-up" aria-label="Enlarge the close-up" aria-pressed="false">⛶</button><button type="button" id="mapHide" class="mapb" data-tip="Hide the close-up" aria-label="Hide the close-up">✕</button><canvas id="bc"></canvas><div id="actual"></div></div>
+  <button type="button" id="mapShow" class="rev">Show close-up</button>
+  <div id="autoDock" role="region" aria-label="Auto measure" hidden><button type="button" id="adX" class="ad-x" aria-label="Close the Auto measure panel" data-tip="Close&#10;Stops Auto measure and closes this panel.">✕</button><div id="adSay" aria-live="polite"></div><div id="adRes" class="ar"></div></div>
+  <div id="cards">
+    <div class="card"><span>Sleeve</span><b id="cS">1.000</b><i id="cSn">last line covered</i></div><em>+</em>
+    <div class="card"><span>Thimble</span><b id="cT">0.000</b><i id="cTn">0 × .001</i></div><em>+</em>
+    <div class="card"><span>Vernier</span><b id="cV">0.0000</b><i id="cVn">0 × .0001</i></div><em>=</em>
+    <div class="card big"><span>Reading</span><b id="cR">1.0000</b><i id="cRu">inches</i></div>
+  </div>
+  <button id="revBtn" class="rev" data-tip="Show the true size of the bore">Show actual</button>
+  <div class="cvs" role="group" aria-label="Camera views">
+    <button class="ib" type="button" data-view="iso" aria-label="Whole tool" data-tip="Whole tool&#10;Angled overview of the micrometer and the parts."><i class="fa-solid fa-cube"></i></button>
+    <button class="ib" type="button" data-view="front" aria-label="Front view" data-tip="Front view&#10;Straight-on view, centered on the ring or part the micrometer is over."><i class="fa-solid fa-vector-square"></i></button>
+    <button class="ib" type="button" data-view="right" aria-label="Right view" data-tip="Right view&#10;Looking from the right side: check the head stands straight."><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M15 5v14"/></svg></button>
+    <button class="ib" type="button" data-view="top" aria-label="Top view" data-tip="Top view&#10;Looking straight down the axis: the head must sit centered in the ring or bore."><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="12" r="4.5"/></svg></button>
+    <button class="ib" type="button" data-view="head" aria-label="Head" data-tip="Head&#10;Close-up of the three-point head."><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+    <button class="ib" type="button" data-view="parts" aria-label="Parts" data-tip="Parts&#10;Close-up of the setting ring and the part."><i class="fa-solid fa-industry"></i></button>
+    <button class="ib" type="button" id="examHud" aria-pressed="false" aria-label="Examine" data-tip="Examine&#10;Shows a label card on the setting ring and on the part bore, so you know which is which. Off by default."><i class="fa-solid fa-binoculars"></i></button>
+     <button class="ib" type="button" id="cutHud" aria-pressed="false" aria-label="Section view" data-tip="Section view&#10;Cuts the setting ring and the part bore open so you can see inside. It never cuts the tri mic itself."><i class="fa-solid fa-scissors"></i></button>
+    <div class="legend" aria-label="Mouse controls"><span class="mk" data-tip="Rotate"><span class="mouse l" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span><span class="mk-t">Rotate</span></span><span class="mk" data-tip="Pan"><span class="mouse r" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span><span class="mk-t">Pan</span></span><span class="mk" data-tip="Zoom"><span class="mouse m" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span><span class="mk-t">Zoom</span></span></div>
+  </div>
+  <div class="tv" id="triView" role="group" aria-label="Three split views: front, right and top" hidden><div class="tv-c" data-v="front"><span>Front</span><b></b></div><div class="tv-c" data-v="right"><span>Right</span><b></b></div><div class="tv-c" data-v="top"><span>Top</span><b></b></div><button type="button" class="tv-x" id="triX" aria-label="Exit the split view">Exit split view</button></div>
+  <div class="bhud" id="boreHud" role="group" aria-label="Bore controls"><div class="bh-say" id="hudSay" aria-live="polite"></div><div class="bh-row"><div class="bh-tgt" id="hudTarget">Target: none yet, choose a bore</div><div class="bh-btns"><button id="hudRing" type="button" class="bh-b ic" aria-label="Measure setting ring" data-s="Ring" data-tip="Setting ring&#10;Measure the setting ring and set the micrometer on it."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg></button><button id="hudIn" type="button" class="bh-b ic" aria-label="Go into the bore" data-s="In" data-tip="Go in&#10;Put the head into the ring or the chosen bore."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M5 17v3h14v-3"/></svg></button><button id="hudOut" type="button" class="bh-b ic" aria-label="Take out" data-s="Out" data-tip="Take out&#10;Remove the head from the bore." disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8L12 3.5 16.5 8"/><path d="M5 17v3h14v-3"/></svg></button><button id="hudRat" type="button" class="bh-b ic" aria-label="Ratchet to snug" data-s="Snug" data-tip="Ratchet to snug&#10;Spread the contacts with the ratchet until they just touch. It clicks when snug." disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button><button id="hudMode" type="button" class="bh-b ic" aria-label="To the part bore" data-s="To bore" data-tip="To the part bore&#10;Stop measuring the setting ring and measure the bore of your part."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></button><button id="hudSlide" type="button" class="bh-b ic on" aria-label="Slide mode" data-s="Slide" aria-pressed="true" data-tip="Slide mode&#10;Dragging the tool slides it into and out of the bore."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg></button><button id="hudRot" type="button" class="bh-b ic" aria-label="Rotate mode" data-s="Rotate" aria-pressed="false" data-tip="Rotate mode&#10;Dragging the tool spins it about its own axis and rocks it. It does not slide in or out."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button><button id="hudTri" type="button" class="bh-b ic" aria-label="Square check" data-s="Square" aria-pressed="false" data-tip="Square check&#10;Show the head from the Front, Right and Top at once. Each turns green when the head is square."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16h16L5 4z"/><path d="M5 15h5v5"/></svg></button><button id="hudPart" type="button" class="bh-b ic pri" aria-label="Auto measure part" data-s="Auto" data-tip="Auto measure the part&#10;First measures and sets on the setting ring, then measures the bore you chose."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg></button></div></div></div>
+  <div class="hint" id="hint">Spread the contacts until they touch the bore, then read the scales.</div>
+</main>
+<script src="vendor/three.r128.min.js?v=1"><\/script>
+<script src="vendor/OrbitControls.r128.js?v=1"><\/script>
+<script src="js/icons.js?v=3"><\/script>
+<script src="js/range-fill.js?v=52"><\/script>
+<script src="js/glide.js?v=2"><\/script>
+<script src="js/dissolve.js?v=58"><\/script>
+<script src="js/tips.js?v=56"><\/script>
+<script src="js/mouse-settings.js?v=9"><\/script>
+<script src="js/pivot.js?v=52"><\/script>
+<script src="js/smooth.js?v=4"><\/script>
+<script src="js/spot.js?v=1"><\/script>
+<script src="js/ortho.js?v=1"><\/script>
+<script src="js/plate.js?v=53"><\/script>
+<script src="js/holo.js?v=55"><\/script>
+<script src="js/bore.js?v=130"><\/script>
+<script src="js/examine.js?v=5"><\/script>
+<script src="js/dropdowns.js?v=53"><\/script>
+<script src="js/quips.js?v=6"><\/script>
+<script src="js/gdrich.js?v=39"><\/script>
+<script src="js/guidebot.js?v=6"><\/script>
+<script src="js/collapse.js?v=6"><\/script>
+<script src="js/folds.js?v=2"><\/script>
+<script src="js/hudstd.js?v=7"><\/script>
+<script src="js/hudguard.js?v=9"><\/script>
+<script src="js/guide.js?v=240"><\/script>
+</body>
+</html>
+</script>
+<script type="text/html" id="tool-comparator">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optical Comparator</title>
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
+<link rel="stylesheet" href="css/comparator.css?v=42">
+<link rel="stylesheet" href="css/examine.css?v=4">
+<link rel="stylesheet" href="css/sidebar.css?v=10">
+<style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
+<style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important}</style>
+<link rel="stylesheet" href="css/icons.css?v=55">
+<link rel="stylesheet" href="css/controls.css?v=5">
+</head>
+<body class="cmp3d">
+<aside id="panel">
+  <header class="logo logo-new">
+    <h1 class="logo-mark" aria-label="Optical comparator"><span class="logo-brk" aria-hidden="true">[</span><span class="logo-stack" aria-hidden="true"><span class="logo-top">Optical</span><span class="logo-bot">Comparator</span></span><span class="logo-brk" aria-hidden="true">]</span></h1>
+    <div class="stable-row"><span class="stable-tag new">Alpha tool</span></div>
+    <div class="logo-rule" aria-hidden="true"></div>
+    <div class="logo-foot" id="guideSlot"><span class="logo-range">14″ screen · 10× to 100×</span></div></header>
+  <div class="about"><h3>Every comparator is different</h3><p>Screens, lenses, DRO features and edge detection vary a lot from one machine to the next. This one is a simple example, just to show you X, Y and Z.</p><p>Some DROs can even find the center of a circle from 3 points. Try the <b style="white-space:nowrap">3-point circle</b> on the readout.</p><p><b>It is judged by eye.</b> Nothing touches the part, so a reading is a visual estimate, not a contact measurement.</p></div>
+
+  <section class="sec" data-k="lens"><h2>Lens</h2>
+    <div class="seg" id="lensSeg"><button data-m="10" class="on">10×</button><button data-m="20">20×</button><button data-m="50">50×</button><button data-m="100">100×</button></div>
+    <div class="note" id="fovNote"></div>
+    <div class="seg" id="imgSeg" style="margin-top:8px"><button data-i="up" class="on" data-tip="The picture the same way round as the part">Upright image</button><button data-i="inv" data-tip="Upside down and reversed, as on many horizontal projectors">Inverted</button></div>
+    <div class="seg" id="chartSeg" style="margin-top:8px"><button data-c="off" class="on" data-tip="A clear glass: just the crosshair">Clear glass</button><button data-c="rings" data-tip="A radius chart cover: rings .002 apart, heavier every .010. Match a ring to a rounded edge to read its radius">Radius chart</button></div></section>
+
+  <section class="sec" data-k="light"><h2>Light</h2>
+    <div class="seg" id="lightSeg"><button data-l="contour" class="on" data-tip="Light from behind: you see the outline (the shadow)">Contour</button><button data-l="surface" data-tip="Light from above: you see the top faces">Surface</button><button data-l="both" data-tip="Both lights together">Both</button></div></section>
+
+  <section class="sec" data-k="stage"><h2>Platform <span class="u" id="uBtn" role="button" tabindex="0" data-tip="Inch or millimeter">in</span></h2>
+    <label class="ax">X (left / right)<input type="range" id="xR" min="-6000" max="6000" value="0"></label>
+    <div class="nudge" data-ax="x"><button data-d="-100">−.100</button><button data-d="-10">−.010</button><button data-d="-1">−.001</button><button data-d="1">+.001</button><button data-d="10">+.010</button><button data-d="100">+.100</button></div>
+    <label class="ax">Z (up / down)<input type="range" id="yR" min="-6000" max="6000" value="0"></label>
+    <div class="nudge" data-ax="y"><button data-d="-100">−.100</button><button data-d="-10">−.010</button><button data-d="-1">−.001</button><button data-d="1">+.001</button><button data-d="10">+.010</button><button data-d="100">+.100</button></div>
+    <div class="note keys"><kbd>←</kbd><kbd>→</kbd> X &nbsp; <kbd>↑</kbd><kbd>↓</kbd> Z &nbsp; <kbd>PgUp</kbd><kbd>PgDn</kbd> or <kbd>Ctrl</kbd>+<kbd>↑↓</kbd> Y<br>One press 0.001 · <kbd>Shift</kbd> 0.0001 · hold to speed up</div></section>
+
+  <section class="sec" data-k="z"><h2>Focus (Y)</h2>
+    <div class="seg" id="afSeg"><button data-af="0" class="on" data-tip="You turn the focus">Manual focus</button><button data-af="1" data-tip="The machine focuses on whatever is under the crosshair">Auto focus</button></div>
+    <div class="note" id="afN"></div>
+    <label class="ax">Y (forward / back: focus)<input type="range" id="zR" min="-1000" max="3000" value="1000"></label>
+    <div class="nudge" data-ax="z"><button data-d="-100">−.100</button><button data-d="-10">−.010</button><button data-d="-1">−.001</button><button data-d="1">+.001</button><button data-d="10">+.010</button><button data-d="100">+.100</button></div>
+    <div class="focus"><span>Focus under the crosshair</span><div class="fbar"><i id="fFill"></i></div><b id="fPct">0%</b></div></section>
+
+  <section class="sec" data-k="ang"><h2>Protractor</h2>
+    <label class="ax">Angle<input type="range" id="aR" min="-1800" max="1800" value="0"></label>
+    <div class="nudge" data-ax="a"><button data-d="-100">−10°</button><button data-d="-10">−1°</button><button data-d="-1">−6′</button><button data-d="1">+6′</button><button data-d="10">+1°</button><button data-d="100">+10°</button></div>
+    <div class="autos"><button class="z" id="aHome" data-tip="The protractor turns itself back to 0° 00′ and the angle counts from there">Auto reset to 0°</button></div></section>
+
+  <section class="sec" data-k="auto"><h2>Auto measure</h2>
+    <div class="autos"><button class="z" id="aeBtn" data-tip="The machine finds the edge of the part nearest the crosshair and puts the crosshair right on it">Find the nearest edge</button><button class="z" id="aaBtn" data-tip="Finds the nearest edge, then turns the protractor so the nearer crosshair line lies along it: the readout is how far the edge is off level or off upright">Auto angle: line up with the edge</button><button class="z" id="acBtn" data-tip="Drives to three points on the round hole or boss nearest the crosshair, takes each one, then moves to the center">Auto circle: 3 points, then center</button></div>
+    <div class="note" id="autoN">Let the machine do the finding: it puts the crosshair on the nearest edge of the part.</div></section>
+
+  <section class="sec" data-k="part"><h2>Part</h2>
+    <select id="partSel"><option value="bracket">Bracket plate</option><option value="pin">Stepped pin (side view)</option><option value="flange">Flange with bolt circle</option><option value="washer">Shim washer</option><option value="slot">Slotted plate</option><option value="hex">Hex nut</option><option value="gear">Spur gear blank, 12 teeth</option><option value="dovetail">Dovetail slide</option><option value="eccam">Eccentric cam</option><option value="step">Stepped block</option><option value="lbrk">L-bracket (end view)</option><option value="gusset">30-60-90 gusset</option><option value="vee">V-block profile</option><option value="keyway">Keyway shaft end</option><option value="bushing">Flanged bushing</option><option value="grid">Six-hole plate</option></select>
+    <div class="note" id="partNote"></div></section>
+</aside>
+
+<main id="view">
+  <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the comparator…</span></div></div>
+  <div id="gl"></div>
+  <button id="viewBtn" class="rev" data-tip="Put the 3D camera back">Reset view</button>
+  <div class="cvs" role="group" aria-label="Camera views">
+    <button class="ib" type="button" data-view="iso" aria-label="Whole machine" data-tip="Whole machine&#10;Angled overview of the comparator."><i class="fa-solid fa-cube"></i></button>
+    <button class="ib" type="button" data-view="side" aria-label="Side view" data-tip="Side view&#10;Level with the light path, from the side."><i class="fa-solid fa-vector-square"></i></button>
+    <button class="ib" type="button" data-view="stage" aria-label="Platform" data-tip="Platform&#10;Close-up of the work platform and the part."><i class="fa-solid fa-industry"></i></button>
+    <button class="ib" type="button" data-view="lamp" aria-label="Lamp" data-tip="Lamp&#10;Close-up of the lamp house."><i class="fa-solid fa-lightbulb"></i></button>
+    <button class="ib" type="button" data-view="lens" aria-label="Lens and screen" data-tip="Lens and screen&#10;Close-up of the lens and the screen."><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+    <div class="legend" aria-label="Mouse controls"><span class="mk" data-tip="Rotate"><span class="mouse l" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span><span class="mk-t">Rotate</span></span><span class="mk" data-tip="Pan"><span class="mouse r" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span><span class="mk-t">Pan</span></span><span class="mk" data-tip="Zoom"><span class="mouse m" aria-hidden="true"><svg viewBox="0 0 24 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="18" height="29" rx="9"/><path d="M3 12.5h18M12 1.5v11" stroke-width="1.5"/><path class="hl hl-l" d="M3 12.5v-2A9 9 0 0 1 12 1.5v11z" fill="currentColor" stroke="none"/><path class="hl hl-r" d="M21 12.5v-2A9 9 0 0 0 12 1.5v11z" fill="currentColor" stroke="none"/><rect class="hl hl-m" x="10" y="4.5" width="4" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg></span><span class="mk-t">Zoom</span></span></div>
+  </div>
+  <button id="fsExit" class="fsx" type="button" aria-hidden="true" tabindex="-1" aria-label="Exit full screen" data-tip="Exit full screen&#10;Back to the normal layout (or press Esc)."><i class="fa-solid fa-compress"></i><span>Exit full screen</span></button>
+  <div id="glass"><canvas id="scr"></canvas>
+    <div id="edgeLamp" class="lamp"><i></i><span>On edge</span></div>
+    <div id="magTag">10×</div>
+    <button id="fsBtn" class="fsb" type="button" aria-label="Full screen" aria-pressed="false" data-tip="Full screen&#10;Fills the whole view with the screen and the readout. Esc exits."><i class="fa-solid fa-expand"></i></button></div>
+  <div id="dro">
+    <div class="dr cx"><span>X</span><b id="dX">0.0000</b><button class="z" data-z="x" data-tip="Set X to zero here">0</button></div>
+    <div class="dr cy"><span>Y</span><b id="dZ">0.0000</b><button class="z" data-z="z" data-tip="Set Y (focus) to zero here">0</button></div>
+    <div class="dr cz"><span>Z</span><b id="dY">0.0000</b><button class="z" data-z="y" data-tip="Set Z (height) to zero here">0</button></div>
+    <div class="dr ang"><span>∠</span><b id="dA">0° 00′</b><button class="z" data-z="a" data-tip="Set the angle to zero here">0</button></div>
+    <div class="dr cir"><span>Ø</span><b id="dCir">—</b><button class="z" id="ptBtn" data-tip="Take a point at the crosshair, on an edge or not (3 points make a circle)">Pt</button></div>
+    <div class="cirrow"><span id="cirInfo">3-point circle: put the crosshair on three points of a round edge (any spot works, the lamp lights on an edge) and press Pt each time.</span><button class="z" id="ctrBtn" disabled data-tip="Move the crosshair to the circle center">Center</button><button class="z" id="ptClr" data-tip="Forget the points">Clear</button></div>
+    <div class="dr sm"><span class="lx">Δ X</span><b id="dDX">—</b><span class="lz">Δ Z</span><b id="dDY">—</b><button class="z" id="mark" data-tip="Mark this spot, then move to another and read the distance">Mark</button></div>
+  </div>
+  <div class="hint" id="hint">Flat screen: drag to move the platform, scroll to focus · Machine: drag to orbit, scroll to zoom</div>
+</main>
+<script src="vendor/three.r128.min.js?v=1"><\/script>
+<script src="vendor/OrbitControls.r128.js?v=1"><\/script>
+<script src="js/icons.js?v=3"><\/script>
+<script src="js/range-fill.js?v=52"><\/script>
+<script src="js/glide.js?v=2"><\/script>
+<script src="js/dissolve.js?v=58"><\/script>
+<script src="js/mouse-settings.js?v=9"><\/script>
+<script src="js/pivot.js?v=52"><\/script>
+<script src="js/smooth.js?v=4"><\/script>
+<script src="js/tips.js?v=56"><\/script>
+<script src="js/spot.js?v=1"><\/script>
+<script src="js/ortho.js?v=1"><\/script>
+<script src="js/holo.js?v=55"><\/script>
+<script src="js/comparator.js?v=75"><\/script>
+<script src="js/examine.js?v=5"><\/script>
+<script src="js/dropdowns.js?v=53"><\/script>
+<script src="js/quips.js?v=6"><\/script>
+<script src="js/gdrich.js?v=39"><\/script>
+<script src="js/guidebot.js?v=6"><\/script>
+<script src="js/collapse.js?v=6"><\/script>
+<script src="js/folds.js?v=2"><\/script>
+<script src="js/hudstd.js?v=7"><\/script>
+<script src="js/hudguard.js?v=9"><\/script>
+<script src="js/guide.js?v=240"><\/script>
+</body>
+</html>
+</script>
+<script type="text/html" id="tool-drawer">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tool drawer</title>
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
+<link rel="stylesheet" href="css/comparator.css?v=42">
+<link rel="stylesheet" href="css/bore.css?v=32">
+<link rel="stylesheet" href="css/indicator.css?v=28">
+<link rel="stylesheet" href="css/drawer.css?v=4">
+<link rel="stylesheet" href="css/examine.css?v=4">
+<link rel="stylesheet" href="css/sidebar.css?v=10">
+<style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
+<style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important}</style>
+<link rel="stylesheet" href="css/icons.css?v=55">
+<link rel="stylesheet" href="css/controls.css?v=5">
+</head>
+<body>
+<aside id="panel">
+  <header class="logo logo-new">
+    <h1 class="logo-mark" aria-label="Tool drawer"><span class="logo-brk" aria-hidden="true">[</span><span class="logo-stack" aria-hidden="true"><span class="logo-top">Tool</span><span class="logo-bot">Drawer</span></span><span class="logo-brk" aria-hidden="true">]</span></h1>
+    <div class="stable-row"><span class="stable-tag new">Alpha tool</span></div>
+    <div class="logo-rule" aria-hidden="true"></div>
+    <div class="logo-foot" id="guideSlot"><span class="logo-range">Hand tools · how to use them</span></div></header>
+  <section class="sec" data-k="tools"><h2>In the drawer</h2>
+    <div class="dr-list" id="drList"></div></section>
+  <section class="sec" data-k="how"><h2>How it is used</h2>
+    <div class="dr-info"><h3 id="drName">Pick a tool</h3><p id="drSub"></p><ol id="drHow"></ol></div></section>
+</aside>
+<main id="view">
+  <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Opening the drawer…</span></div></div>
+  <div id="stage"><div id="gl"></div></div>
+  <div class="cvs" role="group" aria-label="Camera views">
+    <button class="ib" type="button" data-view="iso" aria-label="Whole drawer" data-tip="Whole drawer&#10;The foam insert and every tool in it."><i class="fa-solid fa-cube"></i></button>
+    <button class="ib" type="button" data-view="top" aria-label="Top view" data-tip="Top view&#10;Looking straight down into the drawer."><i class="fa-solid fa-industry"></i></button>
+    <button class="ib" type="button" data-view="front" aria-label="Front view" data-tip="Front view&#10;Looking in from the front of the drawer."><i class="fa-solid fa-vector-square"></i></button>
+  </div>
+  <div class="dr-label" id="drLabel" hidden></div>
+  <div class="hint" id="hint">Click a tool to lift it out and see how it is used. Drag to orbit, scroll to zoom.</div>
+</main>
+<script src="vendor/three.r128.min.js?v=1"><\/script>
+<script src="vendor/OrbitControls.r128.js?v=1"><\/script>
+<script src="js/icons.js?v=3"><\/script>
+<script src="js/dissolve.js?v=58"><\/script>
+<script src="js/tips.js?v=56"><\/script>
+<script src="js/drawer.js?v=36"><\/script>
+<script src="js/folds.js?v=2"><\/script>
+<script src="js/hudstd.js?v=7"><\/script>
+<script src="js/hudguard.js?v=9"><\/script>
+</body>
+</html>
+</script>
+
+<script src="js/version.js?v=115"></script>
+<script src="js/seeyou.js?v=3"></script>
+<script src="js/changelog.js?v=58"></script>
+<script src="js/mobile-notice.js?v=3"></script>
+<script src="js/tips.js?v=56"></script>
+<script src="js/shell.js?v=147"></script>
+<script>
+// The developer tools (press ` to open them) are not needed to use the page, so they are fetched once the page has settled, or at once when the
+// key is pressed first or the address asks for a dev run. That keeps about 150 KB of script out of the start-up.
+(function(){
+  var st = 0, waiting = [];
+  function add(u, cb){ var s = document.createElement("script"); s.src = u; s.onload = cb; s.onerror = cb; document.body.appendChild(s); }
+  function load(cb){
+    if (st === 2){ if (cb) cb(); return; }
+    if (cb) waiting.push(cb);
+    if (st) return; st = 1;
+    add("js/devaudit.js?v=5", function(){ add("js/devmode.js?v=81", function(){ st = 2; document.removeEventListener("keydown", key, true); waiting.splice(0).forEach(function(f){ f(); }); }); });
+  }
+  function key(e){
+    if (e.key !== "`" || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target; if (t && (t.isContentEditable || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || (t.tagName === "INPUT" && /^(text|number|search|email|password|tel|url)$/.test(t.type || "text")))) return;
+    e.preventDefault(); load(function(){ if (window.__devToggle) window.__devToggle(); });
+  }
+  document.addEventListener("keydown", key, true);
+  window.__devLoad = load;
+  if (/[?&]dev=/.test(location.search)) load();
+  else window.addEventListener("load", function(){ setTimeout(function(){ (window.requestIdleCallback || function(f){ setTimeout(f, 1); })(function(){ load(); }, { timeout: 20000 }); }, 12000); });
+})();
+</script>
+</body>
+</html>
