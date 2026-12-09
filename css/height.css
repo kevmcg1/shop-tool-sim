@@ -578,3 +578,6 @@ aside .row>button,aside .grid2>button,aside .grid3>button,aside .stack>button{di
 .cell.total .howread:hover{background:rgba(0,0,0,.4) !important;border-color:#fff !important}
 /* phone portrait: the Set-to row and Go button sit at the bottom of the stage, so the toast rides above them instead of covering the field */
 @media (max-width:560px) and (min-height:600px){.toast{bottom:136px}}
+
+/* hgtoast3: on a small laptop or tablet window the reading toast also rides above the highlighter swatches and the Set-to row */
+@media (min-width:861px) and (max-width:1100px){.toast{bottom:136px}}
