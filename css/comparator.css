@@ -197,3 +197,26 @@ body.exam #view #gl{left:0!important;right:0!important;top:58px!important;bottom
 
 /* shortview: a phone on its side leaves the 3D view only ~150 px; it keeps at least 300 px and the page scrolls instead */
 @media (max-width:900px) and (max-height:480px){#view{min-height:300px}}
+
+/* the one-time knob reminder (js/comparator.js knobHint): a pulsing ring on the protractor knob and a small card that points at it */
+#knobHint{position:absolute;left:0;top:0;width:0;height:0;z-index:14;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s ease}
+#knobHint.on{opacity:1}
+#knobHint .kh-ring{position:absolute;left:-17px;top:-17px;width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:2px solid #fff;animation:khp 1.5s ease-out infinite}
+#knobHint.far .kh-ring{display:none}
+@keyframes khp{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.6);opacity:0}}
+#knobHint .kh-card{position:absolute;box-sizing:border-box;padding:10px 12px 11px;border-radius:9px;background:#0b0c0e;border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 24px rgba(0,0,0,.5);color:#ececee;font:500 12.5px/1.45 Inter,sans-serif;pointer-events:auto;display:flex;flex-direction:column;gap:5px}
+#knobHint .kh-card b{font-weight:700;font-size:13px;color:#fff}
+#knobHint .kh-card span{color:#b6bac4}
+#knobHint .kh-ar{position:absolute;top:-17px;transform:translateX(-50%);font-size:13px;color:#fff;animation:khb 1s ease-in-out infinite}
+#knobHint.up .kh-ar{top:auto;bottom:-17px;transform:translateX(-50%) rotate(180deg)}
+@keyframes khb{0%,100%{margin-top:0}50%{margin-top:-4px}}
+#knobHint.far .kh-ar{display:none}
+#knobHint .kh-ok{align-self:flex-start;margin-top:3px;background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:7px;padding:4px 12px;font:600 12px Inter,sans-serif;cursor:pointer;transition:border-color .2s ease,background-color .2s ease}
+#knobHint .kh-ok:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+@media (prefers-reduced-motion:reduce){#knobHint .kh-ring,#knobHint .kh-ar{animation:none}}
+#knobHint .kh-s{display:none}
+#knobHint .kh-card.sm{flex-direction:row;align-items:center;gap:10px;padding:7px 10px;font-size:12px;line-height:1.35}
+#knobHint .kh-card.sm b,#knobHint .kh-card.sm .kh-l{display:none}
+#knobHint .kh-card.sm .kh-s{display:block;flex:1}
+#knobHint .kh-card.sm .kh-ok{margin:0;flex:none}
+#knobHint.side .kh-ar{display:none}

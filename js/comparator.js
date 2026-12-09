@@ -498,7 +498,28 @@
     if (ch){ try { renderer.render(scene, camera); } catch (e) {} }   // (and drawn again right here, before the browser paints, or the picture flashes while a bar is dragged)
   }
   let flatDirty = true;
-  function frame(){ if (flatDirty){ flatDirty = false; draw(); scrTex.needsUpdate = true; } controls.update(); if (sv) sv.step(); lightTick(); renderer.render(scene, camera); }
+  // THE KNOB REMINDER: the first time someone drags the scale ring round the screen to set an angle, a small card points at the real protractor knob.
+  // (On a real comparator you turn that knob and almost never touch the ring itself; dragging the ring is only for learning here.) It shows once, and Reset all brings it back.
+  const KH = { el: null, on: false, t: 0, v: new T.Vector3(), seen: (() => { try { return localStorage.getItem('sts-cmp-knob-hint') === '1'; } catch (e) { return false; } })() };
+  function khPlace(){
+    const el = KH.el; if (!el) return; const gr = gl.getBoundingClientRect(), W2 = gr.width, H2 = gr.height;
+    KH.v.set(SCR_R - .5, -SCR_R + .7, .3); hood.localToWorld(KH.v); KH.v.project(camera);
+    const x = (KH.v.x * .5 + .5) * W2, y = (-KH.v.y * .5 + .5) * H2, vis = KH.v.z < 1 && x > 24 && x < W2 - 24 && y > 24 && y < H2 - 24;
+    const card = el.querySelector('.kh-card'); const sm = H2 < 330 || W2 < 330; card.classList.toggle('sm', sm); card.style.width = Math.min(sm ? 280 : 250, W2 - 16) + 'px'; const cw = card.offsetWidth, ch = card.offsetHeight; el.classList.toggle('far', !vis);
+    let cx, cy, below = true, side = false;
+    if (vis){ const fitB = y + 26 + ch <= H2 - 8, fitA = y - 26 - ch >= 8; below = fitB || !fitA; side = !fitB && !fitA; if (side){ cx = x + 26 + cw <= W2 - 8 ? x + 26 : Math.max(8, x - 26 - cw); cy = Math.max(8, Math.min(H2 - ch - 8, y - ch / 2)); } else { cx = Math.max(8, Math.min(W2 - cw - 8, x - cw / 2)); cy = below ? y + 26 : y - 26 - ch; } el.style.left = x + 'px'; el.style.top = y + 'px'; }
+    else { cx = Math.max(8, (W2 - cw) / 2); cy = Math.max(8, H2 - ch - 14); el.style.left = '0px'; el.style.top = '0px'; }
+    el.classList.toggle('up', !below); el.classList.toggle('side', side);
+    card.style.left = (cx - (vis ? x : 0)) + 'px'; card.style.top = (cy - (vis ? y : 0)) + 'px';
+    const ar = card.querySelector('.kh-ar'); if (ar) ar.style.left = vis ? Math.max(14, Math.min(cw - 14, x - cx)) + 'px' : '-99px';
+  }
+  function khHide(){ if (!KH.on) return; KH.on = false; clearTimeout(KH.t); if (KH.el) KH.el.classList.remove('on'); setTimeout(() => { if (!KH.on && KH.el) KH.el.style.visibility = 'hidden'; }, 420); }
+  function knobHint(){
+    if (KH.seen) return; KH.seen = true; try { localStorage.setItem('sts-cmp-knob-hint', '1'); } catch (e) {}
+    if (!KH.el){ const d = document.createElement('div'); d.id = 'knobHint'; d.setAttribute('role', 'status'); d.innerHTML = '<span class="kh-ring"></span><div class="kh-card"><i class="fa-solid fa-arrow-up kh-ar" aria-hidden="true"></i><b>Turn this knob to set the angle</b><span class="kh-l">On a real comparator you turn this knob. You almost never touch the rotated ring itself; dragging it here is only for learning.</span><span class="kh-s">Turn this knob to set the angle. Dragging the ring is only for learning.</span><button type="button" class="kh-ok">Got it</button></div>'; gl.appendChild(d); KH.el = d; d.querySelector('.kh-ok').addEventListener('click', khHide); }
+    KH.el.style.visibility = 'visible'; KH.on = true; khPlace(); requestAnimationFrame(() => KH.el.classList.add('on')); clearTimeout(KH.t); KH.t = setTimeout(khHide, 12000);
+  }
+  function frame(){ if (flatDirty){ flatDirty = false; draw(); scrTex.needsUpdate = true; } controls.update(); if (sv) sv.step(); lightTick(); renderer.render(scene, camera); if (KH.on) khPlace(); }
   let glide = null, drag = null, turn = null;
   function loop(){
     adaptDpr(performance.now(), size3d);
@@ -619,7 +640,7 @@
     probe(); render();   // (the edge lamp and the focus are worked out at once, so a tutorial step that moves things sees the new state)
   }
   ['x', 'y', 'z'].forEach(ax => $(ax + 'R').addEventListener('input', e => set(ax, +e.target.value / 1000)));
-  $('aR').addEventListener('input', e => set('a', +e.target.value / 10));
+  $('aR').addEventListener('input', e => { set('a', +e.target.value / 10); khHide(); });
   document.querySelectorAll('.nudge').forEach(n => n.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const ax = n.dataset.ax, d = +b.dataset.d; set(ax, S[ax] + (ax === 'a' ? d / 10 : d / 1000)); }));
   document.querySelectorAll('.z[data-z]').forEach(b => b.addEventListener('click', () => { const ax = b.dataset.z; S.o[ax] = S[ax]; probe(); render(); }));
   $('ptBtn').addEventListener('click', () => { circRun++; takePoint(); }); $('aHome').addEventListener('click', angleHome);
@@ -636,7 +657,7 @@
   const polar = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; return { d: Math.hypot(x, y) / (r.width / 2), a: Math.atan2(x, -y) / D2R }; };
   // (taking hold of the scale ring turns the screen; anywhere inside it moves the platform)
   cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (er) {} const p = polar(e); if (p.d > .8){ turn = { a: p.a, fine: false }; return; } drag = { x: e.clientX, y: e.clientY }; });
-  cv.addEventListener('pointermove', e => { const p = polar(e); cv.style.cursor = turn ? 'grabbing' : p.d > .8 ? 'grab' : ''; if (!turn) return; let d = ((p.a - turn.a) % 360 + 540) % 360 - 180; turn.a = p.a; if (e.shiftKey) d *= .1; turn.v = (turn.v == null ? S.a : turn.v) - d; set('a', Math.round(turn.v * 60) / 60); });
+  cv.addEventListener('pointermove', e => { const p = polar(e); cv.style.cursor = turn ? 'grabbing' : p.d > .8 ? 'grab' : ''; if (!turn) return; let d = ((p.a - turn.a) % 360 + 540) % 360 - 180; turn.a = p.a; if (e.shiftKey) d *= .1; turn.v = (turn.v == null ? S.a : turn.v) - d; set('a', Math.round(turn.v * 60) / 60); if (d !== 0) knobHint(); });
   const loose = () => { turn = null; }; cv.addEventListener('pointerup', loose); cv.addEventListener('pointercancel', loose);
   cv.addEventListener('pointermove', e => { if (!drag) return; const k = (W / cv.clientWidth) / ppi() * (e.shiftKey ? .1 : 1) * (S.inv ? -1 : 1); S.x = lim(S.x - (e.clientX - drag.x) * k, -S.travel, S.travel); S.y = lim(S.y + (e.clientY - drag.y) * k, -S.travel, S.travel); drag.x = e.clientX; drag.y = e.clientY; render(); });
   cv.addEventListener('pointerup', () => { drag = null; }); cv.addEventListener('pointercancel', () => { drag = null; });
