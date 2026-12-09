@@ -203,4 +203,4 @@ body.resizing{cursor:row-resize;user-select:none}
 @media (max-width:900px) and (min-width:621px){body #view .cvs.std-row .legend .mk-t{display:none}}
 
 /* practice on a phone: the stage had no top (auto), so the flex centering shrank it to a 65 px strip; pin it to the top so it fills the space above the practice panel */
-body.practice #stage{top:0}
+#stage{top:0}
