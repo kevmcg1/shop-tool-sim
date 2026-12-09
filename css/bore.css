@@ -235,3 +235,6 @@ body.autodock #view .cvs.std-row{top:auto!important;bottom:calc(var(--pd) + 100p
 #stage{bottom:92px!important}
 .cvs.std-row{bottom:100px!important;top:auto!important}
 }
+
+/* shortview: a phone on its side leaves the 3D view only ~150 px; it keeps at least 300 px and the page scrolls instead */
+@media (max-width:900px) and (max-height:480px){#view{min-height:300px}}
