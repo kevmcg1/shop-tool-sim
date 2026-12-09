@@ -190,7 +190,7 @@ body.exam #view #gl{left:0!important;right:0!important;top:58px!important;bottom
 }
 
 /* cmpland: a phone turned sideways leaves the view only about 460 px wide, so the screen and the readout would overlap: both get a little smaller and sit side by side */
-@media (max-width:900px) and (max-height:480px){
+@media (max-width:900px) and (max-height:480px) and (orientation:landscape){
 .cmp3d #glass{width:190px;height:190px}
 .cmp3d #dro{transform:scale(.62)}
 }

@@ -118,7 +118,7 @@ lockDown(window);
     const paint = off => { document.body.classList.toggle('rail-off', off); path.setAttribute('d', off ? 'M6 6l6 6-6 6M12 6l6 6-6 6' : 'M12 6l-6 6 6 6M18 6l-6 6 6 6'); b.setAttribute('aria-pressed', String(off)); b.setAttribute('aria-label', off ? 'Show the tool list' : 'Hide the tool list'); b.title = off ? 'Show the tool list' : 'Hide the tool list'; };
     b.addEventListener('click', () => { const off = !document.body.classList.contains('rail-off'); paint(off); try { localStorage.setItem('sts-rail-off', off ? '1' : '0'); } catch (e) {} setTimeout(() => window.dispatchEvent(new Event('resize')), 280); });
     strip.appendChild(b); place(); window.addEventListener('resize', place); if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
-    let was = false; try { was = localStorage.getItem('sts-rail-off') === '1'; } catch (e) {} paint(was);
+    let was = false; try { const st = localStorage.getItem('sts-rail-off'); was = st === '1' || (st === null && window.innerWidth <= 340); } catch (e) {} paint(was);   // (a very narrow phone starts with the tool list folded so the tool gets the whole width; the arrow button brings it back and remembers the choice)
   })();
   // each app gets its own frame the first time it is opened, and keeps its state after that
   function frameFor(a, warm){

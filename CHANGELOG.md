@@ -24,3 +24,4 @@
 - 2026-12-09 Height gage on phones: the long reading/error message now sits above the highlighter swatches as well as the Set to row (css/height.css).
 - 2026-12-09 Dial indicator on phones: the panel button no longer sits on the graph corner and the first reading card (css/indicator.css).
 - 2026-12-09 Tri Mic and Optical comparator on a phone held sideways: the 3D view keeps a usable height and the page scrolls, so the buttons, cards and reading no longer sit on top of each other (css/bore.css, css/comparator.css).
+- 2026-12-09 Very small phones (320 px wide): the tool list starts folded so the tool gets the whole width (the arrow button brings it back); the Tri Mic and comparator no longer overlap there (js/shell.js, css/bore.css, css/comparator.css).
