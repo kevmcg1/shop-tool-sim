@@ -655,7 +655,7 @@ B.perp = c => {
   g.computeVertexNormals(); const face = mesh(g, matSheet); face.position.y = 1; add(gAct, face, 0, 0, 0);
   add(gZone, zoneBox(c.tol, 2, 2.6), x0, 1, 0);
   planeDat(3.6, 3, 'A', 0, -.45 - .001, 0, -Math.PI / 2);
-  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The face leans and waves by ' + (c.ampT / 1000).toFixed(3) + ' in; the planes are ' + (c.tolT / 1000).toFixed(3) + ' in apart.');
+  return Object.assign(res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The face leans and waves by ' + (c.ampT / 1000).toFixed(3) + ' in; the planes are ' + (c.tolT / 1000).toFixed(3) + ' in apart.'), { prof: Array.from({ length: 41 }, (_, i) => f(2 * i / 40, 0) / K), fixed: true });
 };
 B.angl = c => {
   const sh = new T.Shape(), s30 = Math.tan(30 * D2R); sh.moveTo(-1.8, -.4); sh.lineTo(1.8, -.4); sh.lineTo(1.8, .4); sh.lineTo(.2, .4); sh.lineTo(-1.8, .4 + 2 * s30); sh.lineTo(-1.8, -.4);
@@ -666,7 +666,7 @@ B.angl = c => {
   planeDat(4.2, 2.8, 'A', 0, -.4 - .001, 0, -Math.PI / 2);
   const arc = mesh(new T.RingGeometry(1.1, 1.14, 40, 1, Math.PI - 30 * D2R, 30 * D2R), new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide })); arc.position.set(.2, .4, 1.12); gDat.add(arc);
   const t = label('30°', '#ffffff'); t.position.set(-.65, .55, 1.15); t.scale.set(.5, .5, 1); gDat.add(t);
-  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The 30° face is off by ' + (c.ampT / 1000).toFixed(3) + ' in; the planes are ' + (c.tolT / 1000).toFixed(3) + ' in apart.');
+  return Object.assign(res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The 30° face is off by ' + (c.ampT / 1000).toFixed(3) + ' in; the planes are ' + (c.tolT / 1000).toFixed(3) + ' in apart.'), { prof: Array.from({ length: 41 }, (_, i) => f(-1.155 + 2.31 * i / 40, 0) / K), fixed: true });
 };
 B.para = c => {
   const f = (x, z) => (x / 2 * .55 + W(x, z, 7) * .45) * c.amp / 2 * 1.0;
@@ -674,7 +674,7 @@ B.para = c => {
   const o = dispPlane(4, 3, f, matSheet); add(gAct, o, 0, .506, 0);
   add(gZone, zoneBox(4, c.tol, 3), 0, .5, 0);
   planeDat(4.8, 3.6, 'A', 0, -.5 - .001, 0, -Math.PI / 2);
-  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The top face varies ' + (c.ampT / 1000).toFixed(3) + ' in against datum A; the planes are ' + (c.tolT / 1000).toFixed(3) + ' in apart.');
+  return Object.assign(res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The top face varies ' + (c.ampT / 1000).toFixed(3) + ' in against datum A; the planes are ' + (c.tolT / 1000).toFixed(3) + ' in apart.'), { prof: Array.from({ length: 41 }, (_, i) => f(-2 + 4 * i / 40, 0) / K), fixed: true });
 };
 function plateWithHole(hx, hz, hd, hh) {
   const sh = new T.Shape(); sh.moveTo(-2, -1.5); sh.lineTo(2, -1.5); sh.lineTo(2, 1.5); sh.lineTo(-2, 1.5); sh.lineTo(-2, -1.5);
