@@ -471,13 +471,19 @@ lockDown(window);
     };
     next();
   }
+  // The other tools wait until the cover is down (the frame stabilizer, js/stabilize.js): building them while it is still up stalled the very frames it was
+  // counting, so the first tool stayed hidden for ten seconds longer. Now the first tool is shown as soon as it is steady, and the rest load behind it.
+  function afterCover(t00){
+    const P = window.__perf, t = t00 || Date.now();
+    if (P && !P.ready && Date.now() - t < 45000) return setTimeout(() => afterCover(t), 150);
+    setTimeout(warmUp, P ? 400 : 0);
+  }
   (function arm(){
     const t0 = Date.now();
     const tick = () => {
       let w; try { w = frames[current] && frames[current].contentWindow; } catch (e) {}
       const ready = w && w.document && w.document.readyState === 'complete' && !w.document.getElementById('loading');
-      if (ready || Date.now() - t0 > 60000) warmUp();
-      else setTimeout(tick, 100);
+      if (ready || Date.now() - t0 > 60000) afterCover(); else setTimeout(tick, 100);
     };
     tick();
   })();
