@@ -30,3 +30,4 @@
 - 2026-12-09 Tri Mic and dial indicator on tablet-width windows: the Rotate / Pan / Zoom words beside the mouse icons no longer run under the reading card and the graph (css/bore.css, css/indicator.css).
 - 2026-12-09 GD&T page: each symbol's pass/fail panel now has a usage meter (bar, limit tick, "Using N% of the zone") so you see how close the part is to the limit (gdt.html .before-meter).
 - 2026-12-09 GD&T page: Position and Concentricity now show an end-on bullseye (zone circle plus the measured point or every center point; red when outside) beside the pass / fail text (gdt.html).
+- 2026-12-09 GD&T page: Straightness and Flatness now draw the surface edge-on as a line against the allowed band (red when outside) beside the pass / fail text (gdt.html).
