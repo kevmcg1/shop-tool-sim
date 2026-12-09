@@ -42,3 +42,5 @@ body.exam #view #stage{top:58px!important;bottom:58px!important}
 .xm-layer.off .xl,.xm-layer.off .xdot,.xm-layer.off line{display:none}
 @media (max-width:620px){.xm-top .ct{font-size:20px}.xl{padding:4px 8px}.xl b{font-size:11.5px}.xl small{font-size:10.5px}.xm-bot{height:62px}.xm-hint{font-size:11px;text-align:center}body.exam #view #stage{bottom:62px!important}}
 .sec>.xm-btn:only-child{width:100%;box-sizing:border-box;min-height:40px;font-size:14px}
+/* in a short frame the cards drop their second line so they fit side by side without overlapping */
+@media (max-height:340px){.xl{padding:3px 8px}.xl small{display:none}}
