@@ -26,3 +26,4 @@
 - 2026-12-09 Tri Mic and Optical comparator on a phone held sideways: the 3D view keeps a usable height and the page scrolls, so the buttons, cards and reading no longer sit on top of each other (css/bore.css, css/comparator.css).
 - 2026-12-09 Very small phones (320 px wide): the tool list starts folded so the tool gets the whole width (the arrow button brings it back); the Tri Mic and comparator no longer overlap there (js/shell.js, css/bore.css, css/comparator.css).
 - 2026-12-09 Height gage on small laptop and tablet windows: the reading message no longer covers the Go button (css/height.css).
+- 2026-12-09 Telescopic gauge on mid-size windows: the slider values (like the depth in the bore) sit above their sliders instead of landing on the reset button (css/telescopic.css).
