@@ -28,3 +28,4 @@
 - 2026-12-09 Height gage on small laptop and tablet windows: the reading message no longer covers the Go button (css/height.css).
 - 2026-12-09 Telescopic gauge on mid-size windows: the slider values (like the depth in the bore) sit above their sliders instead of landing on the reset button (css/telescopic.css).
 - 2026-12-09 Tri Mic and dial indicator on tablet-width windows: the Rotate / Pan / Zoom words beside the mouse icons no longer run under the reading card and the graph (css/bore.css, css/indicator.css).
+- 2026-12-09 GD&T page: each symbol's pass/fail panel now has a usage meter (bar, limit tick, "Using N% of the zone") so you see how close the part is to the limit (gdt.html .before-meter).
