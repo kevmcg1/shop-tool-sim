@@ -187,3 +187,11 @@ body.resizing{cursor:row-resize;user-select:none}
 .fx-hero.bad{background:linear-gradient(135deg,rgba(240,90,80,.19),rgba(240,90,80,.03) 70%);border-color:rgba(240,90,80,.45)}
 .fx-hero.bad .fx-badge{background:#f05a50;color:#1c0806;box-shadow:0 0 0 6px rgba(240,90,80,.14)}
 .fx-hero.bad .fx-head h4{color:#ffd2ce}
+
+/* short landscape phones (about 844x390, tool frame about 308 px tall): the dial close-up sat above the top edge and the graph covered the 3D view and the Rotate/Pan/Zoom row */
+@media (max-height:420px) and (orientation:landscape){
+#dialMap{display:none!important}
+#cards{flex-wrap:nowrap!important;gap:4px!important;left:54px!important}#cards .card{min-width:0!important;flex:1 1 0!important;padding:2px 5px!important}
+#graphBox:not(.big){display:none!important}   /* (open it full size with its expand button in the tutorial, there is no room beside the readout cards) */
+#graphBox.big{left:8px!important;right:8px!important;top:8px!important;bottom:30px!important;width:auto!important;height:auto!important}
+}
