@@ -38,3 +38,4 @@
 - 2026-12-09 Tri Mic on mid-size windows: the top button strip scrolls sideways when it does not fit; a soft blue glow now shows on the edge that has more buttons to scroll to, so the hidden Tri and Part buttons are discoverable (css/bore.css).
 - 2026-12-09 Tri Mic on tablet-width and short landscape windows: with the Tri views switched on, the Front view tile no longer sits under the Show actual button (the tile column starts below it), and on short windows the three tiles get shorter so the last one stays inside the frame (css/bore.css).
 - 2026-12-09 The "Go to" box on every tool: its hint text (like "Go to depth 0.55 in" or "Enter inches only here") was cut off at the end on phones and short windows (and 3 px on desktop for the caliper and depth micrometer); the boxes now fit their hints (css/hud.css).
+- Telescopic gauge tour: Back / Next buttons stay reachable on short windows (sticky footer in the tour card).
