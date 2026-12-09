@@ -485,3 +485,8 @@ main{overflow-y:auto;overflow-x:hidden}
 @media (max-width:560px){ .goto input{width:128px;font-size:11.5px} }
 /* narrow stage: the camera views drop below the action buttons instead of sitting on top of them */
 @media (max-width:640px){ .views{top:56px} }
+
+/* slout: the value beside a slider label wraps ABOVE the slider when the column is narrow (the floated value used to drop onto the slider and its reset button) */
+.ctl .sl label{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:8px}
+.ctl .sl label > *:not(output){flex:0 0 100%}
+.ctl .sl label output{float:none;margin-left:auto}
