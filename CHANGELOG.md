@@ -40,3 +40,4 @@
 - 2026-12-09 The "Go to" box on every tool: its hint text (like "Go to depth 0.55 in" or "Enter inches only here") was cut off at the end on phones and short windows (and 3 px on desktop for the caliper and depth micrometer); the boxes now fit their hints (css/hud.css).
 - Telescopic gauge tour: Back / Next buttons stay reachable on short windows (sticky footer in the tour card).
 - GD&T: Perpendicularity, Angularity and Parallelism now show the face line moving inside the pinned zone band, like Straightness and Flatness.
+- GD&T: Cylindricity shows the three-lobed slice in its ring; Profile of a Line and Profile of a Surface show the curve moving inside the pinned band.
