@@ -46,3 +46,10 @@
 - Examine mode of the outside micrometer and depth micrometer no longer shows a blank screen on phones and short windows (the 3D view was squeezed to 0 px wide); the caliper family also shows only part names in short windows so the cards stop overlapping.
 - Dial indicator Practice on a phone: 3D view was a 65 px strip, now fills the space above the practice panel (indicator.css v=45).
 - Dial indicator on a phone: the 3D model was drawn tiny (3 px stage) before any mode started; stage now pinned to the top and fills the space (indicator.css v=46).
+- OFFLINE ONLY: new Saw layout tool (left bar group Saw). Type stock length, piece length, count, facing allowance and blade kerf; it plans the cuts (each cut costs one kerf), then walks the job in 3D with real buttons: clean the bar, Dykem (dries), scribe each line, mark the waste side, saw on the waste side / on the line / wrong side, measure every piece. Choose "Forget the kerf" to see the classic mistake. Shows a short lesson for each step. Also fixed the readout box covering the first card in the offline mill tools between 901 and 1340 px wide (microhite.css v=5). Stripped from the public build (build-public.js and push-public.ps1 updated).
+
+## 2026-12-09 Tri Mic and comparator
+- Tri Mic: drag the ratchet drum straight up or down to open and close the contacts (a circular drag still works); dragging the body slides the tool up and down.
+- Tri Mic: moving the tool while the contacts are fully extended in the setting ring or the part shows a warning and does not move it, so the ring and the part do not get scratched.
+- Tri Mic: the Auto measure panel is now ANALYSIS: a status chip, "What it did, step by step", "Results" and a "How to read this" box, all readable on phones.
+- Comparator: the first time the scale ring is dragged to set an angle, a one-time card points at the protractor knob (on a real comparator you turn that knob; dragging the ring is only for learning). Reset all brings it back.
