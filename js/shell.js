@@ -428,7 +428,7 @@ lockDown(window);
     // costs the tool on screen its smoothness and can run the page out of memory. There the other tools load when their tab is opened instead
     // (swap() already handles that). ?warm=1 / ?warm=0 force the background loading on / off.
     const wq = /[?&]warm=([01])/.exec(location.search);
-    if (wq ? wq[1] === '0' : ((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2))) return;
+    if (wq ? wq[1] === '0' : ((navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4))) return;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // A tool's start-up builds its whole 3D scene in one go, which on this one thread stalls whatever is on screen. While the cover is still up
     // (a struggling device waits behind it) that costs nothing; once the page is in use, the next tool only starts in a quiet moment: nothing
