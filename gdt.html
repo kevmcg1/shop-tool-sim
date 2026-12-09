@@ -807,7 +807,7 @@ B.all = c => {
   add(gAct, tube(wig, .02, matAct, true), 0, 0, 0);
   const l = label('ALL', '#ffffff'); l.position.set(-.1, 1.4, .8); gDat.add(l);
   planeDat(4.2, 1.4, 'A', 0, -1.25 - .001, 0, -Math.PI / 2);
-  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'Every face around the outline must be inside the ' + (c.tolT / 1000).toFixed(3) + ' in zone; the worst error is ' + (c.ampT / 1000).toFixed(3) + ' in.');
+  return Object.assign(res(c.ampT <= c.tolT, c.ampT, c.tolT, 'Every face around the outline must be inside the ' + (c.tolT / 1000).toFixed(3) + ' in zone; the worst error is ' + (c.ampT / 1000).toFixed(3) + ' in.'), { polar: Array.from({ length: 80 }, (_, i) => W(i / 80 * 6, 0, 10) * c.amp / 2 / K) });
 };
 B.btw = c => {
   add(gPart, arcPart(2), 0, 0, 0);
@@ -819,7 +819,7 @@ B.btw = c => {
   const pX = new T.Vector3(arcR * Math.cos(aa), arcCy + arcR * Math.sin(aa), 1.05), pY = new T.Vector3(arcR * Math.cos(ab), arcCy + arcR * Math.sin(ab), 1.05);
   const lx = label('X', '#ffffff'), ly = label('Y', '#ffffff'); lx.position.copy(pX).add(new T.Vector3(0, .3, .1)); ly.position.copy(pY).add(new T.Vector3(0, .3, .1)); gDat.add(lx, ly);
   planeDat(4.6, 2.6, 'A', 0, -.7 - .001, 0, -Math.PI / 2);
-  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'Only the stretch between X and Y gets the zone. It moves ' + (c.ampT / 1000).toFixed(3) + ' in.');
+  return Object.assign(res(c.ampT <= c.tolT, c.ampT, c.tolT, 'Only the stretch between X and Y gets the zone. It moves ' + (c.ampT / 1000).toFixed(3) + ' in.'), { prof: Array.from({ length: 41 }, (_, i) => f((.2 + .6 * i / 40) * 6) / K), fixed: true });
 };
 B.conc = c => {
   const part = new T.Group();
