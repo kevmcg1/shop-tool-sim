@@ -621,7 +621,7 @@ B.circ = c => {
   for (const s of [-1, 1]) { const o = new T.LineLoop(new T.BufferGeometry().setFromPoints([...Array(97)].map((_, i) => { const a = i / 96 * Math.PI * 2; return new T.Vector3((r - s * c.tol / 2) * Math.cos(a), 0, (r - s * c.tol / 2) * Math.sin(a)); })), lnZone); add(gZone, o, 0, h / 2 + .004, 0); }
   const pts = [...Array(72)].map((_, i) => { const a = i / 72 * Math.PI * 2, rr = r + f(a); return new T.Vector3(rr * Math.cos(a), 0, rr * Math.sin(a)); });
   add(gAct, tube(pts, .018, matAct, true), 0, h / 2 + .012, 0);
-  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'This slice is out of round by ' + (c.ampT / 1000).toFixed(3) + ' in (three lobes); the two circles are ' + (c.tolT / 1000).toFixed(3) + ' in apart.');
+  return Object.assign(res(c.ampT <= c.tolT, c.ampT, c.tolT, 'This slice is out of round by ' + (c.ampT / 1000).toFixed(3) + ' in (three lobes); the two circles are ' + (c.tolT / 1000).toFixed(3) + ' in apart.'), { polar: Array.from({ length: 96 }, (_, i) => f(i / 96 * Math.PI * 2) / K) });
 };
 B.cyl = c => {
   const r = 1, h = 2.4, g = new T.CylinderGeometry(r, r, h, 72, 20, false), p = g.attributes.position;
@@ -917,12 +917,22 @@ function profile(r) {
   svg.innerHTML = '<rect x="-40" y="-40" width="80" height="80" rx="6" class="b-out"/><rect x="-40" y="' + -hb + '" width="80" height="' + 2 * hb + '" class="b-zone' + (r.ok ? '' : ' bad') + '" style="stroke-width:1.2"/><path d="M-40 0H40" class="b-ring"/><path d="' + d + '" class="b-ln' + (r.ok ? '' : ' bad') + '" pathLength="1"/>';
   status.insertBefore(svg, status.firstChild); status.classList.add('hp');
 }
+/* gdt-polar: the slice seen from above, the real outline wobbling inside the ring between the two allowed circles */
+function polar(r) {
+  const NS = 'http://www.w3.org/2000/svg', n = r.polar.length;
+  let lo = Infinity, hi = -Infinity; r.polar.forEach(v => { lo = Math.min(lo, v); hi = Math.max(hi, v); });
+  const mid = (lo + hi) / 2, R = 26, hb = 6, k = hb / (r.tol / 2), cap = 11;
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '-42 -42 84 84'); svg.setAttribute('class', 'bull'); svg.setAttribute('aria-hidden', 'true');
+  const d = r.polar.map((v, i) => { const a = i / n * Math.PI * 2, rr = R + Math.max(-cap, Math.min(cap, (v - mid) * k)); return (i ? 'L' : 'M') + (rr * Math.cos(a)).toFixed(2) + ' ' + (rr * Math.sin(a)).toFixed(2); }).join('') + 'Z';
+  svg.innerHTML = '<circle r="40" class="b-out"/><circle r="' + R + '" class="b-zone' + (r.ok ? '' : ' bad') + '" style="fill:none;stroke-width:' + 2 * hb + ';stroke-opacity:.35"/><circle r="' + (R - hb) + '" class="b-ring" style="stroke-dasharray:none"/><circle r="' + (R + hb) + '" class="b-ring" style="stroke-dasharray:none"/><path d="M-41 0H41M0-41V41" class="b-x"/><path d="' + d + '" class="b-ln' + (r.ok ? '' : ' bad') + '" pathLength="1"/>';
+  status.insertBefore(svg, status.firstChild); status.classList.add('hp');
+}
 function renderStatus(r) {
   status.textContent = '';
   const m = document.createElement('span'); m.textContent = r.msg; status.appendChild(m);
   status.classList.remove('hp');
   if (typeof r.dev !== 'number' || !(r.tol > 0)) return;
-  if (r.pts && r.pts.length) bullseye(r); else if (r.prof) profile(r);
+  if (r.pts && r.pts.length) bullseye(r); else if (r.prof) profile(r); else if (r.polar) polar(r);
   const used = r.dev / r.tol, pct = Math.round(used * 100), shown = Math.min(1, used / 2);
   const w = document.createElement('div'); w.className = 'mtr'; w.setAttribute('aria-hidden', 'true');
   w.innerHTML = '<div class="mt-bar"><i class="mt-fill"></i><span class="mt-lim"></span></div><div class="mt-lb"><span>0</span><span class="mt-txt"></span><span>2× limit</span></div>';
