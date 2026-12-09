@@ -198,3 +198,6 @@ body.resizing{cursor:row-resize;user-select:none}
 
 /* phonegraph: phone portrait, the panel button beside the graph no longer sits on the graph corner or on the first card */
 @media (max-width:620px){#view .cvs.std-row{bottom:136px}#graphBox{left:48px;width:auto}}
+
+/* mkt: in a tablet-width frame the Rotate / Pan / Zoom words beside the mouse icons ran under the graph and the reading card, so only the icons stay (they keep their tooltips) */
+@media (max-width:900px) and (min-width:621px){body #view .cvs.std-row .legend .mk-t{display:none}}
