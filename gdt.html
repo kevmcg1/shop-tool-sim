@@ -866,6 +866,10 @@ function runout(c, total) {
   ind.position.x = total ? 0 : 0;
   const ring = [];
   const readout = { ok: c.ampT <= c.tolT, msg: (c.ampT <= c.tolT ? 'Passes. ' : 'Fails. ') + 'Full indicator movement ' + (c.ampT / 1000).toFixed(3) + ' in; allowed ' + (c.tolT / 1000).toFixed(3) + ' in. Watch the needle while the part turns.' };
+  readout.dev = c.ampT; readout.tol = c.tolT;
+  { const N = total ? 41 : 96, raw = Array.from({ length: N }, (_, i) => (total ? dv(Math.PI / 2, -L / 2 + L * i / (N - 1)) : dv(i / N * Math.PI * 2, 0)) / K);
+    const lo = Math.min(...raw), hi = Math.max(...raw), sc = hi - lo > 1e-9 ? c.ampT / (hi - lo) : 0, vals = raw.map(v => v * sc);
+    if (total) readout.prof = vals; else readout.polar = vals; }
   readout.anim = t => {
     const a = t * 1.4; shaft.rotation.x = -a;
     const x = total ? Math.sin(t * .5) * (L / 2 - .3) : 0; ind.position.x = x;
