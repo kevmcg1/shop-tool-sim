@@ -227,3 +227,11 @@ body.autodock #view .cvs.std-row{top:auto!important;bottom:calc(var(--pd) + 100p
 @media (max-width:620px){
   .bhud{max-width:calc(100% - 16px);top:122px}
 }
+
+/* short landscape phones (about 844x390, tool frame about 308 px tall): the tip line ran under the reading card and the 3D view was only 162 px tall */
+@media (max-height:420px) and (orientation:landscape){
+#hint{display:none!important}
+#cards{bottom:8px!important}
+#stage{bottom:92px!important}
+.cvs.std-row{bottom:100px!important;top:auto!important}
+}
