@@ -629,7 +629,7 @@ B.cyl = c => {
   g.computeVertexNormals(); add(gPart, mesh(g, matPart), 0, 0, 0);
   add(gAct, mesh(g, matActW), 0, 0, 0);
   add(gZone, zoneCyl(r + c.tol / 2, h, true), 0, 0, 0); add(gZone, zoneCyl(r - c.tol / 2, h, true), 0, 0, 0);
-  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The surface strays ' + (c.ampT / 1000).toFixed(3) + ' in; the two cylinders are ' + (c.tolT / 1000).toFixed(3) + ' in apart.');
+  return Object.assign(res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The surface strays ' + (c.ampT / 1000).toFixed(3) + ' in; the two cylinders are ' + (c.tolT / 1000).toFixed(3) + ' in apart.'), { polar: Array.from({ length: 72 }, (_, i) => { const a = i / 72 * Math.PI * 2; return (Math.sin(3 * a + 0) * .6 + Math.sin(1) * .4) * c.amp / 2 / K; }) });
 };
 B.pline = c => {
   add(gPart, arcPart(2), 0, 0, 0);
@@ -637,14 +637,14 @@ B.pline = c => {
   for (let i = 0; i <= 80; i++) { const u = i / 80, a = Math.PI / 2 - arcA + 2 * arcA * u, rr = arcR + f(u * 6) + .015; pts.push(new T.Vector3(rr * Math.cos(a), arcCy + rr * Math.sin(a), 0)); }
   add(gAct, tube(pts, .02), 0, 0, 0);
   const z = arcZone(c.tol, .04, c.tol / 2, c.tol / 2); add(gZone, z, 0, 0, 0);
-  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'In this section the curve moves ' + (c.ampT / 1000).toFixed(3) + ' in; the band is ' + (c.tolT / 1000).toFixed(3) + ' in wide.');
+  return Object.assign(res(c.ampT <= c.tolT, c.ampT, c.tolT, 'In this section the curve moves ' + (c.ampT / 1000).toFixed(3) + ' in; the band is ' + (c.tolT / 1000).toFixed(3) + ' in wide.'), { prof: Array.from({ length: 41 }, (_, i) => f(6 * i / 40) / K), fixed: true });
 };
 B.psurf = c => {
   const f = (u, v) => W(u, v, 4) * c.amp / 2;
   add(gPart, arcPart(2), 0, 0, 0); add(gAct, arcSurface(2, (u, v) => f(u, v) + .012), 0, 0, 0);
   add(gZone, arcZone(c.tol, 2, c.tol / 2, c.tol / 2), 0, 0, 0);
   planeDat(4.6, 2.6, 'A', 0, -.7 - .001, 0, -Math.PI / 2);
-  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The surface moves ' + (c.ampT / 1000).toFixed(3) + ' in; the shell is ' + (c.tolT / 1000).toFixed(3) + ' in thick.');
+  return Object.assign(res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The surface moves ' + (c.ampT / 1000).toFixed(3) + ' in; the shell is ' + (c.tolT / 1000).toFixed(3) + ' in thick.'), { prof: Array.from({ length: 41 }, (_, i) => f(6 * i / 40, 3) / K), fixed: true });
 };
 B.perp = c => {
   add(gPart, mesh(new T.BoxGeometry(3.2, .45, 2.6), matPart), 0, -.225, 0);
