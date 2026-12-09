@@ -841,7 +841,7 @@ B.sym = c => {
   add(gZone, zoneBox(c.tol, 1.4, 2.6), 0, .1, 0);
   const pts = []; let mx = 0; for (let i = 0; i <= 40; i++) { const z = -1.2 + 2.4 * i / 40, x = W(z, 0, 12) * c.amp / 2; mx = Math.max(mx, Math.abs(x)); pts.push(new T.Vector3(x, .02, z)); }
   add(gAct, tube(pts, .02), 0, 0, 0);
-  const dev = mx * 2 / K; return res(dev <= c.tolT + .001, dev, c.tolT, 'The slot center drifts ' + (dev / 2000).toFixed(3) + ' in off the datum plane (zone ' + (c.tolT / 1000).toFixed(3) + ' in wide).');
+  const dev = mx * 2 / K; return Object.assign(res(dev <= c.tolT + .001, dev, c.tolT, 'The slot center drifts ' + (dev / 2000).toFixed(3) + ' in off the datum plane (zone ' + (c.tolT / 1000).toFixed(3) + ' in wide).'), { prof: pts.map(p => p.x / K), fixed: true });
 };
 function runout(c, total) {
   const L = 3.6, r = .8, g = new T.CylinderGeometry(r, r, L, 80, 30, false), p = g.attributes.position;
@@ -911,7 +911,7 @@ function bullseye(r) {
 function profile(r) {
   const NS = 'http://www.w3.org/2000/svg', n = r.prof.length;
   let lo = Infinity, hi = -Infinity; r.prof.forEach(v => { lo = Math.min(lo, v); hi = Math.max(hi, v); });
-  const mid = (lo + hi) / 2, hb = 14, k = hb / (r.tol / 2), cap = 38;
+  const mid = r.fixed ? 0 : (lo + hi) / 2, hb = 14, k = hb / (r.tol / 2), cap = 38;
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '-42 -42 84 84'); svg.setAttribute('class', 'bull'); svg.setAttribute('aria-hidden', 'true');
   const d = r.prof.map((v, i) => (i ? 'L' : 'M') + (-38 + 76 * i / (n - 1)).toFixed(1) + ' ' + Math.max(-cap, Math.min(cap, -(v - mid) * k)).toFixed(1)).join('');
   svg.innerHTML = '<rect x="-40" y="-40" width="80" height="80" rx="6" class="b-out"/><rect x="-40" y="' + -hb + '" width="80" height="' + 2 * hb + '" class="b-zone' + (r.ok ? '' : ' bad') + '" style="stroke-width:1.2"/><path d="M-40 0H40" class="b-ring"/><path d="' + d + '" class="b-ln' + (r.ok ? '' : ' bad') + '" pathLength="1"/>';
