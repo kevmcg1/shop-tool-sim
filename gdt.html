@@ -60,8 +60,11 @@ nav small{display:block;color:var(--mu);font:600 11px Inter}
 .bull .b-x{stroke:rgba(255,255,255,.22);stroke-width:1}
 .bull .b-dot{fill:var(--or);stroke:#0b0e14;stroke-width:1;animation:bdot .45s cubic-bezier(.2,.7,.2,1) both}
 .bull .b-dot.bad{fill:#ff6b5e}
+.bull .b-ln{fill:none;stroke:var(--or);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:bln .7s cubic-bezier(.2,.7,.2,1) forwards}
+.bull .b-ln.bad{stroke:#ff6b5e}
+@keyframes bln{to{stroke-dashoffset:0}}
 @keyframes bdot{from{opacity:0;transform:scale(.2);transform-box:fill-box;transform-origin:center}to{opacity:1;transform:scale(1);transform-box:fill-box;transform-origin:center}}
-@media (prefers-reduced-motion:reduce){.mt-fill{transition:none}.bull .b-dot{animation:none}}
+@media (prefers-reduced-motion:reduce){.mt-fill{transition:none}.bull .b-dot{animation:none}.bull .b-ln{animation:none;stroke-dashoffset:0}}
 #status.nt{border-color:var(--ln);color:var(--mu)}
 aside{overflow:auto;scrollbar-width:thin;scrollbar-color:#3a3e44 transparent;border-left:1px solid var(--ln);background:var(--p);padding:16px 18px 24px}
 aside .cat{font:800 10.5px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--bl)}
@@ -602,14 +605,14 @@ B.straight = c => {
   const pts = []; for (let i = 0; i <= 60; i++) { const x = -L / 2 + L * i / 60; pts.push(new T.Vector3(x, .35 + f(x) + .01, 0)); }
   add(gAct, tube(pts, .02), 0, 0, 0);
   add(gZone, zoneBox(L, c.tol, .05), 0, .35, 0);
-  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The line wanders ' + (c.ampT / 1000).toFixed(3) + ' in; the zone is ' + (c.tolT / 1000).toFixed(3) + ' in wide.');
+  return Object.assign(res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The line wanders ' + (c.ampT / 1000).toFixed(3) + ' in; the zone is ' + (c.tolT / 1000).toFixed(3) + ' in wide.'), { prof: Array.from({ length: 41 }, (_, i) => f(-L / 2 + L * i / 40) / K) });
 };
 B.flat = c => {
   const f = (x, z) => W(x, z, 2) * c.amp / 2;
   add(gPart, bumpBox(4, .4, 3, f), 0, 0, 0);
   const o = dispPlane(4, 3, f, matSheet); add(gAct, o, 0, .206, 0);
   add(gZone, zoneBox(4, c.tol, 3), 0, .2, 0);
-  return res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The surface varies ' + (c.ampT / 1000).toFixed(3) + ' in; the two planes are ' + (c.tolT / 1000).toFixed(3) + ' in apart.');
+  return Object.assign(res(c.ampT <= c.tolT, c.ampT, c.tolT, 'The surface varies ' + (c.ampT / 1000).toFixed(3) + ' in; the two planes are ' + (c.tolT / 1000).toFixed(3) + ' in apart.'), { prof: Array.from({ length: 41 }, (_, i) => f(-2 + 4 * i / 40, 0) / K) });
 };
 B.circ = c => {
   const r = 1.1, h = 1.3, f = a => (Math.sin(3 * a + 1) * .7 + Math.sin(5 * a) * .3) * c.amp / 2;
@@ -904,12 +907,22 @@ function bullseye(r) {
   });
   svg.innerHTML = h; status.insertBefore(svg, status.firstChild); status.classList.add('hp');
 }
+/* gdt-prof: the surface seen edge-on, a wavy line against the band that the tolerance allows; the band floats to wherever it fits best */
+function profile(r) {
+  const NS = 'http://www.w3.org/2000/svg', n = r.prof.length;
+  let lo = Infinity, hi = -Infinity; r.prof.forEach(v => { lo = Math.min(lo, v); hi = Math.max(hi, v); });
+  const mid = (lo + hi) / 2, hb = 14, k = hb / (r.tol / 2), cap = 38;
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '-42 -42 84 84'); svg.setAttribute('class', 'bull'); svg.setAttribute('aria-hidden', 'true');
+  const d = r.prof.map((v, i) => (i ? 'L' : 'M') + (-38 + 76 * i / (n - 1)).toFixed(1) + ' ' + Math.max(-cap, Math.min(cap, -(v - mid) * k)).toFixed(1)).join('');
+  svg.innerHTML = '<rect x="-40" y="-40" width="80" height="80" rx="6" class="b-out"/><rect x="-40" y="' + -hb + '" width="80" height="' + 2 * hb + '" class="b-zone' + (r.ok ? '' : ' bad') + '" style="stroke-width:1.2"/><path d="M-40 0H40" class="b-ring"/><path d="' + d + '" class="b-ln' + (r.ok ? '' : ' bad') + '" pathLength="1"/>';
+  status.insertBefore(svg, status.firstChild); status.classList.add('hp');
+}
 function renderStatus(r) {
   status.textContent = '';
   const m = document.createElement('span'); m.textContent = r.msg; status.appendChild(m);
   status.classList.remove('hp');
   if (typeof r.dev !== 'number' || !(r.tol > 0)) return;
-  if (r.pts && r.pts.length) bullseye(r);
+  if (r.pts && r.pts.length) bullseye(r); else if (r.prof) profile(r);
   const used = r.dev / r.tol, pct = Math.round(used * 100), shown = Math.min(1, used / 2);
   const w = document.createElement('div'); w.className = 'mtr'; w.setAttribute('aria-hidden', 'true');
   w.innerHTML = '<div class="mt-bar"><i class="mt-fill"></i><span class="mt-lim"></span></div><div class="mt-lb"><span>0</span><span class="mt-txt"></span><span>2× limit</span></div>';
