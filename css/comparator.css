@@ -176,3 +176,15 @@ body.cmp-full.cmp3d #dro{left:calc(var(--g) + 60px);right:auto;bottom:auto;top:5
 
 /* Examine (js/examine.js): the machine fills the view between the black bars */
 body.exam #view #gl{left:0!important;right:0!important;top:58px!important;bottom:58px!important}
+
+/* cmpphone: on a phone the button column runs ACROSS the top of the 3D view (it used to stand beside the readout, where the layout guard pushed it onto the screen and the readout's labels) */
+@media (max-width:560px){
+.cmp3d #view .hud-strip{left:8px;right:8px;top:10px;bottom:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
+.cmp3d #view .hud-strip > .cvs{flex-direction:row;flex-wrap:wrap;gap:8px}
+.cmp3d #view .hud-strip > .cvs.std-row{margin-top:0;margin-left:auto}
+.cmp3d .rev{top:58px}
+}
+@media (max-width:340px){
+.cmp3d #glass{width:44vw;height:44vw}
+.cmp3d #dro{transform:scale(.62)}
+}
