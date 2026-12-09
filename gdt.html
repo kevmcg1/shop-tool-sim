@@ -41,7 +41,16 @@ nav small{display:block;color:var(--mu);font:600 11px Inter}
 .sl output{font:700 12.5px "Inter";color:var(--gd);min-width:78px;text-align:right}
 .sl input{width:100%;accent-color:var(--bl)}
 #status{flex:1 1 230px;display:flex;align-items:center;padding:9px 14px;border-radius:14px;font:800 13px/1.35 Inter;background:rgba(13,18,29,.92);border:2px solid var(--gr);color:#9dffc4}
+#status{flex-direction:column;align-items:stretch;justify-content:center;gap:8px}
 #status.bad{border-color:#ff6b5e;color:#ffb3ac}
+.mtr{font:700 11px Inter;color:var(--mu)}
+.mt-bar{position:relative;height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:visible}
+.mt-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:var(--gr);transition:width .45s cubic-bezier(.2,.7,.2,1),background-color .3s ease}
+.mt-fill.bad{background:#ff6b5e}
+.mt-lim{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff;opacity:.85;border-radius:1px}
+.mt-lb{display:flex;justify-content:space-between;margin-top:4px;letter-spacing:.02em}
+.mt-txt{color:inherit;font-weight:800}
+@media (prefers-reduced-motion:reduce){.mt-fill{transition:none}}
 #status.nt{border-color:var(--ln);color:var(--mu)}
 aside{overflow:auto;scrollbar-width:thin;scrollbar-color:#3a3e44 transparent;border-left:1px solid var(--ln);background:var(--p);padding:16px 18px 24px}
 aside .cat{font:800 10.5px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--bl)}
@@ -505,7 +514,7 @@ function arcZone(tolW, depth, lo, hi) {                // shell around the arc: 
 
 /* ---------- builders: each fills the four groups and returns { ok, msg } ---------- */
 const B = {};
-const res = (ok, dev, tol, txt) => ({ ok, msg: ok ? 'Inside the zone: passes. ' + txt : 'Outside the zone by ' + ((dev - tol) / 1000).toFixed(3) + ' in: fails. ' + txt });
+const res = (ok, dev, tol, txt) => ({ ok, dev, tol, msg: ok ? 'Inside the zone: passes. ' + txt : 'Outside the zone by ' + ((dev - tol) / 1000).toFixed(3) + ' in: fails. ' + txt });
 
 
 /* ---------- the tolerance lessons (size, fit, stack-up) and the bridge to GD&T ---------- */
@@ -872,11 +881,24 @@ function buildSliders(s) {
 // the first number in the feature control frame is the tolerance: keep it equal to the slider
 function fcfLive() { const f = info.querySelector('.ft'); if (f) f.textContent = '0.' + String(vals.tol).padStart(3, '0'); }
 function clear(g) { while (g.children.length) { const o = g.children[0]; g.remove(o); o.traverse && o.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material && n.material.map) n.material.map.dispose(); }); } }
+/* gdt-meter: a "how much of the zone is used" bar under the pass / fail message, the same picture for every symbol */
+function renderStatus(r) {
+  status.textContent = '';
+  const m = document.createElement('span'); m.textContent = r.msg; status.appendChild(m);
+  if (typeof r.dev !== 'number' || !(r.tol > 0)) return;
+  const used = r.dev / r.tol, pct = Math.round(used * 100), shown = Math.min(1, used / 2);
+  const w = document.createElement('div'); w.className = 'mtr'; w.setAttribute('aria-hidden', 'true');
+  w.innerHTML = '<div class="mt-bar"><i class="mt-fill"></i><span class="mt-lim"></span></div><div class="mt-lb"><span>0</span><span class="mt-txt"></span><span>2× limit</span></div>';
+  status.appendChild(w);
+  const fill = w.querySelector('.mt-fill'); fill.style.width = '0%'; fill.classList.toggle('bad', !r.ok);
+  w.querySelector('.mt-txt').textContent = r.ok ? 'Using ' + pct + '% of the zone' : 'Over the limit: ' + pct + '% of the zone';
+  requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = (shown * 100) + '%'; }));
+}
 function build() {
   [gPart, gZone, gAct, gDat].forEach(clear); anim = null;
   const s = S[cur], c = { tol: vals.tol * K, amp: vals.amp * K, tolT: vals.tol, ampT: vals.amp, s2: vals.s2 };
   const r = B[s.id](c); anim = r.anim || null;
-  status.className = r.ok ? '' : 'bad'; status.textContent = r.msg;
+  status.className = r.ok ? '' : 'bad'; renderStatus(r);
   applyVis(); want();
 }
 function applyVis() { gZone.visible = $('tZone').checked; gAct.visible = $('tAct').checked; gDat.visible = $('tDat').checked; }
