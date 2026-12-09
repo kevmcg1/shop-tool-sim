@@ -43,3 +43,4 @@
 - GD&T: Cylindricity shows the three-lobed slice in its ring; Profile of a Line and Profile of a Surface show the curve moving inside the pinned band.
 - GD&T: All Around shows the whole outline as a loop in its ring; Between shows the marked stretch moving inside the pinned band.
 - Examine labels no longer overlap in short windows: with under 340 px of height the cards show just the part name (indicator and comparator, examine.css v=5).
+- Examine mode of the outside micrometer and depth micrometer no longer shows a blank screen on phones and short windows (the 3D view was squeezed to 0 px wide); the caliper family also shows only part names in short windows so the cards stop overlapping.

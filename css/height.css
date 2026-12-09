@@ -581,3 +581,5 @@ aside .row>button,aside .grid2>button,aside .grid3>button,aside .stack>button{di
 
 /* hgtoast3: on a small laptop or tablet window the reading toast also rides above the highlighter swatches and the Set-to row */
 @media (min-width:861px) and (max-width:1100px){.toast{bottom:136px}}
+/* Examine: in a short or narrow frame the cards show just the part name so they fit without overlapping */
+@media (max-height:340px),(max-width:420px){.xl{padding:3px 8px}.xl small{display:none}}
