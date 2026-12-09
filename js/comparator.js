@@ -486,10 +486,13 @@
     const k = S.pts.map(p => p.x + ',' + p.y).join(';') + '|' + S.key;
     if (k !== dotKey){ dotKey = k; empty(dots); S.pts.forEach(p => { const m = new T.Mesh(new T.SphereGeometry(.035, 14, 10), dotMat); const t = Math.max.apply(null, part.faces.map(f => f.z)); m.position.set(p.x, p.y, (p.z == null ? t : p.z) + .02); dots.add(m); }); }
   }
+  // a device that cannot hold 36 fps drops the picture's resolution a step (2 -> 1.25 -> 1) after about 40 slow frames
+  let dpCap = 2, adT = 0, adSlow = 0;
+  function adaptDpr(now, redo){ const d = now - adT; adT = now; if (d > 400 || d <= 0) return; if (d > 28){ if (++adSlow > 40 && dpCap > 1){ dpCap = dpCap > 1.25 ? 1.25 : 1; adSlow = 0; redo(); } } else adSlow = Math.max(0, adSlow - 2); }
   let sz3W = 0, sz3H = 0, sz3D = 0;
   function size3d(){
     const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h) return;
-    const dp = Math.min(window.devicePixelRatio || 1, 2), ch = w !== sz3W || h !== sz3H || dp !== sz3D;   // (the canvas is only resized when it really changed: resizing throws its pixels away)
+    const dp = Math.min(window.devicePixelRatio || 1, dpCap), ch = w !== sz3W || h !== sz3H || dp !== sz3D;   // (the canvas is only resized when it really changed: resizing throws its pixels away)
     if (ch){ if (dp !== sz3D) renderer.setPixelRatio(dp); sz3W = w; sz3H = h; sz3D = dp; renderer.setSize(w, h, false); } camera.aspect = w / h;
     camera.fov = w / h < .95 ? lim(30 * .95 / (w / h), 30, 52) : 30; camera.updateProjectionMatrix();
     if (ch){ try { renderer.render(scene, camera); } catch (e) {} }   // (and drawn again right here, before the browser paints, or the picture flashes while a bar is dragged)
@@ -498,6 +501,7 @@
   function frame(){ if (flatDirty){ flatDirty = false; draw(); scrTex.needsUpdate = true; } controls.update(); if (sv) sv.step(); lightTick(); renderer.render(scene, camera); }
   let glide = null, drag = null, turn = null;
   function loop(){
+    adaptDpr(performance.now(), size3d);
     glide = glide || window.__glide(S, { x: 'lin', y: 'lin', z: 'lin', a: 'lin', mag: 'log' }, { skip: () => !!drag || !!turn });   // (a drag on the screen follows the hand exactly)
     glide(moving => { if (moving){ probe(); sync3d(); numbers(); flatDirty = true; } frame(); });   // (the readout counts through on the way, with the picture)
     probe();   // (the lamp and the focus go back to the true position)

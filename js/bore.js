@@ -421,6 +421,7 @@
     if (ch){ buildTarget(); flatDirty = true; }
   }
   function loop(){
+    adaptDpr(performance.now(), size);
     stepSec();
     glide = glide || window.__glide(S, { t: 'lin', tilt: 'lin', depth: 'lin' });
     glide(moving => { if (moving){ sync3d(); numbers(); flatDirty = true; } paint(); });   // (the scale cards count through on the way, with the picture)
@@ -834,9 +835,12 @@
   window.__splitView = on => { on = !!on; if (TRI.exit) splitFinish(); if (on === !!TRI.big) return; if (on){ TRI.was = TRI.on; TRI.big = true; if (triEl) triEl.classList.add('big'); document.body.classList.add('splitview'); if (!TRI.on) triSet(true); else triUi(); return; } splitExit(); };
   window.__bore = { autoRun, stage, spot, tri: triSet, S, HEADS, HR, tMax, dEff, Eeff, split, R, setT, status, three: { scene, camera, renderer, mic, head, thimble, sleeve, controls, digMod } };
 
+  // a device that cannot hold 36 fps drops the picture's resolution a step (2 -> 1.25 -> 1) after about 40 slow frames
+  let dpCap = 2, adT = 0, adSlow = 0;
+  function adaptDpr(now, redo){ const d = now - adT; adT = now; if (d > 400 || d <= 0) return; if (d > 28){ if (++adSlow > 40 && dpCap > 1){ dpCap = dpCap > 1.25 ? 1.25 : 1; adSlow = 0; redo(); } } else adSlow = Math.max(0, adSlow - 2); }
   function size(){
     const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2); renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h;
+    const dpr = Math.min(window.devicePixelRatio || 1, dpCap); renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h;
     const fw = $('flatBox').clientWidth, fh = cv.clientHeight;
     camera.updateProjectionMatrix(); shiftSet = -1;
     const d2 = Math.min(2, window.devicePixelRatio || 1); if (fw && fh){ W = Math.round(fw * d2); H = Math.round(fh * d2); cv.width = W; cv.height = H; }
