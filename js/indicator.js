@@ -16,7 +16,7 @@
     { key: 'milled', type: 'surface', name: 'Milled block, a little wavy', note: 'A milled block: not as flat. It tilts a little and has a shallow low spot.', f: (x) => .0004 * x + .0006 * Math.sin(x * 2.2) + .0003 * Math.sin(x * 7.1) - .0009 * Math.exp(-Math.pow((x - .9) / .22, 2)) },
     { key: 'true', type: 'cyl', name: 'Ground shaft on centers', note: 'A ground shaft held between two centers, the way it is checked in a shop. Put the tip on it, turn it once and read the circular runout: high minus low at that one spot (the TIR, total indicator reading). Slide the tip along it to see how the runout changes along the length.', e: .00025, lobe: .00008, bend: 0, shape: 'mid' },
   ];
-  let blkUntil = 0, blkMsg = ''; const LKS = { bezel: false, post: false, fine: false, clamp: true, vise: false, base: true, slide: false }; const S = { type: 'plunger', grad: .0001, num: 'thou', work: 0, x: 0, pre: -.01, bz: 0, spin: false, rpm: 30, sty: 15, ang: 0, dir: 1, hi: null, lo: null, mm: false, reveal: false, digUntil: 0, lastX: 0, sawDig: false, run: false, pLo: null, pHi: null, runDeg: 0, runLost: false, lastAng: 0 };
+  let blkUntil = 0, blkMsg = ''; const LKS = { bezel: false, post: false, fine: false, clamp: true, vise: false, base: true, slide: false }; const S = { dirt: { tip: false, top: false }, stuck: false, stickOff: 0, type: 'plunger', grad: .0001, num: 'thou', work: 0, x: 0, pre: -.01, bz: 0, spin: false, rpm: 30, sty: 15, ang: 0, dir: 1, hi: null, lo: null, mm: false, reveal: false, digUntil: 0, lastX: 0, sawDig: false, run: false, pLo: null, pHi: null, runDeg: 0, runLost: false, lastAng: 0 };
   const W = () => WORKS[S.work];
   // (a test indicator has a balanced dial: 0.0005 in reads 0-15-0, 0.030 in per turn; 0.0001 in reads 0-4-0, 0.008 in per turn)
   const perRev = () => S.type === 'lever' ? (S.grad === .0001 ? .008 : .03) : S.grad * 100, pmax = () => S.type === 'lever' ? (S.grad === .0001 ? .01 : .03) : S.grad === .0001 ? .025 : .125;
@@ -29,12 +29,13 @@
   function lvWarn(){   // a lever indicator is moved only opposite to where its stylus points; the other way pushes the stylus and can bend or snap it
     const now = performance.now(); if (now - lvWarnAt < 4500) { clearTimeout(lvWarnT); lvWarnT = setTimeout(() => lvWarnEl && lvWarnEl.classList.remove('on'), 3200); return; } lvWarnAt = now;
     const v = document.getElementById('view'); if (!v) return;
-    if (!lvWarnEl){ lvWarnEl = document.createElement('div'); lvWarnEl.id = 'lvWarn'; lvWarnEl.setAttribute('role', 'alert'); lvWarnEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><div class="lw-t"><b>Wrong way: the stylus is being pushed</b><span>Move the work the <u>opposite</u> way to where the stylus points, so the stylus trails behind it. Pushing against the way it points can bend or snap the stylus.</span></div>'; v.appendChild(lvWarnEl); }
+    if (!lvWarnEl){ lvWarnEl = document.createElement('div'); lvWarnEl.id = 'lvWarn'; lvWarnEl.setAttribute('role', 'alert'); lvWarnEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><div class="lw-t"><b>Blocked: that would push the stylus</b><span>A lever indicator only works with the stylus <u>trailing</u>: move the work the <u>opposite</u> way to where the stylus points. Pushing against the way it points can bend or snap the stylus, so the simulator does not allow it. To go back, lift the tip off the work first.</span></div>'; v.appendChild(lvWarnEl); }
     lvWarnEl.classList.add('on'); clearTimeout(lvWarnT); lvWarnT = setTimeout(() => lvWarnEl && lvWarnEl.classList.remove('on'), 4200);
   }
   function dev(x, ang, w){ w = w || W(); if (w.type === 'surface') return w.f(x) + (S.nz ? S.nz.a * Math.sin(x * 5.3 + S.nz.p) : 0); if (w.zones){ const z = w.zones.find(q => x <= q.x1) || w.zones[w.zones.length - 1]; return z.e * Math.cos(ang * D2R) + (z.lobe || 0) * Math.cos(3 * ang * D2R + .7) + (z.rip || 0) * Math.cos((z.N || 1) * ang * D2R) + .00004 * x + (S.nz ? S.nz.a * Math.cos(2 * ang * D2R + S.nz.p) : 0); }
     const u = x / RANGE, e = w.e + w.bend * (w.shape === 'lin' ? (u + 1) / 2 : 1 - u * u); return e * Math.cos(ang * D2R) + w.lobe * Math.cos(3 * ang * D2R + .7) + .00004 * x + (S.nz ? S.nz.a * Math.cos(2 * ang * D2R + S.nz.p) : 0); }
-  const surf = () => dev(S.x, S.ang);                          // the work's height under the tip right now
+  const dirtOff = () => (S.dirt.tip ? .0003 : 0) + (S.dirt.top ? .0004 : 0);   // (a speck of grit on the tip or the work is read as part of the work; only the tutorial puts grit there)
+  const surf = () => dev(S.x, S.ang) + dirtOff();                          // the work's height under the tip right now
   const under = () => surf() + S.pre;                           // how far the work pushes past the plunger's free position
   const touching = () => under() > 0;
   // a tap: a finger flicks the tip up and lets it go; a good indicator drops straight back to the same mark
@@ -42,6 +43,9 @@
   const tapping = () => performance.now() - tapAt < TAP_MS;
   function tapOff(){ const u = (performance.now() - tapAt) / TAP_MS; if (u < 0 || u >= 1) return 0; const amp = perRev() * (S.type === 'lever' ? .22 : .45);
     return amp * (u < .3 ? Math.sin(u / .3 * Math.PI / 2) : u < .45 ? 1 : u < .6 ? Math.cos((u - .45) / .15 * Math.PI / 2) : .07 * Math.abs(Math.sin((u - .6) / .4 * Math.PI * 2)) * (1 - u) / .4); }
+  // what you SEE on a tap (the plunger only, the needle keeps its own physics above): the spindle slides clearly up into the body, holds a beat, then the spring throws it back out past rest in one small damped bounce and it settles on the exact starting spot
+  function tapVis(){ if (S.type === 'lever') return 0; const u = (performance.now() - tapAt) / TAP_MS; if (u <= 0 || u >= 1) return 0; const AMP = .75;
+    if (u < .22) return AMP * Math.sin(u / .22 * Math.PI / 2); if (u < .36) return AMP; const t = (u - .36) / .64; return AMP * Math.exp(-4.2 * t) * Math.cos(t * Math.PI * 3.2) * (1 - t * t); }
   function tap(){ if (tapping()) return; tapAt = performance.now(); tapSeen = false; }
   // no real indicator reads perfectly steady on a turning shaft: the tip chatters a little (the plunger, the bearing, the surface finish). While the work spins the needle wobbles a
   // fraction of one mark, and now and then a short burst a little bigger, then settles back to the true runout. It is always small, so the reading stays as close as it can.
@@ -51,7 +55,7 @@
     if (n - JT.t >= 33){ JT.t = n; if (n > JT.bEnd && Math.random() < .015){ JT.bEnd = n + 160 + Math.random() * 280; JT.bAmp = S.grad * (.45 + Math.random() * .4); }
       const amp = n < JT.bEnd ? JT.bAmp : S.grad * .2; JT.tgt = (Math.random() * 2 - 1) * amp; JT.v += (JT.tgt - JT.v) * .4; }
     return JT.v; }
-  const p = () => lim(Math.max(under() + (digging() ? .004 : 0), 0) + tapOff() + (under() > 0 ? jitter() : 0), 0, pmax());   // (a tap lifts the tip from wherever it rests, so it works in open air too: the needle flicks and falls back to zero)   // plunger (or stylus) travel; a digging stylus jumps
+  const p = () => lim(Math.max(under() + (digging() ? .004 : 0), 0) + tapOff() + (S.stickOff || 0) + (under() > 0 ? jitter() : 0), 0, pmax());   // (a tap lifts the tip from wherever it rests, so it works in open air too: the needle flicks and falls back to zero)   // plunger (or stylus) travel; a digging stylus jumps
   const zeroP = () => S.bz / 360 * perRev();
   const wrap = d => { const r = perRev(); return ((d + r / 2) % r + r) % r - r / 2; };
   const signed = () => wrap(p() - zeroP());                     // what the needle shows relative to zero, in inches
@@ -365,8 +369,9 @@
   }
   const clearRun = () => { gbins.fill(null); gDrawn = ''; S.pLo = S.pHi = null; S.runDeg = 0; S.runLost = false; S.lastX = S.x; S.lastAng = S.ang; };
   // called every tick: walks the way from the last position to this one in small steps, so no peak is missed between two frames
+  let preMoving = false, preMovedAt = -1e9;
   function runTrack(dAng){
-    if (!S.run || digging()) return;
+    if (!S.run || digging() || preMoving) return;
     const dx = S.x - S.lastX, n = Math.min(4000, Math.max(1, Math.ceil(Math.max(Math.abs(dx) / .004, Math.abs(dAng) / .5))));
     let any = false;
     for (let i = 1; i <= n; i++){
@@ -607,11 +612,18 @@
     });
   }
 
+  /* grit: dark specks on the tip and on the work under it, for the tutorial's cleaning steps. Wiping fades them out; while they are there the readings are a little high. */
+  const dirtMat = new T.MeshStandardMaterial({ color: 0x1b1812, roughness: 1, metalness: 0 });
+  const mkDirt = (n, spread, r, flat) => { const g = new T.Group(); let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++){ const m = new T.Mesh(new T.SphereGeometry(r * (.6 + rnd() * .9), 8, 6), dirtMat); const a = rnd() * 6.283, d = spread * (.25 + rnd() * .75); m.position.set(Math.cos(a) * d, flat ? r * .5 : -.05 - rnd() * .04, Math.sin(a) * d); if (flat) m.scale.y = .45; g.add(m); } g.visible = false; g.scale.setScalar(.001); scene.add(g); return g; };
+  const dirtTipG = mkDirt(10, .075, .011, false), dirtTopG = mkDirt(16, .5, .02, true), bp = new T.Vector3();
+  function dirtTick(){ [[dirtTipG, S.dirt.tip], [dirtTopG, S.dirt.top]].forEach(([g, on]) => { const k = g.scale.x, t = on ? 1 : 0; if (Math.abs(k - t) > .004 || g.visible !== (k > .01)){ const n = Math.abs(k - t) < .02 ? t : k + (t - k) * .22; g.scale.setScalar(Math.max(.001, n)); g.visible = n > .01; } });
+    if (dirtTipG.visible || dirtTopG.visible){ (S.type === 'lever' ? lball : ball).getWorldPosition(bp); dirtTipG.position.copy(bp); dirtTopG.position.set(bp.x, 0, bp.z); } }
+
   /* ---------- keeping the picture in step with the state ---------- */
   let typeShown = null, typeT = 0;
   function sync(){
     const w = W(), pp = p(), tipFree = -S.pre;                                  // the plunger's free tip position, with the work's top at 0
-    const lever = S.type === 'lever', tipPoint = tipFree + pp, tipY = tipPoint + .075;   // the ball rests on the work: its center a ball radius above
+    const lever = S.type === 'lever', tv = tapVis(), tipPoint = tipFree + pp + tv, tipY = tipPoint + .075;   // the ball rests on the work: its center a ball radius above
     if (typeShown !== S.type){   // plunger <-> lever: the old indicator dissolves out and the new one builds in (the same dissolve as the work piece)
       const first = typeShown === null, oldT = typeShown, oldG = oldT === 'lever' ? leverG : ind, newG = lever ? leverG : ind; typeShown = S.type;
       if (first){ ind.visible = !lever; leverG.visible = lever; }
@@ -622,7 +634,7 @@
     if (!lever){
       ind.position.set(0, tipFree + .08 + 1.3 + 1.2, 0); const bodyY = ind.position.y;
       ball.position.set(0, tipY + .005 - bodyY, 0); const stemLen = Math.max(.2, -1.2 - (ball.position.y + .24)); stem.scale.set(1, stemLen, 1); stem.position.y = ball.position.y + .24 + stemLen / 2;
-      sleeve.position.y = -1.2 - .25 + .02; cap.position.y = 1.46 + pp;     // the cap on top rises with the spindle
+      sleeve.position.y = -1.2 - .25 + .02; cap.position.y = 1.46 + pp + tv;     // the cap on top rises with the spindle
     } else {
       // the stylus swings about the pivot in the nose; the body stays put while the ball follows the work
       const sa = S.sty * D2R, px = -STY * Math.cos(sa), py = tipFree + .075 + STY * Math.sin(sa);
@@ -672,23 +684,26 @@
     const now = performance.now();
     if (S.sweep) sweepStep(dt);
     let dAng = S.ang - S.lastAng;
+    if (S.type === 'lever' && S.dir !== 1) S.dir = 1;
     if (S.spin && W().type === 'cyl'){ dAng = S.dir * S.rpm * 6 * dt; S.ang = ((S.ang + dAng) % 360 + 360) % 360; if (S.type === 'lever' && S.dir !== 1){ S.digUntil = now + 300; lvWarn(); }
       if (S.sweep && S.sweep.stage === 'run' && !S.sweep.len){ S.sweep.acc += Math.abs(dAng); if (S.sweep.acc >= 360){ S.ang = S.sweep.a0; dAng = 0; track(); finishSweep(); } } }
     if (S.type === 'lever' && W().type === 'surface' && S.x - S.lastX > 1e-4){ S.digUntil = now + 500; lvWarn(); }   // dragged the wrong way
+    { const now = performance.now(); if (S.lastPre != null && Math.abs(S.pre - S.lastPre) > 1e-7){ preMovedAt = now; if (S.run){ S.pLo = S.pHi = null; S.hi = S.lo = null; gbins.fill(null); gDrawn = ''; } } S.lastPre = S.pre; preMoving = now - preMovedAt < 250; }   // (moving the indicator down or up changes the preload: that is not runout, so no high/low or orange band is collected while it moves)
     graphTrack(dAng); if (!tapping()) runTrack(dAng); S.lastX = S.x; S.lastAng = S.ang; if (digging()) S.sawDig = true; track();
-    if (!tapSeen && !tapping()){ tapSeen = true; S.taps = (S.taps || 0) + 1; }
+    if (!tapSeen && !tapping()){ tapSeen = true; S.taps = (S.taps || 0) + 1; if (S.stuck) S.stickOff = (S.stickOff || 0) + 3 * S.grad; }   // (a worn or sticking indicator does not return to the same mark: here it stays 3 marks off, for the tutorial)
   }
   setInterval(() => { const n = performance.now(), dt = Math.min(.25, (n - last) / 1000); last = n; tick(dt); }, 16);
   const glide = window.__glide(S, { x: 'lin', pre: 'lin', bz: 'deg' });
   let tapDrawn = false;
   function numbers(){ const v = signed(); $('cNow').textContent = touching() ? sgn(v) : '—'; $('cNowN').textContent = touching() ? (v / S.grad).toFixed(1).replace(/^-(0\.0)$/, '$1') + ' div' : 'not touching'; }
-  function loop(now){ glide(moving => { sync(); if (moving) numbers(); }); if (tapping() || tapDrawn){ tapDrawn = tapping(); sync(); } drawGraph(); if (now - uiT > 90){ uiT = now; ui(); } controls.update(); if (sv) sv.step(); camera.updateMatrixWorld(); placeMarks(); renderer.render(scene, camera); requestAnimationFrame(loop); }
+  function loop(now){ dirtTick(); glide(moving => { sync(); if (moving) numbers(); }); if (tapping() || tapDrawn){ tapDrawn = tapping(); sync(); } drawGraph(); if (now - uiT > 90){ uiT = now; ui(); } controls.update(); if (sv) sv.step(); camera.updateMatrixWorld(); placeMarks(); renderer.render(scene, camera); requestAnimationFrame(loop); }
   // the high and low the needle has reached since the last reset (the swing is the runout when the work spins)
-  function track(){ if (!touching() || digging() || tapping()) return; const v = signed(); S.hi = S.hi == null ? v : Math.max(S.hi, v); S.lo = S.lo == null ? v : Math.min(S.lo, v); }
+  function track(){ if (!touching() || digging() || tapping() || preMoving) return; const v = signed(); S.hi = S.hi == null ? v : Math.max(S.hi, v); S.lo = S.lo == null ? v : Math.min(S.lo, v); }
 
   /* ---------- ui ---------- */
   const unit = v => S.mm ? (v * 25.4).toFixed(4) : v.toFixed(4), sgn = v => (v >= 0 || +unit(Math.abs(v)) === 0 ? '+' : '−') + unit(Math.abs(v));
   function ui(){
+    { const wr = $('wipeRow'); if (wr){ const any = S.dirt.tip || S.dirt.top; if (wr.hidden === any) wr.hidden = !any; $('wipeTip').disabled = !S.dirt.tip; $('wipeTop').disabled = !S.dirt.top; } }
     { const label = S.type === 'lever' ? 'Tap the stylus' : 'Tap the plunger', b = $('tapBtn'); if (b.textContent !== label) b.textContent = label; }
     const w = W(), pp = p(), v = signed();
     numbers();
@@ -711,7 +726,7 @@
     $('gradNote').textContent = 'Each mark is ' + S.grad.toFixed(4) + ' in. One turn of the needle is ' + perRev().toFixed(3) + ' in (' + Math.round(perRev() / S.grad) + ' marks). ' + (S.type === 'lever' ? 'The dial is balanced: it counts both ways from 0.' : 'The small dial counts the turns.');
     $('typeNote').textContent = S.type === 'plunger' ? 'The plunger moves straight in and out along its own line, and reads along that line. You can drag it either way over the work.' : 'The dial faces up and the stylus swings on a pivot below it: small travel, and it fits tight places. It only works dragged one way, with the tip trailing behind the pivot. Drag it the other way and the tip digs in.' + (w.type === 'surface' ? ' Here, slide the work toward the left (−).' : ' Here, the shaft must turn forward.');
     $('styRow').hidden = S.type !== 'lever'; $('sAng').value = Math.round(S.sty); $('sAngN').textContent = Math.round(S.sty) + '° below level. Drag the stylus up or down, or use the slider. It moves up and down only. On a real one, keep it near level: a steep stylus reads wrong (this sim leaves that error out).';
-    $('dirBtn').hidden = S.type !== 'lever'; $('dirBtn').textContent = 'Turn: ' + (S.dir === 1 ? 'forward' : 'reverse');
+    $('dirBtn').hidden = S.type !== 'lever'; $('dirBtn').textContent = S.type === 'lever' ? 'Turn: forward only' : 'Turn: ' + (S.dir === 1 ? 'forward' : 'reverse');
     $('workNote').textContent = w.note + (S.reveal ? ' True swing ' + (w.type === 'surface' ? 'along the whole block: ' : 'here: ') + unit(trueSwing()) + (S.mm ? ' mm.' : ' in.') : '');
     $('spinRow').hidden = $('rpmLbl').hidden = $('angLbl').hidden = w.type !== 'cyl'; $('lenRow').hidden = w.type !== 'cyl'; { const wn = lenWin(), f = v => (v + RANGE + .1).toFixed(2) + ' in'; $('lenSl').hidden = LEN.m !== 'range'; $('lenAv').textContent = f(LEN.a); $('lenBv').textContent = f(LEN.b);
       document.querySelectorAll('#lenSeg button').forEach(b => b.classList.toggle('on', b.dataset.l === LEN.m)); $('lenN').textContent = LEN.m === 'spot' ? 'Runout at the one spot under the tip. Slide along the shaft to check another place.' : LEN.m === 'range' ? 'The amber rings mark the stretch (measured from the left end of the shaft). The auto sweep turns the shaft while the tip travels the whole stretch.' : 'The auto sweep turns the shaft while the tip travels from one end to the other.'; updLen(); } $('spinBtn').textContent = S.spin ? 'Stop it' : 'Spin it'; $('angR').disabled = S.spin; $('rpmR').disabled = false;
@@ -725,7 +740,8 @@
   /* ---------- controls ---------- */
   const reset = () => { S.hi = S.lo = null; };
   const slideLocked = () => LKS.slide && W().type === 'cyl';
-  function set(k, v){ if (k === 'x'){ if (slideLocked()){ blocked('slide'); return; } S.x = lim(v, -RANGE, RANGE); } else if (k === 'pre') S.pre = lim(v, -.05, .15); else if (k === 'bz') S.bz = ((v % 360) + 360) % 360; ui(); }
+  /* (a lever indicator can only be dragged with its stylus trailing: while it touches, the other way is refused) */
+  function set(k, v){ if (k === 'x'){ if (slideLocked()){ blocked('slide'); return; } const nx = lim(v, -RANGE, RANGE); if (S.type === 'lever' && W().type === 'surface' && nx > S.x + 1e-9 && touching()){ lvWarn(); ui(); return; } S.x = nx; } else if (k === 'pre') S.pre = lim(v, -.05, .15); else if (k === 'bz') S.bz = ((v % 360) + 360) % 360; ui(); }
   $('xR').addEventListener('input', e => set('x', +e.target.value / 1000)); $('hR').addEventListener('input', e => { if (LKS.post){ blocked('post'); ui(); return; } set('pre', +e.target.value / 10000); });
   $('bR').addEventListener('input', e => { if (LKS.bezel){ blocked('bezel'); ui(); return; } S.bz = (((+e.target.value) / 10 + (S.type === 'lever' ? 180 : 0)) % 360 + 360) % 360; reset(); ui(); });
   $('angR').addEventListener('input', e => { S.ang = +e.target.value; ui(); }); $('rpmR').addEventListener('input', e => { S.rpm = +e.target.value; });
@@ -739,8 +755,10 @@
   document.querySelectorAll('.nudge').forEach(n => n.addEventListener('click', () => stopSweep('')));
   $('dirBtn').addEventListener('click', () => stopSweep(''));
   $('typeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.type = b.dataset.t; [...$('typeSeg').children].forEach(x => x.classList.toggle('on', x === b)); S.spin = false; S.digUntil = 0; S.bz = S.type === 'lever' ? 179.99 : 0; reset(); clearRun(); drawFace(); ui(); });
-  $('dirBtn').addEventListener('click', () => { S.dir = -S.dir; reset(); ui(); });
+  $('dirBtn').addEventListener('click', () => { if (S.type === 'lever'){ S.dir = 1; lvWarn(); ui(); return; } S.dir = -S.dir; reset(); ui(); });   // (a lever indicator only turns the one safe way)
   $('tapBtn').addEventListener('click', () => { tap(); tapDrawn = true; });
+  $('wipeTip').addEventListener('click', () => { S.dirt.tip = false; ui(); });
+  $('wipeTop').addEventListener('click', () => { S.dirt.top = false; ui(); });
   $('zeroBtn').addEventListener('click', () => { if (window.__noZeroBtn){ blkMsg = 'In the lesson, turn the bezel by hand: click the black ring round the dial and drag it.'; blkUntil = performance.now() + 3200; setTimeout(ui, 3250); ui(); return; } if (LKS.bezel){ blocked('bezel'); return; } S.bz = (p() / perRev() * 360) % 360; if (touching()){ gRef = p(); gBz = S.bz; } reset(); ui(); });
   $('rstBtn').addEventListener('click', () => { reset(); clearRun(); ui(); });
   $('runBtn').addEventListener('click', () => { S.run = !S.run; clearRun(); ui(); });
@@ -778,7 +796,7 @@
   gl.addEventListener('pointerdown', e => { if (e.button !== 0 || grab || wgrab || onStylus(e)) return; const h = pickWork(e); if (!h) return; const x0 = planeX(e, h.point.y); if (x0 === null) return;
     wgrab = { x0, y: h.point.y, sx: S.x, cy: e.clientY, a0: S.ang, cyl: W().type === 'cyl' }; controls.enabled = false; if (S.sweep) stopSweep(''); S.spin = false; try { gl.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); }, true);
   let hoverT = 0;
-  gl.addEventListener('pointermove', e => { if (wgrab){ const x1 = planeX(e, wgrab.y); if (x1 !== null && !slideLocked()) set('x', wgrab.sx - (x1 - wgrab.x0)); if (wgrab.cyl){ S.ang = ((wgrab.a0 + (e.clientY - wgrab.cy) * .5) % 360 + 360) % 360; S.lastAng = S.ang; ui(); } gl.style.cursor = 'grabbing'; return; }
+  gl.addEventListener('pointermove', e => { if (wgrab){ const x1 = planeX(e, wgrab.y); if (x1 !== null && !slideLocked()) set('x', wgrab.sx - (x1 - wgrab.x0)); if (wgrab.cyl){ const na = ((wgrab.a0 + (e.clientY - wgrab.cy) * .5) % 360 + 360) % 360; if (S.type === 'lever' && touching() && ((na - S.ang + 540) % 360) - 180 < 0){ lvWarn(); } else { S.ang = na; S.lastAng = S.ang; } ui(); } gl.style.cursor = 'grabbing'; return; }
     if (e.buttons || grab) return; const t = performance.now(); if (t - hoverT < 80) return; hoverT = t; if (!onStylus(e)) gl.style.cursor = pickWork(e) ? 'grab' : ''; });
   const dropWork = () => { if (wgrab){ wgrab = null; controls.enabled = true; gl.style.cursor = ''; } };
   gl.addEventListener('pointerup', dropWork); gl.addEventListener('pointercancel', dropWork); gl.addEventListener('lostpointercapture', dropWork);
@@ -831,7 +849,7 @@
   let lkDown = null;
   gl.addEventListener('pointerdown', e => { if (e.button === 0 && !bgrab) lkDown = { x: e.clientX, y: e.clientY, k: lkHit(e), t: performance.now() }; else lkDown = null; }, true);
   gl.addEventListener('pointerup', e => { const d = lkDown; lkDown = null; if (!d || !d.k || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5 || performance.now() - d.t > 600) return; if (lkHit(e) === d.k) setLock(d.k, !LKS[d.k]); });
-  gl.addEventListener('pointermove', e => { if (!e.buttons && !grab && !wgrab && !bgrab){ const k = lkHit(e); if (k){ renderer.domElement.style.cursor = 'pointer'; } else if (bezOn(e)){ renderer.domElement.style.cursor = LKS.bezel ? 'not-allowed' : 'grab'; } } });
+  gl.addEventListener('pointermove', e => { if (!e.buttons && !grab && !wgrab && !bgrab){ const k = lkHit(e); if (k){ renderer.domElement.style.cursor = k === 'fine' ? 'ns-resize' : 'pointer'; } else if (bezOn(e)){ renderer.domElement.style.cursor = LKS.bezel ? 'not-allowed' : 'grab'; } } });
   // turning the bezel by hand: drag the black ring; the face goes round with the finger
   const bezTargets = () => S.type === 'lever' ? [ring, lip] : [hw.bezelMesh], bezRoot = () => S.type === 'lever' ? lFaceG : faceG;
   const bezOn = e => { const r = renderer.domElement.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: 1 - (e.clientY - r.top) / r.height * 2 }, camera); const h = ray.intersectObjects(bezTargets(), false).find(x => visibleUp(x.object)); if (!h) return false; const k = ray.intersectObjects(lkMesh, false).find(x => visibleUp(x.object)); return !k || k.distance > h.distance; };
@@ -925,7 +943,7 @@
   let fgrab = null;
   const fineKnob = () => hw.locks.fine.k, spinFine = d => { const k = fineKnob(); k.rotateZ(d); };   // (the knurl is built along its own Z axis: turn about that, or it tumbles)
   window.__fineTurn = dp => { if (LKS.fine || LKS.post){ blocked(LKS.fine ? 'fine' : 'post'); return false; } set('pre', S.pre + dp); spinFine(dp * 120); return true; };
-  gl.addEventListener('pointerdown', e => { if (e.button !== 0 || grab || wgrab) return; if (lkHit(e) !== 'fine') return; fgrab = { y: e.clientY, x: e.clientX, moved: false, id: e.pointerId }; }, true);
+  gl.addEventListener('pointerdown', e => { if (e.button !== 0 || grab || wgrab) return; if (lkHit(e) !== 'fine') return; fgrab = { y: e.clientY, x: e.clientX, moved: false, id: e.pointerId }; gl.style.cursor = 'ns-resize'; }, true);
   gl.addEventListener('pointermove', e => { if (!fgrab) return; const dy = e.clientY - fgrab.y; if (!fgrab.moved && Math.abs(dy) < 4) return; if (!fgrab.moved){ fgrab.moved = true; controls.enabled = false; try { gl.setPointerCapture(fgrab.id); } catch (x) {} } fgrab.y = e.clientY; window.__fineTurn(dy * .0001); gl.style.cursor = 'ns-resize'; e.stopPropagation(); }, true);
   const dropFine = () => { if (fgrab){ const m = fgrab.moved; fgrab = null; controls.enabled = true; gl.style.cursor = ''; if (m) fineDragged = performance.now(); } };
   let fineDragged = 0; gl.addEventListener('pointerup', dropFine, true); gl.addEventListener('pointercancel', dropFine, true);
@@ -944,7 +962,7 @@
     xp('Post clamp knob', 'post', 5, 'The clamp on the post. Loosen it to slide the arm up or down or swing it round, then tighten it. Keep the arm short and the knobs tight: a long arm sags and shakes.', [.2, .1, 1]),
     xp('Magnetic base knob', 'base', 6, 'The ON/OFF knob on the magnetic base. The magnet only holds when it is turned to ON. At OFF the stand is loose and slides or tips, so turn it ON before you measure and keep it there.', [0, .15, 1]),
     { n: 'Work being measured', t: 'The part under the tip, held in a vise on the table. You slide the part under the tip (never the indicator) and watch the needle to see how the surface rises and falls.', at: () => block.getWorldPosition(new V3()), d: 9, dir: [.3, .3, 1] } ] };
-  window.__ind = { fineKnob, tap, tapping, S, WORKS, gbins, drawGraph, tick, digging, p, signed, under, touching, trueSwing, set, reset, perRev, pmax, runInfo, clearRun, bands: [pBand, lBand], marks: () => marks, three: { scene, camera, renderer, controls, ind, leverG } };
+  window.__ind = { dirtSet: (tip, top) => { S.dirt.tip = !!tip; S.dirt.top = !!top; ui(); }, stickSet: on => { S.stuck = !!on; S.stickOff = 0; }, fineKnob, tap, tapping, S, WORKS, gbins, drawGraph, tick, digging, p, signed, under, touching, trueSwing, set, reset, perRev, pmax, runInfo, clearRun, bands: [pBand, lBand], marks: () => marks, three: { scene, camera, renderer, controls, ind, leverG, shaft, block, centers } };
 
   let szW = 0, szH = 0, szD = 0;
   function size(){ const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h) return; const dp = Math.min(window.devicePixelRatio || 1, 2);
