@@ -20,3 +20,4 @@
 - 12-09 Background loading of other tools now skips devices with 4 cores or 4 GB or less (was 2), so weak machines load the open tool as fast as possible.
 - 2026-12-09 Height gage on phones (portrait): the reading and error toast no longer covers the Set to field and Go button (css/height.css).
 - 2026-12-09 Optical comparator on phones: the button column runs across the top of the 3D view, so it no longer lands on the readout numbers or the screen; on very narrow phones the readout and screen shrink a little to sit side by side (css/comparator.css).
+- 2026-12-09 Optical comparator with the phone turned sideways: the screen and the readout are a little smaller and sit side by side instead of overlapping (css/comparator.css).
