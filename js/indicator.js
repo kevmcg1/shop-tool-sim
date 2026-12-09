@@ -696,7 +696,7 @@
   const glide = window.__glide(S, { x: 'lin', pre: 'lin', bz: 'deg' });
   let tapDrawn = false;
   function numbers(){ const v = signed(); $('cNow').textContent = touching() ? sgn(v) : '—'; $('cNowN').textContent = touching() ? (v / S.grad).toFixed(1).replace(/^-(0\.0)$/, '$1') + ' div' : 'not touching'; }
-  function loop(now){ dirtTick(); glide(moving => { sync(); if (moving) numbers(); }); if (tapping() || tapDrawn){ tapDrawn = tapping(); sync(); } drawGraph(); if (now - uiT > 90){ uiT = now; ui(); } controls.update(); if (sv) sv.step(); camera.updateMatrixWorld(); placeMarks(); renderer.render(scene, camera); requestAnimationFrame(loop); }
+  function loop(now){ adaptDpr(now); dirtTick(); glide(moving => { sync(); if (moving) numbers(); }); if (tapping() || tapDrawn){ tapDrawn = tapping(); sync(); } drawGraph(); if (now - uiT > 90){ uiT = now; ui(); } controls.update(); if (sv) sv.step(); camera.updateMatrixWorld(); placeMarks(); renderer.render(scene, camera); requestAnimationFrame(loop); }
   // the high and low the needle has reached since the last reset (the swing is the runout when the work spins)
   function track(){ if (!touching() || digging() || tapping() || preMoving) return; const v = signed(); S.hi = S.hi == null ? v : Math.max(S.hi, v); S.lo = S.lo == null ? v : Math.min(S.lo, v); }
 
@@ -964,8 +964,10 @@
     { n: 'Work being measured', t: 'The part under the tip, held in a vise on the table. You slide the part under the tip (never the indicator) and watch the needle to see how the surface rises and falls.', at: () => block.getWorldPosition(new V3()), d: 9, dir: [.3, .3, 1] } ] };
   window.__ind = { dirtSet: (tip, top) => { S.dirt.tip = !!tip; S.dirt.top = !!top; ui(); }, stickSet: on => { S.stuck = !!on; S.stickOff = 0; }, fineKnob, tap, tapping, S, WORKS, gbins, drawGraph, tick, digging, p, signed, under, touching, trueSwing, set, reset, perRev, pmax, runInfo, clearRun, bands: [pBand, lBand], marks: () => marks, three: { scene, camera, renderer, controls, ind, leverG, shaft, block, centers } };
 
-  let szW = 0, szH = 0, szD = 0;
-  function size(){ const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h) return; const dp = Math.min(window.devicePixelRatio || 1, 2);
+  let szW = 0, szH = 0, szD = 0, dpCap = 2, adT = 0, adSlow = 0;
+  // a device that cannot hold 36 fps drops the picture's resolution a step (2 -> 1.25 -> 1) after about 40 slow frames, so a weak phone or laptop stays smooth instead of stuttering at full sharpness
+  function adaptDpr(now){ const d = now - adT; adT = now; if (d > 400 || d <= 0) return; if (d > 28){ if (++adSlow > 40 && dpCap > 1){ dpCap = dpCap > 1.25 ? 1.25 : 1; adSlow = 0; size(); } } else adSlow = Math.max(0, adSlow - 2); }
+  function size(){ const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h) return; const dp = Math.min(window.devicePixelRatio || 1, dpCap);
     // (setting the canvas size, even to what it already is, throws its pixels away: only when it really changed, and the picture is drawn again right here, before the browser paints, or the 3D view flashes while the readings strip is dragged)
     const ch = w !== szW || h !== szH || dp !== szD; if (ch){ if (dp !== szD) renderer.setPixelRatio(dp); szW = w; szH = h; szD = dp; renderer.setSize(w, h, false); } camera.aspect = w / h;
     const gb = document.getElementById('graphBox'), shift = 0;   // (set to Math.round(gb.offsetWidth * .55) to slide the picture left if the graph ever covers the work; with the camera pulled back it does not)
