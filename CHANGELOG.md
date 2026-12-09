@@ -32,3 +32,4 @@
 - 2026-12-09 GD&T page: Position and Concentricity now show an end-on bullseye (zone circle plus the measured point or every center point; red when outside) beside the pass / fail text (gdt.html).
 - 2026-12-09 GD&T page: Straightness and Flatness now draw the surface edge-on as a line against the allowed band (red when outside) beside the pass / fail text (gdt.html).
 - 2026-12-09 GD&T page: Circularity now draws the slice from above as a wobbly outline inside the ring between the two allowed circles (red when outside) beside the pass / fail text (gdt.html).
+- 2026-12-09 GD&T page: Symmetry now draws the slot center along its length against the band centered on the datum plane (red when outside) beside the pass / fail text (gdt.html).
