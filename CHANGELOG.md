@@ -22,3 +22,4 @@
 - 2026-12-09 Optical comparator on phones: the button column runs across the top of the 3D view, so it no longer lands on the readout numbers or the screen; on very narrow phones the readout and screen shrink a little to sit side by side (css/comparator.css).
 - 2026-12-09 Optical comparator with the phone turned sideways: the screen and the readout are a little smaller and sit side by side instead of overlapping (css/comparator.css).
 - 2026-12-09 Height gage on phones: the long reading/error message now sits above the highlighter swatches as well as the Set to row (css/height.css).
+- 2026-12-09 Dial indicator on phones: the panel button no longer sits on the graph corner and the first reading card (css/indicator.css).
