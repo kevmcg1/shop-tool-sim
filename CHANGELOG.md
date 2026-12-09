@@ -35,3 +35,4 @@
 - 2026-12-09 GD&T page: Symmetry now draws the slot center along its length against the band centered on the datum plane (red when outside) beside the pass / fail text (gdt.html).
 - 2026-12-09 GD&T page: Spherical Diameter now shows the ball center's distance from the true point as a dot against the zone circle (gdt.html).
 - 2026-12-09 GD&T page: Circular and Total Runout now show the usage meter plus one turn (circular) or one pass along the length (total) drawn against the allowed band, red when outside (gdt.html).
+- 2026-12-09 Tri Mic on mid-size windows: the top button strip scrolls sideways when it does not fit; a soft blue glow now shows on the edge that has more buttons to scroll to, so the hidden Tri and Part buttons are discoverable (css/bore.css).
