@@ -125,7 +125,7 @@
 
 /* stacked layout (windows under about 1030 px wide): the split views stand in a column at the right, the HUD keeps clear of both columns */
 @media (max-width:900px){
-.tv{flex-direction:column;right:12px;left:auto;top:52px;bottom:auto;transform:none;gap:6px}
+.tv{flex-direction:column;right:12px;left:auto;top:96px;bottom:auto;transform:none;gap:6px}
 .tv-c{width:82px;height:82px}
 .bhud{max-width:min(560px,calc(100% - 210px))}
 }
@@ -243,3 +243,7 @@ body.autodock #view .cvs.std-row{top:auto!important;bottom:calc(var(--pd) + 100p
 
 /* mkt: in a tablet-width frame the Rotate / Pan / Zoom words beside the mouse icons ran under the graph and the reading card, so only the icons stay (they keep their tooltips) */
 @media (max-width:900px) and (min-width:621px){body #view .cvs.std-row .legend .mk-t{display:none}}
+
+/* short landscape windows: the three split views sit under the Show actual button, so they get shorter to stay inside the frame */
+@media (min-width:621px) and (max-width:900px) and (max-height:480px){.tv-c{height:60px}.tv-c span{top:3px}.tv-c b{padding:1px 0;font-size:9px}}
+@media (min-width:621px) and (max-width:900px) and (max-height:290px){.tv-c{height:40px}.tv-c span{font-size:8px;padding:0 5px}.tv-c b{display:none}}

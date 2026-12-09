@@ -36,3 +36,4 @@
 - 2026-12-09 GD&T page: Spherical Diameter now shows the ball center's distance from the true point as a dot against the zone circle (gdt.html).
 - 2026-12-09 GD&T page: Circular and Total Runout now show the usage meter plus one turn (circular) or one pass along the length (total) drawn against the allowed band, red when outside (gdt.html).
 - 2026-12-09 Tri Mic on mid-size windows: the top button strip scrolls sideways when it does not fit; a soft blue glow now shows on the edge that has more buttons to scroll to, so the hidden Tri and Part buttons are discoverable (css/bore.css).
+- 2026-12-09 Tri Mic on tablet-width and short landscape windows: with the Tri views switched on, the Front view tile no longer sits under the Show actual button (the tile column starts below it), and on short windows the three tiles get shorter so the last one stays inside the frame (css/bore.css).
