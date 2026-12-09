@@ -718,7 +718,7 @@ B.sph = c => {
   const dot = mesh(new T.SphereGeometry(.035, 16, 12), matAct); dot.position.copy(pt); gAct.add(dot);
   datumTriad(hx, hz, 0);
   const dev = pt.distanceTo(new T.Vector3(hx, hy, hz)) * 2 / K;
-  return res(dev <= c.tolT + .001, dev, c.tolT, 'The center is ' + (dev / 2000).toFixed(3) + ' in from the true point (ball Ø ' + (c.tolT / 1000).toFixed(3) + ' in).');
+  return res(dev <= c.tolT + .001, dev, c.tolT, 'The center is ' + (dev / 2000).toFixed(3) + ' in from the true point (ball Ø ' + (c.tolT / 1000).toFixed(3) + ' in).', [(() => { const ux = pt.x - hx, uz = pt.z - hz, m = Math.hypot(ux, uz) || 1; return [ux / m * dev / 2, uz / m * dev / 2]; })()]);
 };
 function bonusHole(c, mode) {                         // modes: m (MMC bonus), l (LMC bonus), s (RFS)
   const hx = .5, hz = -.5, hh = .5, s2 = c.s2 / 1000, bonus = mode === 's' ? 0 : s2;
