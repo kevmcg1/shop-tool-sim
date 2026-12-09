@@ -18,3 +18,4 @@
 - 12-09 Indicator: dragging the fine adjust knob no longer nudges the camera (js/indicator.js: orbit is switched off the moment the knob is pressed, not after a 4 px drag). Real-click test fineorbit.js: camera moved 0.43 in before, 0 after.
 - 12-09 Tri Mic: the setting-nut arrow now follows the real turn (clockwise = tightens, reading drops; counterclockwise = loosens, reading rises) and the collar turns the same way; tour steps and the replay now say to fully retract the three contacts before the head goes in; the tour note now says more measurements are better, but time is money, so one or two good ones are fine.
 - 12-09 Background loading of other tools now skips devices with 4 cores or 4 GB or less (was 2), so weak machines load the open tool as fast as possible.
+- 2026-12-09 Height gage on phones (portrait): the reading and error toast no longer covers the Set to field and Go button (css/height.css).

@@ -576,3 +576,5 @@ aside .row>button,aside .grid2>button,aside .grid3>button,aside .stack>button{di
 /* the "How do I read this?" helper on the blue Reading card: white on a darker pill (it was light-gray on blue, 2.5:1, because the generic button rule above is !important) */
 .cell.total .howread{color:#fff !important;background:rgba(0,0,0,.28) !important;border-color:rgba(255,255,255,.7) !important}
 .cell.total .howread:hover{background:rgba(0,0,0,.4) !important;border-color:#fff !important}
+/* phone portrait: the Set-to row and Go button sit at the bottom of the stage, so the toast rides above them instead of covering the field */
+@media (max-width:560px) and (min-height:600px){.toast{bottom:104px}}
