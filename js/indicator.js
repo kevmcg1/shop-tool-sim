@@ -943,7 +943,7 @@
   let fgrab = null;
   const fineKnob = () => hw.locks.fine.k, spinFine = d => { const k = fineKnob(); k.rotateZ(d); };   // (the knurl is built along its own Z axis: turn about that, or it tumbles)
   window.__fineTurn = dp => { if (LKS.fine || LKS.post){ blocked(LKS.fine ? 'fine' : 'post'); return false; } set('pre', S.pre + dp); spinFine(dp * 120); return true; };
-  gl.addEventListener('pointerdown', e => { if (e.button !== 0 || grab || wgrab) return; if (lkHit(e) !== 'fine') return; fgrab = { y: e.clientY, x: e.clientX, moved: false, id: e.pointerId }; gl.style.cursor = 'ns-resize'; }, true);
+  gl.addEventListener('pointerdown', e => { if (e.button !== 0 || grab || wgrab) return; if (lkHit(e) !== 'fine') return; fgrab = { y: e.clientY, x: e.clientX, moved: false, id: e.pointerId }; controls.enabled = false; gl.style.cursor = 'ns-resize'; }, true);
   gl.addEventListener('pointermove', e => { if (!fgrab) return; const dy = e.clientY - fgrab.y; if (!fgrab.moved && Math.abs(dy) < 4) return; if (!fgrab.moved){ fgrab.moved = true; controls.enabled = false; try { gl.setPointerCapture(fgrab.id); } catch (x) {} } fgrab.y = e.clientY; window.__fineTurn(dy * .0001); gl.style.cursor = 'ns-resize'; e.stopPropagation(); }, true);
   const dropFine = () => { if (fgrab){ const m = fgrab.moved; fgrab = null; controls.enabled = true; gl.style.cursor = ''; if (m) fineDragged = performance.now(); } };
   let fineDragged = 0; gl.addEventListener('pointerup', dropFine, true); gl.addEventListener('pointercancel', dropFine, true);

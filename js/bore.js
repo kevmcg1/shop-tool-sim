@@ -406,7 +406,7 @@
     headMat.transparent = S.cut; headMat.opacity = S.cut ? .22 : 1; headMat.depthWrite = !S.cut; headMat.needsUpdate = true; cone.visible = S.cut;
     if (sleeveHead !== S.head){ sleeveHead = S.head; sleeve.material.map.dispose(); sleeve.material.map = sleeveTex(S.head); sleeve.material.needsUpdate = true; }
     const sleeveY = Y0 + Eeff() * PVIS(S.head);
-    sleeveG.position.y = sleeveY; collar.rotation.y = S.nut * 900;
+    sleeveG.position.y = sleeveY; collar.rotation.y = -S.nut * 900;
     buildNeck(sleeveY - SKIRT - .24);
     const edge = Y0 + (SPN() - S.t) * PVIS(S.head), rotMark = (split().T % 250) / 10;   // the thimble's lower edge rides down the sleeve; its marks turn round
     thimble.position.y = edge; thimble.rotation.y = -TAU * rotMark / 25;
@@ -576,7 +576,7 @@
     if (k === 'head' || k === 'read'){ contacts.forEach((c, i) => { c.userData.pin.getWorldPosition(aV); bV.set(aV.x - cV.x, 0, aV.z - cV.z); if (bV.lengthSq() < 1e-6) bV.set(1, 0, 0); bV.normalize(); const from = aV.clone().addScaledVector(bV, .05), to = aV.clone().addScaledVector(bV, k === 'read' ? .95 : .75); putArrow(ARROWS[i], from, to); }); }
     else if (k === 'in'){ const top = cV.clone(); top.x += 1.25; top.y = hy + 2.1; const low = top.clone(); low.y = hy + .75; putArrow(ARROWS[0], top, low); }
     else if (k === 'taper'){ tg.getWorldPosition(aV); const hr = (S.holes[S.hole] ? S.holes[S.hole].d : .5) / 2 * 1.2 + .55, dp = (tg.userData.depth || .75); const top = new T.Vector3(aV.x + hr, aV.y + .6, aV.z), low = new T.Vector3(aV.x + hr, aV.y + .6 - Math.min(2.4, dp * 1.15 + .3), aV.z); putArrow(ARROWS[0], top, low); }
-    else if (k === 'nut'){ (ratGrip || thimble).getWorldPosition(aV); arcG.visible = true; arcG.position.copy(aV); arcG.rotation.set(Math.PI / 2, 0, 0); arcG.scale.setScalar(TR * 1.5); const a = Math.PI * 1.5; arcTip.position.set(Math.cos(a), Math.sin(a), 0); arcTip.rotation.set(0, 0, a + Math.PI); }
+    else if (k === 'nut'){ (ratGrip || thimble).getWorldPosition(aV); arcG.visible = true; arcG.position.copy(aV); arcG.rotation.set(Math.PI / 2, 0, 0); arcG.scale.setScalar(TR * 1.5); const cw = !(RP.i > 0 && AUTOLOG[RP.i].nut < AUTOLOG[RP.i - 1].nut), a = cw ? Math.PI * 1.5 : 0; arcTip.position.set(Math.cos(a), Math.sin(a), 0); arcTip.rotation.set(0, 0, cw ? a : a + Math.PI); }   // seen from the thimble end: clockwise (righty tighty) when the nut goes in and the reading drops, counterclockwise (lefty loosey) when it backs out
   }
   function rpShow(){
     const L = AUTOLOG[RP.i], n = AUTOLOG.length, r = $('adRes'); if (!r) return;
@@ -626,7 +626,7 @@
       else { say('The ' + unit(HEADS[S.head]) + ' head already fits this bore well. A good choice.'); await nap(600); if (!alive()) return; }
     } else { say('We begin with the setting ring: the master that every honest reading is measured against.'); await nap(900); if (!alive()) return; }
     S.tilt = 0; $('kR').value = 0; S.inBore = false; render();
-    rec('head', ring ? 'The setting ring comes first' : 'Pick the right head', ring ? 'The ring is the master every honest reading is measured against, so it is measured first, with the ' + unit(HEADS[S.head]) + ' head. The blue arrows show the three contacts that will touch the wall.' : 'The ' + unit(HEADS[S.head]) + ' head covers the size of this bore with room to spare. The blue arrows show its three contacts.');
+    rec('head', ring ? 'The setting ring comes first' : 'Pick the right head', ring ? 'The ring is the master every honest reading is measured against, so it is measured first, with the ' + unit(HEADS[S.head]) + ' head. The blue arrows show the three contacts that will touch the wall. Before it goes in they must be fully retracted.' : 'The ' + unit(HEADS[S.head]) + ' head covers the size of this bore with room to spare. The blue arrows show its three contacts. Before it goes in they must be fully retracted, never spread.');
     say('Backing the contacts off first, so the head enters cleanly, without a scratch.'); if (!await glide(() => S.t, v => setT(v), 0, 500)) return;
     S.inBore = true; S.click = false; render(); say(ring ? 'In it goes, centered and square in the ring.' : 'In it goes, square to the bore.'); rec('in', ring ? 'Into the ring' : 'Into the bore', 'The contacts were backed off first, so the head slips in without a scratch. It goes in centered and square. The arrow shows the way in.'); await nap(500); if (!alive()) return;
     const stops = ring ? [null] : [.1, .5, .9], names = ['near the mouth', 'in the middle', 'deep'], intro = ['Near the mouth first, where the bore meets the face.', 'Now the middle, halfway down the bore.', 'And now deep, as far down as this part allows.'], rd = [], rv0 = [], got = [];
@@ -647,7 +647,7 @@
     if (ring){
       const err = R() - ringD(), before = R(); say('It reads ' + rd[0] + ' while the ring is marked ' + unit(ringD()) + '. A small turn of the setting nut will bring the two into agreement.'); await nap(700); if (!alive()) return;
       if (Math.abs(err) > 5e-6 && !await glide(() => S.nut, v => { S.nut = v; render(); }, S.nut + err, 900)) return;
-      S.nut = Math.round(S.nut / MIN_STEP) * MIN_STEP; render(); flash(); rec('nut', 'Set the micrometer', 'It read ' + unit(before) + ' while the ring is marked ' + unit(ringD()) + '. The setting nut turned a hair (the arrow) until the two agree. Now it reads ' + unit(R()) + '. Every later reading starts from here.');
+      S.nut = Math.round(S.nut / MIN_STEP) * MIN_STEP; render(); flash(); rec('nut', 'Set the micrometer', 'It read ' + unit(before) + ' while the ring is marked ' + unit(ringD()) + '. The setting nut turned a hair (the arrow: clockwise tightens and lowers the reading, counterclockwise loosens and raises it) until the two agree. Now it reads ' + unit(R()) + '. Every later reading starts from here.');
       say('Set. The micrometer now reads ' + unit(R()) + ', exactly the size marked on the ring. The nut moved only ' + unit(Math.abs(err)) + '. From here on, every reading you take can be trusted.');
       resCard(arCard('Setting ring: set', 'The master is ready', [arChip('Ring marked', fm(ringD()), S.mm ? 'millimeters' : 'inches'), arChip('It read', fm(before), 'before setting'), arChip('Now reads', fm(R()), 'on the ring', 'good')], 'The micrometer agrees with the ring. Your measurements start from solid ground.', 'ok') + replayBtn());
     } else {
