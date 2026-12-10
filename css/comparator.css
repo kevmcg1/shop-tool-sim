@@ -220,3 +220,22 @@ body.exam #view #gl{left:0!important;right:0!important;top:58px!important;bottom
 #knobHint .kh-card.sm .kh-s{display:block;flex:1}
 #knobHint .kh-card.sm .kh-ok{margin:0;flex:none}
 #knobHint.side .kh-ar{display:none}
+
+/* the knob reminder, more obvious: the page dims, a spotlight on the knob, one big pulsing ring and a larger card */
+#knobHint{position:fixed;left:0;top:0;right:0;bottom:0;width:auto;height:auto;z-index:2147483000;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s ease}
+#knobHint.on{opacity:1;pointer-events:auto}
+#knobHint .kh-dim{position:absolute;inset:0;cursor:pointer}
+#knobHint .kh-ring{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;box-sizing:border-box;border-radius:50%;border:3px solid #fff;box-shadow:0 0 18px rgba(255,255,255,.55);animation:khp 1.5s ease-out infinite;pointer-events:none}
+@keyframes khp{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.7);opacity:0}}
+#knobHint .kh-card{position:absolute;box-sizing:border-box;padding:14px 16px 15px;border-radius:12px;background:#0b0c0e;border:1px solid rgba(255,255,255,.4);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 16px 40px rgba(0,0,0,.65);color:#ececee;font:500 14px/1.5 Inter,sans-serif;display:flex;flex-direction:column;gap:7px}
+#knobHint .kh-card b{font-weight:700;font-size:16px;color:#fff}
+#knobHint .kh-card .kh-ok{font-size:13px;padding:6px 16px;margin-top:4px}
+#knobHint .kh-card.sm{padding:11px 13px 12px;font-size:13px}
+#knobHint .kh-card.sm{flex-direction:column;align-items:flex-start;gap:6px}
+#knobHint .kh-card.sm .kh-ok{margin:4px 0 0}
+#knobHint .kh-card.sm b{display:block;font-size:14px}
+#knobHint .kh-card.sm .kh-l{display:none}
+#knobHint .kh-card.sm .kh-s{display:block}
+#knobHint .kh-card .kh-s{display:none}
+#knobHint .kh-ar{position:absolute;top:-24px;transform:translateX(-50%);font-size:18px;color:#fff;animation:khb 1s ease-in-out infinite}
+#knobHint.up .kh-ar{top:auto;bottom:-24px;transform:translateX(-50%) rotate(180deg)}

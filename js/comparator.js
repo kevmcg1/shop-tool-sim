@@ -244,7 +244,9 @@
       droFlash = i; droDraw(); press(DRO_BTNS[i]); clearTimeout(flashT); flashT = setTimeout(() => { droFlash = -1; droDraw(); }, 160); }, true);
     el.addEventListener('pointermove', e => { if (e.buttons) return; el.style.cursor = hit(e) >= 0 ? 'pointer' : ''; }); }
   const bezel = new T.Mesh(new T.TorusGeometry(SCR_R + .22, .24, 20, 110), steel); bezel.position.z = -.02; hood.add(bezel);
-  for (let i = 0; i < 4; i++){ const a = (35 + i * 90 + (i % 2) * 20) * D2R, c = new T.Group(); c.position.set(Math.cos(a) * (SCR_R + .2), Math.sin(a) * (SCR_R + .2), .22); c.rotation.z = a; hood.add(c); box(.75, .16, .1, chrome, -.2, 0, .06, c); zcyl(.16, .16, .2, black, .12, 0, .08, c, 20); }
+  const CLAMP_DIR = 1;
+  const clampG = new T.Group(); hood.add(clampG);   // the four clamps sit on the protractor ring, so they turn with the angle (see frame)
+  for (let i = 0; i < 4; i++){ const a = (35 + i * 90 + (i % 2) * 20) * D2R, c = new T.Group(); c.position.set(Math.cos(a) * (SCR_R + .2), Math.sin(a) * (SCR_R + .2), .22); c.rotation.z = a; clampG.add(c); box(.75, .16, .1, chrome, -.2, 0, .06, c); zcyl(.16, .16, .2, black, .12, 0, .08, c, 20); }
   zcyl(.2, .2, .5, gloss, SCR_R - .5, -SCR_R + .7, -.05, hood, 20); knurled(.42, .5, 40, black, hood, SCR_R - .5, -SCR_R + .7, .3); zcyl(.24, .24, .08, gloss, SCR_R - .5, -SCR_R + .7, .58, hood, 24);          // the protractor knob (knurled, on a shaft that goes into the hood)
   const scrTex = new T.CanvasTexture(cv); scrTex.encoding = T.sRGBEncoding; scrTex.minFilter = T.LinearFilter; scrTex.generateMipmaps = false; scrTex.anisotropy = 8;
   const screen = new T.Mesh(new T.CircleGeometry(SCR_R, 96), new T.MeshBasicMaterial({ map: scrTex, toneMapped: false })); screen.position.z = .03; hood.add(screen);
@@ -477,7 +479,7 @@
     stage.position.set(S.x, AY - S.y, S.z);                      // the part point under the crosshair, at the focused height, lands on the light's path at the focus plane
     const under = Math.max(BASE + .6, AY - S.y + tableTop - 1.05), h = under - (BASE + .25), mx = (bbox(part).x0 + bbox(part).x1) / 2;
     carriage.position.z = S.z; { const lift = Math.max(.08, under - .07 - BEL0); bellows.position.y = BEL0; bellows.scale.y = lift; topPlate.position.y = BEL0 + lift; column.scale.y = .2; column.position.y = .12; }
-    wheel.rotation.x = S.y * 5; if (micThimble) micThimble.rotation.x = -S.x * 9;
+    clampG.rotation.z = CLAMP_DIR * S.a * D2R; wheel.rotation.x = S.y * 5; if (micThimble) micThimble.rotation.x = -S.x * 9;
     void mx;
     focMat.color.setHex(S.focus > .9 ? 0x5fcf8a : 0xe0a050);
     mark3.position.set(0, AY, S.z - (S.zUnder == null ? 0 : S.zUnder) - .012);
@@ -498,26 +500,38 @@
     if (ch){ try { renderer.render(scene, camera); } catch (e) {} }   // (and drawn again right here, before the browser paints, or the picture flashes while a bar is dragged)
   }
   let flatDirty = true;
-  // THE KNOB REMINDER: the first time someone drags the scale ring round the screen to set an angle, a small card points at the real protractor knob.
+  // THE KNOB REMINDER: the first time someone drags the scale ring round the screen to set an angle, the page dims, a spotlight lights the real protractor knob and a card points at it.
   // (On a real comparator you turn that knob and almost never touch the ring itself; dragging the ring is only for learning here.) It shows once, and Reset all brings it back.
   const KH = { el: null, on: false, t: 0, v: new T.Vector3(), seen: (() => { try { return localStorage.getItem('sts-cmp-knob-hint') === '1'; } catch (e) { return false; } })() };
   function khPlace(){
-    const el = KH.el; if (!el) return; const gr = gl.getBoundingClientRect(), W2 = gr.width, H2 = gr.height;
+    const el = KH.el; if (!el) return; const gr = gl.getBoundingClientRect(), VW = innerWidth, VH = innerHeight;
     KH.v.set(SCR_R - .5, -SCR_R + .7, .3); hood.localToWorld(KH.v); KH.v.project(camera);
-    const x = (KH.v.x * .5 + .5) * W2, y = (-KH.v.y * .5 + .5) * H2, vis = KH.v.z < 1 && x > 24 && x < W2 - 24 && y > 24 && y < H2 - 24;
-    const card = el.querySelector('.kh-card'); const sm = H2 < 330 || W2 < 330; card.classList.toggle('sm', sm); card.style.width = Math.min(sm ? 280 : 250, W2 - 16) + 'px'; const cw = card.offsetWidth, ch = card.offsetHeight; el.classList.toggle('far', !vis);
-    let cx, cy, below = true, side = false;
-    if (vis){ const fitB = y + 26 + ch <= H2 - 8, fitA = y - 26 - ch >= 8; below = fitB || !fitA; side = !fitB && !fitA; if (side){ cx = x + 26 + cw <= W2 - 8 ? x + 26 : Math.max(8, x - 26 - cw); cy = Math.max(8, Math.min(H2 - ch - 8, y - ch / 2)); } else { cx = Math.max(8, Math.min(W2 - cw - 8, x - cw / 2)); cy = below ? y + 26 : y - 26 - ch; } el.style.left = x + 'px'; el.style.top = y + 'px'; }
-    else { cx = Math.max(8, (W2 - cw) / 2); cy = Math.max(8, H2 - ch - 14); el.style.left = '0px'; el.style.top = '0px'; }
-    el.classList.toggle('up', !below); el.classList.toggle('side', side);
-    card.style.left = (cx - (vis ? x : 0)) + 'px'; card.style.top = (cy - (vis ? y : 0)) + 'px';
-    const ar = card.querySelector('.kh-ar'); if (ar) ar.style.left = vis ? Math.max(14, Math.min(cw - 14, x - cx)) + 'px' : '-99px';
+    const x = gr.left + (KH.v.x * .5 + .5) * gr.width, y = gr.top + (-KH.v.y * .5 + .5) * gr.height, vis = KH.v.z < 1 && x > gr.left + 16 && x < gr.right - 16 && y > gr.top + 16 && y < gr.bottom - 16;
+    const card = el.querySelector('.kh-card'), ring = el.querySelector('.kh-ring'), ar = el.querySelector('.kh-ar'), dim = el.querySelector('.kh-dim');
+    const sm = VW < 520 || VH < 460; card.classList.toggle('sm', sm); card.style.width = Math.min(sm ? 300 : 300, VW - 24) + 'px'; el.classList.toggle('far', !vis);
+    const cw = card.offsetWidth, ch = card.offsetHeight; let cx, cy, up = false, side = false;
+    if (vis){
+      const fitB = y + 44 + ch <= VH - 10, fitA = y - 44 - ch >= 10; up = !fitB && fitA; side = !fitB && !fitA;
+      if (side){ cx = x + 44 + cw <= VW - 10 ? x + 44 : Math.max(10, x - 44 - cw); cy = Math.max(10, Math.min(VH - ch - 10, y - ch / 2)); }
+      else { cx = Math.max(10, Math.min(VW - cw - 10, x - cw / 2)); cy = up ? y - 44 - ch : y + 44; }
+      ring.style.left = x + 'px'; ring.style.top = y + 'px'; dim.style.background = 'radial-gradient(circle at ' + x + 'px ' + y + 'px, rgba(0,0,0,0) 0, rgba(0,0,0,0) 30px, rgba(3,5,9,.78) 74px)';
+    } else { cx = Math.max(10, (VW - cw) / 2); cy = Math.max(10, (VH - ch) / 2); dim.style.background = 'rgba(3,5,9,.78)'; }
+    el.classList.toggle('up', up); el.classList.toggle('side', side); card.style.left = cx + 'px'; card.style.top = cy + 'px';
+    if (ar) ar.style.left = vis && !side ? Math.max(16, Math.min(cw - 16, x - cx)) + 'px' : '-99px';
   }
-  function khHide(){ if (!KH.on) return; KH.on = false; clearTimeout(KH.t); if (KH.el) KH.el.classList.remove('on'); setTimeout(() => { if (!KH.on && KH.el) KH.el.style.visibility = 'hidden'; }, 420); }
+  // the rest of the page (the top bar and the tool list around this frame) dims with it
+  function khShell(on){ try { const pd = window.parent.document, fe = window.frameElement; if (!fe || pd === document) return; let e = pd.getElementById('knobDimTop');
+    if (!on){ if (e){ e.style.opacity = '0'; setTimeout(() => { if (e.style.opacity === '0') e.remove(); }, 560); } return; }
+    const r = fe.getBoundingClientRect(), L = r.left + 'px', T = r.top + 'px', Rr = r.right + 'px', B = r.bottom + 'px';
+    if (!e){ e = pd.createElement('div'); e.id = 'knobDimTop'; e.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(3,5,9,.78);opacity:0;transition:opacity .5s ease;pointer-events:none;z-index:2147482000'; pd.body.appendChild(e); }
+    e.style.clipPath = 'polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,' + L + ' ' + T + ',' + L + ' ' + B + ',' + Rr + ' ' + B + ',' + Rr + ' ' + T + ',' + L + ' ' + T + ')'; requestAnimationFrame(() => { e.style.opacity = '1'; }); } catch (er) {} }
+  function khHide(){ if (!KH.on) return; KH.on = false; clearTimeout(KH.t); khShell(false); if (KH.el) KH.el.classList.remove('on'); setTimeout(() => { if (!KH.on && KH.el) KH.el.style.visibility = 'hidden'; }, 520); }
   function knobHint(){
     if (KH.seen) return; KH.seen = true; try { localStorage.setItem('sts-cmp-knob-hint', '1'); } catch (e) {}
-    if (!KH.el){ const d = document.createElement('div'); d.id = 'knobHint'; d.setAttribute('role', 'status'); d.innerHTML = '<span class="kh-ring"></span><div class="kh-card"><i class="fa-solid fa-arrow-up kh-ar" aria-hidden="true"></i><b>Turn this knob to set the angle</b><span class="kh-l">On a real comparator you turn this knob. You almost never touch the rotated ring itself; dragging it here is only for learning.</span><span class="kh-s">Turn this knob to set the angle. Dragging the ring is only for learning.</span><button type="button" class="kh-ok">Got it</button></div>'; gl.appendChild(d); KH.el = d; d.querySelector('.kh-ok').addEventListener('click', khHide); }
-    KH.el.style.visibility = 'visible'; KH.on = true; khPlace(); requestAnimationFrame(() => KH.el.classList.add('on')); clearTimeout(KH.t); KH.t = setTimeout(khHide, 12000);
+    if (!KH.el){ const d = document.createElement('div'); d.id = 'knobHint'; d.setAttribute('role', 'status');
+      d.innerHTML = '<div class="kh-dim"></div><span class="kh-ring"></span><div class="kh-card"><i class="fa-solid fa-arrow-up kh-ar" aria-hidden="true"></i><b>Turn this knob to set the angle</b><span class="kh-l">On a real comparator you turn this knob. You almost never touch the rotated ring itself; dragging it here is only for learning.</span><span class="kh-s">Turn this knob to set the angle. Dragging the ring is only for learning.</span><button type="button" class="kh-ok">Got it</button></div>';
+      document.body.appendChild(d); KH.el = d; d.querySelector('.kh-ok').addEventListener('click', khHide); d.querySelector('.kh-dim').addEventListener('click', khHide); }
+    KH.el.style.visibility = 'visible'; KH.on = true; khShell(true); khPlace(); requestAnimationFrame(() => KH.el.classList.add('on')); clearTimeout(KH.t); KH.t = setTimeout(khHide, 14000);
   }
   function frame(){ if (flatDirty){ flatDirty = false; draw(); scrTex.needsUpdate = true; } controls.update(); if (sv) sv.step(); lightTick(); renderer.render(scene, camera); if (KH.on) khPlace(); }
   let glide = null, drag = null, turn = null;

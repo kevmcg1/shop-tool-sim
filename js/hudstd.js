@@ -10,6 +10,7 @@
   const sb = document.getElementById('sideBtn'), pb = document.getElementById('panelBtn');
   if (sb) top.appendChild(sb);
   if (pb) bot.appendChild(pb);
+  const au = document.getElementById('hudAuto'); if (au) top.appendChild(au);   // the dial indicator's Auto measure button sits with the panel buttons
   const legend = bar.querySelector('.legend'); if (legend) bot.appendChild(legend);
   bar.parentNode.insertBefore(top, bar); bar.parentNode.insertBefore(bot, bar.nextSibling);
   if (!top.children.length) top.remove();
