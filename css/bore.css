@@ -270,3 +270,21 @@ body.autodock #view .cvs.std-row{top:auto!important;bottom:calc(var(--pd) + 100p
 /* short landscape windows: the three split views sit under the Show actual button, so they get shorter to stay inside the frame */
 @media (min-width:621px) and (max-width:900px) and (max-height:480px){.tv-c{height:60px}.tv-c span{top:3px}.tv-c b{padding:1px 0;font-size:9px}}
 @media (min-width:621px) and (max-width:900px) and (max-height:290px){.tv-c{height:40px}.tv-c span{font-size:8px;padding:0 5px}.tv-c b{display:none}}
+
+/* ANALYSIS: every step is listed, each column scrolls on its own, a click on a step goes back to it, and the numbers sit in the middle of their circles */
+body.autodock #autoDock{grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+#autoDock .ad-col{min-height:0;max-height:100%;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2a3550 transparent;padding-right:6px}
+#adSay{gap:4px}
+#adSay .st{appearance:none;-webkit-appearance:none;width:100%;margin:0;text-align:left;cursor:pointer;background:transparent;border:1px solid transparent;border-radius:9px;padding:6px 8px;box-sizing:border-box;transition:border-color .2s ease,background-color .2s ease,color .3s ease}
+#adSay .st:hover{border-color:#2a3550;background:rgba(77,155,255,.05)}
+#adSay .st:focus-visible{outline:none;border-color:#4d9bff}
+#adSay .st.sel{border-color:#4d9bff;background:rgba(77,155,255,.09);color:#eef2fb}
+#adSay .st .n{display:flex;align-items:center;justify-content:center;width:22px;height:22px;box-sizing:border-box;padding:0;text-align:center;font:700 10.5px/1 Inter,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums}
+#adSay .st{grid-template-columns:22px minmax(0,1fr)}
+#adSay .st .t{padding-top:2px}
+
+/* HOLD / ZERO / PRESET awareness: the reading card names the mode and has a button back to plain absolute */
+#cards .abs-b{display:none;align-items:center;justify-content:center;gap:6px;margin:5px auto 0;padding:3px 10px;background:transparent;border:1px solid #6b7690;border-radius:7px;color:#e7ebf5;font:600 11px/1.2 Inter,sans-serif;cursor:pointer;transition:border-color .2s ease,background-color .2s ease}
+#cards .abs-b:hover{border-color:#fff;background:rgba(255,255,255,.07)}
+#cards .card.big.keyed .abs-b{display:inline-flex}
+#cards .card.big.keyed #cRu{color:#f0c761}

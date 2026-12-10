@@ -22,7 +22,7 @@
   const holeAt = () => { const h = S.holes[S.hole] || BUILT[0]; return h.d + h.err + h.taper * (S.depth * h.depth) + (S.spot || 0); };
   const dTrue = () => S.mode === 'ring' ? ringD() : holeAt();
   const dEff = () => dTrue() / Math.cos(S.tilt * D2R);
-  const R = () => HEADS[S.head] + S.t + Eeff();
+  const R = () => Math.round((HEADS[S.head] + S.t + Eeff()) * 1e6) / 1e6;   // (on the 0.000001 grid, so a micrometer set on a ring reads the very same number the ring is marked with, in inches and in mm)
   const contactD = () => HEADS[S.head] + S.t;
   const tMax = () => dEff() - HEADS[S.head];
   function split(){ const Tt = Math.max(0, Math.round((S.t + Eeff()) / MIN_STEP)), n = Math.floor(Tt / 250), rem = Tt - n * 250; return { n, k: Math.floor(rem / 10), j: rem % 10, T: Tt }; }
@@ -55,7 +55,8 @@
   function goView(k){
     const v = VIEWS[k]; if (!v) return; vMark(k);
     const p0 = camera.position.clone(), a0 = controls.target.clone(), sx = v.px ? pivGoal : 0, p1 = new T.Vector3(v.pos[0] + sx, v.pos[1], v.pos[2]), a1 = new T.Vector3(v.at[0] + sx, v.at[1], v.at[2]), t0 = performance.now(), my = {}; vTw = my; let acc = 0, last = t0;   // (progress is counted in frames of at most 34 ms, so one long frame cannot make the glide jump to its end)
-    (function step(){ if (vTw !== my) return; const nw = performance.now(); acc += Math.min(nw - last, 34); last = nw; const q = Math.min(1, acc / 700), e = q * q * (3 - 2 * q); camera.position.lerpVectors(p0, p1, e); controls.target.lerpVectors(a0, a1, e); controls.update(); if (q < 1) requestAnimationFrame(step); })();
+    const o0 = p0.clone().sub(a0), o1 = p1.clone().sub(a1), l0 = Math.max(o0.length(), 1e-3), l1 = Math.max(o1.length(), 1e-3), d0 = o0.clone().normalize(), qd = new T.Quaternion().setFromUnitVectors(d0, o1.clone().normalize()), qi = new T.Quaternion(), tg = new T.Vector3(), dr = new T.Vector3();   // (the camera swings round the part on an arc instead of cutting straight across it)
+    (function step(){ if (vTw !== my) return; const nw = performance.now(); acc += Math.min(nw - last, 34); last = nw; const q = Math.min(1, acc / 900), e = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; qi.identity().slerp(qd, e); dr.copy(d0).applyQuaternion(qi); tg.lerpVectors(a0, a1, e); camera.position.copy(tg).addScaledVector(dr, l0 * Math.pow(l1 / l0, e)); controls.target.copy(tg); controls.update(); if (q < 1) requestAnimationFrame(step); })();
   }
   vBtns.forEach(b => b.addEventListener('click', () => { goView(b.dataset.view); if (window.__splitView) window.__splitView(['front', 'right', 'top'].indexOf(b.dataset.view) >= 0); }));
   controls.addEventListener('start', () => { vTw = null; vMark(''); });
@@ -244,7 +245,7 @@
     cells.forEach(([ch, cx]) => { if (ch === '.'){ g.fillStyle = ink; g.fillRect(cx, y0 + h - t, t, t); } else { one(cx, 'abcdefg', ghost); one(cx, SEG7[ch] || '', ink); } });
     g.restore();
   }
-  const dispVal = () => S.hold != null ? S.hold : S.zr != null ? R() - S.zr : S.pre != null ? R() + S.pre : R();   // what the display shows: absolute, zeroed (INC), preset to a known size (PRE) or frozen (HOLD)
+  const dispVal = () => S.hold != null ? S.hold : Math.round((S.zr != null ? R() - S.zr : S.pre != null ? R() + S.pre : R()) * 1e6) / 1e6;   // what the display shows: absolute, zeroed (INC), preset to a known size (PRE) or frozen (HOLD)
   function lcdUpdate(){
     digMod.visible = S.digital; if (!S.digital) return;
     const sc = lim((2 * SR + .3) / HH, .8, 1.1); digMod.scale.setScalar(sc);   // a slim body gets a slimmer module
@@ -505,7 +506,7 @@
   function numbers(){
     const sp = split(), hs = HEADS[S.head];
     $('cS').textContent = f3(hs + sp.n * .025); $('cSn').textContent = 'last line covered'; $('cT').textContent = f3(sp.k * .001); $('cTn').textContent = sp.k + ' × .001'; $('cV').textContent = f4(sp.j * .0001); $('cVn').textContent = sp.j + ' × .0001';
-    { const dv = S.digital ? dispVal() : R(), fn = S.digital && HEADS[S.head] >= .5 && HEADS[S.head] < 2; $('cR').textContent = S.mm ? (dv * 25.4).toFixed(3) : f4(dv) + (fn ? '0' : ''); } $('cRu').textContent = S.mm ? 'millimeters' : 'inches';   // (the big reading is always exactly what the LCD shows)
+    { const dv = S.digital ? dispVal() : R(), fn = S.digital && HEADS[S.head] >= .5 && HEADS[S.head] < 2; $('cR').textContent = S.mm ? (dv * 25.4).toFixed(3) : f4(dv) + (fn ? '0' : ''); } { const ml = S.hold != null ? 'HOLD: frozen' : S.zr != null ? 'ZERO: change only' : S.pre != null ? 'PRESET' : ''; $('cRu').textContent = (S.mm ? 'millimeters' : 'inches') + (ml ? ' · ' + ml : ''); const cd = $('cR').closest('.card'); if (cd) cd.classList.toggle('keyed', !!ml); }   // (the big reading is always exactly what the LCD shows)
   }
   function ui(){
     const s = status(), hs = HEADS[S.head]; numbers();
@@ -558,6 +559,9 @@
   const hudSay = m => { const e = $('hudSay'); if (e){ e.textContent = m || ''; e.classList.toggle('on', !!m); } };
   // the ANALYSIS panel (was the Auto measure panel) under the 3D view: what the machine is doing (adSay) and the result card (adRes). It opens with the first line and stays until it is closed.
   /* the panel is as tall as what is in it (never clipped, never more than 45% of the window): the 3D view above gives up exactly that much */
+  if ($('absBtn')) $('absBtn').addEventListener('click', () => { if (S.auto) return; absReset(); render(); hudSay('Back to absolute (ABS): the display shows the true size.'); });
+  const keyed = () => S.hold != null || S.zr != null || S.pre != null;
+  const absReset = () => { if (!keyed()) return false; S.hold = null; S.zr = null; S.pre = null; return true; };   // HOLD, ZERO and PRESET off: the display shows the true size again
   function fitDock(){ const d = $('autoDock'), v = $('view'); if (!d || !v || d.hidden) return; const keep = d.style.height; d.style.height = 'auto'; d.style.overflow = 'visible'; const need = d.scrollHeight; d.style.height = keep; d.style.overflow = ''; const pd = Math.round(Math.max(150, Math.min(need + 2, innerHeight * (d.classList.contains('has-help') ? .52 : .45)))); v.style.setProperty('--pd', pd + 'px'); }
   window.addEventListener('resize', fitDock);
   const dockOpen = on => { const d = $('autoDock'); if (!d) return; d.hidden = !on; document.body.classList.toggle('autodock', !!on); if (on) requestAnimationFrame(fitDock); setTimeout(() => window.dispatchEvent(new Event('resize')), 60); };
@@ -565,11 +569,12 @@
   let adSteps = [];
   const adHead = () => { const e = $('adWhat'); if (!e) return; e.textContent = S.both ? 'Auto measure: the setting ring first (the master), then your bore. Each step appears below as it happens, the numbers land on the right.' : S.mode === 'ring' ? 'Setting ring: a master of known size. The machine compares the micrometer to it and trims the setting nut until they agree.' : 'Part bore: the machine picks the right head, reads the bore at three depths and reports the size and any taper.'; };
   const adState = done => { const e = $('adState'); if (!e) return; e.textContent = done ? 'Complete' : 'Working'; e.classList.toggle('done', !!done); };
-  const adDraw = () => { const e = $('adSay'); if (!e) return; const SHOW = $('adState').classList.contains('done') ? 2 : 5, n = adSteps.length, from = Math.max(0, n - SHOW); let h = from ? '<div class="more">' + from + ' earlier step' + (from > 1 ? 's' : '') + '</div>' : '';
-    const doneNow = $('adState').classList.contains('done'), last = doneNow && /^Done\./.test(adSteps[n - 1] || '') ? n - 1 : n;
-    for (let i = Math.min(from, Math.max(0, last - SHOW)); i < last; i++){ const now = i === n - 1 && !doneNow; h += '<div class="st' + (now ? ' now' : '') + '"><span class="n">' + (now ? (i + 1) : '<i class="fa-solid fa-check"></i>') + '</span><span>' + adSteps[i].replace(/</g, '&lt;') + '</span></div>'; } e.innerHTML = h; };
-  const dockReset = () => { adSteps = []; adState(false); adHead(); adDraw(); adHelp(''); };
-  const dockSay = m => { if (!$('adSay')) return; if (m){ if (adSteps[adSteps.length - 1] !== m){ adSteps.push(m); } adHead(); adDraw(); dockOpen(true); requestAnimationFrame(fitDock); } };
+  let adIdx = [], adSel = -1;   // adIdx[i] = how many replay frames existed when step i was said: the frame that follows it is where a click on the step goes back to
+  const adDraw = () => { const e = $('adSay'); if (!e) return; const col = e.closest('.ad-col'), atEnd = !col || col.scrollTop + col.clientHeight >= col.scrollHeight - 40, doneNow = $('adState').classList.contains('done'), n = adSteps.length; let h = '';
+    for (let i = 0; i < n; i++){ const now = i === n - 1 && !doneNow; h += '<button type="button" class="st' + (now ? ' now' : '') + (i === adSel ? ' sel' : '') + '" data-i="' + i + '" aria-label="Go back to step ' + (i + 1) + '"><span class="n">' + (i + 1) + '</span><span class="t">' + adSteps[i].replace(/</g, '&lt;') + '</span></button>'; }
+    e.innerHTML = h; if (col && atEnd && adSel < 0) requestAnimationFrame(() => col.scrollTo({ top: col.scrollHeight, behavior: 'smooth' })); };
+  const dockReset = () => { adSteps = []; adIdx = []; adSel = -1; adState(false); adHead(); adDraw(); adHelp(''); };
+  const dockSay = m => { if (!$('adSay')) return; if (m){ if (adSteps[adSteps.length - 1] !== m){ adSteps.push(m); adIdx.push(AUTOLOG.length); } adHead(); adDraw(); dockOpen(true); requestAnimationFrame(fitDock); } };
   const adHelp = kind => { const h = $('adHelp'); if (!h) return; if (!kind){ h.innerHTML = ''; h.classList.remove('on'); $('autoDock').classList.remove('has-help'); return; }
     const L = kind === 'ring' ? ['<b>The ring is the master.</b> Its size is marked on it and known exactly, so the micrometer is checked against it before it touches your part.', '<b>The setting nut</b> turns a hair until the display agrees with the ring. Clockwise lowers the reading, counterclockwise raises it.', '<b>Why it matters:</b> from now on every reading starts from a trusted zero. Next, pick your part bore and run Auto measure again.']
       : ['<b>Three depths.</b> The bore is read near the mouth, in the middle and deep inside, because a bore is rarely the same size all the way down.', '<b>Mouth to deep</b> is the deep reading minus the mouth reading. A plus means the bore opens up toward the bottom, a minus means it closes in. Under a quarter of a thou (.00025 in, 0.006 mm) counts as straight.', '<b>Trust the numbers</b> only if the micrometer was set on the ring first. If it was not, all three readings are high by the same amount.'];
@@ -592,7 +597,8 @@
     if (!RP){ ARW.visible = false; return; } const k = AUTOLOG[RP.i].kind, tg = S.mode === 'ring' ? ringG : holeG; ARW.visible = true; ARW.updateMatrixWorld(true);
     const pulse = .72 + .28 * Math.sin(performance.now() / 260); arwMat.opacity = .6 + (pulse - .72) * .5 + .12; ARROWS.forEach(a => { a.visible = false; }); arcG.visible = false;
     head.getWorldPosition(cV); const hy = cV.y;
-    if (k === 'head' || k === 'read'){ contacts.forEach((c, i) => { c.userData.pin.getWorldPosition(aV); bV.set(aV.x - cV.x, 0, aV.z - cV.z); if (bV.lengthSq() < 1e-6) bV.set(1, 0, 0); bV.normalize(); const from = aV.clone().addScaledVector(bV, .05), to = aV.clone().addScaledVector(bV, k === 'read' ? .95 : .75); putArrow(ARROWS[i], from, to); }); }
+    if (k === 'head' || k === 'out' || k === 'read'){ contacts.forEach((c, i) => { c.userData.pin.getWorldPosition(aV); bV.set(aV.x - cV.x, 0, aV.z - cV.z); if (bV.lengthSq() < 1e-6) bV.set(1, 0, 0); bV.normalize(); const inward = k !== 'read';   // (reading: the contacts spread out to the wall; head / out: they are pulled IN, never spread, while the tool goes in or comes out)
+      const from = aV.clone().addScaledVector(bV, inward ? .8 : .05), to = aV.clone().addScaledVector(bV, inward ? .1 : .95); putArrow(ARROWS[i], from, to); }); }
     else if (k === 'in'){ const top = cV.clone(); top.x += 1.25; top.y = hy + 2.1; const low = top.clone(); low.y = hy + .75; putArrow(ARROWS[0], top, low); }
     else if (k === 'taper'){ tg.getWorldPosition(aV); const hr = (S.holes[S.hole] ? S.holes[S.hole].d : .5) / 2 * 1.2 + .55, dp = (tg.userData.depth || .75); const top = new T.Vector3(aV.x + hr, aV.y + .6, aV.z), low = new T.Vector3(aV.x + hr, aV.y + .6 - Math.min(2.4, dp * 1.15 + .3), aV.z); putArrow(ARROWS[0], top, low); }
     else if (k === 'nut'){ (ratGrip || thimble).getWorldPosition(aV); arcG.visible = true; arcG.position.copy(aV); arcG.rotation.set(Math.PI / 2, 0, 0); arcG.scale.setScalar(TR * 1.5); const cw = !(RP.i > 0 && AUTOLOG[RP.i].nut < AUTOLOG[RP.i - 1].nut), a = cw ? Math.PI * 1.5 : 0; arcTip.position.set(Math.cos(a), Math.sin(a), 0); arcTip.rotation.set(0, 0, cw ? a : a + Math.PI); }   // seen from the thimble end: clockwise (righty tighty) when the nut goes in and the reading drops, counterclockwise (lefty loosey) when it backs out
@@ -600,9 +606,10 @@
   function rpShow(){
     const L = AUTOLOG[RP.i], n = AUTOLOG.length, r = $('adRes'); if (!r) return;
     r.innerHTML = '<div class="ar-st"><div class="ar-stn">Step ' + (RP.i + 1) + ' of ' + n + '</div><div class="ar-h">' + L.title + '</div><div class="ar-stt">' + L.text + '</div><div class="ar-stb"><button type="button" id="rpPrev"' + (RP.i ? '' : ' disabled') + '>Back</button><button type="button" id="rpNext"' + (RP.i < n - 1 ? '' : ' disabled') + '>Next</button><button type="button" id="rpEnd">Close</button></div></div>';
+    adSel = -1; for (let s = 0; s < adIdx.length; s++) if (adIdx[s] <= RP.i) adSel = s; adDraw(); const se = $('adSay') && $('adSay').querySelector('.st.sel'); if (se) se.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     rpApply(L);
   }
-  function rpEnd(quiet){ if (!RP) return; RP = null; rpId++; ARW.visible = false; const r = $('adRes'); if (r && !quiet && rpHtml) r.innerHTML = rpHtml; }
+  function rpEnd(quiet){ if (!RP) return; RP = null; rpId++; adSel = -1; adDraw(); ARW.visible = false; const r = $('adRes'); if (r && !quiet && rpHtml) r.innerHTML = rpHtml; }
   async function rpApply(L){
     const my = ++rpId, ok = () => my === rpId;
     if (S.mode !== L.mode) modeBtn(L.mode);
@@ -624,6 +631,10 @@
     else if (RP && b.id === 'rpEnd') rpEnd();
   }
   if ($('adRes')) $('adRes').addEventListener('click', rpClick);
+  // a click on any step goes back to that point of the process (a run that is still going is stopped first)
+  if ($('adSay')) $('adSay').addEventListener('click', e => { const b = e.target.closest('.st'); if (!b || !AUTOLOG.length) return; const i = Math.max(0, Math.min(AUTOLOG.length - 1, adIdx[+b.dataset.i] || 0));
+    if (S.auto){ autoStop(); const st = $('adState'); if (st){ st.textContent = 'Stopped'; st.classList.remove('done'); } }
+    if (!RP) rpHtml = $('adRes').innerHTML; RP = { i }; rpShow(); });
   function bestHeadFor(hh){
     const ds = [.1, .5, .9].map(p => hh.d + hh.err + hh.taper * p * hh.depth); let best = -1, bc = -1, bd = 9;
     HEADS.forEach((h, i) => { const c = ds.filter(d => d >= h - 1e-9 && d <= HEND(i) + 1e-9).length, dm = Math.abs(ds[1] - mid0(i)); if (c > bc || (c === bc && dm < bd)){ bc = c; bd = dm; best = i; } });
@@ -635,7 +646,7 @@
     const glide = async (get, put, to, ms) => { ms *= K; const a = get(), t0 = performance.now(); for (;;){ await frame(); if (!alive()) return false; const k = Math.min(1, (performance.now() - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; put(a + (to - a) * e); if (k >= 1) return true; } };
     const flash = () => { const c = document.querySelector('#cards .card.big'); if (c){ c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1000 * K); } };
     hudSay(''); $('autoN').classList.remove('ar-hide'); resCard(''); rpEnd(true); if (!S.both){ AUTOLOG.length = 0; dockReset(); } else { adState(false); adHelp(''); adDraw(); }
-    S.auto = true; render();
+    S.auto = true; const wasKeyed = absReset(); render(); if (wasKeyed) say('The display had HOLD, ZERO or PRESET on, so it is back to plain absolute readings (ABS) first. The reading has to be the true size.');
     const ring = S.mode === 'ring', hh = S.holes[S.hole] || BUILT[0];
     if (!ring){ S.spot = window.__spot ? __spot('trimic', .0001) : 0;   // (the part reads a hair different every time; the setting ring is a master and never does)
       const pk = bestHeadFor(hh), best = pk.best, ds = pk.ds;
@@ -644,8 +655,9 @@
       if (best !== S.head){ say('The ' + unit(HEADS[best]) + ' head is the right one for this bore: it covers the size with room to spare.'); S.inBore = false; S.head = best; S.t = spanOf(best) / 2; $('headSel').value = best; render(); await nap(900); if (!alive()) return; }
       else { say('The ' + unit(HEADS[S.head]) + ' head already fits this bore well. A good choice.'); await nap(600); if (!alive()) return; }
     } else { say('We begin with the setting ring: the master that every honest reading is measured against.'); await nap(900); if (!alive()) return; }
+    if (S.inBore && S.t > 1e-6){ say('Backing the contacts off with the ratchet before the tool comes out, so they never drag across the ' + (S.mode === 'ring' ? 'ring' : 'wall') + ' and scratch it.'); if (!await glide(() => S.t, v => setT(v), 0, 600)) return; rec('out', 'Contacts backed off before it comes out', 'Before the tool comes out of a ring or a bore, the three contacts are always backed off with the ratchet. Dragging them across the wall would scratch it. The blue arrows show them pulling in.'); await nap(300); if (!alive()) return; }
     S.tilt = 0; $('kR').value = 0; S.inBore = false; render();
-    rec('head', ring ? 'The setting ring comes first' : 'Pick the right head', ring ? 'The ring is the master every honest reading is measured against, so it is measured first, with the ' + unit(HEADS[S.head]) + ' head. The blue arrows show the three contacts that will touch the wall. Before it goes in they must be fully retracted.' : 'The ' + unit(HEADS[S.head]) + ' head covers the size of this bore with room to spare. The blue arrows show its three contacts. Before it goes in they must be fully retracted, never spread.');
+    rec('head', ring ? 'The setting ring comes first' : 'Pick the right head', ring ? 'The ring is the master every honest reading is measured against, so it is measured first, with the ' + unit(HEADS[S.head]) + ' head. The blue arrows point inward: the three contacts must be pulled fully in (retracted) before the tool goes into the ring. They are never spread first.' : 'The ' + unit(HEADS[S.head]) + ' head covers the size of this bore with room to spare. The blue arrows point inward: the three contacts must be pulled fully in (retracted) before the tool goes into the bore, and never spread first.');
     say('Backing the contacts off first, so the head enters cleanly, without a scratch.'); if (!await glide(() => S.t, v => setT(v), 0, 500)) return;
     S.inBore = true; S.click = false; render(); say(ring ? 'In it goes, centered and square in the ring.' : 'In it goes, square to the bore.'); rec('in', ring ? 'Into the ring' : 'Into the bore', 'The contacts were backed off first, so the head slips in without a scratch. It goes in centered and square. The arrow shows the way in.'); await nap(500); if (!alive()) return;
     const stops = ring ? [null] : [.1, .5, .9], names = ['near the mouth', 'in the middle', 'deep'], intro = ['Near the mouth first, where the bore meets the face.', 'Now the middle, halfway down the bore.', 'And now deep, as far down as this part allows.'], rd = [], rv0 = [], got = [];
@@ -668,6 +680,7 @@
       if (Math.abs(err) > 5e-6 && !await glide(() => S.nut, v => { S.nut = v; render(); }, S.nut + err, 900)) return;
       S.nut = Math.round(S.nut / MIN_STEP) * MIN_STEP; render(); flash(); rec('nut', 'Set the micrometer', 'It read ' + unit(before) + ' while the ring is marked ' + unit(ringD()) + '. The setting nut turned a hair (the arrow: clockwise tightens and lowers the reading, counterclockwise loosens and raises it) until the two agree. Now it reads ' + unit(R()) + '. Every later reading starts from here.');
       say('Set. The micrometer now reads ' + unit(R()) + ', exactly the size marked on the ring. The nut moved only ' + unit(Math.abs(err)) + '. From here on, every reading you take can be trusted.');
+      if (!S.both) say('Before you take the tool out of the ring, back the contacts off with the ratchet first. Pulling it out with them spread drags them across the ring wall and scratches the master.');
       resCard(arCard('Setting ring: set', 'The master is ready', [arChip('Ring marked', fm(ringD()), S.mm ? 'millimeters' : 'inches'), arChip('It read', fm(before), 'before setting'), arChip('Now reads', fm(R()), 'on the ring', 'good')], 'The micrometer agrees with the ring. Your measurements start from solid ground.', 'ok') + replayBtn());
     } else {
       const qt = S.mm ? 'six thousandths of a millimeter' : 'a quarter of a thou', rv = rv0, tp = rv[0] != null && rv[2] != null ? rv[2] - rv[0] : null, unset = Math.abs(Eeff()) >= .00005;
@@ -708,6 +721,7 @@
     render(); dockSay('First the setting ring, then your bore. We always check the master before we trust the part.'); await sleepMs(900 * K); if (!S.both) return;
     if (!await autoRun() || !S.both){ S.both = false; render(); return; }
     S.auto = true; render(); await sleepMs(1400 * K); if (!S.both) return;
+    if (S.inBore && S.t > 1e-6){ dockSay('Before the tool comes out of the setting ring, the contacts are backed off with the ratchet, so they never drag across the ring and scratch it.'); const a = S.t, t0 = performance.now(), ms = 700 * K; for (;;){ await frame(); if (!S.both) return; const k = Math.min(1, (performance.now() - t0) / ms); setT(a * (1 - k * k * (3 - 2 * k))); if (k >= 1) break; } rec('out', 'Contacts backed off before it comes out', 'Before the tool comes out of the setting ring, the three contacts are backed off with the ratchet. Dragging them across the ring wall would scratch the master. The blue arrows show them pulling in.'); await sleepMs(350 * K); if (!S.both) return; }
     modeBtn('hole'); S.auto = true; render();
     await autoRun(); S.both = false; render();
   }
@@ -715,7 +729,7 @@
   $('panel').addEventListener('input', autoStop, true); $('panel').addEventListener('change', autoStop, true);
   $('panel').addEventListener('click', e => { if (S.auto && !S.sys && !e.target.closest('#autoBtn')) autoStop(); }, true);
   if ($('boreHud')){
-    $('holeSel').addEventListener('change', e => { if (!e.target.value) return; if (S.auto) autoStop(); S.picked = true; S.hole = +e.target.value; modeBtn('hole'); S.inBore = false; render(); const h = S.holes[S.hole]; const go = S.autoAfterPick && performance.now() - S.autoAfterPick < 60000; S.autoAfterPick = 0; if (go){ hudSay('Part chosen: ' + pname(h) + '. Starting the auto measure.'); setTimeout(() => { if (S.picked && !S.auto) autoBoth(); }, 500); } else if (!(window.__inPractice && window.__inPractice())) hudSay('Part chosen: ' + pname(h) + '. Measure the setting ring first, or press Auto measure part and the machine will do both, in the right order.'); });
+    $('holeSel').addEventListener('change', e => { if (!e.target.value) return; absReset(); if (S.auto) autoStop(); S.picked = true; S.hole = +e.target.value; modeBtn('hole'); S.inBore = false; render(); const h = S.holes[S.hole]; const go = S.autoAfterPick && performance.now() - S.autoAfterPick < 60000; S.autoAfterPick = 0; if (go){ hudSay('Part chosen: ' + pname(h) + '. Starting the auto measure.'); setTimeout(() => { if (S.picked && !S.auto) autoBoth(); }, 500); } else if (!(window.__inPractice && window.__inPractice())) hudSay('Part chosen: ' + pname(h) + '. Measure the setting ring first, or press Auto measure part and the machine will do both, in the right order.'); });
     $('hudRing').addEventListener('click', () => { if (S.auto){ autoStop(); return; } modeBtn('ring'); autoRun(); });
     $('hudIn').addEventListener('click', () => { if (S.auto) autoStop(); if (S.mode === 'hole' && !S.picked){ needBore(); return; } if (!S.inBore) $('insBtn').click(); });
     $('hudOut').addEventListener('click', () => { if (S.auto) autoStop(); if (S.inBore) $('insBtn').click(); });
@@ -753,10 +767,12 @@
     const keyPress = nm => {
       if (nm === 'units'){ tu(); return; }
       const km = keyMeshes[['preset', 'zero', 'hold'].indexOf(nm)]; if (km){ const z0 = km.userData.z0 == null ? (km.userData.z0 = km.position.z) : km.userData.z0, t0 = performance.now(); (function dn(){ const u = Math.min(1, (performance.now() - t0) / 260), d = u < .4 ? u / .4 : 1 - (u - .4) / .6; km.position.z = z0 - .014 * d; if (u < 1) requestAnimationFrame(dn); else km.position.z = z0; })(); }
-      if (nm === 'hold'){ S.hold = S.hold != null ? null : dispVal(); }
-      else if (nm === 'zero'){ S.hold = null; S.pre = null; S.zr = S.zr != null ? null : R(); }
-      else { S.hold = null; S.zr = null; S.pre = S.pre != null ? null : ringD() - R(); }
-      render();
+      if (S.auto){ hudSay('Auto measure is running, so HOLD, ZERO and PRESET are locked until it finishes.'); return; }
+      let say = '';
+      if (nm === 'hold'){ S.hold = S.hold != null ? null : dispVal(); say = S.hold != null ? 'HOLD is on: the display is frozen at ' + unit(S.hold) + ' until you press HOLD again.' : 'HOLD is off: the display follows the micrometer again.'; }
+      else if (nm === 'zero'){ S.hold = null; S.pre = null; S.zr = S.zr != null ? null : R(); say = S.zr != null ? 'ZERO is on (INC): the display shows only the change from here, not the size. Press ZERO again to get the true size (ABS) back.' : 'ZERO is off: back to absolute (ABS), the display shows the true size.'; }
+      else { S.hold = null; S.zr = null; S.pre = S.pre != null ? null : ringD() - R(); say = S.pre != null ? 'PRESET is on: the display now reads the setting ring size at this spot. Press PRESET again to return to absolute (ABS).' : 'PRESET is off: back to absolute (ABS), the display shows the true size.'; }
+      render(); hudSay(say); clearTimeout(keyed.t); keyed.t = setTimeout(() => { if ($('hudSay') && $('hudSay').textContent === say) hudSay(''); }, 9000);
     };
     const TURN = .025;   // one full turn of the ratchet moves the thimble one sleeve line: 0.025 in of spread
     el.addEventListener('pointerdown', e => { if (e.button !== 0) return; const k = hitKind(e); S.grabKind = k; if (!k) return;
@@ -796,8 +812,8 @@
     S.inBore = true; render();
   });
   $('ratBtn').addEventListener('click', () => { if (!S.inBore) return; const goal = Math.max(0, tMax()), step = () => { if (!S.inBore) return; if (S.t < goal - 1e-9){ setT(Math.min(goal, S.t + .006)); setTimeout(step, 16); } }; step(); });
-  $('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.mode = b.dataset.m; S.inBore = false; [...$('modeSeg').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
-  $('headSel').addEventListener('change', e => { S.head = +e.target.value; S.inBore = false; S.t = spanOf(S.head) / 2; render(); });
+  $('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; absReset(); S.mode = b.dataset.m; S.inBore = false; [...$('modeSeg').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
+  $('headSel').addEventListener('change', e => { absReset(); S.head = +e.target.value; S.inBore = false; S.t = spanOf(S.head) / 2; render(); });
   let rdT = 0;
   $('rdSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.r !== 'd'){ hudSay('Analog tri mics are currently in active development. For now the tri mic is digital only: read the number on the display.'); clearTimeout(rdT); rdT = setTimeout(() => hudSay(''), 6000); const n = $('rdNote'); if (n) n.hidden = false; return; } S.digital = true; render(); });
   { const eb = document.getElementById('examHud'); if (eb) eb.addEventListener('click', () => { const b = document.getElementById('examBtn'); if (b) b.click(); else { S.exam = !S.exam; render(); } }); }   // (Examine: the two label cards, Setting ring and Part bore, show only while it is on)
@@ -855,7 +871,19 @@
     const t0 = performance.now(), ms = 520; TRI.exit = { e: 0 };
     (function step(){ const x = TRI.exit; if (!x) return; const u = Math.min(1, (performance.now() - t0) / ms), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; x.e = e; triFrames.forEach((f, i) => { put(f, B[i].map((v, k) => v + (S[i][k] - v) * e)); f.style.opacity = TRI.was ? '1' : String(1 - e); }); if (u < 1) requestAnimationFrame(step); else splitFinish(); })();
   }
-  window.__splitView = on => { on = !!on; if (TRI.exit) splitFinish(); if (on === !!TRI.big) return; if (on){ TRI.was = TRI.on; TRI.big = true; if (triEl) triEl.classList.add('big'); document.body.classList.add('splitview'); if (!TRI.on) triSet(true); else triUi(); return; } splitExit(); };
+  const splitClear = () => { triFrames.forEach(f => { ['position', 'left', 'top', 'width', 'height', 'flex', 'margin', 'zIndex', 'opacity'].forEach(k => { f.style[k] = ''; }); }); };
+  function splitEnter(){   // the big panes glide out from where the small views sit (or grow from a point when they were off), eased, instead of appearing at once
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, rc = f => { const r = f.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
+    let S0 = null; if (triEl && !triEl.hidden && TRI.on && !reduce) S0 = triFrames.map(rc);
+    TRI.was = TRI.on; TRI.big = true; if (triEl) triEl.classList.add('big'); document.body.classList.add('splitview'); if (!TRI.on) triSet(true); else triUi();
+    if (!triEl || reduce || !triFrames.length) return;
+    const B = triFrames.map(rc); if (!S0) S0 = B.map(r => [r[0] + r[2] / 2 - 6, r[1] + r[3] / 2 - 6, 12, 12]);
+    const put = (f, r) => { Object.assign(f.style, { position: 'fixed', left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px', flex: 'none', margin: '0', zIndex: '5' }); };
+    const my = TRI.enter = {}, t0 = performance.now(), ms = 560, wasOn = !!TRI.was;
+    triFrames.forEach((f, i) => { put(f, S0[i]); f.style.opacity = wasOn ? '1' : '0'; });
+    (function step(){ if (TRI.enter !== my) return; const u = Math.min(1, (performance.now() - t0) / ms), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; triFrames.forEach((f, i) => { put(f, S0[i].map((v, k) => v + (B[i][k] - v) * e)); f.style.opacity = wasOn ? '1' : String(e); }); if (u < 1) requestAnimationFrame(step); else { TRI.enter = null; splitClear(); } })();
+  }
+  window.__splitView = on => { on = !!on; if (TRI.enter){ TRI.enter = null; splitClear(); } if (TRI.exit) splitFinish(); if (on === !!TRI.big) return; if (on){ splitEnter(); return; } splitExit(); };
   window.__bore = { autoRun, stage, spot, tri: triSet, S, HEADS, HR, tMax, dEff, Eeff, split, R, setT, status, three: { scene, camera, renderer, mic, head, thimble, sleeve, controls, digMod } };
 
   // a device that cannot hold 36 fps drops the picture's resolution a step (2 -> 1.25 -> 1) after about 40 slow frames

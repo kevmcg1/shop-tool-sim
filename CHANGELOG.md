@@ -53,3 +53,11 @@
 - Tri Mic: moving the tool while the contacts are fully extended in the setting ring or the part shows a warning and does not move it, so the ring and the part do not get scratched.
 - Tri Mic: the Auto measure panel is now ANALYSIS: a status chip, "What it did, step by step", "Results" and a "How to read this" box, all readable on phones.
 - Comparator: the first time the scale ring is dragged to set an angle, a one-time card points at the protractor knob (on a real comparator you turn that knob; dragging the ring is only for learning). Reset all brings it back.
+
+## 2026-12-09 (later) Tri Mic, comparator, dial indicator
+- Tri Mic: the setting ring reads exactly the size marked on it (inches and mm), after Auto measure and the manual nut procedure, for every head.
+- Tri Mic: HOLD, ZERO and PRESET are cleared when Auto measure starts, locked while it runs, cleared on a new head or target, explained when pressed, and the reading card shows the mode with a "Back to absolute" button.
+- Tri Mic ANALYSIS: every step stays listed (scroll up and down at any time); click a step to go back to that point; numbers are centered; the contacts are backed off before the tool comes out of a ring or bore; the blue arrows before it goes in point inward.
+- Tri Mic: the Front, Right and Top view buttons glide smoothly (panes ease out, the camera swings round the part).
+- Comparator: the clamps on the screen ring turn with the angle; the knob reminder dims the page and spotlights the knob.
+- Dial indicator: an Auto measure button in the HUD.
