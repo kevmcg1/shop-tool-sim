@@ -144,6 +144,13 @@
     new MutationObserver(queue).observe(flat, { attributes: true, attributeFilter: ['class'] });
     addEventListener('resize', queue); queue(); setTimeout(queue, 400); setTimeout(queue, 1500);
   }
-  function go(){ stack(); iconsOnly(); trace(); guard(); footRoom(); stackFit(); quickFit(); }
+  // on a phone the practice question sits under the 3D view: when Practice starts, glide down to it once so the button never seems to do nothing
+  function practiceNudge(){
+    document.addEventListener('click', e => {
+      if (!e.target.closest || !e.target.closest('#practiceBtn') || !matchMedia('(max-width:860px)').matches) return;
+      setTimeout(() => { const g = document.getElementById('guess'); if (!g || !g.offsetParent) return; const r = g.getBoundingClientRect(); if (r.top > innerHeight - 90 || r.bottom < 0) g.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 450);
+    });
+  }
+  function go(){ stack(); iconsOnly(); trace(); guard(); footRoom(); stackFit(); quickFit(); practiceNudge(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();

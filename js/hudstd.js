@@ -15,34 +15,62 @@
   bar.parentNode.insertBefore(top, bar); bar.parentNode.insertBefore(bot, bar.nextSibling);
   if (!top.children.length) top.remove();
   if (!bot.children.length) bot.remove();
-  // one organized strip down the left edge: the panel button, then the camera views, always in that order, top to bottom, on one left edge (never centered by itself,
-  // never pushed sideways by the layout guard). In a short window it folds into a neat second column. The mouse row at the bottom stays where it is and the strip stops above it;
-  // the comparator keeps its mouse settings in the strip as well, because its strip is a narrow lane beside the machine.
-  const inStrip = document.body.classList.contains('cmp3d') ? [top, bar, bot] : [top, bar];
+  // one organized strip down the left edge: the panel button, then the camera views, always in that order, top to bottom, on one left edge. Its size and its columns belong to
+  // the WINDOW, never to a mode: they are chosen once for the smallest room the strip ever has at this window size (with the analysis or practice panel open), so no run, panel
+  // or mode ever moves or resizes an icon. Biggest icons in one column first, then smaller ones, then two columns. Only a resized window lays it out again, and then the
+  // buttons slide to their new places. The layout guard never moves it.
+  // The comparator keeps its mouse settings in the strip as well, because its strip is a narrow lane beside the machine (its own layout in comparator.css).
+  const lane = document.body.classList.contains('cmp3d'), inStrip = lane ? [top, bar, bot] : [top, bar];
   const strip = document.createElement('div'); strip.className = 'hud-strip';
   bar.parentNode.insertBefore(strip, bar);
   inStrip.forEach(g => { if (g && g.parentNode) strip.appendChild(g); });
   const sst = document.createElement('style');
-  sst.textContent = '#view .hud-strip{position:absolute;left:12px;top:12px;bottom:var(--strip-b,12px);z-index:4;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;gap:14px 10px;pointer-events:none}'
+  sst.textContent = (lane ? '#view .hud-strip{position:absolute;left:12px;top:12px;bottom:12px;z-index:4;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;gap:14px 10px;pointer-events:none}'
     + '#view .hud-strip > .cvs{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0;pointer-events:auto}'
-    + '#view .hud-strip:has(.ms-open){z-index:30}';
+    : '#view .hud-strip{position:absolute;left:12px;top:12px;z-index:4;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--strip-n,12),auto);gap:8px 10px;align-items:start;justify-items:start;pointer-events:none}'
+    + '#view .hud-strip > .cvs{display:contents!important}#view .hud-strip > .cvs > *{pointer-events:auto}#view .hud-strip .ib{width:var(--ib,36px)!important;height:var(--ib,36px)!important;font-size:var(--ibf,15px)!important;transition:width .3s cubic-bezier(.2,.7,.2,1),height .3s cubic-bezier(.2,.7,.2,1),background-color .22s ease,color .22s ease,border-color .22s ease,transform .12s ease}'
+    + '#view .hud-strip.still .ib{transition:none}#view .hud-strip.one > .cvs + .cvs > :first-child{margin-top:6px}'
+    + '@media (max-width:620px){#view .hud-strip{left:8px;top:6px;grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(9,auto);gap:4px}#view .hud-strip.one > .cvs + .cvs > :first-child{margin-top:0}}')
+    + '#view .hud-strip:has(.ms-open){z-index:30}'
+    + '#view .hud-strip .ib,#view .std-row .ib{background:#0e1013;color:#fff;border-color:rgba(255,255,255,.34)}#view .hud-strip .ib:hover,#view .hud-strip .ib:focus-visible,#view .std-row .ib:hover,#view .std-row .ib:focus-visible{background:#26292e;color:#fff;border-color:rgba(255,255,255,.62)}'
+    + '#view .hud-strip .ib[aria-pressed="true"]:not(#sideBtn),#view .std-row .ib[aria-pressed="true"]:not(#panelBtn){background:color-mix(in srgb,#6ea8ff 18%,#0e1013);color:#a9cbff;border-color:#6ea8ff}#view .hud-strip .ib[aria-pressed="true"]:not(#sideBtn):hover,#view .std-row .ib[aria-pressed="true"]:not(#panelBtn):hover{background:color-mix(in srgb,#6ea8ff 28%,#0e1013)}';
   document.head.appendChild(sst);
   if (!strip.children.length) strip.remove();
-  else {
-    let rafS = 0;
+  else if (!lane) {
+    let rafS = 0, laid = '', at = '', least = 1e9;
+    const dock = document.getElementById('autoDock');
+    const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+    // where a size or a distance ends up: the end of the transition that is running on it, or what it is now
+    const rest = (el, prop) => { let v = NaN; if (el.getAnimations) for (const a of el.getAnimations()) if (a.transitionProperty === prop){ const k = a.effect.getKeyframes(); v = parseFloat(k[k.length - 1][prop]); } return isNaN(v) ? parseFloat(getComputedStyle(el)[prop]) : v; };
     const runS = () => {
-      if (!bot || strip.contains(bot) || !bot.offsetParent){ strip.style.removeProperty('--strip-b'); return; }
-      const b = bot.getBoundingClientRect(), v = view.getBoundingClientRect();
-      strip.style.setProperty('--strip-b', (b.top > v.top + v.height / 2 ? Math.max(12, Math.round(v.bottom - b.top + 8)) : 12) + 'px');
+      const kids = [...strip.querySelectorAll('.cvs > *')].filter(k => k.offsetParent), n = kids.length, H = view.clientHeight; if (!n || !H) return;
+      const phone = innerWidth <= 620, win = innerWidth + 'x' + innerHeight; if (win !== at){ at = win; least = 1e9; }
+      const botH = bot && bot.isConnected && bot.offsetParent && bot.firstElementChild ? rest(bot.firstElementChild, 'height') || 36 : 0;
+      let low = H - 12;
+      if (dock) low = H - Math.max(170, Math.min(300, H * .4)) - 12;                    // the analysis panel (js/bore.js, fitDock) is as tall as this; the bottom row steps beside the strip when it has to
+      else if (botH){ const b = rest(bot, 'bottom'); if (!isNaN(b)) low = Math.min(low, H - b - botH - 8); }
+      least = Math.min(least, low - 12);
+      let sz = 36, cols = 1; const need = k => n * (k + 8) - 2;
+      if (phone) sz = 30; else if (need(36) <= least) sz = 36; else if (need(32) <= least) sz = 32;
+      else { sz = 32; const fit = Math.max(2, Math.floor((least + 8) / 40)); cols = Math.max(2, Math.ceil(n / fit)); }
+      const want = Math.ceil(n / cols), key = want + ' ' + sz + ' ' + cols;
+      if (dock && !phone){ const foot = 12 + (cols > 1 ? want * (sz + 8) - 8 : need(sz)), top = H - Math.max(170, Math.min(300, H * .4)) - 100 - 36; view.style.setProperty('--strip-r', foot + 8 > top ? 12 + cols * (sz + 10) + 'px' : '12px'); }
+      if (key === laid) return;
+      const from = laid && !calm() ? kids.map(k => k.getBoundingClientRect()) : null; laid = key;
+      if (!from){ strip.classList.add('still'); setTimeout(() => strip.classList.remove('still'), 80); }   // (the first layout is there at once, nothing glides into place while the page opens)
+      kids.forEach(k => { if (k.__slide){ k.__slide.cancel(); k.__slide = null; } });
+      strip.style.setProperty('--strip-n', want); strip.style.setProperty('--ib', sz + 'px'); strip.style.setProperty('--ibf', (sz > 32 ? 15 : 13) + 'px'); strip.classList.toggle('one', cols === 1);
+      if (from) kids.forEach((k, i) => { const r = k.getBoundingClientRect(), dx = from[i].left - r.left, dy = from[i].top - r.top; if (Math.abs(dx) + Math.abs(dy) > .5 && k.animate) k.__slide = k.animate([{ translate: dx + 'px ' + dy + 'px' }, { translate: '0px 0px' }], { duration: 340, easing: 'cubic-bezier(.2,.7,.2,1)' }); });
     };
     const qS = () => { cancelAnimationFrame(rafS); rafS = requestAnimationFrame(runS); };
-    if (window.ResizeObserver){ const roS = new ResizeObserver(qS); roS.observe(view); if (bot) roS.observe(bot); }
+    if (window.ResizeObserver) new ResizeObserver(qS).observe(view);
     new MutationObserver(qS).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    addEventListener('resize', qS); qS(); setTimeout(qS, 500); setTimeout(qS, 1800);
+    new MutationObserver(qS).observe(view, { attributes: true, attributeFilter: ['class', 'style'] });
+    addEventListener('resize', qS); runS(); qS(); setTimeout(qS, 500); setTimeout(qS, 1800);
   }
   // when the reading panel is hidden the bottom row drops to the bottom edge (it keeps the button that brings the panel back); phones keep just that button
   const st = document.createElement('style');
-  st.textContent = '#view .cvs.std-row{transition:bottom .34s cubic-bezier(.2,.7,.2,1)}body.panel-off #view .cvs.std-row{bottom:12px!important}'
+  st.textContent = '#view .cvs.std-row{transition:bottom .34s cubic-bezier(.2,.7,.2,1),left .34s cubic-bezier(.2,.7,.2,1)}body.panel-off #view .cvs.std-row{bottom:12px!important}'
     + '@media (max-width:620px){#view .cvs.std-row{display:flex!important}#view .cvs.std-row .legend{display:none!important}}'
     + '@media (prefers-reduced-motion:reduce){#view .cvs.std-row{transition:none}}';
   document.head.appendChild(st);

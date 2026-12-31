@@ -23,6 +23,8 @@ select{width:100%;background:var(--p2);color:var(--tx);border:1px solid #283044;
 .lamp{position:absolute;left:50%;top:6%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#0b0e14d9;border:1px solid #283044;border-radius:999px;padding:3px 12px;font-size:12px;color:var(--mu)}
 .lamp i{width:10px;height:10px;border-radius:50%;background:#3a4252}.lamp.on i{background:var(--ok);box-shadow:0 0 10px var(--ok)}.lamp.on{color:var(--ok);border-color:#2f7a4d}
 #magTag{position:absolute;right:5%;top:5%;background:#0b0e14d9;border:1px solid #283044;border-radius:8px;padding:2px 10px;font:700 14px Inter}
+.ring-b{position:absolute;left:5%;top:5%;display:flex;align-items:center;gap:6px;background:#0b0e14d9;border:1px solid #283044;border-radius:8px;padding:3px 10px;font:600 12px/1.2 Inter,sans-serif;color:#e7ebf5;cursor:pointer;transition:border-color .25s ease,color .25s ease,background-color .25s ease}
+.ring-b:hover{border-color:#fff;background:#ffffff12}.ring-b[aria-pressed=true]{border-color:#ff8c1e;color:#ffb35c}
 #dro{position:absolute;right:14px;bottom:14px;background:#0b0e14e6;border:1px solid #283044;border-radius:14px;padding:10px 12px;min-width:250px;box-shadow:0 10px 30px #000a}
 .dr{display:grid;grid-template-columns:24px 1fr 34px;align-items:center;gap:8px;margin:3px 0}.dr span{color:var(--mu);font-weight:700}.dr b{font:600 24px/1.1 Inter,sans-serif;text-align:right;color:var(--ac);letter-spacing:.02em}
 .dr.ang b{color:#7fd0ff}.dr.sm{grid-template-columns:auto 1fr auto 1fr auto;font-size:12px;margin-top:8px;border-top:1px solid #1e2533;padding-top:8px}.dr.sm b{font-size:14px;color:var(--tx)}
@@ -43,7 +45,7 @@ select{width:100%;background:var(--p2);color:var(--tx);border:1px solid #283044;
 .cmp3d #scr{box-shadow:0 0 0 6px #0d1017,0 0 0 8px #232c3d,0 14px 40px #000}
 .cmp3d #dro{left:16px;right:auto;bottom:10px;width:var(--g);min-width:0;padding:7px 12px}
 .cmp3d .dr{margin:2px 0}.cmp3d .dr b{font-size:20px}.cmp3d .dr.sm{margin-top:4px;padding-top:5px}.cmp3d .dr.sm b{font-size:14px}.cmp3d .cirrow{margin:0 0 2px}
-.cmp3d .lamp{left:0;top:-36px;transform:none}.cmp3d #magTag{right:0;top:-36px}
+.cmp3d .lamp{left:0;top:-36px;transform:none}.cmp3d #magTag{right:0;top:-36px}.cmp3d .ring-b{left:0;right:auto;top:auto;bottom:0}   /* small glass (3D machine layout): the toggle sits bottom left of the glass, clear of the On edge lamp and the 10x tag */
 .cmp3d .hint{left:calc(var(--g) + 40px);right:12px;text-align:center}
 /* the camera views and the mouse controls: one vertical stack, centered at the left of the 3D view, like the other tools */
 .cvs{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:8px}

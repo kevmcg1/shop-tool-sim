@@ -1,3 +1,48 @@
+## 2026-12-31 No more lag spikes
+- Comparator: switching the light to Both no longer freezes the page (1.2 s: every graphics program was built again because the number of lights changed). Moving the table no longer reads the picture back from the graphics card.
+- All tools: other tools are no longer built behind the one in use (each froze it for 60 to 210 ms); they are built when their tab is pressed (?warm=1 brings the old way back). Files are still fetched ahead.
+- Layout guard (js/hudguard.js): looks in small slices after a press, and only puts everything back when something changed or does not fit (was up to 92 ms).
+- Loading screen: Pin depth and the small mill tools held it for a whole minute; now about 4 s.
+- Telescopic gauge: its micrometer panel is built ahead, so Measure no longer stops the gauge's flight.
+
+
+## 2026-12-30 Square a Block moved in
+- New tab under Mill setup: the 3D lesson Square a Block.
+
+## 2026-12-09 (loop) dial indicator tour: choose your path, work on the real 3D part
+- How do I use it? opens with 5 choices: runout on a flat surface with the plunger or the lever, along a spinning cylinder with the plunger or the lever, or run through everything.
+- Clean the tip / Clean the surface / Clean the stylus: the screen dims, the real tip or surface is lit in the 3D view and you click it to wipe it (Do it for me clicks it by hand).
+- Tap it / Tap the stylus: the dial and plunger are lit together, you click the plunger tip; the spindle slides up and drops back while the needle springs back.
+- Zero it: a big curved arrow runs round the 3D bezel the way it must turn; A light touch labels the fine knob; every tutorial drag arrow is much bigger.
+- Drag across the surface: the indicator starts at the left end and you really drag the block slowly left in 3D; the flat-surface lever path has its own step (right end, drag right) because the old shaft step could never finish on a flat block.
+- Preload and zero the lever: the next step no longer re-zeroes it (the face turned and the needle left 0).
+- Comparator radius chart: when the rings would be closer than about 6 px (the usual 10x view) only the heavier labeled ring every .025 is drawn, so the glass no longer shows a moire of hairlines.
+- Depth micrometer "Gently run the rod down" (and the other by-hand steps): if you skipped picking a part, the tour now picks one for you, so the step can always be finished by hand (depth micrometer, caliper and vernier).
+- Tri Mic "Check the taper": the contacts are backed off when the step starts, so dragging the tool deeper along the arrow works instead of being refused as scratching the bore.
+- Tri Mic ratchet: a circular drag now turns it (a smooth circle used to be read as a straight drag), the tour arrow is a circle that starts on the drum, so the setting ring, snug and taper steps can be done by hand.
+- Dial indicator "Tap it": the lit window no longer bounces when the plunger is tapped, the camera shows the whole indicator, and a ring, hand and label point at the plunger tip (also on the lever tap step).
+- Dial indicator "Zero it before it touches": only the 3D view is lit (no pointer to the side panel) and Show me how turns the bezel with the hand in 3D.
+- Dial indicator lever tour: a dial the learner zeroed by hand is kept when the next step starts, even when the needle is off zero for a moment on the spinning shaft.
+- Short landscape screens, by-hand steps: a drag arrow can no longer sit under the tool's own toolbar or Go-to bar (the press falls through to the tool), the scene scrolls back into view when the arrow is off-screen (vernier, Gently close it on the part), and the guide card narrows beside the lit window instead of covering the ring (height gage zero steps).
+- Height gage "Bring it down to zero by hand": the part slides out from under the scriber first, so dragging the slider down to the plate really reaches zero (before, the scriber stopped on the part).
+- Check along the shaft: you now drag the lit shaft left in 3D (arrow and label "The shaft: drag left") instead of using a slider in the side panel; the camera returns to the part and Do it for me drags it by hand.
+- Tutorial card on a phone in portrait: when it is taller than the room above or below the lit part it shrinks into the roomier side and scrolls, so it never covers what the step shows.
+- Landscape phone: named drag labels are shorter and never sit on the tutorial card; the card can narrow beside a lit window.
+- Landscape phone: the "drag to turn the view" label wraps into the free side instead of sitting on the card; the card width fix works with the stronger width rule.
+- Comparator: the radius step turns the rings on and draws the big arrow toward the middle of the screen; the circle path ends with the Auto circle button instead of the nearest edge.
+
+## 2026-12-09 (loop) comparator and tour fixes
+- Comparator: the 10x/20x/50x/100x lens selector is gone (screen fixed at 10x), with its tour step and every line that pressed it.
+- Comparator: a visible Rings button on the glass turns the radius chart on and off (it follows the panel buttons); rings are now every .005 in, heavier and labeled every .025.
+- Dial indicator tour step "Check along the shaft": Do it for me brings the tip to light contact so the swing really shows (it used to stop after 8 s with swing 0.0000).
+- Tour "Do it for me" on a dropdown really clicks it open and picks the choice.
+
+## 2026-12-09 (loop) Tri Mic ANALYSIS no longer shifts
+- The ANALYSIS dock has a fixed height (js/bore.js fitDock no longer re-measures after every step) and the layout guard (js/hudguard.js) no longer slides it about, so the dock, the 3D view, the reading card and the HUD stay put while a run adds steps.
+
+## 2026-12-09 (loop) Tri Mic phone
+- Phone view: the "Back to absolute" button no longer makes the reading card taller; it sits in the card top right corner, so pressing HOLD/ZERO/PRESET no longer slides the card up over the 3D keys.
+
 
 ## 2026-12-08 (side session) indicator polish
 - Fine knob: only the up/down arrow cursor on hover, press and drag (never the pointer hand).
@@ -51,3 +96,17 @@
 - Tri Mic: the Front, Right and Top view buttons glide smoothly (panes ease out, the camera swings round the part).
 - Comparator: the clamps on the screen ring turn with the angle; the knob reminder dims the page and spotlights the knob.
 - Dial indicator: an Auto measure button in the HUD.
+- Comparator protractor knob (ask I): turning the real 3D knob with the mouse turns the scale ring (about 6 degrees of knob per degree of ring, Shift for fine), and the knob turns when the ring is turned by the slider, the ring or the nudge buttons; dragging the knob does not orbit the camera.
+- Tri Mic on a phone: the ratchet guide circle now fits the ratchet's real size on screen (raycast) and loops enough times to cover a full turn, so by-hand ratchet steps can be finished on small screens.
+- Comparator "Let's read a radius from a ring": the round edge is outlined in blue on the glass, a dashed white ring in the middle shows where it has to end up, and the big arrow now runs from that edge's own centre to the middle (it follows the part wherever it is, also with the inverted image). The step starts with the part moved off center so the arrow has something to show.
+- Dial indicator "Zero again on the contact": you now turn the bezel on the 3D dial by hand (big circling arrow, label, lit dial window), not the Zero here button in the left panel; Do it for me moves the real hand along the bezel.
+- Dial indicator "A light touch": only the 3D fine knob is lit (the Preload nudge buttons in the sidebar are no longer lit) and the clamp, post and fine-knob locks are released quietly, so a locked clamp can no longer block the drag.
+- Dial indicator "Push the stylus both ways": you press the stylus onto the work and lift it off with the 3D fine knob (lit knob, big drag arrow, Do it for me turns the real knob), not the Indicator height slider in the left panel.
+- Dial indicator "Preload and zero the lever": you drag the 3D fine knob down to a light preload and then click and drag the 3D bezel round to zero the lever dial, with the guide arrow and Do it for me working on those 3D parts; the left panel sections are no longer lit.
+- Lever dial indicator: press its case (the dial) and drag down or up in the 3D view to lower or lift it onto the work, since the lever mount has no fine knob to grab. The lever tour steps "Preload and zero the lever" and "Push the stylus both ways" use it, with the guide arrow on the case.
+- Indicator lever: preload arrow shortened and bezel grab fixed so the lever tour steps work at phone size.
+- Comparator: the protractor knob can be grabbed and turned with a finger on touch screens without the camera moving.
+- Outside and depth micrometer: Examine mode now fills the whole phone screen instead of leaving an empty band under the model.
+- Phones: pressing Practice now glides down to the answer box so it never looks like nothing happened.
+- Dial indicator lesson: the hand that shows how to turn the bezel now turns only as far as the 0 needs, so one drag lands it instead of swinging back and forth.
+- Comparator lesson: the hand that shows how to slide the part now travels only as far as the edge, instead of sailing far past it.

@@ -51,7 +51,7 @@
   const stage = m => { FL.goal = m === 'float' ? 1 : 0; goView(m === 'float' ? 'float' : 'iso'); };   // the tour: show the tri mic and both pieces floating in thin air, then set them down on the table
   const spot = w => { SP.which = w || ''; SP.t0 = performance.now(); };
   let vTw = null;
-  const vBtns = [...document.querySelectorAll('.cvs [data-view]')], vMark = k => vBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === k)));
+  const vBtns = [...document.querySelectorAll('.cvs [data-view]')], vMark = k => vBtns.forEach(b => { const v = String(b.dataset.view === k); if (b.getAttribute('aria-pressed') !== v) b.setAttribute('aria-pressed', v); });
   function goView(k){
     const v = VIEWS[k]; if (!v) return; vMark(k);
     const p0 = camera.position.clone(), a0 = controls.target.clone(), sx = v.px ? pivGoal : 0, p1 = new T.Vector3(v.pos[0] + sx, v.pos[1], v.pos[2]), a1 = new T.Vector3(v.at[0] + sx, v.at[1], v.at[2]), t0 = performance.now(), my = {}; vTw = my; let acc = 0, last = t0;   // (progress is counted in frames of at most 34 ms, so one long frame cannot make the glide jump to its end)
@@ -503,36 +503,41 @@
 
   /* ---------- ui ---------- */
   const unit = v => S.mm ? (v * 25.4).toFixed(3) + ' mm' : f4(v) + ' in';
+  const put = (e, v) => { if (e && e.textContent !== v) e.textContent = v; };
   function numbers(){
     const sp = split(), hs = HEADS[S.head];
-    $('cS').textContent = f3(hs + sp.n * .025); $('cSn').textContent = 'last line covered'; $('cT').textContent = f3(sp.k * .001); $('cTn').textContent = sp.k + ' × .001'; $('cV').textContent = f4(sp.j * .0001); $('cVn').textContent = sp.j + ' × .0001';
-    { const dv = S.digital ? dispVal() : R(), fn = S.digital && HEADS[S.head] >= .5 && HEADS[S.head] < 2; $('cR').textContent = S.mm ? (dv * 25.4).toFixed(3) : f4(dv) + (fn ? '0' : ''); } { const ml = S.hold != null ? 'HOLD: frozen' : S.zr != null ? 'ZERO: change only' : S.pre != null ? 'PRESET' : ''; $('cRu').textContent = (S.mm ? 'millimeters' : 'inches') + (ml ? ' · ' + ml : ''); const cd = $('cR').closest('.card'); if (cd) cd.classList.toggle('keyed', !!ml); }   // (the big reading is always exactly what the LCD shows)
+    put($('cS'), f3(hs + sp.n * .025)); put($('cSn'), 'last line covered'); put($('cT'), f3(sp.k * .001)); put($('cTn'), sp.k + ' × .001'); put($('cV'), f4(sp.j * .0001)); put($('cVn'), sp.j + ' × .0001');
+    { const dv = S.digital ? dispVal() : R(), fn = S.digital && HEADS[S.head] >= .5 && HEADS[S.head] < 2; put($('cR'), S.mm ? (dv * 25.4).toFixed(3) : f4(dv) + (fn ? '0' : '')); } { const ml = S.hold != null ? 'HOLD: frozen' : S.zr != null ? 'ZERO: change only' : S.pre != null ? 'PRESET' : ''; $('cRu').textContent = (S.mm ? 'millimeters' : 'inches') + (ml ? ' · ' + ml : ''); const cd = $('cR').closest('.card'); if (cd) cd.classList.toggle('keyed', !!ml); }   // (the big reading is always exactly what the LCD shows)
   }
+  // the panel is written many times a second while something moves: only what really changed goes to the page (writing the same words again made the browser lay the whole page out again)
+  const txt = (e, v) => { if (e && e.__t !== v || e && e.textContent !== v && !e.firstElementChild){ e.textContent = v; e.__t = v; } }, htm = (e, v) => { if (e && e.__h !== v){ e.innerHTML = v; e.__h = v; } }, cla = (e, v) => { if (e && e.className !== v) e.className = v; }, dis = (e, v) => { if (e && e.disabled !== !!v) e.disabled = !!v; }, att = (e, k, v) => { if (e && e.getAttribute(k) !== v) e.setAttribute(k, v); };
+  // two notes that take turns share one place, as tall as the taller one: the panel under them never moves
+  const turns = (e, list, on) => { if (!e) return; const k = list.join('\u0001'); if (e.__k !== k){ e.__k = k; e.innerHTML = list.map(x => '<span>' + x + '</span>').join(''); e.classList.add('turns'); } [...e.children].forEach((c, i) => c.classList.toggle('on', i === on)); };
   function ui(){
-    const s = status(), hs = HEADS[S.head]; numbers();
-    const st = $('stat'); st.textContent = s[0]; st.className = 'chip ' + s[1];
-    $('insBtn').textContent = S.inBore ? 'Take it out' : 'Put it in'; $('ratBtn').disabled = !S.inBore;
+    const s = status(), hs = HEADS[S.head]; numbers(); document.body.classList.toggle('auto-run', !!(S.auto || S.both));
+    const st = $('stat'); txt(st, s[0]); cla(st, 'chip ' + s[1]);
+    txt($('insBtn'), S.inBore ? 'Take it out' : 'Put it in'); dis($('ratBtn'), !S.inBore);
     $('tR').value = Math.round(S.t / MIN_STEP); $('nR').value = Math.round(S.nut / MIN_STEP);
-    $('headNote').textContent = 'This head measures ' + unit(hs) + ' to ' + unit(HEND(S.head)) + '. The display shows the size directly, so pick the head whose range holds the bore you want to measure.';
+    txt($('headNote'), 'This head measures ' + unit(hs) + ' to ' + unit(HEND(S.head)) + '. The display shows the size directly, so pick the head whose range holds the bore you want to measure.');
     { const hs = $('holeSel'), v = S.picked ? String(S.hole) : ''; if (hs.value !== v) hs.value = v; }
-    { const rd = $('ringDia'); if (rd) rd.innerHTML = '<span>Setting ring</span><b>Ø' + (S.mm ? (ringD() * 25.4).toFixed(3) + ' mm' : f4(ringD()) + ' in') + '</b>'; const eb = $('examHud'); if (eb) eb.setAttribute('aria-pressed', String(!!S.exam)); }
-    $('holeNote').textContent = S.mode === 'ring' ? 'The ring is marked ' + unit(ringD()) + '. Set the micrometer to it first.' : (S.holes[S.hole] && S.holes[S.hole].d < HEADS[0] ? 'This hole is smaller than the smallest head (' + unit(HEADS[0]) + '). A bore micrometer cannot reach it: check it with pin gauges.' : S.holes[S.hole] ? 'Depth of this bore: ' + unit(S.holes[S.hole].depth) + '. Measure near the mouth and deeper in, and across two directions.' : '');
-    const cal = Math.abs(Eeff()) < .00005; $('setNote').innerHTML = (cal ? 'Set: it reads the ring size exactly.' : 'Put it in the setting ring and turn until snug. The reading must match the size marked on the ring. If not, turn the setting nut.') + ' <b class="rf">Red flag:</b> if you cannot make it read the ring to the thou (.001 in), or better to the tenth (.0001 in), do not use it until it is fixed or recalibrated. A wrong reading on the ring is a wrong reading on every part.';
-    $('hint').textContent = s[1] === 'ok' ? (S.digital ? 'Snug. Read the number on the display.' : 'Snug. Read the last sleeve line the thimble covered, then add the thimble and the vernier.') : 'Spread the contacts until they touch the bore, then read the scales. Drag the thimble up or down to spread the contacts; drag anywhere else to orbit, scroll to zoom.';
+    { const rd = $('ringDia'); if (rd) htm(rd, '<span>Setting ring</span><b>Ø' + (S.mm ? (ringD() * 25.4).toFixed(3) + ' mm' : f4(ringD()) + ' in') + '</b>'); const eb = $('examHud'); if (eb) att(eb, 'aria-pressed', String(!!S.exam)); }
+    turns($('holeNote'), ['The ring is marked ' + unit(ringD()) + '. Set the micrometer to it first.', S.holes[S.hole] && S.holes[S.hole].d < HEADS[0] ? 'This hole is smaller than the smallest head (' + unit(HEADS[0]) + '). A bore micrometer cannot reach it: check it with pin gauges.' : S.holes[S.hole] ? 'Depth of this bore: ' + unit(S.holes[S.hole].depth) + '. Measure near the mouth and deeper in, and across two directions.' : ''], S.mode === 'ring' ? 0 : 1);
+    const cal = Math.abs(Eeff()) < .00005; const sn = $('setNote'); if (sn && !sn.__made){ sn.__made = true; sn.innerHTML = '<span id="setSay"></span><span class="rf-p"><b class="rf">Red flag:</b> if you cannot make it read the ring to the thou (.001 in), or better to the tenth (.0001 in), do not use it until it is fixed or recalibrated. A wrong reading on the ring is a wrong reading on every part.</span>'; } turns($('setSay'), ['Put it in the setting ring and turn until snug. The reading must match the size marked on the ring. If not, turn the setting nut.', 'Set: it reads the ring size exactly.'], cal ? 1 : 0);
+    txt($('hint'), s[1] === 'ok' ? (S.digital ? 'Snug. Read the number on the display.' : 'Snug. Read the last sleeve line the thimble covered, then add the thimble and the vernier.') : 'Spread the contacts until they touch the bore, then read the scales. Drag the thimble up or down to spread the contacts; drag anywhere else to orbit, scroll to zoom.');
     document.getElementById('view').classList.toggle('digi', S.digital); [...$('rdSeg').children].forEach(x => x.classList.toggle('on', (x.dataset.r === 'd') === S.digital));
-    $('autoBtn').textContent = S.auto ? 'Stop the auto measure' : (S.mode === 'ring' ? 'Auto measure and set' : 'Auto measure the part: ring first'); $('autoBtn').classList.toggle('on', !!S.auto);
-    S.cut = false; { const ch = document.getElementById('cutHud'); if (ch) ch.setAttribute('aria-pressed', String(S.secRing || S.secHole)); }   // (the section view never cuts the tri mic itself: it cuts the setting ring and the part bore)
-    [['secRingBtn', 'secRing', 'Ring section'], ['secHoleBtn', 'secHole', 'Bore section']].forEach(([id, key, nm]) => { const b = $(id); if (!b) return; b.textContent = nm + ': ' + (S[key] ? 'on' : 'off'); b.classList.toggle('on', S[key]); b.setAttribute('aria-pressed', String(S[key])); });
+    txt($('autoBtn'), S.auto ? 'Stop the auto measure' : (S.mode === 'ring' ? 'Auto measure and set' : 'Auto measure the part: ring first')); $('autoBtn').classList.toggle('on', !!S.auto);
+    S.cut = false; { const ch = document.getElementById('cutHud'); if (ch) att(ch, 'aria-pressed', String(!!(S.secRing || S.secHole))); }   // (the section view never cuts the tri mic itself: it cuts the setting ring and the part bore)
+    [['secRingBtn', 'secRing', 'Ring section'], ['secHoleBtn', 'secHole', 'Bore section']].forEach(([id, key, nm]) => { const b = $(id); if (!b) return; txt(b, nm + ': ' + (S[key] ? 'on' : 'off')); b.classList.toggle('on', !!S[key]); att(b, 'aria-pressed', String(S[key])); });
     triUi();
     if ($('boreHud')){
-      const ICN = {"ring":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/></svg>","in":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v11M7.5 10l4.5 4.5 4.5-4.5\"/><path d=\"M5 17v3h14v-3\"/></svg>","out":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 15V4M7.5 8L12 3.5 16.5 8\"/><path d=\"M5 17v3h14v-3\"/></svg>","sq":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 4v16h16L5 4z\"/><path d=\"M5 15h5v5\"/></svg>","auto":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M10 8.5v7l6-3.5z\"/></svg>","stop":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><rect x=\"8.5\" y=\"8.5\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>"}, setIc = (b, k, tip) => { if (b.dataset.ic !== k){ b.dataset.ic = k; b.innerHTML = ICN[k]; } b.setAttribute('aria-label', tip.split('\n')[0]); b.dataset.tip = tip; };
-      $('hudIn').disabled = S.inBore; $('hudOut').disabled = !S.inBore; $('hudRat').disabled = !S.inBore;
-      { const m = $('hudMode'), tb = S.mode === 'ring', tip = tb ? 'To the part bore\nStop measuring the setting ring and measure the bore of your part.' : 'To the setting ring\nStop measuring the part and go back to the setting ring.'; m.dataset.s = tb ? 'To bore' : 'To ring'; m.dataset.tip = tip; m.setAttribute('aria-label', tip.split('\n')[0]); }
+      const ICN = {"ring":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/></svg>","in":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v11M7.5 10l4.5 4.5 4.5-4.5\"/><path d=\"M5 17v3h14v-3\"/></svg>","out":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 15V4M7.5 8L12 3.5 16.5 8\"/><path d=\"M5 17v3h14v-3\"/></svg>","sq":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 4v16h16L5 4z\"/><path d=\"M5 15h5v5\"/></svg>","auto":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M10 8.5v7l6-3.5z\"/></svg>","stop":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><rect x=\"8.5\" y=\"8.5\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>"}, setIc = (b, k, tip) => { if (b.dataset.ic !== k){ b.dataset.ic = k; b.innerHTML = ICN[k]; } att(b, 'aria-label', tip.split('\n')[0]); att(b, 'data-tip', tip); };
+      dis($('hudIn'), S.inBore); dis($('hudOut'), !S.inBore); dis($('hudRat'), !S.inBore);
+      { const m = $('hudMode'), tb = S.mode === 'ring', tip = tb ? 'To the part bore\nStop measuring the setting ring and measure the bore of your part.' : 'To the setting ring\nStop measuring the part and go back to the setting ring.'; att(m, 'data-s', tb ? 'To bore' : 'To ring'); att(m, 'data-tip', tip); att(m, 'aria-label', tip.split('\n')[0]); }
       { const rs = !!S.auto && S.mode === 'ring' && !S.both; setIc($('hudRing'), rs ? 'stop' : 'ring', rs ? 'Stop\nStop the auto measure.' : 'Setting ring\nMeasure the setting ring and set the micrometer on it.'); $('hudRing').classList.toggle('on', rs); }
-      setIc($('hudPart'), S.both ? 'stop' : 'auto', S.both ? 'Stop auto measure\nStop the machine where it is.' : 'Auto measure the part\nFirst measures and sets on the setting ring, then measures the part you chose.'); $('hudPart').dataset.s = S.both ? 'Stop' : 'Auto'; $('hudRing').dataset.s = S.auto && S.mode === 'ring' && !S.both ? 'Stop' : 'Ring'; $('hudPart').classList.toggle('on', !!S.both);
-      $('hudTarget').textContent = S.mode === 'ring' ? 'Target: setting ring, ' + unit(ringD()) : S.picked && S.holes[S.hole] ? 'Part: ' + pname(S.holes[S.hole]) : 'Part: none yet, choose one on the left';
+      setIc($('hudPart'), S.both ? 'stop' : 'auto', S.both ? 'Stop auto measure\nStop the machine where it is.' : 'Auto measure the part\nFirst measures and sets on the setting ring, then measures the part you chose.'); att($('hudPart'), 'data-s', S.both ? 'Stop' : 'Auto'); att($('hudRing'), 'data-s', S.auto && S.mode === 'ring' && !S.both ? 'Stop' : 'Ring'); $('hudPart').classList.toggle('on', !!S.both);
+      txt($('hudTarget'), S.mode === 'ring' ? 'Target: setting ring, ' + unit(ringD()) : S.picked && S.holes[S.hole] ? 'Part: ' + pname(S.holes[S.hole]) : 'Part: none yet, choose one on the left');
     }
-    $('revBtn').classList.toggle('on', S.reveal); $('actual').textContent = S.reveal ? 'Actual size: ' + unit(S.mode === 'ring' ? ringD() : holeAt()) : '';
+    $('revBtn').classList.toggle('on', S.reveal); txt($('actual'), S.reveal ? 'Actual size: ' + unit(S.mode === 'ring' ? ringD() : holeAt()) : '');
   }
   const render = () => { ui(); sync3d(); flatDirty = true; };
 
@@ -562,17 +567,22 @@
   if ($('absBtn')) $('absBtn').addEventListener('click', () => { if (S.auto) return; absReset(); render(); hudSay('Back to absolute (ABS): the display shows the true size.'); });
   const keyed = () => S.hold != null || S.zr != null || S.pre != null;
   const absReset = () => { if (!keyed()) return false; S.hold = null; S.zr = null; S.pre = null; return true; };   // HOLD, ZERO and PRESET off: the display shows the true size again
-  function fitDock(){ const d = $('autoDock'), v = $('view'); if (!d || !v || d.hidden) return; const keep = d.style.height; d.style.height = 'auto'; d.style.overflow = 'visible'; const need = d.scrollHeight; d.style.height = keep; d.style.overflow = ''; const pd = Math.round(Math.max(150, Math.min(need + 2, innerHeight * (d.classList.contains('has-help') ? .52 : .45)))); v.style.setProperty('--pd', pd + 'px'); }
+  function fitDock(){ const d = $('autoDock'), v = $('view'); if (!d || !v || d.hidden) return; const pd = Math.round(Math.max(170, Math.min(300, (v.clientHeight || innerHeight) * .4))); if (v.style.getPropertyValue('--pd') !== pd + 'px') v.style.setProperty('--pd', pd + 'px'); }   /* fixed height: depends only on the view, never on how many steps are listed, so nothing moves while a run adds steps */
   window.addEventListener('resize', fitDock);
-  const dockOpen = on => { const d = $('autoDock'); if (!d) return; d.hidden = !on; document.body.classList.toggle('autodock', !!on); if (on) requestAnimationFrame(fitDock); setTimeout(() => window.dispatchEvent(new Event('resize')), 60); };
+  const dockOpen = on => { const d = $('autoDock'); if (!d) return; if (d.hidden === !on && document.body.classList.contains('autodock') === !!on) return; d.hidden = !on; document.body.classList.toggle('autodock', !!on); if (on) fitDock(); setTimeout(() => window.dispatchEvent(new Event('resize')), 60); };
   /* the ANALYSIS panel: every line the machine says becomes a numbered step (the newest one lit), the header says what the machine is doing, the results and a short how-to-read-it sit on the right */
   let adSteps = [];
   const adHead = () => { const e = $('adWhat'); if (!e) return; e.textContent = S.both ? 'Auto measure: the setting ring first (the master), then your bore. Each step appears below as it happens, the numbers land on the right.' : S.mode === 'ring' ? 'Setting ring: a master of known size. The machine compares the micrometer to it and trims the setting nut until they agree.' : 'Part bore: the machine picks the right head, reads the bore at three depths and reports the size and any taper.'; };
   const adState = done => { const e = $('adState'); if (!e) return; e.textContent = done ? 'Complete' : 'Working'; e.classList.toggle('done', !!done); };
   let adIdx = [], adSel = -1;   // adIdx[i] = how many replay frames existed when step i was said: the frame that follows it is where a click on the step goes back to
-  const adDraw = () => { const e = $('adSay'); if (!e) return; const col = e.closest('.ad-col'), atEnd = !col || col.scrollTop + col.clientHeight >= col.scrollHeight - 40, doneNow = $('adState').classList.contains('done'), n = adSteps.length; let h = '';
-    for (let i = 0; i < n; i++){ const now = i === n - 1 && !doneNow; h += '<button type="button" class="st' + (now ? ' now' : '') + (i === adSel ? ' sel' : '') + '" data-i="' + i + '" aria-label="Go back to step ' + (i + 1) + '"><span class="n">' + (i + 1) + '</span><span class="t">' + adSteps[i].replace(/</g, '&lt;') + '</span></button>'; }
-    e.innerHTML = h; if (col && atEnd && adSel < 0) requestAnimationFrame(() => col.scrollTo({ top: col.scrollHeight, behavior: 'smooth' })); };
+  const adDraw = () => { const e = $('adSay'); if (!e) return; const col = e.closest('.ad-col'), atEnd = !col || col.scrollTop + col.clientHeight >= col.scrollHeight - 40, doneNow = $('adState').classList.contains('done'), n = adSteps.length, had = e.children.length;
+    while (e.children.length > n) e.lastElementChild.remove();
+    for (let i = 0; i < n; i++){
+      let b = e.children[i]; if (b && b.__s !== adSteps[i]){ b.lastElementChild.textContent = b.__s = adSteps[i]; }
+      if (!b){ b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-label', 'Go back to step ' + (i + 1)); b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="t"></span>'; b.lastElementChild.textContent = b.__s = adSteps[i]; if (had) b.classList.add('in'); e.appendChild(b); }
+      b.classList.add('st'); b.classList.toggle('now', i === n - 1 && !doneNow); b.classList.toggle('sel', i === adSel);
+    }
+    if (col && atEnd && adSel < 0 && n !== had) requestAnimationFrame(() => col.scrollTo({ top: col.scrollHeight, behavior: 'smooth' })); };
   const dockReset = () => { adSteps = []; adIdx = []; adSel = -1; adState(false); adHead(); adDraw(); adHelp(''); };
   const dockSay = m => { if (!$('adSay')) return; if (m){ if (adSteps[adSteps.length - 1] !== m){ adSteps.push(m); adIdx.push(AUTOLOG.length); } adHead(); adDraw(); dockOpen(true); requestAnimationFrame(fitDock); } };
   const adHelp = kind => { const h = $('adHelp'); if (!h) return; if (!kind){ h.innerHTML = ''; h.classList.remove('on'); $('autoDock').classList.remove('has-help'); return; }
@@ -760,7 +770,7 @@
     const scr = o => { const r = el.getBoundingClientRect(); o.updateMatrixWorld(true); o.getWorldPosition(a0); a0.project(camera); return { x: r.left + (a0.x + 1) / 2 * r.width, y: r.top + (1 - a0.y) / 2 * r.height }; };
     window.__guideDrag = s => {
       if (!s || !s.dragKind) return null; const k = typeof s.dragKind === 'function' ? s.dragKind() : s.dragKind;
-      if (k === 'turn'){ const c = ratC(), R0 = 26, pts = []; for (let i = 0; i <= 28; i++){ const u = -Math.PI / 2 + i / 28 * Math.PI * 2; pts.push({ x: c.x + Math.cos(u) * R0, y: c.y + Math.sin(u) * R0 }); } return { pts, turn: true }; }
+      if (k === 'turn'){ const c = ratC(); let R0 = 6; for (let rd = 22; rd >= 6; rd--){ let ok = true; for (let a = 0; a < 8 && ok; a++) ok = hitKind({ clientX: c.x + rd * Math.cos(a * Math.PI / 4), clientY: c.y + rd * Math.sin(a * Math.PI / 4) }) === 'rat'; if (ok){ R0 = Math.max(6, Math.min(22, rd * .85)); break; } } const pts = [], loops = Math.max(1, Math.ceil(138 / (2 * Math.PI * R0))); for (let i = 0; i <= 28 * loops; i++){ const u = i / 28 * Math.PI * 2; pts.push({ x: c.x + Math.cos(u) * R0, y: c.y + Math.sin(u) * R0 }); } return { pts, turn: true, keep: true }; }
       if (k === 'thimble'){ const a = scr(thimble); return { pts: [{ x: a.x, y: a.y - 18 }, { x: a.x, y: a.y + 190 }] }; }
       const a = scr(S.digital ? digMod : sleeveG); return { pts: [{ x: a.x, y: a.y }, { x: a.x, y: a.y + 190 }] };
     };
@@ -778,7 +788,7 @@
     el.addEventListener('pointerdown', e => { if (e.button !== 0) return; const k = hitKind(e); S.grabKind = k; if (!k) return;
       if (k.indexOf('key:') === 0){ grab = { kind: 'key', id: e.pointerId }; controls.enabled = false; try { el.setPointerCapture(e.pointerId); } catch (x) {} e.stopPropagation(); keyPress(k.slice(4)); return; }
       if (k === 'thimble') grab = { kind: k, y: e.clientY, t: S.t, id: e.pointerId, k: pxPerIn() };
-      else if (k === 'rat'){ const c = ratC(); grab = { kind: k, id: e.pointerId, c, a: Math.atan2(e.clientY - c.y, e.clientX - c.x), t: S.t, turned: 0, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, L: 0, lin: null, k: pxPerIn() }; }
+      else if (k === 'rat'){ const c = ratC(); grab = { kind: k, id: e.pointerId, c, a: Math.atan2(e.clientY - c.y, e.clientX - c.x), t: S.t, turned: 0, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, L: 0, lin: null, s: [{ x: e.clientX, y: e.clientY }], k: pxPerIn() }; }
       else grab = { kind: k, id: e.pointerId, y: e.clientY, x: e.clientX, d0: S.depth, moved: false, mode: S.dragMode, sp0: S.spin, tl0: S.tilt };
       controls.enabled = false; el.style.cursor = k === 'rat' ? 'grabbing' : (k === 'body' && S.dragMode === 'rotate') ? 'ew-resize' : 'ns-resize'; try { el.setPointerCapture(e.pointerId); } catch (x) {} e.stopPropagation(); }, true);
     el.addEventListener('pointermove', e => {
@@ -786,8 +796,8 @@
         if (grab.kind === 'key') return;
         if (grab.kind === 'thimble'){ if (grab.k > 1) setT(grab.t + (e.clientY - grab.y) / grab.k); return; }
         if (grab.kind === 'rat'){   // drag the drum straight up or down (down opens the contacts, up closes them) or turn it in circles (clockwise closes): a short stretch of the drag tells which
-          grab.L += Math.hypot(e.clientX - grab.px, e.clientY - grab.py); grab.px = e.clientX; grab.py = e.clientY;
-          if (grab.lin === null && grab.L >= 12) grab.lin = Math.hypot(e.clientX - grab.x, e.clientY - grab.y) / grab.L > .8;
+          grab.L += Math.hypot(e.clientX - grab.px, e.clientY - grab.py); grab.px = e.clientX; grab.py = e.clientY; if (grab.lin === null) grab.s.push({ x: e.clientX, y: e.clientY });
+          if (grab.lin === null && grab.L >= 36){ const cl = Math.hypot(e.clientX - grab.x, e.clientY - grab.y) || 1; let dev = 0; grab.s.forEach(q => { dev = Math.max(dev, Math.abs((e.clientX - grab.x) * (grab.y - q.y) - (grab.x - q.x) * (e.clientY - grab.y)) / cl); }); grab.lin = dev < 3.2; grab.s = null; }
           if (grab.lin){ if (grab.k > 1) setT(grab.t + (e.clientY - grab.y) / grab.k); S.msg = ''; return; }
           const a = Math.atan2(e.clientY - grab.c.y, e.clientX - grab.c.x); let d = a - grab.a; if (grab.lin === null){ grab.a = a; return; } if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; grab.a = a; grab.turned += d; S.turned = grab.turned; setT(S.t + d / (2 * Math.PI) * TURN); S.msg = ''; return; }
         if (grab.mode === 'rotate'){   // ROTATE mode: sideways spins the tool about its own axis, up and down tilts it, a short drag reaches the full 6 degrees; it never moves in or out

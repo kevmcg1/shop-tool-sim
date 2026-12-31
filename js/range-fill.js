@@ -13,7 +13,8 @@
 @media (prefers-reduced-motion: reduce){.rst{transition:none}}`;
   document.head.appendChild(css);
   const dv = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
-  const sliders = [];
+  const sliders = [], dims = [];
+  new MutationObserver(() => dims.forEach(f => f())).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   document.querySelectorAll('input[type=range]').forEach(r => {
     let def = null;
     const wrap = document.createElement('span'); wrap.className = 'rng';
@@ -26,8 +27,11 @@
     const fill = () => {
       const lo = +r.min || 0, hi = r.max === '' ? 100 : +r.max, v = +dv.get.call(r);
       r.style.setProperty('--p', (hi > lo ? Math.max(0, Math.min(1, (v - lo)/(hi - lo))) : 0)*100 + '%');
-      rst.disabled = r.disabled || def === null || Math.abs(v - def) < 1e-9;
+      dim();
     };
+    // (while an auto measure moves the sliders by itself the reset buttons keep still, and they are set right when it is over)
+    const dim = () => { if (document.body.classList.contains('auto-run')) return; const off = r.disabled || def === null || Math.abs(+dv.get.call(r) - def) < 1e-9; if (rst.disabled !== off) rst.disabled = off; };
+    dims.push(dim);
     Object.defineProperty(r, 'value', { configurable: true, get(){ return dv.get.call(this); }, set(v){ dv.set.call(this, v); fill(); } });
     const reset = () => {
       if (def === null || r.disabled) return;

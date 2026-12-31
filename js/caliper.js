@@ -1733,7 +1733,7 @@ function syncGoHint(){
   const ex = GO_EXAMPLES.find(v => ans === null || Math.abs(v - ans) > 0.1) || GO_EXAMPLES[0] + 3;
   const hint = inchOnly ? 'Enter inches only here' : units === 'mm' ? `Go to ${(ex * 25.4).toFixed(2)} mm` : `Go to ${ex.toFixed(3)} in`;
   if (st.placeholder !== hint) st.placeholder = hint;
-  st.title = inchOnly ? 'The dial caliper reads in inches only' : 'Add in or mm to pick the unit';
+  st.dataset.tip = inchOnly ? 'The dial caliper reads in inches only' : 'Add in or mm to pick the unit';
 }
 
 /* ---------- fold away the side panel / the reading panel ---------- */
@@ -1782,7 +1782,7 @@ function foldAnimated(which, off, apply){
   setTimeout(end, opt.duration + 150);
 }
 {
-  const syncTitle = el => { if (el) el.title = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1 ? el.textContent : ''; };
+  const syncTitle = el => { if (el) (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) ? el.setAttribute('data-tip', el.textContent) : el.removeAttribute('data-tip'); };
   const ids = ['status', 'contact'].map(i => document.getElementById(i)).filter(Boolean)
     .concat([...document.querySelectorAll('.reading .cell .v, .reading .cell .h, .reading .meta')]);
   const mo = new MutationObserver(() => ids.forEach(syncTitle));

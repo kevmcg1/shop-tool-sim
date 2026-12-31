@@ -3,6 +3,7 @@
 const APPS = [
   { id: 'caliper', ic: '<defs><mask id="icm-cal" maskUnits="userSpaceOnUse" x="-4" y="-4" width="72" height="44"><rect x="-4" y="-4" width="72" height="44" fill="#fff"/><g class="cal-sl"><rect x="19.5" y="17" width="21.5" height="11.5" fill="#000"/></g></mask></defs><g mask="url(#icm-cal)"><path d="M4 22.5H61V27.5H4Z"/><path stroke-width="1" d="M44.0 22.5v3.5M46.0 22.5v2M48.0 22.5v3.5M50.0 22.5v2M52.0 22.5v3.5M54.0 22.5v2M56.0 22.5v3.5M58.0 22.5v2"/></g><path fill="currentColor" fill-opacity=".14" d="M4 27.5V35h4.2l1.8-7.5M4 22.5V12h2l2.4 10.5"/><path d="M4 27.5V35h4.2l1.8-7.5M4 22.5V12h2l2.4 10.5"/><path fill="currentColor" stroke="none" d="M4 31.5V35h4.2l.9-3.5z"/><g class="cal-sl"><path fill="currentColor" fill-opacity=".14" stroke="none" d="M23.96 19H22a2 2 0 0 0-2 2v4.5a2 2 0 0 0 2 2h1.96A7.38 7.38 0 0 1 24.75 19zM36.04 19H38a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2h-1.96A7.38 7.38 0 0 0 36.04 19z"/><path d="M23.96 19H22a2 2 0 0 0-2 2v4.5a2 2 0 0 0 2 2h1.96M36.04 19H38a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2h-1.96"/><path fill="currentColor" fill-opacity=".14" d="M20 27.5V35h-4.2l-1.3-7.5M20 22.5V12h-2l-2.4 10.5"/><path fill="currentColor" stroke="none" d="M20 31.5V35h-4.2l-.9-3.5z"/><g transform="translate(30 23.25) scale(.82) translate(-30 -10)"><circle cx="30" cy="10" r="9"/><circle stroke-width="1" cx="30" cy="10" r="7.1"/><path stroke-width="1" d="M30.00 3.20L30.00 2.20M33.40 4.11L33.90 3.25M35.89 6.60L36.75 6.10M36.80 10.00L37.80 10.00M35.89 13.40L36.75 13.90M33.40 15.89L33.90 16.75M30.00 16.80L30.00 17.80M26.60 15.89L26.10 16.75M24.11 13.40L23.25 13.90M23.20 10.00L22.20 10.00M24.11 6.60L23.25 6.10M26.60 4.11L26.10 3.25"/><g class="nd" style="transform-origin:30px 10px"><path d="M30 10l3.3 -3.5"/></g><circle cx="30" cy="10" r="1.1" fill="currentColor" stroke="none"/></g><circle cx="40.6" cy="23.5" r="2.8" fill="currentColor" fill-opacity=".14"/></g>', name: 'Dial caliper', page: 'caliper' },
   { id: 'vernier', ic: '<defs><mask id="icm-ver" maskUnits="userSpaceOnUse" x="-4" y="-4" width="72" height="44"><rect x="-4" y="-4" width="72" height="44" fill="#fff"/><g class="ver-sl"><rect x="18.5" y="14" width="25" height="13.5" fill="#000"/></g></mask></defs><g mask="url(#icm-ver)"><path d="M4 16H59V25.5H4Z"/><path stroke-width="1" d="M46.0 16v4M47.0 16v2.5M48.0 16v2.5M49.0 16v2.5M50.0 16v2.5M51.0 16v4M52.0 16v2.5M53.0 16v2.5M54.0 16v2.5M55.0 16v2.5M56.0 16v4M57.0 16v2.5"/></g><path d="M59 20.5h4.5"/><path fill="currentColor" fill-opacity=".14" d="M4 25.5V35h4.2l1.8-9.5M4 16V8.5l2.5-1.5H8l1.2 9"/><path d="M4 25.5V35h4.2l1.8-9.5M4 16V8.5l2.5-1.5H8l1.2 9"/><path fill="currentColor" stroke="none" d="M4 31.5V35h4.2l.9-3.5z"/><g class="ver-sl"><g transform="translate(4 0)"><rect fill="currentColor" fill-opacity=".14" x="15" y="11.5" width="24" height="16" rx="2"/><path fill="currentColor" fill-opacity=".14" d="M15 27.5V35h-4.2l-1.3-7.5M15 16V8.5h-2.5l-1.2 7.5"/><path fill="currentColor" stroke="none" d="M15 31.5V35h-4.2l-.9-3.5z"/><rect stroke-width="1" x="18" y="18.5" width="17" height="6" rx=".6"/><path stroke-width="1" d="M19.5 18.5v3.4M20.5 18.5v2.2M21.5 18.5v3.4M22.5 18.5v2.2M23.5 18.5v3.4M24.5 18.5v2.2M25.5 18.5v3.4M26.5 18.5v2.2M27.5 18.5v3.4M28.5 18.5v2.2M29.5 18.5v3.4M30.5 18.5v2.2M31.5 18.5v3.4M32.5 18.5v2.2M33.5 18.5v3.4"/><rect x="21" y="7.5" width="7" height="4" rx="1"/><path stroke-width="1" d="M23 9.5h3"/><circle cx="39" cy="19.5" r="3.4"/><path stroke-width="1" d="M37.3 19.5h3.4M39 17.8v3.4"/></g></g>', name: 'Vernier caliper', page: 'caliper', inst: 'vern' },
+  { id: 'pindepth', ic: '<rect x="10" y="26" width="44" height="11" rx="1.5"/><path d="M27 26v7h10v-7"/><rect x="29.5" y="3" width="5" height="26" rx="1"/><path d="M42 3v23M39.5 7L42 3l2.5 4" stroke-width="1.4"/>', name: 'Pin depth', page: 'pindepth', badge: 'New' },
   { id: 'micrometer', ic: '<defs><clipPath id="icm-sp"><rect x="-4" y="0" width="32" height="36"/></clipPath><clipPath id="icm-tk"><rect x="44" y="4" width="12" height="14" rx="1.5"/></clipPath><mask id="icm-mic" maskUnits="userSpaceOnUse" x="-4" y="-4" width="72" height="44"><rect x="-4" y="-4" width="72" height="44" fill="#fff"/><g class="mic-th"><rect x="43.5" y="3.5" width="13" height="15" fill="#000"/></g></mask></defs><path fill="currentColor" fill-opacity=".14" d="M4 6H10V23A5 5 0 0 0 15 28H23A5 5 0 0 0 28 23V6H34V24A10 10 0 0 1 24 34H14A10 10 0 0 1 4 24Z"/><path d="M4 6H10V23A5 5 0 0 0 15 28H23A5 5 0 0 0 28 23V6H34V24A10 10 0 0 1 24 34H14A10 10 0 0 1 4 24Z"/><rect x="10" y="8.5" width="4.5" height="4.5"/><g clip-path="url(#icm-sp)"><g class="mic-th"><rect x="19.5" y="9.5" width="22" height="3"/></g></g><g mask="url(#icm-mic)"><rect fill="currentColor" fill-opacity=".14" x="34" y="7" width="12" height="8" rx=".8"/><path stroke-width="1" d="M34 11h12M37 7v2M40 7v2M43 7v2"/></g><g class="mic-th"><rect fill="currentColor" fill-opacity=".14" x="44" y="4" width="12" height="14" rx="1.5"/><path stroke-width="1" d="M47 4v14M50 4v14M53 4v14"/><g clip-path="url(#icm-tk)"><g class="mic-tk"><path stroke-width="1" d="M44 3.5h2M44 6h2M44 8.5h2M44 11h2M44 13.5h2M44 16h2M44 18.5h2M54 3.5h2M54 6h2M54 8.5h2M54 11h2M54 13.5h2M54 16h2M54 18.5h2"/></g></g><rect x="56" y="6.5" width="6" height="9" rx="2.2"/><path stroke-width="1" d="M58 6.5v9M60 6.5v9"/></g>', name: 'Outside micrometer', page: 'micrometer' },
   { id: 'depth', ic: '<path fill="currentColor" fill-opacity=".14" d="M5 30V26.5H17Q26 26 26 17H38Q38 26 47 26.5H59V30Z"/><path d="M5 30V26.5H17Q26 26 26 17H38Q38 26 47 26.5H59V30Z"/><rect x="28.5" y="1" width="7" height="4.5" rx="1.8"/><rect fill="currentColor" fill-opacity=".14" x="25" y="5.5" width="14" height="7" rx="1.2"/><defs><clipPath id="icm-dep"><rect x="25" y="5.5" width="14" height="7" rx="1.2"/></clipPath></defs><g clip-path="url(#icm-dep)"><g class="dep-kn"><path stroke-width="1" d="M22 5.5v7M25 5.5v7M28 5.5v7M31 5.5v7M34 5.5v7M37 5.5v7M40 5.5v7"/></g></g><rect x="27" y="12.5" width="10" height="5"/><path stroke-width="1" d="M30 12.5v5M34 12.5v5"/><g class="dep-rod"><rect x="31" y="30" width="2" height="5.5"/></g>', name: 'Depth micrometer', page: 'depth' },
   { id: 'height', ic: '<rect fill="currentColor" fill-opacity=".14" x="4" y="31" width="58" height="4.5" rx="1"/><rect x="4" y="31" width="58" height="4.5" rx="1"/><defs><mask id="icm-hg" maskUnits="userSpaceOnUse" x="-4" y="-4" width="72" height="44"><rect x="-4" y="-4" width="72" height="44" fill="#fff"/><g class="hg-sl"><rect x="43.5" y="9" width="11" height="15" fill="#000"/></g></mask></defs><g mask="url(#icm-hg)"><rect x="45" y="1" width="8" height="30"/><path stroke-width="1" d="M45 4h3M45 7h2M45 10h3M45 13h2M45 16h3M45 19h2M45 22h3M45 25h2M45 28h3"/></g><g class="hg-sl"><rect fill="currentColor" fill-opacity=".14" x="41" y="10" width="16" height="13" rx="1.8"/><path stroke-width="1" d="M44 14h10M44 19h10"/><circle cx="58.5" cy="13.5" r="2.3"/><circle cx="58.5" cy="19.5" r="2.3"/><rect x="48" y="6" width="4" height="4" rx="1"/><path fill="currentColor" fill-opacity=".14" d="M41 14H31V21H11V24H34V18H41"/><path d="M41 14H31V21H11V24H34V18H41"/><path fill="currentColor" stroke="none" d="M11 21H14V24H11z"/></g>', name: 'Height gage', page: 'height' },
@@ -11,6 +12,7 @@ const APPS = [
   { id: 'bore', ic: '<rect x="5" y="24" width="13" height="10" rx="1.5"/><rect x="46" y="24" width="13" height="10" rx="1.5"/><path stroke-width="1" d="M8 33l4-4M12.5 33l4-4M49 33l4-4M53.5 33l4-4"/><g class="bor-m"><rect x="29.5" y="1.2" width="5" height="3.6" rx="1"/><rect fill="currentColor" fill-opacity=".14" x="27" y="4.8" width="10" height="11" rx="1.4"/><rect x="27" y="4.8" width="10" height="11" rx="1.4"/><path stroke-width="1" d="M29.5 8h3M29.5 10.5h3M29.5 13h3"/><rect fill="currentColor" fill-opacity=".14" x="25.5" y="15.6" width="13" height="7" rx="1.8"/><rect x="25.5" y="15.6" width="13" height="7" rx="1.8"/><path stroke-width="1" d="M29 17v4M32 17v4M35 17v4"/><rect x="28.5" y="22.6" width="7" height="5" rx="1"/><g class="bor-l"><path d="M31 25h-7"/><rect fill="currentColor" stroke="none" x="21.4" y="23" width="2.6" height="4" rx=".9"/></g><g class="bor-r"><path d="M33 25h7"/><rect fill="currentColor" stroke="none" x="40" y="23" width="2.6" height="4" rx=".9"/></g></g>', name: 'Tri Mic', page: 'bore', badge: 'Alpha' },
   { id: 'indicator', ic: '<circle cx="32" cy="14" r="11"/><path class="ind-nd" d="M32 14l5-7"/><path d="M32 3v3M21 14h3M43 14h-3"/><g class="ind-pl"><path d="M32 25v7"/><circle cx="32" cy="34" r="1.8" fill="currentColor" stroke="none"/></g>', name: 'Dial indicator', page: 'indicator', badge: 'Alpha' },
   // two more that are on the way: always shown as "Coming soon" (greyed, they do not open)
+  { id: 'squareblock', ic: '<path d="M5 34.5h54"/><path fill="currentColor" fill-opacity=".14" d="M9 34.5V19h11v15.5zM44 34.5V19h11v15.5z"/><path d="M9 34.5V19h11v15.5M44 34.5V19h11v15.5"/><rect fill="currentColor" fill-opacity=".3" x="20" y="14" width="24" height="15"/><rect x="20" y="14" width="24" height="15"/><path stroke-width="1" d="M24 29v5.5M40 29v5.5"/><g class="sqb-c"><path d="M20 1v4.5"/><rect fill="currentColor" fill-opacity=".14" x="12" y="5.5" width="16" height="6" rx="1"/><rect x="12" y="5.5" width="16" height="6" rx="1"/><path d="M14.500 11.500v2M20 11.500v2M25.500 11.500v2"/></g>', name: 'Square a Block', page: 'squareblock', badge: 'Alpha' },
   { id: 'drawer', ic: '<rect x="6" y="16" width="52" height="17" rx="2"/><path d="M24 24h16"/><g class="drw-t"><path d="M12 8l9 8M24 6l3 10"/><path d="M44 8l-5 8"/></g>', name: 'Tool drawer', page: 'drawer', badge: 'Alpha' },
 ];
 // On the public site (github.io) the unfinished tools are shown as "Coming soon" (the Comparator, Tri Mic and Dial Indicator open, with an Alpha badge): a greyed tab that does not open. Flowpath, a local copy and the tests keep them
@@ -31,7 +33,7 @@ const CDN3 = 'https://cdn.jsdelivr.net/npm/three@0.170.0/';
 // without trouble. From disk they come from the CDN instead, as they always did.
 function forDisk(html){
   return html
-    .replace('./vendor/three/three.module.min.js?v=1', CDN3 + 'build/three.module.js')
+    .replace('./vendor/three/three.module.min.js?v=3', CDN3 + 'build/three.module.js')
     .replace('./vendor/three/addons/', CDN3 + 'examples/jsm/')
     .replace(/<link rel="preload" href="fonts\/inter[^>]*>\s*<style>@font-face[\s\S]*?<\/style>/, '<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">');
 }
@@ -40,7 +42,7 @@ function assetsOf(html){
   html.replace(/<script\b[^>]*\ssrc="([^"]+)"/g, (m, u) => { add(u); return m; });
   html.replace(/<link\b[^>]*>/g, tag => { if (/rel="(stylesheet|preload|modulepreload)"/.test(tag)){ const h = /\shref="([^"]+)"/.exec(tag); if (h) add(h[1]); } return tag; });
   if (/type="importmap"/.test(html)) (FROM_DISK ? [CDN3 + 'build/three.module.js', CDN3 + 'examples/jsm/controls/OrbitControls.js', CDN3 + 'examples/jsm/environments/RoomEnvironment.js', CDN3 + 'examples/jsm/utils/BufferGeometryUtils.js']
-    : ['vendor/three/three.module.min.js?v=1', 'vendor/three/addons/controls/OrbitControls.js', 'vendor/three/addons/environments/RoomEnvironment.js', 'vendor/three/addons/utils/BufferGeometryUtils.js']).forEach(add);
+    : ['vendor/three/three.module.min.js?v=3', 'vendor/three/addons/controls/OrbitControls.js', 'vendor/three/addons/environments/RoomEnvironment.js', 'vendor/three/addons/utils/BufferGeometryUtils.js']).forEach(add);
   return out;
 }
 function pageFor(a){
@@ -98,13 +100,13 @@ lockDown(window);
     b.className = 'tab' + (a.soon ? ' soon' : ''); b.href = '#' + a.id; if (a.soon) b.setAttribute('aria-disabled', 'true'); b.setAttribute('role', 'tab'); b.id = 'tab-' + a.id;
     b.setAttribute('aria-label', a.name);
     if (a.badge){ const n = document.createElement('span'); n.className = 'tab-new'; n.textContent = a.badge; n.setAttribute('aria-hidden', 'true'); b.appendChild(n); }   // (a small label on the left of the name)
-    if (a.ic){ const ic = document.createElement('span'); ic.className = 'tab-ic'; ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = '<svg viewBox="0 0 64 36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + a.ic + '</svg>'; b.appendChild(ic); }   // (a small line drawing of the tool above its name)
-    const tx = document.createElement('span'); tx.textContent = a.name; b.appendChild(tx); b.setAttribute('aria-selected', 'false'); b.setAttribute('aria-controls', 'app-' + a.id);
+    if (a.ic){ const ic = document.createElement('span'); ic.className = 'tab-ic'; ic.setAttribute('aria-hidden', 'true'); const tall = [].includes(a.id); if (tall) ic.classList.add('tall'); ic.innerHTML = '<svg viewBox="' + (tall ? '0 0 64 62' : '0 0 64 36') + '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + a.ic + '</svg>'; b.appendChild(ic); }   // (a small line drawing of the tool above its name)
+    const tx = document.createElement('span'); tx.textContent = a.name; if (a.name.length > 12 && a.name.indexOf(' ') < 0) tx.style.fontSize = '.8em'; b.appendChild(tx); b.setAttribute('aria-selected', 'false'); b.setAttribute('aria-controls', 'app-' + a.id);
     b.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); if (a.soon) return; show(a.id); });
     btns[a.id] = b;
   });
   // the tools are grouped by the kind of instrument; each group has a small heading (a tool not named here goes last)
-  const CATS = [['Calipers', ['caliper', 'vernier']], ['Micrometers', ['micrometer', 'depth', 'bore']], ['Gages', ['telescopic', 'height']], ['Inspection', ['indicator', 'comparator']], ['Hand tools', ['drawer']]];
+  const CATS = [['Calipers', ['caliper', 'vernier', 'pindepth']], ['Micrometers', ['micrometer', 'depth', 'bore']], ['Gages', ['telescopic', 'height']], ['Mill setup', ['squareblock']], ['Inspection', ['indicator', 'comparator']], ['Hand tools', ['drawer']]];
   CATS.forEach(c => { const ids = c[1].filter(id => btns[id]); if (!ids.length) return; const h = document.createElement('div'); h.className = 'tab-cat'; h.setAttribute('role', 'presentation'); h.textContent = c[0]; tabs.appendChild(h); ids.forEach(id => { tabs.appendChild(btns[id]); delete btns[id]; }); });
   Object.keys(btns).forEach(id => tabs.appendChild(btns[id]));
   tabs.appendChild(ink);
@@ -120,7 +122,40 @@ lockDown(window);
     strip.appendChild(b); place(); window.addEventListener('resize', place); if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
     let was = false; try { const st = localStorage.getItem('sts-rail-off'); was = st === '1' || (st === null && window.innerWidth <= 340); } catch (e) {} paint(was);   // (a very narrow phone starts with the tool list folded so the tool gets the whole width; the arrow button brings it back and remembers the choice)
   })();
-  // each app gets its own frame the first time it is opened, and keeps its state after that
+  // each app gets its own frame the first time it is opened, and keeps its state while it stays open
+  // Only a few tools stay open at a time. Every open tool holds its own 3D view (about 15 MB in the page and 60 MB on the graphics card), and a browser
+  // takes the oldest 3D view away once there are more than 16 of them: the first tools then came back as an empty white area. So the tool on show, the ones
+  // used last and the neighbours in the list stay, and the one that was not looked at for the longest time is closed. It opens fresh the next time.
+  const SMALL = !!((navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || Math.min(screen.width, screen.height) <= 600), KEEP = SMALL ? 3 : 6;
+  const used = [];   // (the tools that were on show, the latest one last)
+  const listed = () => [...tabs.querySelectorAll('.tab:not(.soon)')].map(t => t.id.slice(4));
+  // the tools next to the one on show, in the order they are likely to be opened: the next one, the one before
+  const beside = id => { const l = listed(), i = l.indexOf(id); return i < 0 ? [] : [l[i + 1], l[i - 1]].filter(Boolean); };
+  // a page is taken down for good: its 3D views are given back at once instead of whenever the browser gets round to it
+  function drop(f){
+    try { (f.contentWindow.__gl3d || []).forEach(g => { const x = !g.isContextLost() && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }); } catch (e) {}   // (the list is kept by the vendor files)
+    f.remove();
+  }
+  function closeTool(id){
+    const f = frames[id]; if (!f || id === current) return;
+    delete frames[id]; const i = used.indexOf(id); if (i >= 0) used.splice(i, 1);
+    if (id === 'telescopic'){ dockDrop(); dock.open = false; dock.tool = dock.payload = dock.labWas = null; dockSync(); }   // (its measuring panel goes with it)
+    drop(f);
+  }
+  const inTheMiddle = f => { try { const c = f.contentDocument.body.classList; return c.contains('practice') || c.contains('guiding'); } catch (e) { return false; } };
+  function tidy(){
+    const near = beside(current), l = listed(), at = l.indexOf(current);
+    for (let n = 0; n < 30; n++){
+      const ids = Object.keys(frames), docked = Object.keys(dock.frames).length;
+      if (ids.length + docked <= KEEP) return;
+      if (docked && current !== 'telescopic'){ dockDrop(); continue; }
+      // the first to go: loaded ahead but never looked at, far from the tool on show. Then the ones looked at longest ago; a tool that is in the middle of practice or of its walkthrough goes last.
+      const rank = id => id === current || frames[id].dataset.warm ? -1 : !used.includes(id) ? (near.includes(id) ? 120 : 1000 + Math.abs(l.indexOf(id) - at)) : 900 - used.indexOf(id)*10 - (inTheMiddle(frames[id]) ? 800 : 0);
+      const v = ids.filter(id => rank(id) >= 0).sort((x, y) => rank(y) - rank(x))[0];
+      if (!v) return;
+      closeTool(v);
+    }
+  }
   function frameFor(a, warm){
     if (frames[a.id]) return frames[a.id];
     const f = document.createElement('iframe');
@@ -128,6 +163,7 @@ lockDown(window);
     f.id = 'app-' + a.id; f.title = a.name; f.setAttribute('role', 'tabpanel');
     f.setAttribute('allow', 'fullscreen; autoplay');
     f.addEventListener('load', () => {
+      f.dataset.up = '1';   // (before this the frame holds an empty page, which also says it is complete)
       if (current !== a.id && !f.dataset.warm) pause(f, true);
       try { lockDown(f.contentWindow); } catch (err) {}
       try {
@@ -193,6 +229,7 @@ lockDown(window);
     // back to the tool that was going: it builds in again where it is
     if (current === a.id){ const fx = toolFx(frames[a.id]); if (fx) fx.in(); return; }
     current = a.id;
+    { const i = used.indexOf(a.id); if (i >= 0) used.splice(i, 1); used.push(a.id); }
     const f = frameFor(a);
     Object.values(frames).forEach(x => { x.classList.toggle('on', x === f); pause(x, x !== f); });
     // a hidden frame has no size, so its layout is stale: have it lay itself out again now it shows
@@ -207,7 +244,12 @@ lockDown(window);
     if (fx) Promise.resolve(fx.in(QUICK_IN)).then(settled, settled); else settled();
     setTimeout(() => { try { f.focus(); } catch (e) {} }, 50);
     dockSync();
+    if (a.id === 'telescopic') dockAhead();
+    after();
   }
+  // once the new tool stands: the tools nobody looks at any more close, and the ones beside it load (warmUp, below)
+  let afterT = 0, warmer = null;
+  function after(){ clearTimeout(afterT); afterT = setTimeout(() => { if (pend || window.__phase === 'switch') return after(); tidy(); if (warmer) warmer(); }, 1600); }
   // The Telescopic gauge tab can also measure its gauge on a tool's own, full simulator, in a panel on the right: the gauge flies
   // across the screen (the lab animates that), the tool opens in the panel, puts the gauge on and measures it. The lab folds its
   // side panel away to make room, and says where to click to bring it back (the card with "See where"). The tabs along the top
@@ -244,8 +286,10 @@ lockDown(window);
     dock.body.appendChild(f);
     return f;
   }
+  // the panel's tools are closed too when they are no longer needed; coming back to the gauge opens the one that was showing again
+  function dockDrop(){ Object.keys(dock.frames).forEach(id => { const f = dock.frames[id]; delete dock.frames[id]; drop(f); }); }
   const dockShowing = () => dock.open && current === 'telescopic';
-  function dockPause(){ Object.keys(dock.frames).forEach(id => pause(dock.frames[id], !(dockShowing() && id === dock.tool))); }
+  function dockPause(){ Object.keys(dock.frames).forEach(id => dock.frames[id].dataset.pre || pause(dock.frames[id], !(dockShowing() && id === dock.tool))); }
   // show or hide the panel to match: only on the gauge tab, and only while it is open
   function dockSync(){
     if (!dock.el) return;
@@ -263,12 +307,19 @@ lockDown(window);
       } catch (err) {}
     }
     if (!on) hideWhere();
+    if (on && dock.tool && !dock.frames[dock.tool]){ const t = dock.tool; dock.tool = null; setTimeout(() => { if (dockShowing() && !dock.frames[t]) openDock(t, dock.payload); }, 0); return; }
     dockPause();
     try { const L = labWin(); if (L && L.__lab && L.__lab.overlay) L.__lab.overlay(on); } catch (err) {}   // the gauge drawn over the panel goes when the panel does
     // the frames change width while the panel slides: lay them out again once it has settled
     setTimeout(() => { [lab, dock.frames[dock.tool]].forEach(f => { try { f && f.contentWindow.dispatchEvent(new Event('resize')); } catch (err) {} }); }, 460);
   }
   const labPending = () => { try { const L = labWin().__lab; return !!(L && L.pending && L.pending()); } catch (err) { return false; } };
+  // The micrometer of the panel is built together with the gauge's own page, behind the loading screen or the change of tools: built at the first Measure it froze the flight of the gauge for 180 ms.
+  function dockAhead(){
+    if (SMALL || dock.frames[DOCK_TOOLS[0]]) return; dockBuild();
+    const id = DOCK_TOOLS[0], f = dock.frames[id] = dockFrame(APPS.find(x => x.id === id)), t0 = Date.now(); f.dataset.pre = '1';
+    (function poll(){ if (dock.frames[id] !== f || !f.dataset.pre) return; let w, up = false; try { w = f.contentWindow; up = w.document.readyState === 'complete' && w.__phase === 'ready' && !(w.__softBusy && w.__softBusy()); } catch (e) {} if (up || Date.now() - t0 > 20000){ delete f.dataset.pre; dockPause(); } else setTimeout(poll, 80); })();
+  }
   function openDock(id, p, opts){
     if (opts && opts.fly){ try { labWin().__lab.swapping(); } catch (err) {} }   // (already over on a tool: its gauge waits for the next one)
     const a = APPS.find(x => x.id === id); if (!a || !DOCK_TOOLS.includes(id)) return;
@@ -418,9 +469,9 @@ lockDown(window);
     } catch (err) { holeList = []; }
     return holeList;
   }
-  // Loading in the background: once the first tool is up and the page is quiet, every other tool loads in its own frame, out of
+  // Loading in the background: once the tool on show is up and the page is quiet, the tools next to it in the list load in their own frames, out of
   // sight (laid out at full size but invisible, one at a time). Each one builds in, dissolves out again and is put to sleep, so a tab
-  // switch just dissolves it back in.
+  // switch just dissolves it back in. (All 21 tools used to load: that took 1.5 GB and more 3D views than a browser allows.)
   function warmUp(){
     const c = navigator.connection;
     if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;   // (a data-saving connection loads a tool when it is opened)
@@ -428,7 +479,9 @@ lockDown(window);
     // costs the tool on screen its smoothness and can run the page out of memory. There the other tools load when their tab is opened instead
     // (swap() already handles that). ?warm=1 / ?warm=0 force the background loading on / off.
     const wq = /[?&]warm=([01])/.exec(location.search);
-    if (wq ? wq[1] === '0' : ((navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4))) return;
+    // Building a tool behind the one in use froze that one for 60 to 210 ms each time, a lag spike a few seconds after every tool change (measured 2026-12-31). So a tool is built
+    // when its tab is pressed, where the change from one tool to the next hides it. Its files are fetched ahead all the same (below).
+    if (!(wq && wq[1] === '1')) return;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // A tool's start-up builds its whole 3D scene in one go, which on this one thread stalls whatever is on screen. While the cover is still up
     // (a struggling device waits behind it) that costs nothing; once the page is in use, the next tool only starts in a quiet moment: nothing
@@ -438,29 +491,36 @@ lockDown(window);
       return !document.hidden && performance.now() - (window.__lastIn || 0) > 2500 && !busyNow();
     };
     // reading a how-to card or answering a practice question is not input, but it is no quiet moment either: a tool built behind it freezes the screen for seconds
-    const busyNow = () => { try { const d = frames[current] && frames[current].contentDocument; if (!d) return false; const g = d.querySelector('.gd-card'); return !!(g && g.offsetParent) || !!(d.body && d.body.classList.contains('practice')); } catch (e) { return false; } };
+    // (an auto measure that runs is no quiet moment either: body.auto-run)
+    const busyNow = () => { try { const d = frames[current] && frames[current].contentDocument; if (!d) return false; if (d.body && d.body.classList.contains('auto-run')) return true; const g = d.querySelector('.gd-card'); return !!(g && g.offsetParent) || !!(d.body && d.body.classList.contains('practice')); } catch (e) { return false; } };
     const whenCalm = (go, t00) => {
       if (calmNow() || Date.now() - t00 > (busyNow() ? 120000 : 20000)) return (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 50));
       setTimeout(() => whenCalm(go, t00), 400);
     };
+    let busy = false;
     const next = () => {
-      const a = APPS.find(x => !frames[x.id] && !x.soon);
-      if (!a) return;
-      whenCalm(() => build(a), Date.now());
+      const id = beside(current).find(x => !frames[x]), a = id && APPS.find(x => x.id === id);
+      if (!a){ busy = false; return; }
+      busy = true;
+      whenCalm(() => { if (beside(current).includes(id)) build(a); else next(); }, Date.now());   // (another tool was opened meanwhile: look again)
     };
+    warmer = () => { if (!busy) next(); };
     const build = (a) => {
       if (frames[a.id]) return next();
       const f = frameFor(a, true), t0 = Date.now();
       const done = () => {
         if (f.dataset.warm){ delete f.dataset.warm; f.classList.remove('warm'); if (current !== a.id) pause(f, true); }
+        tidy();
         setTimeout(next, window.__perf && window.__perf.ready && !window.__perf.troubled ? 1500 : 50);
       };
       const poll = () => {
         if (!f.dataset.warm) return done();   // (opened by its tab meanwhile: it carries on as the tool on show)
         let w; try { w = f.contentWindow; } catch (e) { return done(); }
-        const fx = w && w.__toolFx;
-        if (w && w.document && w.document.readyState === 'complete' && !w.document.getElementById('loading') && w.__phase === 'ready' && fx){
-          if (calm) return done();
+        const fx = w && w.__toolFx, ld = w && w.document && w.document.getElementById('loading');
+        // up: the page has loaded, its loading note is gone (some tools only hide it) and it says it is ready. The small mill tools and the pin depth gage have no phase
+        // and no build-in of their own: waiting for those kept every other tool from loading for a minute and a half each.
+        if (f.dataset.up && w && w.document && w.document.readyState === 'complete' && (!ld || ld.hidden || ld.classList.contains('gone')) && (w.__phase === 'ready' || w.__phase === undefined) && !(w.__softBusy && w.__softBusy())){
+          if (calm || !fx) return done();
           const go = () => { if (f.dataset.warm) Promise.resolve(fx.out()).then(done, done); else done(); };
           return setTimeout(go, 50);
         }
@@ -489,7 +549,7 @@ lockDown(window);
   })();
   // dev mode (js/devmode.js) drives the tabs through this
   const needs = {};
-  window.__shell = { APPS, show, frameFor, frames, current: () => current,
+  window.__shell = { APPS, show, frameFor, frames, current: () => current, keep: KEEP, beside, tidy,
   // the files the tool being opened needs (js/stabilize.js times the loading screen from the ones that have arrived)
   need: () => { const id = current || start, a = APPS.find(x => x.id === id) || APPS[0], tpl = document.getElementById('tool-' + a.page); return needs[a.page] || (needs[a.page] = tpl ? assetsOf(tpl.textContent.replace(/<\\\/script>/g, '</' + 'script>')) : []); },
   // where the tool's gauge is on screen right now (the lab's gauge is drawn over it), or null
@@ -534,7 +594,7 @@ lockDown(window);
 (function(){
   const b = document.getElementById('resetAll'), pop = document.getElementById('resetPop');
   if (!b || !pop) return;
-  const HOLD = 3000, KEYS = /^(pt-|precision-tools-|caliper-|depthmic-|height-|mic-|ind-|pr3-|sts-|shop-tool-sim:|cmm-|gd-pointers)/;
+  const HOLD = 3000, KEYS = /^(sqblock-|pt-|precision-tools-|caliper-|depthmic-|height-|mic-|ind-|pr3-|sts-|shop-tool-sim:|cmm-|gd-pointers)/;
   let t0 = 0, raf = 0, timer = 0;
   const show = on => pop.classList.toggle('on', on);
   const fill = k => b.style.setProperty('--p', String(k));
@@ -574,8 +634,8 @@ lockDown(window);
   const c = navigator.connection;
   if (FROM_DISK || (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')))) return;   // (from disk there is nothing to fetch ahead)
   // the libraries live on this site (vendor/): the ones the other tools need are fetched while this one is idle
-  const JS = ['vendor/three.r128.min.js?v=1', 'vendor/OrbitControls.r128.js?v=1', 'vendor/BufferGeometryUtils.r128.js?v=1', 'vendor/clipper.js?v=1'];
-  const MOD = ['vendor/three/three.module.min.js?v=1', 'vendor/three/addons/controls/OrbitControls.js', 'vendor/three/addons/environments/RoomEnvironment.js', 'vendor/three/addons/utils/BufferGeometryUtils.js'];
+  const JS = ['vendor/three.r128.min.js?v=3', 'vendor/OrbitControls.r128.js?v=1', 'vendor/BufferGeometryUtils.r128.js?v=1', 'vendor/clipper.js?v=1'];
+  const MOD = ['vendor/three/three.module.min.js?v=3', 'vendor/three/addons/controls/OrbitControls.js', 'vendor/three/addons/environments/RoomEnvironment.js', 'vendor/three/addons/utils/BufferGeometryUtils.js'];
   const go = () => {
     JS.forEach(u => { const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = u; document.head.appendChild(l); });
     MOD.forEach(u => { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = u; document.head.appendChild(l); });

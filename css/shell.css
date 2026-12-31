@@ -179,7 +179,8 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .tabs .tab{flex-direction:column;justify-content:center;gap:5px;height:76px;padding:0 14px}
 .tab-ic{display:block;line-height:0}
 .tab-ic svg{display:block;width:74px;height:42px;overflow:visible}
-@media (max-height:700px){.tabs{min-height:58px}.tabs .tab{height:46px;gap:3px}.tab-ic svg{width:50px;height:28px}}
+.tab-ic.tall svg{width:44px;height:42px;stroke-width:2.4}
+@media (max-height:700px){.tabs{min-height:58px}.tabs .tab{height:46px;gap:3px}.tab-ic svg{width:50px;height:28px}.tab-ic.tall svg{width:30px;height:28px}}
 
 /* the lines run out to the sides of the page and stop there: a rule at the top of the title tab, and the same rule mirrored in the footer.
    Nothing runs down the sides, and nothing runs under the tab. */
@@ -252,6 +253,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .tab-ic .ind-nd{transform-origin:32px 14px}
 .tab:hover .tab-ic .ind-nd,.tab:focus-visible .tab-ic .ind-nd{transform:rotate(250deg)}
 .tab:hover .tab-ic .ind-pl,.tab:focus-visible .tab-ic .ind-pl{transform:translateY(-3px)}
+.tab-ic .sqb-c{transition:transform .8s cubic-bezier(.4,0,.2,1)}.tab:hover .tab-ic .sqb-c,.tab:focus-visible .tab-ic .sqb-c{transform:translateX(24px)}
 .tab:hover .tab-ic .prf-st,.tab:focus-visible .tab-ic .prf-st{transform:translateX(16px)}
 .tab:hover .tab-ic .mhi-arm,.tab:focus-visible .tab-ic .mhi-arm{transform:translateY(9px)}
 .tab:hover .tab-ic .drw-t,.tab:focus-visible .tab-ic .drw-t{transform:translateY(-3px)}

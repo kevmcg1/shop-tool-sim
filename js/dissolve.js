@@ -168,6 +168,8 @@
         // that stalls (a shader being built the first time) doesn't make the sweep jump
         const step = now => {
           if (fin) return;
+          // the graphics programs for this sweep are still being made (vendor/three, soft start): the old picture stays, and the sweep starts when they are there
+          if (window.__softBusy && window.__softBusy()){ last = 0; frame(); raf = requestAnimationFrame(step); clearTimeout(timer); timer = setTimeout(finish, (opts.ms || MS) + 3000); return; }
           const dt = last ? Math.min(34, Math.max(0, now - last)) : 16; last = now;
           k = Math.max(0, Math.min(1, k + dir*dt/(opts.ms || MS)));
           const e = k*k*(3 - 2*k);
@@ -246,6 +248,7 @@
       let k = 0, last = 0;
       const step = now => {
         if (done) return;
+        if (window.__softBusy && window.__softBusy()){ last = 0; frame(); raf = requestAnimationFrame(step); clearTimeout(timer); timer = setTimeout(end, ms + 3000); return; }   // (as in run(): the sweep waits for its graphics programs)
         const dt = last ? Math.min(34, Math.max(0, now - last)) : 16; last = now;
         k = Math.min(1, k + dt/ms);
         const e = k*k*(3 - 2*k);

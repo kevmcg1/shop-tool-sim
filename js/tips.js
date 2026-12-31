@@ -13,8 +13,10 @@
 body.js-tips [data-tip]::after{content:none!important}
 .tipl{position:fixed;left:0;top:0;z-index:2000;width:max-content;max-width:min(264px,calc(100vw - 16px));pointer-events:none;visibility:hidden;transition:visibility 0s linear .14s}
 .tipl.on{visibility:visible;transition:visibility 0s}
-.tipl-in{position:relative;padding:9px 11px 10px;border-radius:10px;background:#15171d;color:#e6e9ef;border:1px solid rgba(255,255,255,.15);
-  box-shadow:0 12px 30px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06);
+.tipl.on.glide{transition:visibility 0s,transform .22s cubic-bezier(.2,.8,.2,1)}
+.tipl-g{position:absolute;inset:0;z-index:-1;border-radius:10px;background:#15171d;border:1px solid rgba(255,255,255,.15);transform-origin:0 0;
+  box-shadow:0 12px 30px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06)}
+.tipl-in{position:relative;padding:10px 12px 11px;color:#e6e9ef;
   font-family:Inter,sans-serif;font-size:12px;font-weight:500;line-height:1.45;text-align:left;
   opacity:0;transform:translateY(var(--dy,4px)) scale(.97);transform-origin:var(--ax,50%) var(--oy,100%);
   transition:opacity .14s ease,transform .16s cubic-bezier(.2,.8,.2,1)}
@@ -32,7 +34,7 @@ body.js-tips [data-tip]::after{content:none!important}
 .tipl[data-side=top] .tipl-a{bottom:-5px;border-top:0;border-left:0}
 .tipl[data-side=bottom] .tipl-a{top:-5px;border-bottom:0;border-right:0}
 .tipl[data-side=right] .tipl-a{left:-5px;top:var(--ay,50%);margin:-4.5px 0 0;border-top:0;border-right:0}
-@media (prefers-reduced-motion: reduce){ .tipl,.tipl.on,.tipl-in,.tipl.on .tipl-in{transition:none;transform:none} }`;
+@media (prefers-reduced-motion: reduce){ .tipl,.tipl.on,.tipl.on.glide,.tipl-in,.tipl.on .tipl-in{transition:none}.tipl-in,.tipl.on .tipl-in{transform:none} }`;
   document.head.appendChild(css);
   // a smooth floor for every control: anything that has a hover / press / focus look but no transition of its own fades between the looks instead of snapping
   // (:where() keeps this at zero strength, so any control that already has its own transition keeps it)
@@ -57,9 +59,9 @@ body.js-tips [data-tip]::after{content:none!important}
   document.body.classList.add('js-tips');
   const tip = document.createElement('div');
   tip.className = 'tipl'; tip.setAttribute('role', 'tooltip'); tip.setAttribute('aria-hidden', 'true');
-  tip.innerHTML = '<div class="tipl-in"><div class="tipl-h"><span class="tipl-t"></span><span class="tipl-s" hidden></span></div><div class="tipl-b" hidden></div><span class="tipl-a"></span></div>';
+  tip.innerHTML = '<div class="tipl-in"><div class="tipl-h"><span class="tipl-t"></span><span class="tipl-s" hidden></span></div><div class="tipl-b" hidden></div><span class="tipl-a"></span><i class="tipl-g"></i></div>';
   document.body.appendChild(tip);
-  const inner = tip.firstChild, tTitle = tip.querySelector('.tipl-t'), tState = tip.querySelector('.tipl-s'), tBody = tip.querySelector('.tipl-b');
+  const inner = tip.firstChild, tTitle = tip.querySelector('.tipl-t'), tState = tip.querySelector('.tipl-s'), tBody = tip.querySelector('.tipl-b'), box = tip.querySelector('.tipl-g');
 
   // the description, with the names of keys drawn as keycaps (built from nodes, never from markup in the attribute)
   const KEYS = /\b(Shift|Ctrl|Control|Alt|Option|Cmd|Esc|Enter|Return|Tab|Space|Delete|Backspace)\b/g;
@@ -74,7 +76,7 @@ body.js-tips [data-tip]::after{content:none!important}
     return p;
   }
 
-  let cur = null, shown = '', timer = 0, lastHide = 0;
+  let cur = null, at = null, gone = 0, shown = '', timer = 0, lastHide = 0;
   const watch = new MutationObserver(() => { if (cur && tip.classList.contains('on')) fill(cur); });
   function fill(el){
     const raw = el.getAttribute('data-tip') || '', pressed = el.getAttribute('aria-pressed');
@@ -96,9 +98,10 @@ body.js-tips [data-tip]::after{content:none!important}
     const r = el.getBoundingClientRect(), W = document.documentElement.clientWidth, H = document.documentElement.clientHeight;
     const w = tip.offsetWidth, h = tip.offsetHeight, gap = 10, m = 6;
     // above if it fits, else below if that fits, else whichever side has more room
-    // the vertical stack of view buttons at the left of the 3D view: its tooltips come out on the right, level with the button
-    if (el.closest && el.closest('.vstack') && r.right + gap + w <= W - m){
-      const x = r.right + gap, cy = r.top + r.height / 2, y = Math.max(m, Math.min(H - h - m, cy - h / 2));
+    // the column of icons at the left of the 3D view: its tooltips come out on the right, level with the icon, and slide on from icon to icon (above or below they would lie on the next icon)
+    const column = el.closest && el.closest('.vstack,.hud-strip'), edge = column && Math.max(r.right, ...[...column.querySelectorAll('button')].filter(b => b.offsetParent && Math.abs(b.getBoundingClientRect().left - r.left) < 90).map(b => b.getBoundingClientRect().right));   // (beside the whole column, also when it has two rows of icons)
+    if (column && innerWidth > 620 && edge + gap + w <= W - m){
+      const x = edge + gap, cy = r.top + r.height / 2, y = Math.max(m, Math.min(H - h - m, cy - h / 2));
       tip.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
       tip.dataset.side = 'right';
       tip.style.setProperty('--ay', Math.round(Math.max(14, Math.min(h - 14, cy - y))) + 'px');
@@ -122,29 +125,41 @@ body.js-tips [data-tip]::after{content:none!important}
     const s = el.getAttribute('data-tip');
     if (!s || !el.isConnected || !el.getClientRects().length){ hide(); return; }
     if (cur !== el){ watch.disconnect(); watch.observe(el, { attributes: true, attributeFilter: ['data-tip', 'aria-pressed'] }); }
-    cur = el; fill(el);
+    // from one control to its neighbour the card glides over, its box takes the new size smoothly and the new words fade in; a far one gets its card at its own place
+    const on = tip.classList.contains('on'), a = on && at && at.isConnected && at !== el ? at.getBoundingClientRect() : null, b = a && el.getBoundingClientRect();
+    const near = a && Math.hypot(b.left + b.width / 2 - a.left - a.width / 2, b.top + b.height / 2 - a.top - a.height / 2) < 150 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const w0 = near ? tip.offsetWidth : 0, h0 = near ? tip.offsetHeight : 0;
+    tip.classList.toggle('glide', !!near);
+    cur = at = el; fill(el);
     tip.classList.add('on');
+    if (near && box.animate){
+      box.animate([{ transform: 'scale(' + w0 / tip.offsetWidth + ',' + h0 / tip.offsetHeight + ')' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      [tTitle.parentNode, tBody].forEach(e => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease' }));
+    } else if (a && inner.animate) inner.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease' });
   }
   // the first tooltip waits a moment, so crossing the screen doesn't flash them; moving on to the next control shows it at once
   function show(el, now){
-    clearTimeout(timer);
+    clearTimeout(timer); clearTimeout(gone);
     if (now || tip.classList.contains('on') || performance.now() - lastHide < 400) reveal(el);
     else { cur = el; timer = setTimeout(() => { if (cur === el) reveal(el); }, 320); }
   }
   function hide(){
-    clearTimeout(timer);
+    clearTimeout(timer); clearTimeout(gone);
     if (tip.classList.contains('on')) lastHide = performance.now();
     cur = null; shown = ''; watch.disconnect(); tip.classList.remove('on');
   }
+
+  // the small gap between two icons is crossed with the card still up, so it never blinks on the way down a column
+  function soon(){ if (tip.classList.contains('on')){ clearTimeout(gone); gone = setTimeout(hide, 110); } else hide(); }
 
   // mouse and pen hover; a tap on a touch screen would leave a tooltip stuck over the content
   document.addEventListener('pointerover', e => {
     if (e.pointerType === 'touch') return;
     const el = e.target.closest && e.target.closest('[data-tip]');
-    if (el){ if (el !== cur) show(el); } else if (cur) hide();
+    if (el){ clearTimeout(gone); if (el !== cur) show(el); } else if (cur) soon();
   }, true);
   document.addEventListener('pointerout', e => {
-    if (cur && (!e.relatedTarget || !cur.contains(e.relatedTarget))) hide();
+    if (cur && (!e.relatedTarget || !cur.contains(e.relatedTarget))) soon();
   }, true);
   // keyboard focus shows it too, the same as :focus-visible did (with no wait)
   document.addEventListener('focusin', e => {
