@@ -58,9 +58,9 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 /* Reset all, at the right end of the tool bar: fills up in red while it is held, and resets after 3 seconds;
    a note under it says what it does while it is hovered or held */
 :root{--danger:#f04a45}
-/* the right-hand group (Buy me a coffee, the changelog, DEV, Reset all): one row of equal-height items, evenly spaced; on a narrow screen it drops under the tabs and wraps tidily */
+/* the right-hand group (the changelog, DEV, Reset all): one row of equal-height items, evenly spaced; on a narrow screen it drops under the tabs and wraps tidily */
 .reset-wrap{position:relative;margin-left:auto;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:11px 0}
-.reset-wrap > .bmc,.reset-wrap > .shop-vchip,.reset-wrap > .dev-chip,.reset-wrap > .reset-all{height:32px;margin:0;box-sizing:border-box}
+.reset-wrap > .shop-plate,.reset-wrap > .shop-vchip,.reset-wrap > .dev-chip,.reset-wrap > .reset-all{height:32px;margin:0;box-sizing:border-box}
 @media (max-width:860px){ .bar{row-gap:0} .reset-wrap{margin-left:0;width:100%;justify-content:flex-start;padding:2px 0 11px} }
 .reset-all{position:relative;display:flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:9px;border:1px solid color-mix(in srgb,var(--danger) 45%,transparent);background:transparent;color:#f3b4b1;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;transition:border-color .2s ease,color .2s ease,background-color .2s ease}
 .reset-all::before{content:"";position:absolute;inset:0;background:var(--danger);opacity:.4;transform:scaleX(var(--p,0));transform-origin:left center}
@@ -126,8 +126,8 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
   .bar{gap:0 14px;padding:0 12px}
   .tab{padding:0 10px;font-size:12.5px}
   .tab-new{margin-right:6px;padding:1px 5px 0}
-  .reset-wrap > .bmc > span,.reset-wrap > .bmc > .bmc-t,.reset-wrap .reset-all .ra-t{display:none}
-  .reset-wrap > .bmc,.reset-wrap > .reset-all{padding:0 10px}
+  .reset-wrap > .shop-plate > span,.reset-wrap .reset-all .ra-t{display:none}
+  .reset-wrap > .shop-plate,.reset-wrap > .reset-all{padding:0 10px}
 }
 @media (max-width:1100px){
   .brand{font-size:19px}
@@ -152,13 +152,13 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 @media (max-width:640px){.title-tab{--cut:12px;height:30px;font-size:19px;padding:0 28px}}
 @media (max-height:700px){.title-tab{height:28px;font-size:19px}}
 
-/* the tools sit centered just under the tab; the coffee and reset buttons live in the top-right of the title strip */
+/* the tools sit centered just under the tab; the changelog and reset buttons live in the top-right of the title strip */
 .title-strip{position:relative;z-index:30}
 .bar{justify-content:center}
 .tabs{justify-content:center}
 .title-strip .reset-wrap{position:absolute;right:12px;top:0;bottom:0;margin:0;padding:0;width:auto;flex-wrap:nowrap;justify-content:flex-end}
-.title-strip .reset-wrap > .bmc,.title-strip .reset-wrap > .shop-vchip,.title-strip .reset-wrap > .dev-chip,.title-strip .reset-wrap > .reset-all{height:26px}
-@media (max-width:640px){.title-strip .reset-wrap{right:6px;gap:6px}.title-strip .reset-wrap > .bmc > span,.title-strip .reset-wrap > .bmc > .bmc-t,.title-strip .reset-wrap .reset-all .ra-t{display:none}.title-tab{min-width:0;padding:0 24px}}
+.title-strip .reset-wrap > .shop-plate,.title-strip .reset-wrap > .shop-vchip,.title-strip .reset-wrap > .dev-chip,.title-strip .reset-wrap > .reset-all{height:26px}
+@media (max-width:640px){.title-strip .reset-wrap{right:6px;gap:6px}.title-strip .reset-wrap > .shop-plate > span,.title-strip .reset-wrap .reset-all .ra-t{display:none}.title-tab{min-width:0;padding:0 24px}}
 
 /* the tool names: uppercase italics */
 .tabs .tab{text-transform:uppercase;font-style:italic;letter-spacing:.06em;font-size:12px}
@@ -168,7 +168,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .site-head{justify-content:flex-start}
 .site-head a{width:auto}
 
-/* the portfolio link: top-left of the title row, level with the coffee and reset buttons */
+/* the portfolio link: top-left of the title row, level with the changelog and reset buttons */
 .title-strip .site-link{position:absolute;left:14px;top:0;bottom:0;display:flex;align-items:center;color:#fff;font-size:12.5px;font-weight:600;letter-spacing:.02em;text-decoration:none;white-space:nowrap;transition:color .2s ease,opacity .2s ease}
 .title-strip .site-link:hover,.title-strip .site-link:focus-visible{color:#fff;opacity:.75;text-decoration:underline;text-underline-offset:3px;outline:none}
 @media (max-width:860px){.title-strip .site-link{font-size:10.5px;left:8px}}
@@ -201,27 +201,24 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .title-strip .reset-wrap{right:40px}
 @media (max-width:640px){.title-strip .reset-wrap{right:38px}}
 
-/* the coffee and reset buttons: slanted plates that echo the title tab: a thin outline, dark inside, Bebas italic labels.
+/* the changelog and reset buttons: slanted plates that echo the title tab: a thin outline, dark inside, Bebas italic labels.
    The outline is the button's own colour (its background, cut to the slanted shape); ::after is the dark inside. */
 .title-strip .reset-wrap{gap:10px}
-.title-strip .reset-wrap > .bmc,.title-strip .reset-wrap > .reset-all{--c:9px;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:30px;padding:0 24px 0 22px;margin:0;border:0;border-radius:0;overflow:hidden;
+.title-strip .reset-wrap > .shop-plate,.title-strip .reset-wrap > .reset-all{--c:9px;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:30px;padding:0 24px 0 22px;margin:0;border:0;border-radius:0;overflow:hidden;
   clip-path:polygon(var(--c) 0,100% 0,calc(100% - var(--c)) 100%,0 100%);font-family:"Bebas Neue",Inter,sans-serif;font-size:19px;font-weight:400;font-style:italic;letter-spacing:.1em;text-transform:uppercase;line-height:1;white-space:nowrap;text-decoration:none;cursor:pointer;
   transition:background-color .25s ease,color .25s ease}
-.title-strip .reset-wrap > .bmc::after,.title-strip .reset-wrap > .reset-all::after{content:"";position:absolute;inset:1px;z-index:0;background:#0a0b0d;clip-path:polygon(calc(var(--c) - .4px) 0,100% 0,calc(100% - var(--c) + .4px) 100%,0 100%)}
-.title-strip .reset-wrap > .bmc > *,.title-strip .reset-wrap > .reset-all > *{position:relative;z-index:2}
-.title-strip .reset-wrap > .bmc svg{width:16px;height:16px}
+.title-strip .reset-wrap > .shop-plate::after,.title-strip .reset-wrap > .reset-all::after{content:"";position:absolute;inset:1px;z-index:0;background:#0a0b0d;clip-path:polygon(calc(var(--c) - .4px) 0,100% 0,calc(100% - var(--c) + .4px) 100%,0 100%)}
+.title-strip .reset-wrap > .shop-plate > *,.title-strip .reset-wrap > .reset-all > *{position:relative;z-index:2}
+.title-strip .reset-wrap > .shop-plate svg{width:16px;height:16px}
 .title-strip .reset-wrap > .reset-all svg{width:14px;height:14px}
-/* coffee: warm gold */
-.title-strip .reset-wrap > .bmc{background:#6e5d2b;color:#f1d57f}
-.title-strip .reset-wrap > .bmc:hover,.title-strip .reset-wrap > .bmc:focus-visible{background:#ffd558;color:#fff0bd;outline:none}
 /* reset: red; holding it fills the plate from the left (the --p progress set by js/shell.js) */
 .title-strip .reset-wrap > .reset-all{background:#6a2f2d;color:#f2b3b0}
 .title-strip .reset-wrap > .reset-all::before{inset:1px;z-index:1;opacity:.45;clip-path:polygon(calc(var(--c) - .4px) 0,100% 0,calc(100% - var(--c) + .4px) 100%,0 100%)}
 .title-strip .reset-wrap > .reset-all:hover,.title-strip .reset-wrap > .reset-all:focus-visible{background:var(--danger);color:#fff;outline:none}
 .title-strip .reset-wrap > .reset-all.done{background:var(--danger);color:#fff}
 .title-strip .reset-wrap > .reset-all.done::after{background:#2a1110}
-@media (max-width:1280px){.title-strip .reset-wrap > .bmc,.title-strip .reset-wrap > .reset-all{padding:0 18px 0 16px}}
-@media (max-width:640px){.title-strip .reset-wrap > .bmc,.title-strip .reset-wrap > .reset-all{padding:0 16px 0 14px}}
+@media (max-width:1280px){.title-strip .reset-wrap > .shop-plate,.title-strip .reset-wrap > .reset-all{padding:0 18px 0 16px}}
+@media (max-width:640px){.title-strip .reset-wrap > .shop-plate,.title-strip .reset-wrap > .reset-all{padding:0 16px 0 14px}}
 
 /* the tool drawings in the ribbon move the way the tool works when the tab is hovered (or focused): they ease out and, on leaving, ease back */
 .tab-ic .cal-sl,.tab-ic .ver-sl,.tab-ic .hg-sl,.tab-ic .mic-th,.tab-ic .tel-l,.tab-ic .tel-r,.tab-ic .nd,.tab-ic .dep-rod{transition:transform .8s cubic-bezier(.4,0,.2,1)}
@@ -261,9 +258,9 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 @keyframes ic-roll{to{transform:translateX(3px)}}
 @media (prefers-reduced-motion: reduce){.tab-ic *{transition:none!important;animation:none!important}}
 
-/* more room around the coffee and reset buttons: a wider gap between them, more space from the page edge, and clear space above and below */
+/* more room around the changelog and reset buttons: a wider gap between them, more space from the page edge, and clear space above and below */
 .title-strip .reset-wrap{gap:20px;right:56px}
-.title-strip .reset-wrap > .bmc,.title-strip .reset-wrap > .reset-all{height:26px;font-size:14px;margin:4px 0}
+.title-strip .reset-wrap > .shop-plate,.title-strip .reset-wrap > .reset-all{height:26px;font-size:14px;margin:4px 0}
 .title-strip .site-link{left:56px}
 @media (max-width:1100px){.title-strip .reset-wrap{gap:14px;right:46px}.title-strip .site-link{left:46px}}
 @media (max-width:640px){.title-strip .reset-wrap{gap:10px;right:40px}}
@@ -275,7 +272,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .foot-strip{position:absolute;left:0;right:0;bottom:0;z-index:40;pointer-events:none;background:linear-gradient(transparent calc(100% - 12px),var(--bar) 0)}
 .foot-strip .foot{pointer-events:auto}
 /* <<REGULAR-CHROME */
-/* A regular header and footer. Header: the portfolio link at the top left, the name in one line at the top center, the coffee and reset buttons (they keep their
+/* A regular header and footer. Header: the portfolio link at the top left, the name in one line at the top center, the changelog and reset buttons (they keep their
    slanted look) at the top right. Footer: a plain bar with the license line. */
 .title-strip{position:relative!important;display:flex!important;align-items:center;justify-content:center;height:48px;padding:0 16px!important;background:var(--bar)!important;border-bottom:1px solid var(--line)!important;z-index:30}
 .title-strip::before{display:none!important}
@@ -283,7 +280,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .title-tab::before{display:none!important}
 .title-strip .site-link{position:absolute!important;left:16px!important;top:0!important;bottom:0!important}
 .title-strip .reset-wrap{position:absolute!important;right:16px!important;top:0!important;bottom:0!important;gap:14px!important;margin:0!important}
-.title-strip .reset-wrap > .bmc,.title-strip .reset-wrap > .reset-all{margin:0!important;align-self:center}
+.title-strip .reset-wrap > .shop-plate,.title-strip .reset-wrap > .reset-all{margin:0!important;align-self:center}
 @media (max-width:1100px){.title-strip .site-link{left:10px!important}.title-strip .reset-wrap{right:10px!important;gap:10px!important}}
 .foot-strip{position:static!important;display:block!important;padding:0!important;background:var(--bar)!important;border-top:1px solid var(--line);pointer-events:auto!important;z-index:auto}
 .foot-strip::before{display:none!important}
@@ -300,7 +297,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 /* REGULAR-CHROME>> */
 
 /* heavy headings */
-.brand,.title-tab,.title-strip .reset-wrap > .bmc,.title-strip .reset-wrap > .reset-all{font-weight:800}
+.brand,.title-tab,.title-strip .reset-wrap > .shop-plate,.title-strip .reset-wrap > .reset-all{font-weight:800}
 
 .title-strip .title-tab,.title-tab,.title-tab *,.brand,.brand *{font-weight:800 !important}
 
@@ -361,11 +358,11 @@ body.rail-off > .bar{opacity:0;pointer-events:none;visibility:hidden;transition:
 @media (max-width:640px){.title-strip .title-tab{font-size:20px!important}}
 @media (max-height:700px){.title-strip .title-tab{font-size:22px!important}}
 
-/* the changelog plate: same slanted shape as the coffee and reset plates, a cool steel blue, just left of Buy me a coffee */
-.title-strip .reset-wrap > .bmc.clg{background:#3d5378;color:#b3c9ee}
-.title-strip .reset-wrap > .bmc.clg:hover,.title-strip .reset-wrap > .bmc.clg:focus-visible{background:#7fa6e6;color:#e4efff;outline:none}
-.title-strip .reset-wrap > .bmc.clg svg{width:15px;height:15px}
-@media (max-width:1280px){.reset-wrap > .bmc.clg > span{display:none}}
+/* the changelog plate: same slanted shape as the reset plate, a cool steel blue, just left of Reset all */
+.title-strip .reset-wrap > .shop-plate.clg{background:#3d5378;color:#b3c9ee}
+.title-strip .reset-wrap > .shop-plate.clg:hover,.title-strip .reset-wrap > .shop-plate.clg:focus-visible{background:#7fa6e6;color:#e4efff;outline:none}
+.title-strip .reset-wrap > .shop-plate.clg svg{width:15px;height:15px}
+@media (max-width:1280px){.reset-wrap > .shop-plate.clg > span{display:none}}
 /* phones: the title sits beside the rail button (never under the header buttons) and the tool names are not split mid-word */
 @media (max-width:640px){
   .title-strip{justify-content:flex-start}
