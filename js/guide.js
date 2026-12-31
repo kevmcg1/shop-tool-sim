@@ -12,7 +12,7 @@
 
   /* ---------- which tool this is, and its walkthrough ---------- */
   const tool = $('bezelRange') ? (window.__INST === 'vern' ? 'vern' : 'dial')
-    : $('zeroAdj') ? 'height' : $('cutT') ? 'depth' : $('coachChk') ? 'mic' : $('lensSeg') ? 'cmp' : $('headSel') ? 'bore' : $('gradSeg') ? 'ind' : null;
+    : $('zeroAdj') ? 'height' : $('cutT') ? 'depth' : $('coachChk') ? 'mic' : $('chartSeg') ? 'cmp' : $('headSel') ? 'bore' : $('gradSeg') ? 'ind' : null;
   if (!tool) return;
   const val = id => { const e = $(id); return e ? e.textContent.trim() : ''; };
   const now = (id, pre) => val(id) ? `\n\u200c${pre || 'Here that’s'} <b>${val(id)}${/mm|″/.test(val(id)) ? '' : '″'}</b>.` : '';
@@ -30,7 +30,7 @@
     depth: () => /rod on the floor/i.test(val('status')), height: () => !!$('contact') && $('contact').classList.contains('ok') };
   touching.vern = touching.dial;
   // wait until it has been backed off and brought back into contact, by hand
-  const offThenOn = () => ({ enter: s => { s.phase = 0; s.dragAt = dragged; }, waitFor: s => { const on = touching[tool](); if (!on) s.phase = 1; return (s.phase === 1 || dragged > s.dragAt) && on; } });   // (backed off and back on, or a real drag that ended on the part: it may already have been resting there)
+  const offThenOn = () => ({ enter: s => { s.phase = 0; s.dragAt = dragged; const o1 = partList && [...partList.options].find(o => o.value && o.value !== 'none'); if (partList && partList.value === 'none' && o1) pick(partList.id, o1.value); }, waitFor: s => { const on = touching[tool](); if (!on) s.phase = 1; return (s.phase === 1 || dragged > s.dragAt) && on; } });   // (backed off and back on, or a real drag that ended on the part: it may already have been resting there)
 
   // said where each tool's minimap (the flat view) first comes up
   const MINIMAP_NOTE = 'This corner view is the <b>flat view</b>, a minimap of the scales.\nYou won’t have one in real life. It’s only here to make the marks easier to see.\nHide it, or enlarge it for a closer look, whenever you like.';
@@ -135,6 +135,7 @@
   // the jaws or rod close on the part by hand: which way to roll the thumb wheel depends on the part
   const wheelWay = () => { const h = val('fH'); return /open/.test(h) ? ['right', 'open the jaws'] : /extend/.test(h) ? ['right', 'run the depth rod out'] : ['left', 'close the jaws']; };
   const BY_HAND_CAL = { spot: 'Thumb wheel', box: [300, 200], view: 'iso', title: 'Close it on the part by hand', byHand: true, dir: () => wheelWay()[0], drag: true,
+    enter: () => { const o1 = partList && [...partList.options].find(o => o.value && o.value !== 'none'); if (partList && partList.value === 'none' && o1) pick(partList.id, o1.value); },
     text: () => `The part’s in place.\nWatch the hand. Press on the thumb wheel where the ring pulses.\nHold the button and drag ${wheelWay()[0]} along the arrow to ${wheelWay()[1]} until they touch the part.\nHold <b>Shift</b> to ease it in gently.`,
     waitFor: () => touching[tool]() };
 
@@ -207,6 +208,7 @@
           zeroArmed = false; s.armed = false; const nav = navId, alive = () => !!root && navId === nav;
           if (!hg) return openForZero(s, alive);
           const up = document.querySelector('[data-move="25.4"]'); if (up && done()) up.click();   // (the scriber goes up an inch, so there is something to bring down)
+          const st = window.__hgt && window.__hgt.state; if (st && st.part){ const x0 = st.px, x1 = -250; (async () => { for (let i = 1; i <= 20 && alive(); i++){ st.px = x0 + (x1 - x0) * i / 20; st.partTarget = null; st.partGoal = null; await new Promise(r => setTimeout(r, 30)); } })(); }
           setTimeout(() => { if (alive()){ zeroArmed = true; s.armed = true; } }, 900);
         },
         waitFor: s => !!s.armed && done(),
@@ -530,9 +532,6 @@
     { target: '#imgSeg', also: ['#glass'], title: 'Is the picture backwards?', point: '#imgSeg [data-i="inv"]', next: 'Next',
       text: 'The picture on the screen can be a <b>backwards, upside-down</b> version of the part, or the right way round. It depends on the kind of comparator.\nA simple lens turns the image <b>upside down and reversed</b>, left for right, the way a camera lens does. Many horizontal projectors show exactly that, a backwards version of the part, unless they have <b>erecting optics</b> that turn it back. Many newer bench-top units do, so their screen shows the part the right way round.\nSo it depends on the machine. To find out which you have, move the platform and watch the part: on a reversed screen it moves the opposite way, left for right and up for down.\nPress <b>Inverted</b> to see what a reversed picture looks like, and <b>Upright image</b> to turn it back. Moves, edges and angles still read true either way, you just have to think in the screen\u2019s direction.' },
     { target: '#glass', title: 'Judged by eye, not by touch', next: 'Next', text: 'A comparator is not perfect: it is a visual estimate. Nothing touches the part.\nA micrometer feels the part with its contacts and a set pressure from the ratchet. Here, <b>you</b> decide where the shadow’s edge is.\nFocus, lighting, burrs, dirt, a rounded edge and where you lay the crosshair can all change the number, and two people may not agree to the last tenth.\nThe <b>On edge</b> lamp in this sim is a helper. Many machines leave that call to your eye.\nIt shines for shapes, angles and small or soft features. For a tight size, confirm it with a contact tool or a CMM.' },
-    { target: '#lensSeg', title: 'Pick a lens', point: '#lensSeg [data-m="20"]', enter: () => { press('#lensSeg [data-m="10"]'); window.__cmp.usePart('bracket'); },
-      text: () => 'The lens sets the magnification: 10×, 20×, 50× or 100×. These four buttons (where the pointer is) are the <b>lens</b> buttons.\nNot every comparator is the same: <b>some offer zooming</b>, with a lens you swap or a zoom you turn, and <b>some do not</b>: they have one fixed lens, or only a few to choose from. Check what yours has before you plan a measurement. This one lets you pick any of the four.\nTry <b>20×</b>: press the 20× button.' + (window.__cmp.S.mag === 20 ? live('That’s 20×. The screen shows 0.700 in of the part across.') : live('It is on ' + window.__cmp.S.mag + '× right now. Press 20×.')),
-      waitFor: () => window.__cmp.S.mag === 20 },
     { target: '#glass', also: ['#panel .sec[data-k="stage"]'], title: 'Touch the edge', point: '#glass', howLabel: 'Do it for me', how: () => doItForMe(cmpToEdge), enter: () => { const c = window.__cmp; c.set('x', 2.85); c.set('y', 1); c.set('z', .25); },
       text: () => 'The plate’s right edge is just to the right.\nClick and hold on the <b>screen</b> (the big picture in the 3D view, where the pointer is) and <b>drag it sideways</b>: the part slides under the crosshair. Do it right there in the 3D view, not with the slider in the left sidebar. The <b>← →</b> keys work too. Keep going until the crosshair touches the edge.\nThe <b>On edge</b> lamp lights when you are within about a thousandth.\nOn a real job, square the part first: run a long edge along X and see that it stays on the crosshair.' + (window.__cmp.S.onEdge ? live('On the edge. The lamp is lit.') : live('Not on the edge yet.')),
       waitFor: () => window.__cmp.S.onEdge },
@@ -549,7 +548,7 @@
     { target: '#panel .sec[data-k="z"]', also: ['#glass', '#dro'], title: 'A depth from Y', point: '#zR', enter: () => { const c = window.__cmp; c.set('x', 1.5); c.set('y', 1.6); },
       text: () => 'The crosshair is on the raised boss now, so the plate face is blurred.\nRefocus on the boss’s top face and read Y.' + (Math.abs(window.__cmp.S.zUnder - .5) < 1e-6 && window.__cmp.S.focus > .9 ? live('Sharp on the boss. Y reads ' + $('dZ').textContent + ': that is how far the boss stands out from the plate.') : live('Focus is at ' + Math.round(window.__cmp.S.focus * 100) + '%.')),
       waitFor: () => Math.abs(window.__cmp.S.zUnder - .5) < 1e-6 && window.__cmp.S.focus > .9 },
-    { target: '#panel .sec[data-k="ang"]', also: ['#glass', '#dro'], title: 'Angles: turn the screen', next: 'Next', enter: () => { press('#lightSeg [data-l="contour"]'); press('#lensSeg [data-m="10"]'); const c = window.__cmp; c.set('a', 0); c.S.o.a = 0; c.set('x', 1.2); c.set('y', 2); c.set('z', .25); },
+    { target: '#panel .sec[data-k="ang"]', also: ['#glass', '#dro'], title: 'Angles: turn the screen', next: 'Next', enter: () => { press('#lightSeg [data-l="contour"]'); const c = window.__cmp; c.set('a', 0); c.S.o.a = 0; c.set('x', 1.2); c.set('y', 2); c.set('z', .25); },
       text: () => 'A comparator measures an angle by <b>turning the crosshair</b>.\nThe ring around the screen is the <b>angle knob</b>: drag round its edge to turn the crosshair (hold <b>Shift</b> for fine turning). It is also a protractor, and the DRO shows the angle as degrees and minutes (60′ = 1°).\nThe idea is always the same: lie a line along one edge, zero, turn to the other edge, read.' },
     { target: '#dro', also: ['#glass', '#panel .sec[data-k="ang"]'], title: 'Zero on the reference edge', point: '#dro [data-z="a"]', enter: s => { const c = window.__cmp; c.set('a', 0); c.S.o.a = 7; c.set('x', 1.2); c.set('y', 2); s.z = false; },
       text: () => 'The plate’s <b>top edge</b> is the reference, and the level crosshair line already lies along it.\nPress the <b>0</b> next to <b>∠</b> so the angle counts from this edge.' + (Math.abs(window.__cmp.S.a - window.__cmp.S.o.a) < 1e-6 ? live('The angle reads 0° 00′ on the top edge.') : live('The angle reads ' + $('dA').textContent + '. Press its 0.')),
@@ -558,7 +557,7 @@
       text: () => 'The crosshair is now on the cut corner (the chamfer).\n<b>Take hold of the ring around the screen and turn it</b>, or use the Angle slider and buttons. Hold <b>Shift</b> while dragging for fine turning.\nStop when one crosshair line lies flat along the slope, with no wedge of light between them.' + (() => { const a = ((window.__cmp.S.a - window.__cmp.S.o.a) % 90 + 90) % 90, off = Math.abs(a - 45); return off < .25 ? live('The line lies along the chamfer.') : off < 3 ? live('Close: ' + off.toFixed(1) + '° to go. Finish with the small buttons.') : live('Still ' + off.toFixed(0) + '° from the slope.'); })(),
       waitFor: () => { const a = ((window.__cmp.S.a - window.__cmp.S.o.a) % 90 + 90) % 90; return Math.abs(a - 45) < .25; } },
     { target: '#dro', also: ['#glass', '#panel .sec[data-k="ang"]'], title: 'Read the angle', next: 'Next', text: () => 'The DRO reads <b>' + $('dA').textContent + '</b> from the top edge: this is a <b>45° chamfer</b>.\n' + (/^[−-]/.test($('dA').textContent) ? 'The minus sign only tells you which way you turned the screen: the slope is 45° either way.'+'\n' : '') + 'The line that matched may be the level one or the upright one. They are 90° apart, so if the number is over 90, subtract 90 (135° is the same 45° slope).\nOn the print, check which edge the angle is called from, and zero on that edge.' },
-    { target: '#dro', also: ['#glass', '#panel .sec[data-k="stage"]'], howLabel: 'Do it for me', how: () => doItForMe(async alive => { const c = window.__cmp; for (const a of [0, 120, 240]){ if (!alive()) return; const t = a * Math.PI / 180; c.set('x', 1.5 + .4375 * Math.cos(t)); c.set('y', 1 + .4375 * Math.sin(t)); await dhWait(450); const b = document.querySelector('#ptBtn'); if (b) await dhStep({}, b, alive); await dhWait(350); } }), title: 'Find a circle from 3 points', point: () => window.__cmp.S.onEdge ? '#ptBtn' : '#glass', enter: () => { press('#lensSeg [data-m="10"]'); const c = window.__cmp; c.clearPoints(); c.set('a', 0); c.set('x', 1.5 + .4375); c.set('y', 1); c.set('z', .5); },
+    { target: '#dro', also: ['#glass', '#panel .sec[data-k="stage"]'], howLabel: 'Do it for me', how: () => doItForMe(async alive => { const c = window.__cmp; for (const a of [0, 120, 240]){ if (!alive()) return; const t = a * Math.PI / 180; c.set('x', 1.5 + .4375 * Math.cos(t)); c.set('y', 1 + .4375 * Math.sin(t)); await dhWait(450); const b = document.querySelector('#ptBtn'); if (b) await dhStep({}, b, alive); await dhWait(350); } }), title: 'Find a circle from 3 points', point: () => window.__cmp.S.onEdge ? '#ptBtn' : '#glass', enter: () => { const c = window.__cmp; c.clearPoints(); c.set('a', 0); c.set('x', 1.5 + .4375); c.set('y', 1); c.set('z', .5); },
       text: () => { const c = window.__cmp, S = c.S; return 'Some DROs find a circle’s center from 3 points.\nTouch the edge of the big hole with the crosshair (the <b>On edge</b> lamp lights), press <b>Pt</b>, and do it again at two more spots around the hole.' + (S.circle ? live('Done. The hole is Ø' + $('dCir').textContent + ' and its center is ' + $('cirInfo').textContent.replace('Center ', '') + '.') : live(S.msg || ('Points taken: ' + S.pts.length + ' of 3.' + (S.onEdge ? ' You are on the edge: press Pt.' : ' Not on the edge yet.')))); },
       waitFor: () => !!window.__cmp.S.circle },
     { target: '#dro', also: ['#glass', '#panel .sec[data-k="stage"]'], title: 'Mark and measure between points', point: () => window.__cmp.S.mark ? '#scr' : '#mark', howLabel: 'Show me', how: () => doItForMe(async alive => { const m = $('mark'); if (m && !window.__cmp.S.mark && alive()){ await dhStep({}, m, alive); await dhWait(500); } const scr = $('scr'); if (scr && alive()) await dhDrag(scr, [.62, .55], [.4, .4], alive); }), text: () => 'To measure between two spots, press <b>Mark</b>, move to the other spot and read ΔX and ΔZ.' + (window.__cmp.S.mark ? live('Marked. Move the platform and watch ΔX and ΔZ change.') : live('Press Mark to leave a mark here.')) + (window.__cmp.S.mark ? '\nThen <b>press and drag on the screen</b> to move the platform: the hand shows how.' : ''), waitFor: () => !!window.__cmp.S.mark && Math.hypot(window.__cmp.S.x - window.__cmp.S.mark.x, window.__cmp.S.y - window.__cmp.S.mark.y) > .02 },
@@ -566,10 +565,12 @@
       text: () => 'Some comparators have <b>edge detection</b>: the machine finds the edge for you, which saves hunting for it by eye.\nPress <b>Find the nearest edge</b>.' + (window.__cmp.S.onEdge && window.__cmp.S.lastEdge ? live('The crosshair jumped onto the nearest edge and the On edge lamp lit. Now zero here, move, and measure as before.') : ''),
       waitFor: () => !!(window.__cmp.S.onEdge && window.__cmp.S.lastEdge) },
     { target: '#panel .sec[data-k="auto"]', also: ['#glass', '#panel .sec[data-k="z"]', '#panel .sec[data-k="ang"]'], title: 'Auto angle, auto circle, auto focus', next: 'Next', text: 'The other buttons in <b>Auto measure</b> do the same kind of job:\n<b>Auto angle</b> finds the nearest edge and turns the nearer crosshair line along it: an upright edge reads 0, not 90. <b>Auto reset to 0°</b> under Protractor turns it back.\n<b>Auto circle</b> drives to 3 points on the nearest hole or boss, takes each one, then moves to its center.\nIn the <b>Focus</b> section, <b>Auto focus</b> keeps whatever is under the crosshair sharp. Turn the focus by hand and it gives control back to you.\nThe machine is only as good as its picture: check that the edge it found is the one you meant.' },
-    { title: 'You can measure with it now', text: 'You found edges, zeroed, measured a width, focused for a depth and read an angle.\nThe DRO shows tenths, but your eye on the edge is the real limit: use a higher lens, take a reading more than once, and compare.\nIn Flowpath, the Measure this part button loads your own CAM part here.' }
+    { title: 'You can measure with it now', text: 'You found edges, zeroed, measured a width, focused for a depth and read an angle.\nThe DRO shows tenths, but your eye on the edge is the real limit: take a reading more than once, and compare.\nIn Flowpath, the Measure this part button loads your own CAM part here.' }
   ];
   // the comparator tour opens with a choice of what to measure (or everything); each choice is a short path through the same steps (numbers = the steps above, 0 is the intro)
-  { const ALL = TOURS.cmp; ALL.push({ target: '#chartSeg', also: ['#glass'], title: 'The radius chart', point: '#chartSeg [data-c="rings"]', enter: () => { press('#lensSeg [data-m="50"]'); }, text: () => "Some comparators come with a <b>chart</b> on the glass: rings .002 apart, a heavier one every .010, each marked with its radius.\nPress <b>Radius chart</b> to put one on the screen." + (window.__cmp.S.chart ? live('The chart is on. The rings are drawn at the size of the part, so they change with the lens.') : live('Press Radius chart.')), waitFor: () => !!window.__cmp.S.chart }, { target: '#glass', also: ['#chartSeg', '#panel .sec[data-k="stage"]'], title: 'Read a radius from a ring', next: 'Next', text: "To measure a radius, bring a rounded edge under the chart and move the platform until one ring lies <b>right along the edge</b>, with no gap of light between them.\nRead the number on that ring: that is the radius, in inches. Double it for a diameter.\nA higher lens spreads the rings out: at 100× they are .002 apart. Check the answer against the 3-point circle on the readout." }); const T = { dist: [1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 20], center: [1, 2, 3, 4, 5, 6, 9, 16, 18, 20], rad: [1, 2, 3, 4, 5, 6, 9, 21, 22, 16, 18, 20], angle: [1, 2, 3, 4, 5, 6, 12, 13, 14, 15, 19, 20], all: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 20] };
+  { const ALL = TOURS.cmp; ALL.push({ target: '#chartSeg', also: ['#glass'], title: 'The radius chart', point: '#chartSeg [data-c="rings"]', text: () => "Some comparators come with a <b>chart</b> on the glass: rings .005 apart (zoomed far out, only the heavier ring every .025 is drawn), each heavier one marked with its radius.\nPress <b>Radius chart</b> (or the <b>Rings</b> button on the screen) to put one on the screen. Press it again to take it off." + (window.__cmp.S.chart ? live('The chart is on. The rings are drawn at the size of the part.') : live('Press Radius chart.')), waitFor: () => !!window.__cmp.S.chart }, { target: '#glass', also: ['#chartSeg', '#panel .sec[data-k="stage"]'], title: 'Read a radius from a ring', next: 'Next', drag: true, dir: 'left', circ: true, enter: () => { if (!window.__cmp.S.chart) press('#chartSeg [data-c="rings"]'); try { const C = window.__cmp, c = C.hintCirc(); if (c && Math.hypot(C.S.x - c.cx, C.S.y - c.cy) < .1){ C.set('x', c.cx - .45); C.set('y', c.cy + .25); } } catch (e) {} }, text: "To measure a radius, bring the rounded edge to the <b>middle of the screen</b>. The round edge is outlined in <b>blue</b> and the spot it has to reach is the <b>dashed white ring</b> in the middle: drag along the big arrow until the blue outline sits on the white one. Then <b>one ring lies right along the whole edge</b>, with no gap of light between them. Any ring that fits the edge all the way round is the right one.\nRead the number on that ring: that is the radius, in inches. Double it for a diameter.\nThe rings are .005 apart, and the heavier labeled ones are every .025. Check the answer against the 3-point circle on the readout." }); ALL.push({ target: '#panel .sec[data-k="auto"]', also: ['#glass', '#dro'], title: 'Let the machine find the circle', point: '#acBtn', howLabel: 'Do it for me', how: () => doItForMe(async alive => { const b = $('acBtn'); if (b && alive()) await dhStep({}, b, alive); for (let w = 0; w < 120 && alive() && !window.__cmp.S.circle; w++) await dhWait(200); }), enter: () => { const c = window.__cmp; c.usePart('bracket'); c.clearPoints(); c.set('a', 0); c.set('x', 1.5); c.set('y', 1); c.set('z', .5); },
+      text: () => { const S = window.__cmp.S; return 'Some comparators can find a circle for you, no hunting for three points.\nPress <b>Auto circle</b>: the machine drives to three points on the nearest hole, takes each one, then moves to its center.' + (S.circle ? live('Done. The hole is Ø' + $('dCir').textContent + ' and its center is ' + $('cirInfo').textContent.replace('Center ', '') + '.') : live(S.msg || 'Press Auto circle.')); },
+      waitFor: () => !!window.__cmp.S.circle }); const T = { dist: [1, 2, 3, 4, 5, 6, 7, 8, 16, 19], center: [1, 2, 3, 4, 5, 8, 15, 22, 19], rad: [1, 2, 3, 4, 5, 8, 20, 21, 15, 17, 19], angle: [1, 2, 3, 4, 5, 11, 12, 13, 14, 18, 19], all: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 22, 18, 20, 21, 19] };   // (the 'Pick a lens' step is gone, so every number after 4 moved down one)
     const CH = { choose: [['all', 'Learn everything in one tutorial'], ['dist', 'A distance: up and down, or side to side'], ['center', 'The center of a circle'], ['rad', 'A radius or a diameter'], ['angle', 'An angle']], title: 'What do you want to measure?', text: 'Pick one and I will teach just that, step by step.\nOr pick <b>everything</b> to learn the whole comparator in one tutorial. You can run <b>How do I use it?</b> again any time.' };
     TOURS.cmp = u => T[u] ? [CH, ALL[0]].concat(T[u].map(i => ALL[i])) : [CH]; }
 
@@ -619,8 +620,8 @@
     { target: '#boreHud', howLabel: 'Do it for me', how: () => doItForMe(async alive => { const b = window.__bore, Q = s => document.querySelector(s);
         if (!b.S.inBore && alive()){ const e = Q('#hudIn'); if (e && !e.disabled) await dhStep({}, e, alive); await bUntil(() => b.S.inBore, 1500); }
         if (alive()) await bDeep(alive, 850);
-        if (alive() && b.S.inBore){ const e = Q('#hudRat'); if (e && !e.disabled) await dhStep({}, e, alive); await bUntil(() => b.S.depth >= .8 && b.S.inBore && b.status()[1] === 'ok', 8000); } }), title: 'Check the taper', enter: () => { const b = window.__bore; if (b){ b.S.depth = 0; const d = $('dR'); if (d) d.value = 0; if (b.S.inBore) b.setT(b.S.t); } },
-      text: () => { const b = window.__bore; return 'Bores are rarely perfect. Move the head deeper: drag the tool further down into the bore (or use the <b>Depth</b> slider on the left), then press <b>Snug</b> in the bar at the top to ratchet again.\nIf the reading changes, the bore tapers.' + live('Depth ' + Math.round(b.S.depth * 100) + '%. It reads ' + $('cR').textContent + '.'); },
+        if (alive() && b.S.inBore){ const e = Q('#hudRat'); if (e && !e.disabled) await dhStep({}, e, alive); await bUntil(() => b.S.depth >= .8 && b.S.inBore && b.status()[1] === 'ok', 8000); } }), title: 'Check the taper', enter: () => { const b = window.__bore; if (b){ b.S.depth = 0; const d = $('dR'); if (d) d.value = 0; if (b.S.inBore) b.setT(0); } },
+      text: () => { const b = window.__bore; return 'Bores are rarely perfect. The contacts are backed off, so the tool is free to move. Move the head deeper: drag the tool further down into the bore (or use the <b>Depth</b> slider on the left), then press <b>Snug</b> in the bar at the top to ratchet again.\nIf the reading changes, the bore tapers.' + live('Depth ' + Math.round(b.S.depth * 100) + '%. It reads ' + $('cR').textContent + '.'); },
       waitFor: () => { const b = window.__bore; return b.S.depth >= .8 && b.S.inBore && b.status()[1] === 'ok'; } },
     { target: '#cards', also: ['#stage'], title: 'The three keys', next: 'Next', text: () => '<b>HOLD</b> freezes the number so you can pull the tool out of the bore and still read it. <b>ZERO/ABS</b> zeroes the display here, or goes back to the true absolute reading. <b>PRESET</b> types in a known size, like the size marked on the setting ring.\nEither way the reading is only as good as your setting and your feel for the ratchet: a digital one can be fooled just like any other.' },
     { target: '#boreHud', point: '#hudPart', howLabel: 'Do it for me', how: () => doItForMe(async alive => { { const e = document.querySelector('#hudPart'); if (e && !e.disabled && alive()) await dhStep({}, e, alive); } const hb = document.querySelector('.gd-how'); if (hb) hb.textContent = 'Measuring…'; await bUntil(() => !alive() || /^Done/.test($('autoN').textContent), 90000); }), title: 'Let the machine measure it', enter: () => { const n = $('autoN'); if (n) n.textContent = ''; },
@@ -644,7 +645,7 @@
   const readyAt = pre => { if (window.__setLock){ window.__setLock('bezel', false, true); window.__setLock('post', false, true); window.__setLock('fine', false, true); } press('#typeSeg [data-t="plunger"]'); press('#gradSeg [data-g="0.0001"]'); const i = I(); if (i.WORKS[i.S.work].type !== 'surface') pickSel('workSel', 0); i.S.spin = false; i.set('x', 0); i.set('pre', pre); i.set('bz', i.p() / i.perRev() * 360); i.reset(); };
   // a skipped step must not leave the lever lessons on the wrong type or on a flat block
   const onShaft = () => { if (I().WORKS[I().S.work].type !== 'cyl') pickSel('workSel', 2); };
-  const leverOnShaft = () => { if (I().S.type !== 'lever') press('#typeSeg [data-t="lever"]'); onShaft(); if (window.__gdWork != null && I().S.work !== window.__gdWork && I().WORKS[window.__gdWork] && I().WORKS[window.__gdWork].type === 'cyl') pickSel('workSel', window.__gdWork); };
+  const leverOnShaft = () => { if (I().S.type !== 'lever') press('#typeSeg [data-t="lever"]'); if (window.__indPath === 'flatL'){ if (I().WORKS[I().S.work].type !== 'surface') pickSel('workSel', 0); return; } onShaft(); if (window.__gdWork != null && I().S.work !== window.__gdWork && I().WORKS[window.__gdWork] && I().WORKS[window.__gdWork].type === 'cyl') pickSel('workSel', window.__gdWork); };
   TOURS.ind = [
     INTRO('dial indicator', 'Hi, and welcome.\nAn indicator shows tiny changes, and by the end of this you will trust what its needle tells you.'),
     // ---- learn to read an indicator before measuring anything (for any indicator) ----
@@ -679,21 +680,26 @@
       waitFor: () => I().S.grad === .0001 },
     { target: '#gl', also: ['#dialMap'], title: 'The finer marks', spot: 'marks:1', box: [130, 130], enter: () => { press('#gradSeg [data-g="0.0001"]'); window.__indShow && window.__indShow([{"p":"face","t":"Dial"}], 'dial'); },
       text: () => { const g = I().S.grad; return (g === .0001 ? 'For the <b>.0001 in</b> graduation, every one of these marks means <b>one tenth</b>: 0.0001 in. One full turn of the needle is 0.010 in.' : 'For the <b>.0005 in</b> graduation, every one of these marks means <b>five tenths</b>: 0.0005 in. One full turn of the needle is 0.050 in.') + '\nMake sure you pay attention to the graduation: the same dial can be either, and the printed number on the face tells you which.' + live('Pointing at one mark: it is worth ' + g + ' in.'); }, next: 'Next' },
-    { target: '#gl', also: ['#zeroBtn'], title: 'Zero it before it touches', enter: () => { window.__noZeroBtn = true; setTimeout(() => { window.__indShow && window.__indShow([{"p":"bezel","t":"Bezel: click here and drag"},{"p":"needle","t":"Bring the 0 under the needle"}], 'dial', true); }, 60); if (window.__setLock) window.__setLock('bezel', false, true); press('#typeSeg [data-t="plunger"]'); pickSel('workSel', 0); const i = I(); i.S.spin = false; i.set('x', 0); i.set('pre', -.01); i.set('bz', 47); i.reset(); },
-      how: () => doItForMe(async alive => { const i = I(); const goal = (i.p() / i.perRev() * 360) % 360; for (let k = 0; k < 80 && alive() && !nearZero(); k++){ const cur = i.S.bz; let d = ((goal - cur + 540) % 360) - 180; i.set('bz', cur + Math.sign(d) * Math.min(Math.abs(d), 3)); i.reset(); await dhWait(30); } }),
-      text: () => 'Start with <b>nothing touching</b>. ' + (nearZero() && !I().touching() ? 'The needle is on the 0: that is zeroed.' : 'The needle is not on the 0: the 0 mark has been turned away from it.') + '\nThe black ring around the dial is the <b>bezel</b> (the lit window shows it). <b>Click the bezel and drag it round</b> with your mouse, like turning a real ring with your thumb. The whole face turns with it.\nStop when the <b>0 mark sits right under the needle</b>.\nThe Zero button is switched off in this lesson: you are doing it by hand to feel how the bezel moves.' + live(I().touching() ? 'It is touching: raise it first.' : nearZero() ? 'Zeroed, and nothing is touching.' : 'The needle is ' + Math.abs(I().signed() / I().S.grad).toFixed(0) + ' marks from 0. Keep dragging the bezel.'),
+    { target: '#gl', title: 'Zero it before it touches', enter: () => { window.__noZeroBtn = true; setTimeout(() => { window.__indShow && window.__indShow([{"p":"bezel","t":"Bezel: click here and drag"},{"p":"needle","t":"Bring the 0 under the needle"}], 'dial', true); }, 60); if (window.__setLock) window.__setLock('bezel', false, true); press('#typeSeg [data-t="plunger"]'); pickSel('workSel', 0); const i = I(); i.S.spin = false; i.set('x', 0); i.set('pre', -.01); i.set('bz', 47); i.reset(); },
+      how: () => doItForMe(async alive => { const i = I(), gl = $('gl'), pe = (t, q) => gl.dispatchEvent(new PointerEvent(t, { clientX: q.x, clientY: q.y, button: 0, buttons: t === 'pointerup' ? 0 : 1, bubbles: true, pointerId: 79, pointerType: 'mouse' }));
+        for (let pass = 0; pass < 8 && alive() && !nearZero(); pass++){ const d = window.__guideDrag({ spot: 'bezel' }); if (!d || !d.pts || d.pts.length < 2) break; const P = d.pts; if (!await dhGo(P[0].x, P[0].y, 700, alive)) return; dhRip(); pe('pointerdown', P[0]); for (let k = 1; k < P.length && alive() && !nearZero(); k++){ pe('pointermove', P[k]); await dhGo(P[k].x, P[k].y, 40, alive); } pe('pointerup', P[P.length - 1]); await dhWait(350); }
+        if (alive() && !nearZero()){ const goal = (i.p() / i.perRev() * 360) % 360; for (let k = 0; k < 80 && alive() && !nearZero(); k++){ const cur = i.S.bz; let d = ((goal - cur + 540) % 360) - 180; i.set('bz', cur + Math.sign(d) * Math.min(Math.abs(d), 3)); i.reset(); await dhWait(30); } } }),
+      text: () => 'Start with <b>nothing touching</b>. ' + (nearZero() && !I().touching() ? 'The needle is on the 0: that is zeroed.' : 'The needle is not on the 0: the 0 mark has been turned away from it.') + '\nThe black ring around the dial is the <b>bezel</b> (the lit window shows it). <b>Click the bezel and drag it round</b> with your mouse, like turning a real ring with your thumb. The whole face turns with it.\nStop when the <b>0 mark sits right under the needle</b>.\nDo it right on the dial in the 3D view, by hand, to feel how the bezel moves.' + live(I().touching() ? 'It is touching: raise it first.' : nearZero() ? 'Zeroed, and nothing is touching.' : 'The needle is ' + Math.abs(I().signed() / I().S.grad).toFixed(0) + ' marks from 0. Keep dragging the bezel.'),
       waitFor: () => !I().touching() && nearZero() },
-    { target: '#tapBtn', also: ['#gl'], howLabel: 'Do it for me', how: () => doItForMe(async alive => { const e = document.querySelector('#tapBtn'); if (e && !e.disabled && alive()) await dhStep({}, e, alive); await dhWait(1600); }), title: 'Tap it: does it come back?', point: '#tapBtn', enter: s => { readyAt(-.01); const i = I(); s.n = i.S.taps || 0; s.m0 = i.signed() / i.S.grad; },
-      text: s => { const i = I(); return 'Before the tip ever touches the part, check the indicator itself. Note the mark the needle is on (' + s.m0.toFixed(0) + ' now), then press <b>Tap the plunger</b>: the spring throws the needle off, and it must drop <b>straight back to the same mark</b>, every time.\nThis is the free-movement check, done in the air, with nothing loaded on it.' + live((i.S.taps || 0) > s.n && !i.tapping() ? (Math.abs(i.signed() / i.S.grad - s.m0) <= .6 ? 'Back on the same mark. It repeats: now you can trust it.' : 'It came back to a different mark: this one has a problem.') : i.tapping() ? 'Watch the needle…' : 'Not tapped yet.'); },
+    { target: '#gl', spot: 'face,plunger', box: [60, 60], drag: 'tap', howLabel: 'Do it for me', how: () => doItForMe(async alive => { await window.__wipe3d('plunger')(alive); await dhWait(1600); }), title: 'Tap it: does it come back?', enter: s => { setTimeout(() => { try { const T3 = I().three; T3.camera.position.set(0, 1.3, 10.5); T3.controls.target.set(0, .85, 0); T3.controls.update(); } catch (e) {} }, 260); readyAt(-.01); const i = I(); s.n = i.S.taps || 0; s.m0 = i.signed() / i.S.grad; },
+      text: s => { const i = I(); return 'Before the tip ever touches the part, check the indicator itself. Note the mark the needle is on (' + s.m0.toFixed(0) + ' now), then <b>click the lit plunger tip</b> to tap it: the spring throws the needle off, and it must drop <b>straight back to the same mark</b>, every time.\nThis is the free-movement check, done in the air, with nothing loaded on it.' + live((i.S.taps || 0) > s.n && !i.tapping() ? (Math.abs(i.signed() / i.S.grad - s.m0) <= .6 ? 'Back on the same mark. It repeats: now you can trust it.' : 'It came back to a different mark: this one has a problem.') : i.tapping() ? 'Watch the needle…' : 'Not tapped yet.'); },
       waitFor: s => { const i = I(); return (i.S.taps || 0) > s.n && !i.tapping() && Math.abs(i.signed() / i.S.grad - s.m0) <= .6; } },
-    { target: '#gl', also: ['#panel .sec[data-k="pre"] .nudge'], title: 'A light touch', enter: s => { s.z = I().S.bz; window.__indShow && window.__indShow([{"p":"knob","t":"Fine knob: drag it down"},{"p":"plunger","t":"Tip: it touches the work"}], 'iso'); }, how: () => doItForMe(async alive => { for (let k = 0; k < 120 && alive() && !(I().touching() && turns() > .05); k++){ window.__fineTurn && window.__fineTurn(.0002); await dhWait(35); } }),
+    { target: '#gl', title: 'A light touch', enter: s => { s.z = I().S.bz; if (window.__setLock) ['clamp', 'post', 'fine'].forEach(k => { try { window.__setLock(k, false, true); } catch (e) {} }); window.__indShow && window.__indShow([{"p":"knob","t":"Fine knob: drag it down"},{"p":"plunger","t":"Tip: it touches the work"}], 'iso'); }, how: () => doItForMe(async alive => { for (let k = 0; k < 120 && alive() && !(I().touching() && turns() > .05); k++){ window.__fineTurn && window.__fineTurn(.0002); await dhWait(35); } }),
       text: () => { const i = I(), rv = turns(); return 'Click the <b>fine knob</b> (in the lit window) and drag it down slowly until the needle just moves: a <b>light contact</b>, no more than about a quarter turn.' + live(!i.touching() ? 'Not touching yet.' : rv <= .05 ? 'Barely touching: a hair more.' : rv > .3 ? 'That is ' + rv.toFixed(2) + ' turn, too heavy: back it off.' : 'Light contact, ' + rv.toFixed(2) + ' turn. Good.'); },
       waitFor: () => I().touching() && turns() > .05 && turns() <= .3 },
-    { target: '#zeroBtn', also: ['#gl'], howLabel: 'Do it for me', how: () => doItForMe(async alive => { const i = I(); if (!i.touching()){ i.set('pre', .0025); await dhWait(900); } { const e = document.querySelector('#zeroBtn'); if (e && !e.disabled && alive()) await dhStep({}, e, alive); } await dhWait(600); }), title: 'Zero again on the contact', point: '#zeroBtn', enter: s => { s.bz0 = I().S.bz; },
-      text: s => 'The needle moved off 0 when it touched. Press <b>Zero here</b> again (or loosen the bezel clamp, turn the bezel by hand until the 0 is under the needle, and snug the clamp).\nNow every reading is measured from this contact.' + live(nearZero() && I().S.bz !== s.bz0 ? 'The needle is on 0.' : 'Needle at ' + (I().signed() / I().S.grad).toFixed(1) + ' marks from 0.'),
+    { target: '#gl', howLabel: 'Do it for me', how: () => doItForMe(async alive => { const i = I(), gl = $('gl'), pe = (t, q) => gl.dispatchEvent(new PointerEvent(t, { clientX: q.x, clientY: q.y, button: 0, buttons: t === 'pointerup' ? 0 : 1, bubbles: true, pointerId: 79, pointerType: 'mouse' }));
+        if (!i.touching()){ i.set('pre', .0025); await dhWait(900); }
+        for (let pass = 0; pass < 8 && alive() && !nearZero(); pass++){ const d = window.__guideDrag({ spot: 'bezel' }); if (!d || !d.pts || d.pts.length < 2) break; const P = d.pts; if (!await dhGo(P[0].x, P[0].y, 700, alive)) return; dhRip(); pe('pointerdown', P[0]); for (let k = 1; k < P.length && alive() && !nearZero(); k++){ pe('pointermove', P[k]); await dhGo(P[k].x, P[k].y, 40, alive); } pe('pointerup', P[P.length - 1]); await dhWait(350); }
+        if (alive() && !nearZero()){ const goal = (i.p() / i.perRev() * 360) % 360; for (let k = 0; k < 80 && alive() && !nearZero(); k++){ const cur = i.S.bz; let d = ((goal - cur + 540) % 360) - 180; i.set('bz', cur + Math.sign(d) * Math.min(Math.abs(d), 3)); i.reset(); await dhWait(30); } } await dhWait(400); }), title: 'Zero again on the contact', enter: s => { s.bz0 = I().S.bz; setTimeout(() => { window.__indShow && window.__indShow([{ p: 'bezel', t: 'Bezel: click here and drag' }, { p: 'needle', t: 'Bring the 0 under the needle' }], 'dial', true); }, 60); if (window.__setLock) window.__setLock('bezel', false, true); },
+      text: s => 'The needle moved off 0 when it touched. <b>Click the bezel</b> (the black ring round the dial, in the lit window) and <b>drag it round</b> with your mouse until the <b>0 mark sits right under the needle</b>, just like turning a real bezel with your thumb.\nNow every reading is measured from this contact.' + live(nearZero() && I().S.bz !== s.bz0 ? 'The needle is on 0.' : 'Needle at ' + (I().signed() / I().S.grad).toFixed(1) + ' marks from 0.'),
       waitFor: s => I().touching() && nearZero() && I().S.bz !== s.bz0 },
-    { target: '#panel .sec[data-k="work"], #gl', title: 'Drag across the surface', point: '#xR', enter: s => { s.mn = 9; s.mx = -9; const i = I(); if (!i.touching()){ i.set('pre', .0022); i.set('bz', i.p() / i.perRev() * 360); } i.reset(); },
-      text: s => 'Slide the work under the plunger with the <b>Along the work</b> slider, from one end of the block to the other. Watch the needle.\nThe readings under the picture keep the highest and lowest it reached.' + live('The needle has been between ' + (I().S.lo == null ? '—' : (I().S.lo / I().S.grad).toFixed(1).replace(/^-(0\.0)$/, '$1')) + ' and ' + (I().S.hi == null ? '—' : (I().S.hi / I().S.grad).toFixed(1).replace(/^-(0\.0)$/, '$1')) + ' marks.'),
+    { target: '#gl', spot: 'work', box: [200, 120], drag: true, stock: 'left', dir: 'left', title: 'Drag across the surface', howLabel: 'Do it for me', how: () => doItForMe(window.__dragStock(-1, () => I().S.x > 1.1)), enter: s => { s.mn = 9; s.mx = -9; const i = I(); if (!i.touching()){ i.set('pre', .0022); i.set('bz', i.p() / i.perRev() * 360); } i.set('x', -1.5); i.reset(); },
+      text: s => 'The indicator sits at the <b>left end</b> of the block. Click the lit block and <b>drag it slowly to the left</b>: the block slides under the plunger and the indicator travels to the right end. Watch the needle.\nThe readings under the picture keep the highest and lowest it reached.' + live('The needle has been between ' + (I().S.lo == null ? '—' : (I().S.lo / I().S.grad).toFixed(1).replace(/^-(0\.0)$/, '$1')) + ' and ' + (I().S.hi == null ? '—' : (I().S.hi / I().S.grad).toFixed(1).replace(/^-(0\.0)$/, '$1')) + ' marks.'),
       waitFor: s => { const x = I().S.x; s.mn = Math.min(s.mn, x); s.mx = Math.max(s.mx, x); return s.mn < -1 && s.mx > 1; } },
     { target: '#cards', title: 'How flat is it', next: 'Next', text: () => { const i = I(), S = i.S; return 'High minus low is the swing of the needle along the block: <b>' + (S.hi == null ? '—' : (S.hi - S.lo).toFixed(4)) + ' in</b>.\nA block that is tilted also shows a drift one way, so look at the pattern as well as the number.\nPress <b>Show actual</b> to compare with the true flatness.'; } },
     { target: '#panel .sec[data-k="work"]', also: ['#cards', '#graphBox'], title: 'Let the machine sweep it', point: '#sweepBtn', enter: () => { I().S.sweepMsg = ''; },
@@ -712,8 +718,8 @@
     { target: '#panel .sec[data-k="run"]', also: ['#gl', '#cards'], title: 'Runout mode', point: () => window.__ind.S.run ? null : '#runBtn', enter: () => { onShaft(); const i = I(); if (i.S.run) press('#runBtn'); i.S.spin = true; },
       text: () => { const i = I(), S = i.S, R = S.run ? i.runInfo() : null; return 'Turn on <b>Runout mode</b> while the shaft spins. Every mark the needle reaches turns orange. The <b>blue</b> line is the low end and the <b>green</b> line is the high end, so you can see the runout on the dial itself.\nLet the shaft make one full turn.' + live(!S.run ? 'Runout mode is off.' : !R ? 'Waiting for the tip to touch.' : S.runDeg < 359.5 ? 'Turned ' + Math.round(S.runDeg) + '° of 360°.' : 'Full turn done: circular runout ' + R.tir.toFixed(4) + ' in, about ' + (R.tir / S.grad).toFixed(1) + ' marks of color.'); },
       waitFor: () => { const S = I().S; return S.run && S.runDeg >= 359.5 && S.pLo != null; } },
-    { target: '#panel .sec[data-k="work"], #gl', also: ['#panel .sec[data-k="bezel"]'], howLabel: 'Do it for me', how: () => doItForMe(async alive => { const i = I(); if (!i.S.spin){ { const e = document.querySelector('#spinBtn'); if (e && e.offsetParent && !e.disabled && alive()) await dhStep({}, e, alive); else i.S.spin = true; } await dhWait(600); } i.set('x', 1.5); await dhWait(1000); { const e = document.querySelector('#rstBtn'); if (e && !e.disabled && alive()) await dhStep({}, e, alive); } for (let w = 0; w < 25 && alive() && !(i.S.spin && i.S.hi != null && (i.S.hi - i.S.lo) > .0004); w++) await dhWait(200); }), keepRun: true, title: 'Check along the shaft', point: '#xR', enter: () => { if (['true', 'lobe', 'off'].indexOf(I().WORKS[I().S.work].key) >= 0){ const w = $('workSel'); w.value = '3'; w.dispatchEvent(new Event('change', { bubbles: true })); } I().reset(); },
-      text: () => 'Runout is not the same everywhere on a shaft that is cocked or bent.\nMove the plunger along the shaft with <b>Along the work</b>, to near either end, press <b>Reset peaks</b>, and read the swing again.' + live('Position ' + I().S.x.toFixed(3) + ' in, swing ' + (I().S.hi == null ? '—' : (I().S.hi - I().S.lo).toFixed(4)) + ' in.'),
+    { target: '#gl', spot: 'work', box: [200, 120], drag: true, stock: 'left', dir: 'left', howLabel: 'Do it for me', how: () => doItForMe(async alive => { const i = I(); if (!i.S.spin){ { const e = document.querySelector('#spinBtn'); if (e && e.offsetParent && !e.disabled && alive()) await dhStep({}, e, alive); else i.S.spin = true; } await dhWait(600); } if (!i.touching()) i.set('pre', .003); await window.__dragStock(-1, () => I().S.x > 1.2)(alive); await dhWait(600); { const e = document.querySelector('#rstBtn'); if (e && !e.disabled && alive()) await dhStep({}, e, alive); } for (let w = 0; w < 25 && alive() && !(i.S.spin && i.S.hi != null && (i.S.hi - i.S.lo) > .0002); w++) await dhWait(200); }), keepRun: true, title: 'Check along the shaft', enter: () => { onShaft(); I().set('x', -1.5); I().reset(); setTimeout(() => { try { const T3 = I().three; T3.camera.position.set(0, 1.25, 7.5); T3.controls.target.set(0, .55, 0); T3.controls.update(); } catch (e) {} }, 260); },
+      text: () => 'Runout is not the same everywhere on a shaft that is cocked or bent.\n<b>Drag the lit block to the left</b> to slide the plunger along the shaft to near the far end, press <b>Reset peaks</b>, and read the swing again.' + live('Position ' + I().S.x.toFixed(3) + ' in, swing ' + (I().S.hi == null ? '—' : (I().S.hi - I().S.lo).toFixed(4)) + ' in.'),
       waitFor: () => I().S.spin && Math.abs(I().S.x) > 1.2 && I().S.hi != null && (I().S.hi - I().S.lo) > .0004 },
     { target: '#panel .sec[data-k="work"]', also: ['#cards', '#graphBox'], title: 'Let the machine turn the shaft', point: '#sweepBtn', enter: () => { I().S.spin = false; I().S.sweepMsg = ''; },
       text: () => 'With a shaft the button reads <b>Auto sweep: one full turn</b>. The machine lowers the tip, turns the shaft exactly once at a steady speed, and reports the high, low and circular runout (TIR) at that spot.'+(I().S.sweep ? live('Turning the shaft once&') : /^Done/.test(I().S.sweepMsg || '') ? live(I().S.sweepMsg) : '')+'\nIt checks one spot only. Slide along the shaft and sweep again to see how the runout changes.',
@@ -723,11 +729,14 @@
       waitFor: () => I().S.type === 'lever' },
     { target: '#dialMap', also: ['#gl'], title: 'Reading a lever dial', next: 'Next', enter: () => leverReady(),
       text: () => { const g = I().S.grad; return 'The lever dial is <b>balanced</b>: 0 is at the top and the numbers count <b>up both ways</b> from it, so the needle goes right for plus and left for minus, the same rule as before.\nThere is <b>no counter</b>. The range is short (the needle seldom goes more than a half turn each way), so you never have to count turns. Each small mark is ' + g + ' in, and each numbered line is ten marks, so a needle on the 2 is ' + (20 * g).toFixed(4) + ' in either side of 0.\nThe numbers on the left half and the right half match. Read the number the needle has passed, add the marks beyond it, and say which side it is on.' + live('Needle at ' + (I().signed() / g).toFixed(0) + ' marks.'); } },
-    { target: '#hR', also: ['#dialMap', '#gl'], title: 'Push the stylus both ways', point: '#hR', enter: s => { leverReady(); s.pos = false; s.neg = false; },
-      text: s => 'Drag the <b>Indicator height</b> slider right, then left past the start. Right lowers the indicator, so the stylus tip is pressed <b>straight down onto the work</b> (plus); left lifts it off (minus). Watch the needle go to the right side of the dial for plus, then to the left side for minus, always counting up from 0.\nThis only moves the tip up and down: it never drags the stylus sideways. Sliding the work under the stylus comes later, and that has a direction rule: never push the tip against the way it points.\nOn the bench a high spot sends the needle right, a low spot sends it left.' + live((s.pos ? 'Plus side done. ' : 'Plus side: push the slider right. ') + (s.neg ? 'Minus side done.' : 'Minus side: pull it left.')),
+    { target: '#gl', also: ['#dialMap'], title: 'Push the stylus both ways', howLabel: 'Do it for me', how: () => doItForMe(async alive => { const i = I(), m = () => i.signed() / i.S.grad; for (let k = 0; k < 260 && alive() && m() <= 6; k++){ window.__fineTurn && window.__fineTurn(.0002); await dhWait(30); } await dhWait(500); for (let k = 0; k < 420 && alive() && m() >= -6; k++){ window.__fineTurn && window.__fineTurn(-.0002); await dhWait(30); } await dhWait(500); }), enter: s => { if (window.__setLock) ['clamp', 'post', 'fine'].forEach(k => { try { window.__setLock(k, false, true); } catch (e) {} }); setTimeout(() => { window.__indShow && window.__indShow([{ p: 'face', t: 'The case: drag down, then up' }], 'iso'); }, 60); { const i = I(); if (!(i.S.type === 'lever' && i.touching())) leverReady();   /* a dial the learner just zeroed by hand is kept as it is: on a spinning shaft the needle is off zero at this instant */ } s.pos = false; s.neg = false; },
+      text: s => '<b>Press the case</b> of the indicator (the dial, in the lit window) and <b>drag it down</b>, then <b>up</b> past where you started. Down lowers the indicator, so the stylus tip is pressed <b>straight down onto the work</b> (plus); up lifts it off (minus). Watch the needle go to the right side of the dial for plus, then to the left side for minus, always counting up from 0.\nThis only moves the tip up and down: it never drags the stylus sideways. Sliding the work under the stylus comes later, and that has a direction rule: never push the tip against the way it points.\nOn the bench a high spot sends the needle right, a low spot sends it left.' + live((s.pos ? 'Plus side done. ' : 'Plus side: drag the case down. ') + (s.neg ? 'Minus side done.' : 'Minus side: drag it up.')),
       waitFor: s => { const i = I(), m = i.signed() / i.S.grad; if (m > 5) s.pos = true; if (m < -5) s.neg = true; return s.pos && s.neg; } },
-    { target: '#panel .sec[data-k="pre"], #gl', also: ['#panel .sec[data-k="bezel"]'], title: 'Preload and zero the lever', point: () => window.__ind.touching() && turns() > .25 ? '#zeroBtn' : '#hR', enter: s => { leverOnShaft(); const i = I(); i.set('x', 0); i.set('pre', -.01); i.S.dir = 1; i.reset(); s.bz0 = i.S.bz; },
-      text: () => { const i = I(), rv = i.p() / i.perRev(); return 'Same routine as the plunger: lower the stylus to a <b>light contact</b>, about half a turn of preload, then zero the bezel. The tap check was already done in the air, before it touched.\nOn a real one, keep the stylus close to <b>parallel</b> with the surface: the steeper it sits, the bigger the cosine error.' + live(preSay(i, rv)); },
+    { target: '#gl', drag: true, dir: 'down', get spot(){ return window.__ind && window.__ind.touching() && turns() > .25 ? 'bezel' : 'face'; }, set spot(v){}, howLabel: 'Do it for me', how: () => doItForMe(async alive => { const i = I(), gl = $('gl'), pe = (t, q) => gl.dispatchEvent(new PointerEvent(t, { clientX: q.x, clientY: q.y, button: 0, buttons: t === 'pointerup' ? 0 : 1, bubbles: true, pointerId: 79, pointerType: 'mouse' }));
+        for (let k = 0; k < 400 && alive() && !(i.touching() && turns() > .4); k++){ window.__fineTurn && window.__fineTurn(.0002); await dhWait(30); } await dhWait(500);
+        for (let pass = 0; pass < 8 && alive() && !nearZero(); pass++){ const d = window.__guideDrag({ spot: 'bezel' }); if (!d || !d.pts || d.pts.length < 2) break; const P = d.pts; if (!await dhGo(P[0].x, P[0].y, 700, alive)) return; dhRip(); pe('pointerdown', P[0]); for (let k = 1; k < P.length && alive() && !nearZero(); k++){ pe('pointermove', P[k]); await dhGo(P[k].x, P[k].y, 40, alive); } pe('pointerup', P[P.length - 1]); await dhWait(350); }
+        if (alive() && !nearZero()){ const goal = (i.p() / i.perRev() * 360) % 360; for (let k = 0; k < 80 && alive() && !nearZero(); k++){ const cur = i.S.bz; let d = ((goal - cur + 540) % 360) - 180; i.set('bz', cur + Math.sign(d) * Math.min(Math.abs(d), 3)); i.reset(); await dhWait(30); } } await dhWait(400); }), title: 'Preload and zero the lever', enter: s => { if (window.__setLock) ['clamp', 'post', 'fine', 'bezel'].forEach(k => { try { window.__setLock(k, false, true); } catch (e) {} }); leverOnShaft(); const i = I(); i.set('x', 0); i.set('pre', -.01); i.S.dir = 1; i.reset(); s.bz0 = i.S.bz; },
+      text: () => { const i = I(), rv = i.p() / i.perRev(); return 'Same routine as the plunger: <b>press the case of the indicator</b> (the dial, in the lit window) and <b>drag it down</b> until the stylus is in <b>light contact</b>, about half a turn of preload, then <b>click the bezel and drag it round</b> until the 0 sits under the needle. The tap check was already done in the air, before it touched.\nOn a real one, keep the stylus close to <b>parallel</b> with the surface: the steeper it sits, the bigger the cosine error.' + live(preSay(i, rv)); },
       waitFor: s => { const i = I(), rv = i.p() / i.perRev(); return i.touching() && rv > .25 && rv < .85 && Math.abs(i.signed()) < i.S.grad * .6 && i.S.bz !== s.bz0; } },
     { target: '#spinRow, #gl', title: 'A lever drags one way only', point: () => window.__ind.S.spin ? '#dirBtn' : '#spinBtn', howLabel: 'Show me', how: () => doItForMe(async alive => { const i = I(); if (!i.S.spin){ const e = document.querySelector('#spinBtn'); if (e && e.offsetParent && !e.disabled && alive()) await dhStep({}, e, alive); else i.S.spin = true; } for (let w = 0; w < 40 && alive() && !(i.S.hi != null && (i.S.hi - i.S.lo) > .0002); w++) await dhWait(250); { const e = document.querySelector('#dirBtn'); if (e && e.offsetParent && !e.disabled && alive()) await dhStep({}, e, alive); } await dhWait(2200); }),
       enter: s => { leverOnShaft(); I().set('x', 0); I().S.dir = 1; },
@@ -738,16 +747,18 @@
   ];
   // ---- preparation first: clean the tip, clean the surface, check the stand and the graduation, check that a tap comes back to the same mark; only then zero, a light contact, zero again and the sweep ----
   { const wipe = id => async alive => { const e = document.querySelector(id); if (e && !e.disabled && alive()) await dhStep({}, e, alive); await dhWait(900); };
+    const dragStock = window.__dragStock = (sign, done) => async alive => { const sp = window.__guideSpot && window.__guideSpot('work'), g = $('gl'); if (!sp || !g || !alive()) return; const pe = (t, x) => g.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: sp.y, button: 0, buttons: t === 'pointerup' ? 0 : 1, bubbles: true, pointerId: 78, pointerType: 'mouse' })); const sx = sp.x - (I().S.type === 'lever' ? sign * 120 : 0); if (!await dhGo(sx, sp.y, 800, alive)) return; dhRip(); pe('pointerdown', sx); let x = sx; for (let k = 0; k < 200 && alive() && !done(); k++){ x += sign * 5; pe('pointermove', x); await dhGo(x, sp.y, 30, alive); } pe('pointerup', x); await dhWait(700); };   // (the hand presses the block in the 3D view and drags it slowly, exactly as the learner does)
+    const wipe3d = window.__wipe3d = part => async alive => { const sp0 = window.__guideSpot && window.__guideSpot(part), g = $('gl'); if (!sp0 || !g || !alive()) return; const hb = document.querySelector('.gd-hole:not(.none)'), hr = hb && hb.getBoundingClientRect(), sp = hr && hr.width > 20 ? { x: Math.max(hr.left + 10, Math.min(hr.right - 10, sp0.x)), y: Math.max(hr.top + 10, Math.min(hr.bottom - 10, sp0.y)) } : sp0; if (!await dhGo(sp.x, sp.y, 800, alive)) return; dhRip(); await dhWait(350); if (!alive()) return; for (const t of ['pointerdown', 'pointerup']) g.dispatchEvent(new PointerEvent(t, { clientX: sp.x, clientY: sp.y, button: 0, buttons: t === 'pointerdown' ? 1 : 0, bubbles: true, pointerId: 77, pointerType: 'mouse' })); await dhWait(900); };   // (the hand glides to the real tip or surface in the 3D view and clicks it)
     const closeUp = () => setTimeout(() => { try { const T3 = I().three; T3.camera.position.set(0, 1.25, 7.5); T3.controls.target.set(0, .55, 0); T3.controls.update(); } catch (e) {} }, 260);
     const marksOff = s => { const i = I(); return i.signed() / i.S.grad - s.m0; };
     TOURS.ind.push(
-      { target: '#tapBtn', also: ['#wipeRow', '#gl'], title: 'Clean the tip', point: '#wipeTip', howLabel: 'Do it for me', how: () => doItForMe(wipe('#wipeTip')),
+      { target: '#gl', spot: 'plunger', box: [190, 190], title: 'Clean the tip', howLabel: 'Do it for me', how: () => doItForMe(wipe3d('plunger')),
         enter: () => { readyAt(-.01); I().dirtSet(true, true); closeUp(); },
-        text: () => 'Always start clean. The <b>contact tip</b> at the bottom of the indicator is the only thing that touches the part, so a speck of grit, a chip or a film of oil on it is read as part of the part.\nWipe it with a clean, lint-free cloth. Press <b>Wipe the tip</b> and the dark specks go away.' + live(I().S.dirt.tip ? 'Grit on the tip: it would read about 0.0003 in high.' : 'The tip is clean.'),
+        text: () => 'Always start clean. The <b>contact tip</b> at the bottom of the indicator is the only thing that touches the part, so a speck of grit, a chip or a film of oil on it is read as part of the part.\nWipe it with a clean, lint-free cloth. <b>Click the lit contact tip</b> to wipe it and the dark specks go away.' + live(I().S.dirt.tip ? 'Grit on the tip: it would read about 0.0003 in high.' : 'The tip is clean.'),
         waitFor: () => !I().S.dirt.tip },
-      { target: '#tapBtn', also: ['#wipeRow', '#gl'], title: 'Clean the surface', keepDirt: true, point: '#wipeTop', howLabel: 'Do it for me', how: () => doItForMe(wipe('#wipeTop')),
+      { target: '#gl', spot: 'work', box: [260, 180], title: 'Clean the surface', keepDirt: true, howLabel: 'Do it for me', how: () => doItForMe(wipe3d('work')),
         enter: () => { readyAt(-.01); I().dirtSet(I().S.dirt.tip, true); closeUp(); },
-        text: () => 'Now the top: the <b>surface you are going to measure</b> (the part, or the reference surface). Wipe it too. A chip under the tip lifts the reading exactly like grit on the tip.\nPress <b>Wipe the surface</b>.' + live(I().S.dirt.top ? 'Grit on the surface: it would read about 0.0004 in high.' : 'The surface is clean.'),
+        text: () => 'Now the top: the <b>surface you are going to measure</b> (the part, or the reference surface). Wipe it too. A chip under the tip lifts the reading exactly like grit on the tip.\n<b>Click the lit surface</b> to wipe it.' + live(I().S.dirt.top ? 'Grit on the surface: it would read about 0.0004 in high.' : 'The surface is clean.'),
         waitFor: () => !I().S.dirt.top },
       { target: '#tapBtn', also: ['#gl'], title: 'When it does not come back', keepStuck: true, point: '#tapBtn', howLabel: 'Show me', how: () => doItForMe(async alive => { const e = document.querySelector('#tapBtn'); if (e && !e.disabled && alive()) await dhStep({}, e, alive); await dhWait(1600); }),
         enter: s => { readyAt(-.01); const i = I(); i.stickSet(true); s.n = i.S.taps || 0; s.m0 = i.signed() / i.S.grad; },
@@ -764,13 +775,13 @@
     // the lever (test) indicator gets the same preparation, and its guided motion is only ever the safe way (the stylus trailing)
     const lvOn = () => { leverReady(); I().set('pre', -.01); I().reset(); };
     const lvSteps = [
-      { target: '#tapBtn', also: ['#wipeRow', '#gl'], title: 'Clean the stylus tip and the surface', keepDirt: true, point: () => window.__ind.S.dirt.tip ? '#wipeTip' : '#wipeTop', howLabel: 'Do it for me', how: () => doItForMe(async alive => { await wipe('#wipeTip')(alive); await wipe('#wipeTop')(alive); }),
+      { target: '#gl', spot: 'stylus,work', box: [300, 200], title: 'Clean the stylus tip and the surface', keepDirt: true, howLabel: 'Do it for me', how: () => doItForMe(async alive => { await wipe3d('stylus')(alive); await wipe3d('work')(alive); }),
         enter: () => { lvOn(); I().dirtSet(true, true); closeUp(); },
-        text: () => 'The lever indicator needs the same care before anything else. The <b>ball at the end of the stylus</b> is the only thing that touches the part, and the surface under it must be clean too.\nPress <b>Wipe the tip</b>, then <b>Wipe the surface</b>.' + live((I().S.dirt.tip ? 'Stylus tip: grit. ' : 'Stylus tip: clean. ') + (I().S.dirt.top ? 'Surface: grit.' : 'Surface: clean.')),
+        text: () => 'The lever indicator needs the same care before anything else. The <b>ball at the end of the stylus</b> is the only thing that touches the part, and the surface under it must be clean too.\n<b>Click the lit stylus tip</b> to wipe it, then <b>click the lit surface</b>.' + live((I().S.dirt.tip ? 'Stylus tip: grit. ' : 'Stylus tip: clean. ') + (I().S.dirt.top ? 'Surface: grit.' : 'Surface: clean.')),
         waitFor: () => !I().S.dirt.tip && !I().S.dirt.top },
-      { target: '#tapBtn', also: ['#gl'], title: 'Tap the stylus: does it come back?', point: '#tapBtn', howLabel: 'Do it for me', how: () => doItForMe(async alive => { const e = document.querySelector('#tapBtn'); if (e && !e.disabled && alive()) await dhStep({}, e, alive); await dhWait(1600); }),
-        enter: s => { lvOn(); const i = I(); s.n = i.S.taps || 0; s.m0 = i.signed() / i.S.grad; },
-        text: s => { const i = I(); return 'Before the stylus touches the part, check the indicator itself: note the mark the needle is on, press <b>Tap the stylus</b>, and it must swing back to <b>exactly the same mark</b>.\nIf it does not, do not use it (see the plunger lesson on what to do).' + live((i.S.taps || 0) > s.n && !i.tapping() ? (Math.abs(i.signed() / i.S.grad - s.m0) <= .6 ? 'Back on the same mark: good.' : 'It came back to a different mark.') : i.tapping() ? 'Watch the needle…' : 'Not tapped yet.'); },
+      { target: '#gl', spot: 'face,stylus', box: [60, 60], drag: 'tap', title: 'Tap the stylus: does it come back?', howLabel: 'Do it for me', how: () => doItForMe(async alive => { await window.__wipe3d('stylus')(alive); await dhWait(1600); }),
+        enter: s => { lvOn(); setTimeout(() => { try { const T3 = I().three; T3.camera.position.set(0, 1.25, 7.5); T3.controls.target.set(0, .55, 0); T3.controls.update(); } catch (e) {} }, 260); const i = I(); s.n = i.S.taps || 0; s.m0 = i.signed() / i.S.grad; },
+        text: s => { const i = I(); return 'Before the stylus touches the part, check the indicator itself: note the mark the needle is on, <b>click the lit stylus ball</b> to tap it, and it must swing back to <b>exactly the same mark</b>.\nIf it does not, do not use it (see the plunger lesson on what to do).' + live((i.S.taps || 0) > s.n && !i.tapping() ? (Math.abs(i.signed() / i.S.grad - s.m0) <= .6 ? 'Back on the same mark: good.' : 'It came back to a different mark.') : i.tapping() ? 'Watch the needle…' : 'Not tapped yet.'); },
         waitFor: s => { const i = I(); return (i.S.taps || 0) > s.n && !i.tapping() && Math.abs(i.signed() / i.S.grad - s.m0) <= .6; } }
     ];
     TOURS.ind.push(...lvSteps);
@@ -810,6 +821,8 @@
     const along = TOURS.ind.find(x => x.howLabel && /Along the work/.test(String(x.text))); if (along){ const e0 = along.enter; along.enter = function(st){ if (e0) e0.call(this, st); setTimeout(() => { window.__indShow && window.__indShow([{ p: 'plunger', t: 'Tip: slide it along the shaft' }], 'iso', true); }, 80); }; }
   })();
   // NEWTOURS>>
+/*GAGE:tours*/
+
   const build = u => {
     curUnit = u;
     const t = TOURS[tool], list = (typeof t === 'function' ? t(u) : t).filter(s => !s.hands || window.__hands);   // (the 3D hands are switched off unless js/hands.js is loaded)
@@ -852,16 +865,16 @@
 .gd-svg path{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(0,0,0,.6))}
 .gd-svg polygon{fill:var(--accent)}
 .gd-drag{position:fixed;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.gd-drag .gd-glow{fill:none;stroke:var(--accent);stroke-opacity:.14;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
-.gd-drag .gd-trail{fill:none;stroke:#fff;stroke-opacity:.9;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 11;animation:gd-march .6s linear infinite}
-.gd-drag .gd-done{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
-.gd-drag .gd-head{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.gd-drag .gd-glow{fill:none;stroke:var(--accent);stroke-opacity:.4;stroke-width:18;stroke-linecap:round;stroke-linejoin:round}
+.gd-drag .gd-trail{fill:none;stroke:#fff;stroke-opacity:.95;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 13;animation:gd-march .6s linear infinite}
+.gd-drag .gd-done{fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.gd-drag .gd-head{fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 .gd-drag .gd-grab{fill:color-mix(in srgb,var(--accent) 22%,transparent);stroke:#fff;stroke-width:1.5}
 .gd-drag .gd-ring{fill:none;stroke:var(--accent);stroke-width:1.5}
 @keyframes gd-march{to{stroke-dashoffset:-15}}
 .gd-hand{position:fixed;left:0;top:0;width:44px;height:44px;transform-origin:12px 1px;font-size:40px;line-height:1;color:#fff;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 2px 3px rgba(0,0,0,.85)) drop-shadow(0 0 1px #000)}
 .gd-hand svg,.gd-hand i{width:40px;height:40px}
-.gd-lbl{position:fixed;left:0;top:0;z-index:6;pointer-events:none;white-space:nowrap;will-change:transform;font-size:13.5px;font-weight:700;letter-spacing:.02em;color:#0b0c0e;background:var(--accent);padding:5px 10px 5px 8px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.55);display:flex;gap:6px;align-items:center}
+.gd-lbl{position:fixed;left:0;top:0;z-index:6;pointer-events:none;max-width:calc(100vw - 16px);box-sizing:border-box;line-height:1.2;will-change:transform;font-size:13.5px;font-weight:700;letter-spacing:.02em;color:#0b0c0e;background:var(--accent);padding:5px 10px 5px 8px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.55);display:flex;gap:6px;align-items:center}
 .gd-track{position:absolute;pointer-events:none;visibility:hidden}
 .gd-card{position:fixed;left:0;top:0;width:min(330px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;background:var(--panel,#16181b);color:var(--ink,#ececee);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:12px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.55);font-size:13.5px;line-height:20px}
 .gd-card h4{margin:0 26px 6px 0;font-size:15px;font-weight:600}
@@ -925,7 +938,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
   // every move to a step gets a new number; an automatic "move on" only runs if nothing has moved since
   let navId = 0;
   // the card's size is measured when its words change, not on every frame
-  const measureCard = () => { card.style.maxHeight = Math.max(120, innerHeight - 24) + 'px'; cardW = card.offsetWidth; cardH = card.offsetHeight; };   // (a card taller than the window scrolls inside itself instead of running off the page)
+  const measureCard = () => { card.style.removeProperty('width'); card._wv = ''; card.style.maxHeight = Math.max(120, innerHeight - 24) + 'px'; cardW = card.offsetWidth; cardH = card.offsetHeight; };   // (a card taller than the window scrolls inside itself instead of running off the page)
   // write a style only when it changes, so a still frame costs nothing
   const put = (el, prop, v) => { const k = '_' + prop; if (el[k] !== v){ el[k] = v; el.style[prop] = v; } };
   const mk = (tag, cls, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; (parent || root).appendChild(e); return e; };
@@ -1126,6 +1139,8 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
       STEPS.forEach(x => { x.done = false; });
       go(1);
     });
+    // pages that do not load gdrich.js still get a working pointers switch
+    if (!window.__ptrsOff){ window.__ptrsOff = () => { try { return localStorage.getItem('gd-pointers') === '0'; } catch (x) { return false; } }; window.__setPtrs = on => { try { localStorage.setItem('gd-pointers', on ? '1' : '0'); } catch (x) {} document.documentElement.classList.toggle('gd-noptr', !on); }; document.documentElement.classList.toggle('gd-noptr', window.__ptrsOff()); }
     { const pb = card.querySelector('.gd-ptr'), paint = () => { const off = window.__ptrsOff && window.__ptrsOff(); pb.classList.toggle('off', !!off); pb.setAttribute('data-tip', off ? 'Pointers: off. Click to show them' : 'Pointers: on. Click to hide them'); pb.setAttribute('aria-pressed', String(!off)); };
       paint(); pb.addEventListener('click', () => { window.__setPtrs(window.__ptrsOff()); paint(); }); }
     card.querySelector('.gd-back').addEventListener('click', () => go(stepI - 1));
@@ -1219,6 +1234,8 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
         if (pick == null) pick = opts.find(v => v !== v0); if (pick == null) return false;
         const dd = el.closest('.dd'), vis = (dd && dd.querySelector('.dd-btn')) || el, c = dhCenter(vis);
         if (!await dhGo(c.x, c.y, 750, alive)) return false; dhRip(); await dhWait(350);
+        if (dd && vis !== el){ vis.click(); await dhWait(500); const txt = ([...el.options].find(o => o.value === pick) || {}).textContent, it = [...dd.querySelectorAll('.dd-opt')].find(q => q.textContent === txt);   // the real list: open it, go to the choice, click it
+          if (it && alive()){ const ic = dhCenter(it); if (!await dhGo(ic.x, ic.y, 700, alive)) return false; dhRip(); await dhWait(350); if (!alive()) return false; it.click(); return true; } }
         el.value = pick; el.dispatchEvent(new Event('change', { bubbles: true })); return true;
       }
       const c = dhCenter(el); if (!await dhGo(c.x, c.y, 750, alive)) return false; dhRip(); await dhWait(350); if (!alive()) return false; el.click(); return true;
@@ -1347,7 +1364,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     card.querySelector('.gd-how').hidden = !(s.how || dhCan(s)); card.querySelector('.gd-how').disabled = false; card.querySelector('.gd-how').textContent = s.howLabel || (s.how ? 'Show me how' : 'Do it for me');   // "Show me how": a step that can act out its advice
     const doEl = card.querySelector('.gd-do');
     doEl.hidden = !(s.waitClick || s.waitFor || s.drag);
-    doEl.querySelector('span').textContent = s.drag === 'look' ? 'Follow the hand: press on empty space, hold, and drag.'
+    doEl.querySelector('span').textContent = s.drag === 'tap' ? 'Follow the hand: click where the ring pulses.' : s.drag === 'look' ? 'Follow the hand: press on empty space, hold, and drag.'
       : s.drag ? 'Follow the hand: press where the ring pulses, hold, and ' + (s.arrow3d ? 'circle round the way the arrow goes.' : 'drag along the arrow.')
       : 'Give it a try!';
     // steps that wait for a click move on by themselves a moment after it (long enough to watch it happen)
@@ -1515,7 +1532,8 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     // the card never covers what the step shows: it goes on a side of the window (and of every mark the step
     // frames on the tool) that has room, the step's own side first where it asks for one, and never off screen
     if (!cardW) measureCard();
-    const cw = cardW, ch = cardH, g = 46;   // g: room for the arrow between them
+    let cw = cardW; const g = 46; let ch = cardH;   // g: room for the arrow between them
+    const fullMax = Math.max(120, innerHeight - 24), setMax = v => { if (card._mx !== v){ card._mx = v; card.style.maxHeight = v + 'px'; } }, setW = v => { const want = v ? v + 'px' : ''; if ((card._wv || '') !== want){ card._wv = want; if (want) card.style.setProperty('width', want, 'important'); else card.style.removeProperty('width'); } }; setMax(fullMax); setW(0);
     let cx, cy;
     if (!r){ cx = (W - cw) / 2; cy = (H - ch) / 2; lastSide = -1; }
     else {
@@ -1533,6 +1551,10 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
       const kept = opts.find(o => o.side === lastSide && o.room >= 0 && !onPr(o));
       let fit = kept || opts.find(o => o.room >= 0 && !onPr(o)) || opts.find(o => o.room >= 0);
       if (!fit){
+        // a card taller than the room above or below the window shrinks into the roomier of the two and scrolls inside itself
+        { const gq = 24, ar = W - (A.x + A.w) - gq - 12, al = A.x - gq - 12, am = Math.max(ar, al); if (am >= 200 && am < cw){ const right = ar >= al; cw = Math.floor(am); setW(cw); ch = Math.min(fullMax, Math.ceil(cardH * cardW / cw * 1.08)); fit = { side: right ? 'right' : 'left', x: right ? A.x + A.w + gq : A.x - gq - cw, y: r.y + r.h / 2 - ch / 2 }; } }
+        { const sa = A.y - 24, sb = H - (A.y + A.h) - 24, rm = Math.max(sa, sb); if (!fit && rm >= 170 && rm < ch){ const up = sa >= sb; ch = Math.floor(rm); setMax(ch); fit = { side: up ? 'above' : 'below', x: r.x + r.w / 2 - cw / 2, y: up ? 12 : A.y + A.h + 12 }; } }
+        if (!fit){
         // no side has room for the card and its arrow: the place that covers least of what is shown, with only a
         // small gap (the window is big enough to need no arrow then), else a corner of the page
         const cands = order.map(x => at(x, 12)).concat([[12, 12], [W - cw - 12, 12], [12, H - ch - 12], [W - cw - 12, H - ch - 12]].map(([x, y]) => ({ side: 'corner', x, y })));
@@ -1544,6 +1566,7 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
         const clear = cands.filter(o => !onPr(o));   // (a place that leaves the pointed-at control free beats any place that covers it)
         const pool = clear.length ? clear : cands;
         fit = pool.reduce((a, o) => cover(o) < cover(a) ? o : a);
+        }
       }
       lastSide = fit.side;
       cx = fit.x; cy = fit.y;
@@ -1595,13 +1618,20 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
   // one from the tool it falls back to the way the step says, from the middle of the lit window.
   function dragPath(s, r){
     if (!s.drag || waitDone) return null;
+    if (s.drag === 'tap'){ const q = window.__guideTap && window.__guideTap(s); return q ? { pts: [{ x: q.x, y: q.y }, { x: q.x, y: q.y + 0.5 }], tap: true } : null; }
     if (s.drag === 'look'){
       const vr = $('view') && $('view').getBoundingClientRect(); if (!vr || vr.width < 80) return null;
       const cx = vr.left + vr.width*0.5, cy = vr.top + vr.height*0.8, w = Math.min(90, vr.width*0.12), pts = [];   // low in the view, where it's usually empty
       for (let i = 0; i <= 24; i++){ const u = i/24; pts.push({ x: cx - w/2 + u*w, y: cy - Math.sin(u*Math.PI)*w*0.16 }); }
       return { pts, look: true };
     }
-    const d = window.__guideDrag && window.__guideDrag(s);
+    let d = window.__guideDrag && window.__guideDrag(s);
+    // on a short landscape screen the page may be scrolled down to the panels: the scene with the tool comes back into view first
+    if (d && d.pts && d.pts.length > 1 && !d.pts.some(p => p.y > 8 && p.y < innerHeight - 8 && p.x > 0 && p.x < innerWidth) && !s.__vs && $('view')){
+      s.__vs = 1; setTimeout(() => { s.__vs = 0; }, 4000);
+      try { $('view').scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (err) {}
+      const d2 = window.__guideDrag(s); if (d2 && d2.pts && d2.pts.length > 1) d = d2;
+    }
     let pts = d && d.pts && d.pts.length > 1 ? d.pts.slice() : null;
     if (!pts){
       const dir = fn(s.dir, s); if (!dir || !r) return null;
@@ -1612,25 +1642,49 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
       // a turn too small to follow is drawn bigger round the same middle: press on the knob, then circle out round it
       const xs = pts.map(p => p.x), ys = pts.map(p => p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
       const cx = (x0 + x1)/2, cy = (y0 + y1)/2, size = Math.max(x1 - x0, y1 - y0);
-      if (size < 120){ const k = 120/Math.max(size, 1); pts = [pts[0], ...pts.map(p => ({ x: cx + (p.x - cx)*k, y: cy + (p.y - cy)*k }))]; }
-      return { pts, turn: true };
+      if (size < 120 && !d.keep){ const k = 120/Math.max(size, 1); pts = [pts[0], ...pts.map(p => ({ x: cx + (p.x - cx)*k, y: cy + (p.y - cy)*k }))]; }
+      return { pts, turn: true, cw: d.cw };
     }
     // a straight drag that reads at a glance: never shorter than 170 px, never longer than 340
     // (the tool may give a longer stretch than the move, just to aim by: len is the share of it the move takes)
     const a = pts[0], b = pts[pts.length - 1], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy);
     if (L < 0.5) return null;
-    const want = Math.max(170, Math.min(340, L*(d.len == null ? 1 : d.len)));
+    const want = Math.max(d.min == null ? 170 : d.min, Math.min(340, L*(d.len == null ? 1 : d.len)));
     return { pts: [a, { x: a.x + dx/L*want, y: a.y + dy/L*want }] };
   }
   // The hint, drawn over the dim so it always shows: the path with a trail marching the way to go and an arrowhead
   // at the end, a ring pulsing where to press, and a hand that presses there, carries the drag along the path
   // (the stretch it has covered lighting up behind it), lets go and starts again. While a button is held down
   // the hand steps aside and the path fades back, so it never gets in the way of the drag itself.
+  // a drag to make by hand must reach the tool: any button or field of the tool's own view that sits on the path (the
+  // toolbar and the Go-to bar of a short landscape screen do) lets the press fall through to the scene until the step is over
+  const thruSet = new Set();
+  function thruClear(){ thruSet.forEach(el => { el.style.pointerEvents = el.__gdPe || ''; el.__gdPe = null; }); thruSet.clear(); }
+  function thruOn(pts){
+    const spots = [];
+    for (let i = 0; i < pts.length; i++){
+      const a = pts[i], b = pts[i + 1] || a, n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)/14));
+      for (let k = 0; k < n; k++) spots.push({ x: a.x + (b.x - a.x)*k/n, y: a.y + (b.y - a.y)*k/n });
+    }
+    spots.push(pts[pts.length - 1]);
+    spots.forEach(p => {
+      if (p.x < 0 || p.y < 0 || p.x > innerWidth || p.y > innerHeight) return;
+      for (const el of document.elementsFromPoint(p.x, p.y)){
+        if (el.tagName === 'CANVAS') break;
+        if (el.closest('.gd,.gd-card,.gd-drag,.gd-lbl,.gd-hand,.gd-dim')) continue;
+        if (el === document.body || el === document.documentElement || el.contains(document.querySelector('canvas'))) continue;
+        const hit = el;
+        if (hit && !thruSet.has(hit)){ hit.__gdPe = hit.style.pointerEvents; hit.style.pointerEvents = 'none'; thruSet.add(hit); }
+      }
+    });
+  }
+  const S_TAPNAME = () => { try { return window.__ind.S.type === 'lever' ? 'Stylus' : 'Plunger'; } catch (e) { return 'Tip'; } };
   function showDrag(dg, t){
     const on = !!dg && !pressing;
     put(dragSvg, 'display', dg ? '' : 'none'); put(hand, 'display', on ? '' : 'none'); put(dragLbl, 'display', on ? '' : 'none');
-    if (!dg) { lastDragKey = ''; return; }
+    if (!dg) { lastDragKey = ''; thruClear(); return; }
     put(dragSvg, 'opacity', pressing ? '0.3' : '1');
+    ['glow', 'trail', 'done', 'head'].forEach(k => { if (dragEls[k]) put(dragEls[k], 'display', dg.tap ? 'none' : ''); });
     const pts = dg.pts, f = v => v.toFixed(1), cum = [0];
     for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
     const total = cum[cum.length - 1] || 1;
@@ -1642,11 +1696,12 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     const d = 'M' + pts.map(p => f(p.x) + ',' + f(p.y)).join('L');
     if (d !== lastDragKey){
       lastDragKey = d;
+      try { thruOn(pts); } catch (err) {}
       const E = dragEls;
       E.glow.setAttribute('d', d); E.trail.setAttribute('d', d); E.done.setAttribute('d', d);
       // the arrowhead sits on the end, along the last stretch; the press ring on the start
       const e = pts[pts.length - 1], q = at(Math.max(0, total - 12)), ux = q.ax, uy = q.ay, L = Math.hypot(ux, uy) || 1, ax = ux/L, ay = uy/L;
-      E.head.setAttribute('points', `${f(e.x - ax*9 - ay*9)},${f(e.y - ay*9 + ax*9)} ${f(e.x + ax*5)},${f(e.y + ay*5)} ${f(e.x - ax*9 + ay*9)},${f(e.y - ay*9 - ax*9)}`);   // (a slim open chevron, not a filled wedge)
+      E.head.setAttribute('points', `${f(e.x - ax*20 - ay*20)},${f(e.y - ay*20 + ax*20)} ${f(e.x + ax*10)},${f(e.y + ay*10)} ${f(e.x - ax*20 + ay*20)},${f(e.y - ay*20 - ax*20)}`);   // (a slim open chevron, not a filled wedge)
       E.grab.setAttribute('cx', f(pts[0].x)); E.grab.setAttribute('cy', f(pts[0].y)); E.grab.setAttribute('r', '8');
       E.ring.setAttribute('cx', f(pts[0].x)); E.ring.setAttribute('cy', f(pts[0].y));
     }
@@ -1665,8 +1720,9 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     put(dragEls.done, 'strokeDasharray', `${f(tr*total)} ${f(total + 20)}`);
     put(dragEls.done, 'opacity', (press > 0 ? alpha : 0).toFixed(2));
     // what to do, in a label by the start: off the far side of the path from where it goes, or above a turn
-    const lbl = dg.look ? 'Press, hold & drag to turn the view' : dg.turn ? 'Press, hold & circle round' : 'Press, hold & drag';
-    if (lbl !== lastLbl){ lastLbl = lbl; dragLbl.innerHTML = '<i class="fa-solid fa-computer-mouse"></i><span>' + lbl + '</span>'; dragLbl._w = 0; }
+    const stp = STEPS[stepI] || {}, nm = { knob: 'Fine knob', bezel: 'Bezel', work: (stp.title === 'Check along the shaft') ? 'The shaft' : 'The block' }[stp.spot];   // (a step that names its part: the label says which one it is)
+    const lbl = dg.tap ? (S_TAPNAME() + ': click the tip') : dg.look ? 'Press, hold & drag to turn the view' : dg.turn ? (nm ? nm + ': circle ' + (dg.cw === true ? 'clockwise' : dg.cw === false ? 'counterclockwise' : 'round') : 'Press, hold & circle round') : (nm ? nm + ': drag ' + (typeof stp.dir === 'string' ? stp.dir : '') : 'Press, hold & drag');
+    if (lbl !== lastLbl){ lastLbl = lbl; dragLbl.style.maxWidth = ''; dragLbl.innerHTML = '<i class="fa-solid fa-computer-mouse"></i><span>' + lbl + '</span>'; dragLbl._w = 0; }
     { const ow = dragLbl.offsetWidth; if (ow){ dragLbl._w = ow; dragLbl._h = dragLbl.offsetHeight; } }   // (measured every frame: the icon font or a new size can change its width after the first look)
     const lw = dragLbl._w || 150, lh = dragLbl._h || 26;
     let lx, ly;
@@ -1684,7 +1740,8 @@ body.guiding .flat.gd-away{opacity:0;visibility:hidden;pointer-events:none;trans
     if (card && !card.hidden){ const cb = card.getBoundingClientRect(), hit = (x, y) => !(x + lw + 8 <= cb.left || x - 8 >= cb.right || y + lh + 8 <= cb.top || y - 8 >= cb.bottom), fit = (x, y) => x >= 8 && y >= 8 && x + lw <= innerWidth - 8 && y + lh <= innerHeight - 8;
       if (hit(lx, ly)){ const a = pts[0], mx = dg.turn || dg.look ? (Math.min(...pts.map(q => q.x)) + Math.max(...pts.map(q => q.x))) / 2 : a.x, my = dg.turn || dg.look ? (Math.min(...pts.map(q => q.y)) + Math.max(...pts.map(q => q.y))) / 2 : a.y;
         const C = [[mx - lw / 2, my - lh - 30], [mx - lw / 2, my + 30], [mx - lw - 30, my - lh / 2], [mx + 30, my - lh / 2], [mx - lw / 2, my - lh - 64], [mx - lw / 2, my + 64]];
-        for (const [x, y] of C){ if (fit(x, y) && !hit(x, y)){ lx = x; ly = y; break; } } } }
+        for (const [x0, y] of C){ const x = Math.max(8, Math.min(innerWidth - lw - 8, x0)); if (fit(x, y) && !hit(x, y)){ lx = x; ly = y; break; } }
+        if (hit(lx, ly)){ let bx = null, bd = 1e9; for (let gy = 8; gy <= innerHeight - lh - 8; gy += 12) for (let gx = 8; gx <= innerWidth - lw - 8; gx += 12){ if (hit(gx, gy)) continue; const dd = Math.hypot(gx + lw / 2 - mx, gy + lh / 2 - my); if (dd < bd){ bd = dd; bx = [gx, gy]; } } if (bx){ lx = bx[0]; ly = bx[1]; } else { const free = Math.max(innerWidth - cb.right, cb.left) - 24; if (free >= 100 && free < lw) dragLbl.style.maxWidth = Math.floor(free) + 'px'; } } } }
     put(dragLbl, 'transform', `translate(${Math.round(lx)}px,${Math.round(ly)}px)`);
   }
 

@@ -730,6 +730,7 @@
     $('workNote').textContent = w.note + (S.reveal ? ' True swing ' + (w.type === 'surface' ? 'along the whole block: ' : 'here: ') + unit(trueSwing()) + (S.mm ? ' mm.' : ' in.') : '');
     $('spinRow').hidden = $('rpmLbl').hidden = $('angLbl').hidden = w.type !== 'cyl'; $('lenRow').hidden = w.type !== 'cyl'; { const wn = lenWin(), f = v => (v + RANGE + .1).toFixed(2) + ' in'; $('lenSl').hidden = LEN.m !== 'range'; $('lenAv').textContent = f(LEN.a); $('lenBv').textContent = f(LEN.b);
       document.querySelectorAll('#lenSeg button').forEach(b => b.classList.toggle('on', b.dataset.l === LEN.m)); $('lenN').textContent = LEN.m === 'spot' ? 'Runout at the one spot under the tip. Slide along the shaft to check another place.' : LEN.m === 'range' ? 'The amber rings mark the stretch (measured from the left end of the shaft). The auto sweep turns the shaft while the tip travels the whole stretch.' : 'The auto sweep turns the shaft while the tip travels from one end to the other.'; updLen(); } $('spinBtn').textContent = S.spin ? 'Stop it' : 'Spin it'; $('angR').disabled = S.spin; $('rpmR').disabled = false;
+    document.body.classList.toggle('auto-run', !!S.sweep);   // (the side panel keeps still while the machine sweeps: js/stillpanel.js)
     { const sb = $('sweepBtn'), t = S.sweep ? 'Stop the sweep' : w.type === 'cyl' ? (LEN.m === 'spot' ? 'Auto sweep: one full turn' : 'Auto sweep: along the length') : 'Auto sweep the block'; if (sb.textContent !== t) sb.textContent = t; sb.setAttribute('aria-pressed', String(!!S.sweep)); { const ha = $('hudAuto'); if (ha){ ha.setAttribute('aria-pressed', String(!!S.sweep)); ha.classList.toggle('on', !!S.sweep); const tp = S.sweep ? 'Stop the auto measure\nThe machine is sweeping the part. Press to stop it.' : 'Auto measure\nRuns the whole pass for you at a steady speed. Touch the part or press it again to stop.'; if (ha.getAttribute('data-tip') !== tp) ha.setAttribute('data-tip', tp); } }
       $('sweepN').textContent = S.sweep ? (S.sweep.stage === 'run' ? (S.sweep.len ? 'Turning the shaft while the tip travels along it…' : S.sweep.cyl ? 'Turning the shaft once…' : 'Sliding the block along under the tip…') : 'Lifting the tip, then lowering it to a good preload…') : S.sweepMsg || (w.type === 'cyl' ? 'The machine puts the tip down, turns the shaft one full turn at a steady speed and reports high, low and the circular runout (TIR) at that spot.' : 'The machine puts the tip down and runs the whole block under it at a steady speed, then reports high, low and swing.'); }
     $('xR').value = Math.round(S.x * 1000); $('hR').value = Math.round(S.pre * 10000); $('bR').value = Math.round(((S.bz + (S.type === 'lever' ? 0 : 180)) % 360 + 360) % 360 * 10 - 1800); $('angR').value = Math.round(S.ang); $('rpmR').value = S.rpm;
@@ -853,7 +854,7 @@
   let lkDown = null;
   gl.addEventListener('pointerdown', e => { if (e.button === 0 && !bgrab) lkDown = { x: e.clientX, y: e.clientY, k: lkHit(e), t: performance.now() }; else lkDown = null; }, true);
   gl.addEventListener('pointerup', e => { const d = lkDown; lkDown = null; if (!d || !d.k || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5 || performance.now() - d.t > 600) return; if (lkHit(e) === d.k) setLock(d.k, !LKS[d.k]); });
-  gl.addEventListener('pointermove', e => { if (!e.buttons && !grab && !wgrab && !bgrab){ const k = lkHit(e); if (k){ renderer.domElement.style.cursor = k === 'fine' ? 'ns-resize' : 'pointer'; } else if (bezOn(e)){ renderer.domElement.style.cursor = LKS.bezel ? 'not-allowed' : 'grab'; } } });
+  gl.addEventListener('pointermove', e => { if (!e.buttons && !grab && !wgrab && !bgrab){ const k = lkHit(e); if (k){ renderer.domElement.style.cursor = k === 'fine' ? 'ns-resize' : 'pointer'; } else if (bezOn(e)){ renderer.domElement.style.cursor = LKS.bezel ? 'not-allowed' : 'grab'; } else if (S.type === 'lever' && leverBody(e)){ renderer.domElement.style.cursor = 'ns-resize'; } } });
   // turning the bezel by hand: drag the black ring; the face goes round with the finger
   const bezTargets = () => S.type === 'lever' ? [ring, lip] : [hw.bezelMesh], bezRoot = () => S.type === 'lever' ? lFaceG : faceG;
   const bezOn = e => { const r = renderer.domElement.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: 1 - (e.clientY - r.top) / r.height * 2 }, camera); const h = ray.intersectObjects(bezTargets(), false).find(x => visibleUp(x.object)); if (!h) return false; const k = ray.intersectObjects(lkMesh, false).find(x => visibleUp(x.object)); return !k || k.distance > h.distance; };
@@ -936,18 +937,48 @@
   };
   // the fine knob really turns the indicator down: drag it (down = lower = the needle goes plus). It cannot be locked: it is only used to fine-drag the indicator down or up.
   const SPOT_BOX = { face: [340, 340], bezel: [220, 220], needle: [190, 150], zero: [130, 130], counter: [140, 140], work: [210, 150] };
+  const spotHold = {};   // (the plunger and the needle move when tapped: the lit window keeps the size it has at rest until the tap is over)
   window.__guideSpot = name => {
     const r = renderer.domElement.getBoundingClientRect(), pts = [];
     if (name.indexOf('marks:') === 0){ name.slice(6).split(',').forEach(n => { const th = +n / 100 * TAU, v = faceG.localToWorld(new V3(Math.sin(th) * .89, Math.cos(th) * .89, .16)); pts.push([v, [120, 120]]); }); }
     else name.split(',').forEach(k => { const fn = partPos[k]; if (fn) pts.push([fn(), SPOT_BOX[k] || [150, 150]]); });
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (const [w, b] of pts){ const v = w.clone().project(camera); if (v.z > 1) continue; const x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height; x0 = Math.min(x0, x - b[0] / 2); x1 = Math.max(x1, x + b[0] / 2); y0 = Math.min(y0, y - b[1] / 2); y1 = Math.max(y1, y + b[1] / 2); }
-    return x1 < x0 ? null : { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
+    const out = x1 < x0 ? null : { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
+    if (tapping()){ if (spotHold[name]) return spotHold[name]; } else spotHold[name] = out;
+    return out;
+  };
+  let tapHold = null;   // where the lit tip is on screen (held still while the tap throws it)
+  window.__guideTap = () => { if (tapping() && tapHold) return tapHold; const r = renderer.domElement.getBoundingClientRect(), v = (S.type === 'lever' ? partPos.stylus() : partPos.plunger()).clone().project(camera); return v.z > 1 ? null : (tapHold = { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }); };
+  // wiping by hand: while there is grit on the tip or on the work, a click on that spot in the 3D view wipes it (the tutorial's hand does exactly this)
+  gl.addEventListener('pointerdown', e => {   // (in the lesson, a click on the plunger or stylus tip taps it)
+    if (e.button === 0 && document.body.classList.contains('guiding') && !S.dirt.tip && !S.dirt.top){ const r0 = renderer.domElement.getBoundingClientRect(), v = (S.type === 'lever' ? partPos.stylus() : partPos.plunger()).clone().project(camera); if (Math.hypot(e.clientX - (r0.left + (v.x + 1) / 2 * r0.width), e.clientY - (r0.top + (1 - v.y) / 2 * r0.height)) < 32){ tap(); e.stopPropagation(); e.preventDefault(); return; } }
+    if (e.button !== 0 || (!S.dirt.tip && !S.dirt.top)) return;
+    const r = renderer.domElement.getBoundingClientRect(), near = (w, rad) => { const v = w.clone().project(camera); return Math.hypot(e.clientX - (r.left + (v.x + 1) / 2 * r.width), e.clientY - (r.top + (1 - v.y) / 2 * r.height)) < rad; };
+    let hit = false;
+    if (S.dirt.tip && near(S.type === 'lever' ? partPos.stylus() : partPos.plunger(), 30)){ S.dirt.tip = false; hit = true; }
+    if (S.dirt.top && near(partPos.work(), 60)){ S.dirt.top = false; hit = true; }
+    if (hit){ ui(); e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  // the lesson's drag hint for the bezel: an arc round the dial rim, in the direction the bezel has to turn to bring the 0 under the needle (the face turns clockwise on screen when its angle grows)
+  window.__guideDrag = s => {
+    if (s && s.stock){ const r0 = renderer.domElement.getBoundingClientRect(), v = partPos.work().clone().project(camera), dx = s.stock === 'left' ? -1 : 1, c0 = { x: r0.left + (v.x + 1) / 2 * r0.width - (S.type === 'lever' ? dx * 120 : 0), y: r0.top + (1 - v.y) / 2 * r0.height }; /* the lever stylus ball sits on the block: the hand takes the block 120 px behind it */ return { pts: [c0, { x: c0.x + dx * 170, y: c0.y }] }; }
+    if (s && s.spot === 'face' && S.type === 'lever'){ const r1 = renderer.domElement.getBoundingClientRect(), v1 = partPos.face().clone().project(camera), c1 = { x: r1.left + (v1.x + 1) / 2 * r1.width, y: r1.top + (1 - v1.y) / 2 * r1.height }; return { pts: [c1, { x: c1.x, y: Math.min(c1.y + 130, r1.bottom - 8) }], min: 130 }; }   /* (the hand starts right on the dial face and drags it down) */
+    if (!s || s.spot !== 'bezel') return null;
+    const r = renderer.domElement.getBoundingClientRect(), sc = w => { const v = w.clone().project(camera); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; };
+    const c = sc(partPos.face()), b = sc(partPos.bezel()), R0 = Math.hypot(b.x - c.x, b.y - c.y); if (!(R0 > 20)) return null;
+    let dlt = (p() / perRev() * 360 - S.bz) % 360; if (dlt > 180) dlt -= 360; if (dlt < -180) dlt += 360; const cw = dlt >= 0, a0 = Math.atan2(b.y - c.y, b.x - c.x), sw = (cw ? 1 : -1) * Math.min(Math.PI * .55, Math.max(Math.min(Math.PI * .55, 44 / R0), Math.abs(dlt) * Math.PI / 180)), pts = [];   /* (the hand turns exactly as far as the 0 is from the needle, so one drag lands it instead of overshooting back and forth) */
+    if (S.type === 'lever'){   /* the lever dial is seen at a slant: walk the real bezel ring in 3D and project it, so the hand stays on the ring */
+      const RL = DR * .92, A0 = Math.atan2(DR * .74, -DR * .74), mk = dl => { const out = []; for (let i = 0; i <= 18; i++){ const a = A0 + dl * Math.abs(sw) * i / 18; out.push(sc(lFaceG.localToWorld(new V3(Math.cos(a) * RL, Math.sin(a) * RL, .18)))); } return out; };
+      let q = mk(1); const cr = (q[1].x - c.x) * (q[2].y - c.y) - (q[1].y - c.y) * (q[2].x - c.x); if ((cr > 0) !== cw) q = mk(-1); return { pts: q, turn: true, cw }; }
+    for (let i = 0; i <= 18; i++){ const a = a0 + sw * i / 18; pts.push({ x: c.x + Math.cos(a) * R0, y: c.y + Math.sin(a) * R0 }); }
+    return { pts, turn: true, cw };
   };
   let fgrab = null;
   const fineKnob = () => hw.locks.fine.k, spinFine = d => { const k = fineKnob(); k.rotateZ(d); };   // (the knurl is built along its own Z axis: turn about that, or it tumbles)
   window.__fineTurn = dp => { if (LKS.fine || LKS.post){ blocked(LKS.fine ? 'fine' : 'post'); return false; } set('pre', S.pre + dp); spinFine(dp * 120); return true; };
-  gl.addEventListener('pointerdown', e => { if (e.button !== 0 || grab || wgrab) return; if (lkHit(e) !== 'fine') return; fgrab = { y: e.clientY, x: e.clientX, moved: false, id: e.pointerId }; controls.enabled = false; gl.style.cursor = 'ns-resize'; }, true);
+  const leverBody = e => { if (S.type !== 'lever' || onStylus(e) || bezOn(e)) return false; const r = renderer.domElement.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: 1 - (e.clientY - r.top) / r.height * 2 }, camera); return ray.intersectObject(lFaceG, true).some(h => visibleUp(h.object)); };   /* (the lever's own mount has no fine knob: press the dial face and drag down to lower it, up to lift it; the rest of the case still orbits) */
+  gl.addEventListener('pointerdown', e => { if (e.button !== 0 || grab || wgrab || bgrab) return; if (lkHit(e) !== 'fine' && !leverBody(e)) return; fgrab = { y: e.clientY, x: e.clientX, moved: false, id: e.pointerId }; controls.enabled = false; gl.style.cursor = 'ns-resize'; }, true);
   gl.addEventListener('pointermove', e => { if (!fgrab) return; const dy = e.clientY - fgrab.y; if (!fgrab.moved && Math.abs(dy) < 4) return; if (!fgrab.moved){ fgrab.moved = true; controls.enabled = false; try { gl.setPointerCapture(fgrab.id); } catch (x) {} } fgrab.y = e.clientY; window.__fineTurn(dy * .0001); gl.style.cursor = 'ns-resize'; e.stopPropagation(); }, true);
   const dropFine = () => { if (fgrab){ const m = fgrab.moved; fgrab = null; controls.enabled = true; gl.style.cursor = ''; if (m) fineDragged = performance.now(); } };
   let fineDragged = 0; gl.addEventListener('pointerup', dropFine, true); gl.addEventListener('pointercancel', dropFine, true);

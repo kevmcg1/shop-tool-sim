@@ -15,12 +15,12 @@
         '.hg-ell{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}';
   (document.head || document.documentElement).appendChild(css);
 
-  var fixes = [], moved = [];
+  var fixes = [], moved = [], was = [];
   function undo(){
     fixes.forEach(function(f){ f.el.classList.remove('hg-fit', 'hg-shr', 'hg-ell'); if (f.fs) f.el.style.removeProperty('font-size'); if (f.title) f.el.removeAttribute('title'); });
     fixes = [];
-    moved.forEach(function(el){ el.style.translate = ''; });
-    moved = [];
+    moved.forEach(function(el){ var c = getComputedStyle(el).translate; el.__hgAt = c && c !== 'none' ? c.split(' ').map(parseFloat) : null; if (el.__hgSlide){ el.__hgSlide.cancel(); el.__hgSlide = null; } el.style.translate = ''; });
+    was = moved; moved = [];
   }
   function visible(el){ var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
   function ownText(el){
@@ -44,8 +44,8 @@
   function overflowing(x){
     return x.scrollWidth > x.clientWidth + 1 || (x.scrollHeight > x.clientHeight + 1 && /hidden|clip/.test(getComputedStyle(x).overflowY));
   }
-  function suspects(){
-    var out = [], all = document.body.getElementsByTagName('*');
+  function suspects(only){
+    var out = [], all = only || document.body.getElementsByTagName('*');
     for (var i = 0; i < all.length; i++){
       var x = all[i], t = x.tagName;
       if (t === 'SCRIPT' || t === 'STYLE' || t === 'CANVAS' || t === 'svg' || t === 'SVG' || t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || t === 'IFRAME') continue;
@@ -79,16 +79,16 @@
     sus.forEach(function(x){ var ls = leafs(x).filter(function(l){ return !l.classList.contains("hg-ell") && !(l.closest && l.closest("#panel")) && !floating(l, x) && bleeds(l, x); }); if (ls.length) work.push({ x: x, ls: ls }); });
     if (!work.length) return false;
     // 1. wrap
-    work.forEach(function(w){ w.ls.forEach(function(l){ if (!l.classList.contains("hg-fit") && /\s/.test(l.textContent.trim()) && Math.min(l.clientWidth || 0, w.x.clientWidth) >= 48){ l.classList.add("hg-fit"); fixes.push({ el: l }); } }); });
+    // (first all the looking, then all the changing: taking turns made the browser lay the whole page out again for every single text, up to 92 ms in one frame)
+    var wrap = []; work.forEach(function(w){ var xw = w.x.clientWidth; w.ls.forEach(function(l){ if (!l.classList.contains("hg-fit") && Math.min(l.clientWidth || 0, xw) >= 48 && /\s/.test(l.textContent.trim())) wrap.push(l); }); });
+    wrap.forEach(function(l){ if (!l.classList.contains("hg-fit")){ l.classList.add("hg-fit"); fixes.push({ el: l }); } });
     function still(w){ return w.ls.filter(function(l){ return bleeds(l, w.x); }); }
     work.forEach(function(w){ w.bad = still(w); });
     // 2. smaller, a pixel at a time
     for (var pass = 0; pass < 8; pass++){
-      var any = false;
-      work.forEach(function(w){ w.bad.forEach(function(l){
-        var fs = parseFloat(getComputedStyle(l).fontSize);
-        if (fs > MIN_FS){ any = true; l.style.fontSize = Math.max(MIN_FS, fs - 1) + "px"; var f = fixes.filter(function(q){ return q.el === l; })[0]; if (f) f.fs = 1; else fixes.push({ el: l, fs: 1 }); }
-      }); });
+      var any = false, set = [];
+      work.forEach(function(w){ w.bad.forEach(function(l){ var fs = parseFloat(getComputedStyle(l).fontSize); if (fs > MIN_FS) set.push([l, fs]); }); });
+      set.forEach(function(q){ var l = q[0]; any = true; l.style.fontSize = Math.max(MIN_FS, q[1] - 1) + "px"; var f = fixes.filter(function(k){ return k.el === l; })[0]; if (f) f.fs = 1; else fixes.push({ el: l, fs: 1 }); });
       if (!any) break;
       work.forEach(function(w){ w.bad = w.bad.filter(function(l){ return bleeds(l, w.x); }); });
     }
@@ -105,11 +105,11 @@
     for (var i = 0; i < btns.length; i++){
       var b = btns[i], r = b.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
       if (getComputedStyle(b).visibility === 'hidden') continue;
-      var root = rootOf(b); if (!root || root.tagName === 'CANVAS' || root.id === 'prDock') continue;   // (the practice dock is a layout panel, never a floating group: it must not be pushed off the bottom)
+      var root = rootOf(b); if (!root || root.tagName === 'CANVAS' || root.id === 'prDock' || root.id === 'autoDock') continue;   // (the practice dock is a layout panel, never a floating group: it must not be pushed off the bottom)
       var rr = root.getBoundingClientRect(); if (rr.width < 2 || rr.height < 2) continue;
       var pos = getComputedStyle(root).position; if (pos !== 'absolute' && pos !== 'fixed') continue;   // (in the page's flow it cannot overlap anything)
       var g = null; for (var k = 0; k < map.length; k++) if (map[k].root === root){ g = map[k]; break; }
-      if (!g){ g = { root: root, rects: [], x: 0, y: 0 }; map.push(g); }
+      if (!g){ g = { root: root, rects: [], x: 0, y: 0, stay: root.classList.contains('hud-strip') }; map.push(g); }   // (the button column at the left edge always stays where it is: whatever touches it moves)
       g.rects.push(inflate(r));
     }
     return map;
@@ -138,7 +138,7 @@
       }
       if (!pair) break;
       // the group with fewer buttons moves (the later one when equal)
-      var m = pair[0].rects.length < pair[1].rects.length ? pair[0] : pair[1];
+      var m = pair[0].stay ? pair[1] : pair[1].stay ? pair[0] : pair[0].rects.length < pair[1].rects.length ? pair[0] : pair[1];
       var bb = shifted(bbox(m), m.x, m.y), dxs = [m.x], dys = [m.y];
       all.forEach(function(o){ if (o === m) return; o.rects.forEach(function(r){ var q = shifted(r, o.x, o.y);
         dxs.push(m.x + (q.r - bb.l), m.x + (q.l - bb.r)); dys.push(m.y + (q.b - bb.t), m.y + (q.t - bb.b)); }); });
@@ -156,7 +156,37 @@
     }
     all.forEach(function(g){ if (g.x || g.y){ g.root.style.translate = Math.round(g.x) + 'px ' + Math.round(g.y) + 'px'; moved.push(g.root); } });
   }
+  // a group that has to move slides there (and back) instead of jumping
+  function slide(){
+    was.concat(moved.filter(function(el){ return was.indexOf(el) < 0; })).forEach(function(el){
+      var a = el.__hgAt || [0, 0], s = el.style.translate, b = s ? s.split(' ').map(parseFloat) : [0, 0]; a = [a[0] || 0, a[1] || 0]; b = [b[0] || 0, b[1] || 0]; el.__hgAt = null;
+      if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) < .5 || !el.animate) return;
+      el.__hgSlide = el.animate([{ translate: a[0] + 'px ' + a[1] + 'px' }, { translate: b[0] + 'px ' + b[1] + 'px' }], { duration: 260, easing: 'ease' });
+    });
+    was = [];
+  }
   // ---- when to look ----
+  // Most looks find nothing new: a button lit up, a number changed. Those only read the page, a little in each frame, and change nothing. The full look (put everything back, measure,
+  // fix again) is for when the window, the view or the page's mode changed, or when the small look found something that does not fit.
+  var sig = '', job = 0;
+  function signature(){ return innerWidth + 'x' + innerHeight + ' ' + (view ? view.clientWidth + 'x' + view.clientHeight : '') + ' ' + document.body.className; }
+  function look(settled){
+    if (busy) return; var now = signature(), my = ++job;
+    if (settled && now !== sig){ sig = now; run(); return; }
+    var all = Array.prototype.slice.call(document.body.getElementsByTagName('*')), i = 0;
+    function step(){
+      if (my !== job || busy) return; var t0 = performance.now();
+      for (; i < all.length; i++){
+        if (!(i & 15) && performance.now() - t0 > 1.5){ requestAnimationFrame(step); return; }
+        var x = all[i]; if (!x.isConnected) continue; var sus = suspects([x]);
+        if (sus.length && leafs(x).some(function(l){ return !l.classList.contains('hg-ell') && !(l.closest && l.closest('#panel')) && !floating(l, x) && bleeds(l, x); })){ full(); return; }
+      }
+      if (view){ var g = groups(); for (var a = 0; a < g.length; a++) for (var b = a + 1; b < g.length; b++) if (clashes(g[a], 0, 0, [g[b]])){ full(); return; } }
+    }
+    function full(){ var k = signature() + '|' + (settled ? 1 : 0); if (k === lastKey && performance.now() - lastEnd < 4000) return; lastKey = k; sig = signature(); run(); }
+    requestAnimationFrame(step);
+  }
+  var lastKey = '';   // (something that can not be made to fit is not tried again and again)
   function run(){
     if (busy) return; busy = true;
     try { if (mo) mo.disconnect(); } catch (e) {}
@@ -164,6 +194,7 @@
       undo();
       try { fixText(); } catch (e) { window.__hgErr = String(e && e.stack || e); }
       try { if (view) fixButtons(); } catch (e) { window.__hgErr2 = String(e && e.stack || e); }
+      try { slide(); } catch (e) { window.__hgErr4 = String(e); }
     } catch (e) { window.__hgErr3 = String(e); }
     try { if (mo) observe(); } catch (e) {}
     busy = false; lastEnd = performance.now();
@@ -179,9 +210,9 @@
   function schedule(){
     if (down) return;
     var since = performance.now() - lastEnd;
-    if (since < 300){ clearTimeout(tmr); tmr = setTimeout(run, 300 - since + 120); return; }
-    if (!raf) raf = requestAnimationFrame(function(){ raf = 0; run(); });
-    clearTimeout(tmr); tmr = setTimeout(run, 420);   // (once more when animations that were moving things have settled)
+    if (since < 300){ clearTimeout(tmr); tmr = setTimeout(look, 300 - since + 120, true); return; }
+    // (not while things are still sliding: what is measured then is wrong a moment later, and it cost the slide its frames)
+    clearTimeout(tmr); tmr = setTimeout(look, 420, true);   // (once more when animations that were moving things have settled)
   }
   // (a readout whose digits just change is looked at at most about once every second and a half: on a slow device a look every third of a second was a visible stutter; anything that changes the layout is still looked at quickly)
   function isText(r){ if (r.type === 'characterData') return true; if (r.type !== 'childList') return false; var n = Array.prototype.slice.call(r.addedNodes).concat(Array.prototype.slice.call(r.removedNodes)); return n.length > 0 && n.every(function(x){ return x.nodeType === 3; }); }

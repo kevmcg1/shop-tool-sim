@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" class="intro-on">
 <head>
-<script src="js/stabilize.js?v=20"></script>
+<script src="js/stabilize.js?v=23"></script>
 <script src="js/bubbles.js?v=12"></script>
 <script>
 // the tool that opens first has its stylesheets asked for now, alongside this page's own, so its frame (made a moment later) finds them
 // already on the way and its bubbles can start straight away. (Keep these in step with the css/ links in the tools' pages below.)
 (function(){
-  var CSS = { caliper: 'caliper.css?v=58', vernier: 'caliper.css?v=58', micrometer: 'micrometer.css?v=59', depth: 'depth.css?v=60', height: 'height.css?v=67', telescopic: 'telescopic.css?v=92' };
+  var CSS = { caliper: 'caliper.css?v=66', vernier: 'caliper.css?v=66', micrometer: 'micrometer.css?v=60', depth: 'depth.css?v=61', height: 'height.css?v=67', telescopic: 'telescopic.css?v=92' };
   var id = location.hash.slice(1); if (!CSS[id]){ try { id = localStorage.getItem('precision-tools-last'); } catch (e) {} } if (!CSS[id]) id = 'caliper';
   ['css/' + CSS[id], 'css/embeds.css?v=3'].forEach(function(u){ var l = document.createElement('link'); l.rel = 'preload'; l.as = 'style'; l.href = u; document.head.appendChild(l); });
 })();
@@ -40,7 +40,7 @@ if (location.protocol === 'file:'){
 <!-- every css/ and js/ link on this page (the tools' pages below included) carries ?v=N. Browsers keep their
      old copies of these files for a while after a change goes live, which mixes new pages with old code;
      raise N everywhere (find and replace "?v=50") whenever anything in css/ or js/ changes -->
-<link rel="stylesheet" href="css/shell.css?v=119">
+<link rel="stylesheet" href="css/shell.css?v=121">
 <link rel="stylesheet" href="css/icons.css?v=55">
 <link rel="stylesheet" href="css/chrome.css?v=8">
 <link rel="stylesheet" href="css/checkbox.css?v=3">
@@ -67,7 +67,8 @@ if (location.protocol === 'file:'){
   window.addEventListener('keydown', skip, { once: true });
   setTimeout(finish, 12000);   // safety: the real brand always comes back
   window.__introFly = skip;
-  window.__introEnd = finish;   // (Skip on the loading screen ends the opening at once)
+  window.__introEnd = finish;
+  if (/[?&]embed=1/.test(location.search)) setTimeout(finish, 0);   // (the GD&T page embeds the micrometer without the opening)   // (Skip on the loading screen ends the opening at once)
 })();
 </script>
 <div class="title-strip" role="presentation"><a class="site-link" href="https://kevmcg1.github.io/portfolio" target="_top" aria-label="Back to the portfolio at kevmcg1.github.io">KEVMCG1.GITHUB.IO</a><h1 class="title-tab" aria-label="Shop Tool Sim"><span class="brk" aria-hidden="true">[</span><span class="top">Shop Tool</span><span class="bot">Sim</span><span class="brk" aria-hidden="true">]</span></h1>
@@ -93,7 +94,7 @@ if (location.protocol === 'file:'){
 <link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="stylesheet" href="css/caliper.css?v=65">
+<link rel="stylesheet" href="css/caliper.css?v=66">
 <link rel="stylesheet" href="css/embeds.css?v=3">
 <link rel="stylesheet" href="css/icons.css?v=55">
 <link rel="stylesheet" href="css/chrome.css?v=8">
@@ -263,13 +264,47 @@ if (location.protocol === 'file:'){
       </dl>
       <p class="hp-note"><b>Fine adjust</b> slows every control down about 10×: the slider covers a 0.100″ window, and the wheel steps 0.0001″, so it takes several steps to move the needle to the next mark.</p>
     </section>
+      <section class="help care">
+      <h2>Watch out: take care of it</h2>
+      <p>A good caliper lasts for decades, and a few easy habits keep it honest. You can do all of these.</p>
+      <div class="hp-sub">Never do this</div>
+      <dl class="hp-list">
+        <div><dt>Set it down open</dt><dd>When the jaws are open, the <b>depth rod slides out of the end of the beam</b>. Lay the caliper down open and the rod is the first thing to touch the bench, so it gets bent or crushed. Close the jaws first, then put it down, every time.</dd></div>
+        <div><dt>Drop it</dt><dd>A fall can bend the beam, chip a jaw or knock the zero. Keep it in its case, or in your hand, never on the edge of a machine or on a stack of parts.</dd></div>
+        <div><dt>Scribe or pry with it</dt><dd>The jaw tips are ground to a fine edge. Use a scriber to mark metal and a screwdriver to pry, and keep the caliper for measuring only.</dd></div>
+        <div><dt>Squeeze hard</dt><dd>Close the jaws with a light, steady touch, like pinching a grape. Force bends the jaws and gives a size that is too small.</dd></div>
+        <div><dt>Measure a moving or hot part</dt><dd>Stop the spindle first, and let a warm part cool. A spinning part can snatch the jaws, and heat makes a part read bigger than it really is.</dd></div>
+      </dl>
+      <div data-inst="dial">
+      <div class="hp-sub">The dial</div>
+      <ul class="hp-acts">
+        <li><b>Keep chips out of the rack.</b> The toothed bar under the dial is what turns the needle. A chip in it makes the needle skip.</li>
+        <li><b>Do not open the dial</b> or spin the needle by hand. The gears inside are tiny.</li>
+        <li><b>Do not press down on the glass.</b></li>
+      </ul>
+      </div>
+      <div data-inst="vern">
+      <div class="hp-sub">The scales</div>
+      <ul class="hp-acts">
+        <li><b>Do not scrub the scales</b> with grit or steel wool. The numbers and lines are etched very finely.</li>
+        <li><b>Loosen the lock screw</b> before you slide the jaw, or you will wear the beam.</li>
+      </ul>
+      </div>
+      <div class="hp-sub">Every time</div>
+      <ul class="hp-acts">
+        <li><b>Wipe the jaws and the beam</b> before and after use, with a clean dry cloth.</li>
+        <li><b>Close the jaws and check for zero.</b> If it is off, clean the jaws and try again.</li>
+        <li><b>Wipe the beam with a thin film of light oil</b> before it goes away.</li>
+        <li><b>Store it in its case</b> with the jaws a hair apart (about the thickness of a sheet of paper), so they do not rust together.</li>
+      </ul>
+    </section>
   </aside>
 
   <main>
     <div id="view">
       <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the 3D engine…</span><div class="ld-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ldFill"></i></div><span class="ld-p" id="ldP">0%</span><span class="ld-c" id="ldC" hidden></span></div></div>
       <script src="js/loading.js?v=56"><\/script>
-      <script src="js/hudguard.js?v=9"><\/script>
+      <script src="js/hudguard.js?v=12"><\/script>
       <div class="actions">
         <button class="ib" id="sideBtn" aria-pressed="false" aria-label="Hide the side panel" data-tip="Hide the side panel&#10;Gives the 3D view the whole width."><i class="fa-solid fa-angles-left ic-off"></i><i class="fa-solid fa-angles-right ic-on"></i></button>
         <button class="ib" id="autoBtn" aria-label="Auto measure" data-tip="Auto measure&#10;Opens the jaws, then closes them gently on the part."><i class="fa-solid fa-wand-magic-sparkles"></i></button>
@@ -356,20 +391,20 @@ if (location.protocol === 'file:'){
 </div>
 
 
-<script src="js/icons.js?v=3"><\/script>
+<script src="js/icons.js?v=4"><\/script>
 <script src="js/popmotion.js?v=2"><\/script>
 <script type="importmap">
 { "imports": {
-  "three": "./vendor/three/three.module.min.js?v=1",
+  "three": "./vendor/three/three.module.min.js?v=3",
   "three/addons/": "./vendor/three/addons/"
 } }
 <\/script>
-<script src="js/dissolve.js?v=58"><\/script>
+<script src="js/dissolve.js?v=59"><\/script>
 <script src="js/holo.js?v=55"><\/script>
 <script src="js/plate.js?v=53"><\/script>
 <script src="js/bg-gradient.js?v=6"><\/script>
 <script src="js/mouse-settings.js?v=9"><\/script>
-<script src="js/viewfx.js?v=20"><\/script>
+<script src="js/viewfx.js?v=21"><\/script>
 <script src="js/pivot.js?v=52"><\/script>
 <script src="js/smooth.js?v=4"><\/script>
 <script src="js/tgauge.js?v=67"><\/script>
@@ -379,12 +414,13 @@ if (location.protocol === 'file:'){
 <script src="js/caliper.js?v=108"><\/script>
 <script src="js/color-dots.js?v=51"><\/script>
 <script src="js/dropdowns.js?v=53"><\/script>
-<script src="js/range-fill.js?v=52"><\/script>
+<script src="js/range-fill.js?v=53"><\/script>
+<script src="js/stillpanel.js?v=1"><\/script>
 <script src="js/quips.js?v=6"><\/script>
 <script src="js/gdrich.js?v=40"><\/script>
 <script src="js/guidebot.js?v=6"><\/script>
-<script src="js/guide.js?v=260"><\/script>
-<script src="js/tips.js?v=56"><\/script>
+<script src="js/guide.js?v=1003"><\/script>
+<script src="js/tips.js?v=57"><\/script>
 <script src="js/howread.js?v=6"><\/script>
 <script src="js/flat-units.js?v=51"><\/script>
 <script src="js/version.js?v=115"><\/script>
@@ -393,6 +429,175 @@ if (location.protocol === 'file:'){
 <script src="js/oprow.js?v=1"><\/script>
 <script src="js/changelog.js?v=58"><\/script>
 <script src="js/glide.js?v=2"><\/script>
+</body>
+</html>
+</script>
+<script type="text/html" id="tool-pindepth">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pin Depth</title>
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="stylesheet" href="css/icons.css?v=55">
+<link rel="stylesheet" href="css/pindepth.css?v=2">
+<style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
+<style id="logoType">.plate .mk,.plate .mk *{font-family:"Bebas Neue",Inter,sans-serif !important}</style>
+</head>
+<body>
+<div class="pd">
+  <aside class="pd-side" id="panel">
+    <div class="plate">
+      <h1 class="mk" style="margin:0"><span class="brk" aria-hidden="true">[</span><span class="stack"><span>Pin</span><span class="bot">Depth</span></span><span class="brk" aria-hidden="true">]</span></h1>
+      <div class="rule"></div>
+      <div class="rng">Hole depth with a pin and calipers</div>
+    </div>
+    <h2>How it goes</h2>
+    <ol class="steps" id="steps">
+      <li data-s="1" class="now"><span class="n">1</span><div><b>Pick a pin</b><span>Any pin longer than the hole. Its length is stamped on it.</span></div></li>
+      <li data-s="2"><span class="n">2</span><div><b>Drop it in the hole</b><span>It slides down and rests on the bottom.</span></div></li>
+      <li data-s="3"><span class="n">3</span><div><b>Measure what sticks out</b><span>Beam end on the pin, depth rod down to the part. Read the display.</span></div></li>
+      <li data-s="4"><span class="n">4</span><div><b>Subtract</b><span>Pin length minus the stick-out is the hole depth.</span></div></li>
+    </ol>
+    <div class="about">
+      <p><b>Why bother?</b> A depth rod does not always reach the true bottom of a small, narrow or dirty hole. A pin always does, and the part sticking out is easy to measure.</p>
+      <p style="margin:0">A drilled hole ends in a cone, so the pin rests on the cone. The answer is the depth to where the pin sits, which is the full-diameter depth.</p>
+    </div>
+  </aside>
+
+  <main class="pd-main">
+    <div class="stage" id="stage">
+      <div class="tools">
+        <button class="btn" id="newBtn" type="button"><i class="fa-solid fa-shuffle"></i><span>New hole</span></button>
+        <button class="btn" id="outBtn" type="button" disabled><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Take pin out</span></button>
+        <button class="btn go" id="dropBtn" type="button" disabled><i class="fa-solid fa-arrows-up-down"></i><span>Drop pin in</span></button>
+        <span class="sp"></span>
+        <button class="btn" id="revealBtn" type="button" disabled><i class="fa-solid fa-eye"></i><span>Show actual depth</span></button>
+      </div>
+      <div id="view"></div>
+      <div class="loading" id="loading">Loading the 3D view…</div>
+      <div class="views" role="group" aria-label="Camera views">
+        <button class="btn ic" type="button" data-view="overview" title="Overview" aria-label="Overview"><i class="fa-solid fa-cube"></i></button>
+        <button class="btn ic" type="button" data-view="contact" title="Rod on the part" aria-label="Close-up of the rod on the part"><i class="fa-solid fa-crosshairs"></i></button>
+        <button class="btn ic" type="button" data-view="display" title="Display" aria-label="Close-up of the display"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+      </div>
+      <div class="tag" id="pinLbl"></div>
+      <div class="tag dim" id="dimLbl"></div>
+      <div class="hint" id="hint"></div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="tray" id="tray" role="group" aria-label="Pins">
+      <span class="lbl">Pins<br>Ø0.625 in (15.88 mm)</span>
+    </div>
+
+    <section class="dock">
+      <div class="card" id="calCard">
+        <h3><i class="fa-solid fa-ruler-vertical"></i><span>Digital caliper, depth rod</span></h3>
+        <div class="lcdbox">
+          <div class="lcdscr" role="img" aria-label="Caliper display"><span class="lnum" id="lcd">0.0000</span><span class="lunit" id="lunit">in</span></div>
+          <div class="lside"><span class="lmm" id="lcdmm">(0.00 mm)</span><div class="status" id="status">Pick a pin to start</div></div>
+        </div>
+        <div class="btns">
+          <button class="btn" id="zeroBtn" type="button" disabled><i class="fa-solid fa-bullseye"></i><span>Zero</span></button>
+          <button class="btn" id="unitBtn" type="button" disabled><i class="fa-solid fa-right-left"></i><span>in / mm</span></button>
+          <button class="btn" id="rodBtn" type="button" disabled><i class="fa-solid fa-rotate-left"></i><span>Rod in</span></button>
+          <button class="btn" id="autoBtn" type="button" disabled><i class="fa-solid fa-wand-magic-sparkles"></i><span>Auto measure</span></button>
+          <button class="btn go" id="recBtn" type="button" disabled><i class="fa-solid fa-check"></i><span>Record reading</span></button>
+        </div>
+      </div>
+      <div class="card">
+        <h3><i class="fa-solid fa-list-ol"></i><span>Working</span></h3>
+        <div class="work">
+          <div class="row off" id="rowL"><span>Pin length (stamped on the pin)</span><b id="wL">—</b></div>
+          <div class="row off" id="rowS"><span>Sticking out (caliper reading)</span><b id="wS">—</b></div>
+          <div class="eq" id="eq">Hole depth = pin length − sticking out</div>
+          <div class="row off ans" id="rowD"><span>Hole depth</span><b id="wD">—</b></div>
+          <div class="res" id="res"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="js/icons.js?v=4"><\/script>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.min.js?v=3",
+  "three/addons/": "./vendor/three/addons/"
+} }
+<\/script>
+<script src="js/pindepth.js?v=2"><\/script>
+</body>
+</html>
+</script>
+<script type="text/html" id="tool-squareblock">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Square a Block</title>
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="stylesheet" href="css/squareblock.css?v=2">
+</head>
+<body>
+<div id="app">
+  <main id="stage">
+    <div id="gl"></div><div id="labels"></div>
+    <div id="views" role="group" aria-label="Camera views">
+      <button class="ib" data-view="iso" data-tip="Whole machine" aria-label="Whole machine"><i data-ic="cube"></i></button>
+      <button class="ib" data-view="close" data-tip="Close up on the block" aria-label="Close up"><i data-ic="magnifying-glass-plus"></i></button>
+      <button class="ib" data-view="top" data-tip="Look straight down" aria-label="From above"><i data-ic="crosshairs"></i></button>
+      <button class="ib" data-view="front" data-tip="Where you stand at the machine" aria-label="From the operator side"><i data-ic="industry"></i></button>
+      <button class="ib" data-view="end" data-tip="Look along the jaws" aria-label="Along the jaws"><i data-ic="layer-group"></i></button>
+      <button class="ib" id="lbBtn" aria-pressed="true" data-tip="Show or hide the part names" aria-label="Part names"><i data-ic="eye"></i></button>
+    </div>
+    <div id="banner"></div>
+    <div id="ctl">
+      <button id="prev" data-tip="Go back one step" aria-label="Previous step"><i data-ic="angles-left"></i><span>Back</span></button>
+      <button id="swp" data-tip="Indicate the fixed jaw along X before you start"><i data-ic="crosshairs"></i><span id="swpT">Sweep the jaw</span></button>
+      <button id="upr" data-tip="Square, then indicator: stand the block upright"><i data-ic="crosshairs"></i><span id="uprT">Set upright</span></button>
+      <button id="mill" class="pri" data-tip="Run the cut on this face"><i data-ic="play"></i><span id="millT">Mill face 1</span></button>
+      <button id="next" data-tip="Go to the next step" aria-label="Next step"><span>Next</span><i data-ic="angles-right"></i></button>
+    </div>
+  </main>
+  <aside id="panel">
+    <h1>Square a block</h1>
+    <p class="sub">Turn crooked saw-cut stock into a flat, square, parallel block on a vertical mill. Inches first, millimeters in parentheses.</p>
+    <nav id="steps" aria-label="Steps"></nav>
+    <section id="card">
+      <h2 id="sTitle"></h2>
+      <div class="blk"><h3>Do this</h3><ul id="sDo"></ul></div>
+      <div class="blk why"><h3>Why it works</h3><p id="sWhy"></p></div>
+      <div class="blk warn"><h3>Watch out</h3><p id="sWarn"></p></div>
+      <div class="blk tools" id="toolsBlk"><h3>You need</h3><p id="sTools"></p></div>
+    </section>
+    <section class="blk" id="chk"><h3>How crooked is it?</h3><div id="chkRows" class="rows"></div></section>
+    <section class="blk" id="calc"><h3>Speeds and feeds for the face mill</h3>
+      <div class="frm">
+        <label class="wide">Material<select id="cMat" aria-label="Material"></select></label>
+        <label>Cutter<select id="cTool" aria-label="Cutter"><option value="c">Carbide inserts</option><option value="h">HSS shell mill</option></select></label>
+        <label><span>Diameter, in <small id="cDiaMm">(63.5 mm)</small></span><input id="cDia" type="number" inputmode="decimal" min="0.5" max="8" step="0.125" value="2.5"></label>
+        <label>Inserts or teeth<input id="cZ" type="number" inputmode="numeric" min="1" max="16" step="1" value="5"></label>
+        <label>Machine max rpm<input id="cMax" type="number" inputmode="numeric" min="100" max="30000" step="100" value="4200"></label>
+        <label class="wide">Machine power, hp<input id="cHp" type="number" inputmode="decimal" min="0.25" max="50" step="0.5" value="2"></label>
+      </div>
+      <div id="cOut" class="rows"></div>
+      <p class="note">Starting points from typical catalog ranges for a rigid knee mill. Slow down if it chatters or the finish tears, and check your cutter maker's numbers.</p>
+    </section>
+    <button id="reset" data-tip="Back to the rough block"><i data-ic="rotate-left"></i><span>Start over</span></button>
+    <p class="keys">Keys: <b>Left</b> <b>Right</b> step, <b>S</b> sweep the jaw, <b>M</b> mill, <b>U</b> set upright. Drag to turn the view, pinch or scroll to zoom.</p>
+  </aside>
+</div>
+<script src="vendor/three.r128.min.js?v=3"><\/script>
+<script src="vendor/OrbitControls.r128.js?v=1"><\/script>
+<script src="js/squareblock.js?v=2"><\/script>
 </body>
 </html>
 </script>
@@ -407,7 +612,7 @@ if (location.protocol === 'file:'){
 <link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="stylesheet" href="css/micrometer.css?v=65">
+<link rel="stylesheet" href="css/micrometer.css?v=66">
 <link rel="stylesheet" href="css/embeds.css?v=3">
 <link rel="stylesheet" href="css/icons.css?v=55">
 <link rel="stylesheet" href="css/chrome.css?v=8">
@@ -547,7 +752,7 @@ if (location.protocol === 'file:'){
     <div id="view">
       <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the 3D engine…</span><div class="ld-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ldFill"></i></div><span class="ld-p" id="ldP">0%</span><span class="ld-c" id="ldC" hidden></span></div></div>
       <script src="js/loading.js?v=56"><\/script>
-      <script src="js/hudguard.js?v=9"><\/script>
+      <script src="js/hudguard.js?v=12"><\/script>
       <div class="actions">
         <button class="ib" id="sideBtn" aria-pressed="false" aria-label="Hide the side panel" data-tip="Hide the side panel&#10;Gives the 3D view the whole width."><i class="fa-solid fa-angles-left ic-off"></i><i class="fa-solid fa-angles-right ic-on"></i></button>
         <button class="ib" id="autoBtn" aria-label="Auto measure" data-tip="Auto measure&#10;Slides the selected feature between the faces, then closes with the ratchet."><i class="fa-solid fa-wand-magic-sparkles"></i></button>
@@ -630,32 +835,33 @@ if (location.protocol === 'file:'){
 </div>
 
 
-<script src="js/icons.js?v=3"><\/script>
+<script src="js/icons.js?v=4"><\/script>
 <script src="js/popmotion.js?v=2"><\/script>
-<script src="vendor/three.r128.min.js?v=1"><\/script>
+<script src="vendor/three.r128.min.js?v=3"><\/script>
 <script src="vendor/OrbitControls.r128.js?v=1"><\/script>
 <script src="vendor/BufferGeometryUtils.r128.js?v=1"><\/script>
-<script src="js/dissolve.js?v=58"><\/script>
+<script src="js/dissolve.js?v=59"><\/script>
 <script src="js/holo.js?v=55"><\/script>
 <script src="js/plate.js?v=53"><\/script>
 <script src="js/bg-gradient.js?v=6"><\/script>
 <script src="js/mouse-settings.js?v=9"><\/script>
-<script src="js/viewfx.js?v=20"><\/script>
+<script src="js/viewfx.js?v=21"><\/script>
 <script src="js/pivot.js?v=52"><\/script>
 <script src="js/smooth.js?v=4"><\/script>
 <script src="js/tgauge.js?v=67"><\/script>
 <!-- js/hands.js?v=73 (the 3D hands, switched off: load it with a script tag here to bring them back) -->
 <script src="js/paper.js?v=6"><\/script>
 <script src="js/spot.js?v=1"><\/script>
-<script src="js/micrometer.js?v=146"><\/script>
+<script src="js/micrometer.js?v=149"><\/script>
 <script src="js/color-dots.js?v=51"><\/script>
 <script src="js/dropdowns.js?v=53"><\/script>
-<script src="js/range-fill.js?v=52"><\/script>
+<script src="js/range-fill.js?v=53"><\/script>
+<script src="js/stillpanel.js?v=1"><\/script>
 <script src="js/quips.js?v=6"><\/script>
 <script src="js/gdrich.js?v=40"><\/script>
 <script src="js/guidebot.js?v=6"><\/script>
-<script src="js/guide.js?v=260"><\/script>
-<script src="js/tips.js?v=56"><\/script>
+<script src="js/guide.js?v=1003"><\/script>
+<script src="js/tips.js?v=57"><\/script>
 <script src="js/howread.js?v=6"><\/script>
 <script src="js/version.js?v=115"><\/script>
 <script src="js/seeyou.js?v=3"><\/script>
@@ -677,7 +883,7 @@ if (location.protocol === 'file:'){
 <link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="stylesheet" href="css/depth.css?v=67">
+<link rel="stylesheet" href="css/depth.css?v=68">
 <link rel="stylesheet" href="css/embeds.css?v=3">
 <link rel="stylesheet" href="css/icons.css?v=55">
 <link rel="stylesheet" href="css/chrome.css?v=8">
@@ -826,7 +1032,7 @@ if (location.protocol === 'file:'){
     <div id="view">
       <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the 3D engine…</span><div class="ld-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ldFill"></i></div><span class="ld-p" id="ldP">0%</span><span class="ld-c" id="ldC" hidden></span></div></div>
       <script src="js/loading.js?v=56"><\/script>
-      <script src="js/hudguard.js?v=9"><\/script>
+      <script src="js/hudguard.js?v=12"><\/script>
       <div class="actions">
         <button class="ib" id="sideBtn" aria-pressed="false" aria-label="Hide the side panel" data-tip="Hide the side panel&#10;Gives the 3D view the whole width."><i class="fa-solid fa-angles-left ic-off"></i><i class="fa-solid fa-angles-right ic-on"></i></button>
         <button class="ib" id="autoBtn" aria-label="Auto measure" data-tip="Auto measure&#10;Backs the rod off, lifts, slides the part under the base and runs the rod down with the ratchet."><i class="fa-solid fa-wand-magic-sparkles"></i></button>
@@ -914,30 +1120,31 @@ if (location.protocol === 'file:'){
 </div>
 
 
-<script src="js/icons.js?v=3"><\/script>
+<script src="js/icons.js?v=4"><\/script>
 <script src="js/popmotion.js?v=2"><\/script>
-<script src="vendor/three.r128.min.js?v=1"><\/script>
+<script src="vendor/three.r128.min.js?v=3"><\/script>
 <script src="vendor/OrbitControls.r128.js?v=1"><\/script>
 <script src="vendor/BufferGeometryUtils.r128.js?v=1"><\/script>
 <script src="vendor/clipper.js?v=1"><\/script>
-<script src="js/dissolve.js?v=58"><\/script>
+<script src="js/dissolve.js?v=59"><\/script>
 <script src="js/holo.js?v=55"><\/script>
 <script src="js/plate.js?v=53"><\/script>
 <script src="js/bg-gradient.js?v=6"><\/script>
 <script src="js/mouse-settings.js?v=9"><\/script>
-<script src="js/viewfx.js?v=20"><\/script>
+<script src="js/viewfx.js?v=21"><\/script>
 <script src="js/pivot.js?v=52"><\/script>
 <script src="js/smooth.js?v=4"><\/script>
 <script src="js/spot.js?v=1"><\/script>
 <script src="js/depth.js?v=98"><\/script>
 <script src="js/color-dots.js?v=51"><\/script>
 <script src="js/dropdowns.js?v=53"><\/script>
-<script src="js/range-fill.js?v=52"><\/script>
+<script src="js/range-fill.js?v=53"><\/script>
+<script src="js/stillpanel.js?v=1"><\/script>
 <script src="js/quips.js?v=6"><\/script>
 <script src="js/gdrich.js?v=40"><\/script>
 <script src="js/guidebot.js?v=6"><\/script>
-<script src="js/guide.js?v=260"><\/script>
-<script src="js/tips.js?v=56"><\/script>
+<script src="js/guide.js?v=1003"><\/script>
+<script src="js/tips.js?v=57"><\/script>
 <script src="js/howread.js?v=6"><\/script>
 <script src="js/version.js?v=115"><\/script>
 <script src="js/seeyou.js?v=3"><\/script>
@@ -1079,7 +1286,7 @@ if (location.protocol === 'file:'){
     <div id="view">
       <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the 3D engine…</span><div class="ld-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ldFill"></i></div><span class="ld-p" id="ldP">0%</span><span class="ld-c" id="ldC" hidden></span></div></div>
       <script src="js/loading.js?v=56"><\/script>
-      <script src="js/hudguard.js?v=9"><\/script>
+      <script src="js/hudguard.js?v=12"><\/script>
       <div class="actions">
         <button class="ib" id="sideBtn" aria-pressed="false" aria-label="Hide the side panel" data-tip="Hide the side panel&#10;Gives the 3D view the whole width."><i class="fa-solid fa-angles-left ic-off"></i><i class="fa-solid fa-angles-right ic-on"></i></button>
         <button class="pbtn" id="examBtn" data-tip="Examination&#10;Cinematic tour with labels on every part. Rotate, pan and zoom freely."><i class="fa-solid fa-binoculars"></i><span>Examine</span></button>
@@ -1151,31 +1358,32 @@ if (location.protocol === 'file:'){
 </div>
 
 
-<script src="js/icons.js?v=3"><\/script>
+<script src="js/icons.js?v=4"><\/script>
 <script src="js/popmotion.js?v=2"><\/script>
 <script type="importmap">
 { "imports": {
-  "three": "./vendor/three/three.module.min.js?v=1",
+  "three": "./vendor/three/three.module.min.js?v=3",
   "three/addons/": "./vendor/three/addons/"
 } }
 <\/script>
-<script src="js/dissolve.js?v=58"><\/script>
+<script src="js/dissolve.js?v=59"><\/script>
 <script src="js/holo.js?v=55"><\/script>
 <script src="js/plate.js?v=53"><\/script>
 <script src="js/bg-gradient.js?v=6"><\/script>
 <script src="js/mouse-settings.js?v=9"><\/script>
-<script src="js/viewfx.js?v=20"><\/script>
+<script src="js/viewfx.js?v=21"><\/script>
 <script src="js/pivot.js?v=52"><\/script>
 <script src="js/smooth.js?v=4"><\/script>
 <script src="js/height.js?v=85"><\/script>
 <script src="js/color-dots.js?v=51"><\/script>
 <script src="js/dropdowns.js?v=53"><\/script>
-<script src="js/range-fill.js?v=52"><\/script>
+<script src="js/range-fill.js?v=53"><\/script>
+<script src="js/stillpanel.js?v=1"><\/script>
 <script src="js/quips.js?v=6"><\/script>
 <script src="js/gdrich.js?v=40"><\/script>
 <script src="js/guidebot.js?v=6"><\/script>
-<script src="js/guide.js?v=260"><\/script>
-<script src="js/tips.js?v=56"><\/script>
+<script src="js/guide.js?v=1003"><\/script>
+<script src="js/tips.js?v=57"><\/script>
 <script src="js/howread.js?v=6"><\/script>
 
 <script src="js/version.js?v=115"><\/script>
@@ -1310,7 +1518,7 @@ if (location.protocol === 'file:'){
     <div id="view">
       <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the 3D engine…</span><div class="ld-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ldFill"></i></div><span class="ld-p" id="ldP">0%</span><span class="ld-c" id="ldC" hidden></span></div></div>
       <script src="js/loading.js?v=56"><\/script>
-      <script src="js/hudguard.js?v=9"><\/script>
+      <script src="js/hudguard.js?v=12"><\/script>
       <canvas id="cv" tabindex="0"></canvas>
       <div id="labels"></div>
       <div class="hud" id="hud">
@@ -1420,17 +1628,18 @@ if (location.protocol === 'file:'){
   </div>
 </div>
 
-<script src="js/icons.js?v=3"><\/script>
+<script src="js/icons.js?v=4"><\/script>
 <script src="js/popmotion.js?v=2"><\/script>
-<script src="vendor/three.r128.min.js?v=1"><\/script>
-<script src="js/dissolve.js?v=58"><\/script>
+<script src="vendor/three.r128.min.js?v=3"><\/script>
+<script src="js/dissolve.js?v=59"><\/script>
 <script src="js/holo.js?v=55"><\/script>
 <script src="js/plate.js?v=53"><\/script>
 <script src="js/bg-gradient.js?v=6"><\/script>
 <script src="js/dropdowns.js?v=53"><\/script>
-<script src="js/range-fill.js?v=52"><\/script>
+<script src="js/range-fill.js?v=53"><\/script>
+<script src="js/stillpanel.js?v=1"><\/script>
 <script src="js/tgauge.js?v=67"><\/script>
-<script src="js/viewfx.js?v=20"><\/script>
+<script src="js/viewfx.js?v=21"><\/script>
 <script src="js/quips.js?v=6"><\/script>
 <script src="js/gdrich.js?v=40"><\/script>
 <script src="js/paper.js?v=6"><\/script>
@@ -1438,7 +1647,7 @@ if (location.protocol === 'file:'){
 <script src="js/guidebot.js?v=6"><\/script>
 <script src="js/spot.js?v=1"><\/script>
 <script src="js/telescopic.js?v=137"><\/script>
-<script src="js/tips.js?v=56"><\/script>
+<script src="js/tips.js?v=57"><\/script>
 <script src="js/howread.js?v=6"><\/script>
 <script src="js/version.js?v=115"><\/script>
 <script src="js/seeyou.js?v=3"><\/script>
@@ -1459,8 +1668,8 @@ if (location.protocol === 'file:'){
 <link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
-<link rel="stylesheet" href="css/comparator.css?v=51">
-<link rel="stylesheet" href="css/bore.css?v=61">
+<link rel="stylesheet" href="css/comparator.css?v=54">
+<link rel="stylesheet" href="css/bore.css?v=64">
 <link rel="stylesheet" href="css/indicator.css?v=46">
 <link rel="stylesheet" href="css/sidebar.css?v=12">
 <style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
@@ -1560,13 +1769,14 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
   </div>
   <div class="hint" id="hint">Bring the indicator down until the needle moves, then zero the bezel. Drag to orbit, scroll to zoom.</div>
 </main>
-<script src="vendor/three.r128.min.js?v=1"><\/script>
+<script src="vendor/three.r128.min.js?v=3"><\/script>
 <script src="vendor/OrbitControls.r128.js?v=1"><\/script>
-<script src="js/icons.js?v=3"><\/script>
-<script src="js/range-fill.js?v=52"><\/script>
+<script src="js/icons.js?v=4"><\/script>
+<script src="js/range-fill.js?v=53"><\/script>
+<script src="js/stillpanel.js?v=1"><\/script>
 <script src="js/glide.js?v=2"><\/script>
-<script src="js/dissolve.js?v=58"><\/script>
-<script src="js/tips.js?v=56"><\/script>
+<script src="js/dissolve.js?v=59"><\/script>
+<script src="js/tips.js?v=57"><\/script>
 <script src="js/mouse-settings.js?v=9"><\/script>
 <script src="js/pivot.js?v=52"><\/script>
 <script src="js/smooth.js?v=4"><\/script>
@@ -1575,7 +1785,7 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
 <script src="js/ortho.js?v=1"><\/script>
 <script src="js/plate.js?v=53"><\/script>
 <script src="js/holo.js?v=55"><\/script>
-<script src="js/indicator.js?v=130"><\/script>
+<script src="js/indicator.js?v=1002"><\/script>
 <script src="js/ind-split.js?v=2"><\/script>
 <script src="js/practice3.js?v=45"><\/script>
 <script src="js/examine.js?v=6"><\/script>
@@ -1586,9 +1796,9 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
 <script src="js/collapse.js?v=6"><\/script>
 <script src="js/oprow.js?v=1"><\/script>
 <script src="js/folds.js?v=2"><\/script>
-<script src="js/hudstd.js?v=8"><\/script>
-<script src="js/hudguard.js?v=9"><\/script>
-<script src="js/guide.js?v=260"><\/script>
+<script src="js/hudstd.js?v=10"><\/script>
+<script src="js/hudguard.js?v=12"><\/script>
+<script src="js/guide.js?v=1003"><\/script>
 </body>
 </html>
 </script>
@@ -1602,9 +1812,9 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
 <link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
-<link rel="stylesheet" href="css/comparator.css?v=51">
+<link rel="stylesheet" href="css/comparator.css?v=54">
 <link rel="stylesheet" href="css/examine.css?v=5">
-<link rel="stylesheet" href="css/bore.css?v=61">
+<link rel="stylesheet" href="css/bore.css?v=64">
 <link rel="stylesheet" href="css/sidebar.css?v=12">
 <style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
 <style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:Inter,sans-serif !important;font-variant-numeric:tabular-nums}</style>
@@ -1628,7 +1838,7 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
   <section class="sec" data-k="meas"><h2>Measuring <span class="u" id="uBtn" role="button" tabindex="0" data-tip="Inch or millimeter">in</span></h2>
     <div class="seg" id="modeSeg"><button data-m="ring" class="on" data-tip="The setting ring: a ring of known size, for setting the micrometer">Setting ring</button><button data-m="hole" data-tip="A bore in the part">Part bore</button></div>
     <div class="ringdia" id="ringDia" data-tip="The size marked on the setting ring"></div>
-    <div class="seg" id="rdSeg" data-tip="Read it from the scales, or from a digital display"><button data-r="a" title="Analog tri mics are currently in active development">Analog scales <small class="soon">in development</small></button><button data-r="d" class="on">Digital display</button></div><div class="rdn" id="rdNote" hidden role="status">Analog tri mics are currently in active development. For now the tri mic is digital only: read the number on the display.</div>
+    <div class="seg" id="rdSeg" data-tip="Read it from the scales, or from a digital display"><button data-r="a" data-tip="Analog tri mics are currently in active development">Analog scales <small class="soon">in development</small></button><button data-r="d" class="on">Digital display</button></div><div class="rdn" id="rdNote" hidden role="status">Analog tri mics are currently in active development. For now the tri mic is digital only: read the number on the display.</div>
     <label class="plab" for="holeSel">Part</label><select id="holeSel" aria-label="Part to measure"></select>
     <div class="note" id="holeNote"></div>
     <div class="row2"><button id="secRingBtn" class="wide on" aria-pressed="true" data-tip="Cut a quarter out of the setting ring so you can see inside it">Ring section: on</button><button id="secHoleBtn" class="wide on" aria-pressed="true" data-tip="Cut a quarter out of the part bore so you can see inside it">Bore section: on</button></div>
@@ -1679,13 +1889,14 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
   <div class="bhud" id="boreHud" role="group" aria-label="Bore controls"><div class="bh-say" id="hudSay" aria-live="polite"></div><div class="bh-row"><div class="bh-tgt" id="hudTarget">Target: none yet, choose a bore</div><div class="bh-btns"><button id="hudRing" type="button" class="bh-b ic" aria-label="Measure setting ring" data-s="Ring" data-tip="Setting ring&#10;Measure the setting ring and set the micrometer on it."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg></button><button id="hudIn" type="button" class="bh-b ic" aria-label="Go into the bore" data-s="In" data-tip="Go in&#10;Put the head into the ring or the chosen bore."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M5 17v3h14v-3"/></svg></button><button id="hudOut" type="button" class="bh-b ic" aria-label="Take out" data-s="Out" data-tip="Take out&#10;Remove the head from the bore." disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8L12 3.5 16.5 8"/><path d="M5 17v3h14v-3"/></svg></button><button id="hudRat" type="button" class="bh-b ic" aria-label="Ratchet to snug" data-s="Snug" data-tip="Ratchet to snug&#10;Spread the contacts with the ratchet until they just touch. It clicks when snug." disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button><button id="hudMode" type="button" class="bh-b ic" aria-label="To the part bore" data-s="To bore" data-tip="To the part bore&#10;Stop measuring the setting ring and measure the bore of your part."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></button><button id="hudSlide" type="button" class="bh-b ic on" aria-label="Slide mode" data-s="Slide" aria-pressed="true" data-tip="Slide mode&#10;Dragging the tool slides it into and out of the bore."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg></button><button id="hudRot" type="button" class="bh-b ic" aria-label="Rotate mode" data-s="Rotate" aria-pressed="false" data-tip="Rotate mode&#10;Dragging the tool spins it about its own axis and rocks it. It does not slide in or out."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button><button id="hudTri" type="button" class="bh-b ic" aria-label="Square check" data-s="Square" aria-pressed="false" data-tip="Square check&#10;Show the head from the Front, Right and Top at once. Each turns green when the head is square."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16h16L5 4z"/><path d="M5 15h5v5"/></svg></button><button id="hudPart" type="button" class="bh-b ic pri" aria-label="Auto measure part" data-s="Auto" data-tip="Auto measure the part&#10;First measures and sets on the setting ring, then measures the bore you chose."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg></button></div></div></div>
   <div class="hint" id="hint">Spread the contacts until they touch the bore, then read the scales.</div>
 </main>
-<script src="vendor/three.r128.min.js?v=1"><\/script>
+<script src="vendor/three.r128.min.js?v=3"><\/script>
 <script src="vendor/OrbitControls.r128.js?v=1"><\/script>
-<script src="js/icons.js?v=3"><\/script>
-<script src="js/range-fill.js?v=52"><\/script>
+<script src="js/icons.js?v=4"><\/script>
+<script src="js/range-fill.js?v=53"><\/script>
+<script src="js/stillpanel.js?v=1"><\/script>
 <script src="js/glide.js?v=2"><\/script>
-<script src="js/dissolve.js?v=58"><\/script>
-<script src="js/tips.js?v=56"><\/script>
+<script src="js/dissolve.js?v=59"><\/script>
+<script src="js/tips.js?v=57"><\/script>
 <script src="js/mouse-settings.js?v=9"><\/script>
 <script src="js/pivot.js?v=52"><\/script>
 <script src="js/smooth.js?v=4"><\/script>
@@ -1693,7 +1904,7 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
 <script src="js/ortho.js?v=1"><\/script>
 <script src="js/plate.js?v=53"><\/script>
 <script src="js/holo.js?v=55"><\/script>
-<script src="js/bore.js?v=163"><\/script>
+<script src="js/bore.js?v=168"><\/script>
 <script src="js/examine.js?v=6"><\/script>
 <script src="js/dropdowns.js?v=53"><\/script>
 <script src="js/quips.js?v=6"><\/script>
@@ -1702,9 +1913,9 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
 <script src="js/collapse.js?v=6"><\/script>
 <script src="js/oprow.js?v=1"><\/script>
 <script src="js/folds.js?v=2"><\/script>
-<script src="js/hudstd.js?v=8"><\/script>
-<script src="js/hudguard.js?v=9"><\/script>
-<script src="js/guide.js?v=260"><\/script>
+<script src="js/hudstd.js?v=10"><\/script>
+<script src="js/hudguard.js?v=12"><\/script>
+<script src="js/guide.js?v=1003"><\/script>
 </body>
 </html>
 </script>
@@ -1718,7 +1929,7 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
 <link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
-<link rel="stylesheet" href="css/comparator.css?v=51">
+<link rel="stylesheet" href="css/comparator.css?v=54">
 <link rel="stylesheet" href="css/examine.css?v=5">
 <link rel="stylesheet" href="css/sidebar.css?v=12">
 <style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
@@ -1732,14 +1943,13 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
     <h1 class="logo-mark" aria-label="Optical comparator"><span class="logo-brk" aria-hidden="true">[</span><span class="logo-stack" aria-hidden="true"><span class="logo-top">Optical</span><span class="logo-bot">Comparator</span></span><span class="logo-brk" aria-hidden="true">]</span></h1>
     <div class="stable-row"><span class="stable-tag new">Alpha tool</span></div>
     <div class="logo-rule" aria-hidden="true"></div>
-    <div class="logo-foot" id="guideSlot"><span class="logo-range">14″ screen · 10× to 100×</span></div></header>
+    <div class="logo-foot" id="guideSlot"><span class="logo-range">14″ screen · 10×</span></div></header>
   <div class="about"><h3>Every comparator is different</h3><p>Screens, lenses, DRO features and edge detection vary a lot from one machine to the next. This one is a simple example, just to show you X, Y and Z.</p><p>Some DROs can even find the center of a circle from 3 points. Try the <b style="white-space:nowrap">3-point circle</b> on the readout.</p><p><b>It is judged by eye.</b> Nothing touches the part, so a reading is a visual estimate, not a contact measurement.</p></div>
 
-  <section class="sec" data-k="lens"><h2>Lens</h2>
-    <div class="seg" id="lensSeg"><button data-m="10" class="on">10×</button><button data-m="20">20×</button><button data-m="50">50×</button><button data-m="100">100×</button></div>
+  <section class="sec" data-k="lens"><h2>Screen</h2>
     <div class="note" id="fovNote"></div>
     <div class="seg" id="imgSeg" style="margin-top:8px"><button data-i="up" class="on" data-tip="The picture the same way round as the part">Upright image</button><button data-i="inv" data-tip="Upside down and reversed, as on many horizontal projectors">Inverted</button></div>
-    <div class="seg" id="chartSeg" style="margin-top:8px"><button data-c="off" class="on" data-tip="A clear glass: just the crosshair">Clear glass</button><button data-c="rings" data-tip="A radius chart cover: rings .002 apart, heavier every .010. Match a ring to a rounded edge to read its radius">Radius chart</button></div></section>
+    <div class="seg" id="chartSeg" style="margin-top:8px"><button data-c="off" class="on" data-tip="A clear glass: just the crosshair">Clear glass</button><button data-c="rings" data-tip="A radius chart cover: rings .005 apart, heavier every .025. Match a ring to a rounded edge to read its radius">Radius chart</button></div></section>
 
   <section class="sec" data-k="light"><h2>Light</h2>
     <div class="seg" id="lightSeg"><button data-l="contour" class="on" data-tip="Light from behind: you see the outline (the shadow)">Contour</button><button data-l="surface" data-tip="Light from above: you see the top faces">Surface</button><button data-l="both" data-tip="Both lights together">Both</button></div></section>
@@ -1788,6 +1998,7 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
   <div id="glass"><canvas id="scr"></canvas>
     <div id="edgeLamp" class="lamp"><i></i><span>On edge</span></div>
     <div id="magTag">10×</div>
+    <button id="ringBtn" class="ring-b" type="button" aria-pressed="false" data-tip="Radius rings&#10;Shows or hides the radius chart: a ring every .005 in, heavier and labeled every .025."><i class="fa-solid fa-bullseye"></i><span>Rings</span></button>
     <button id="fsBtn" class="fsb" type="button" aria-label="Full screen" aria-pressed="false" data-tip="Full screen&#10;Fills the whole view with the screen and the readout. Esc exits."><i class="fa-solid fa-expand"></i></button></div>
   <div id="dro">
     <div class="dr cx"><span>X</span><b id="dX">0.0000</b><button class="z" data-z="x" data-tip="Set X to zero here">0</button></div>
@@ -1800,20 +2011,21 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
   </div>
   <div class="hint" id="hint">Flat screen: drag to move the platform, scroll to focus · Machine: drag to orbit, scroll to zoom</div>
 </main>
-<script src="vendor/three.r128.min.js?v=1"><\/script>
+<script src="vendor/three.r128.min.js?v=3"><\/script>
 <script src="vendor/OrbitControls.r128.js?v=1"><\/script>
-<script src="js/icons.js?v=3"><\/script>
-<script src="js/range-fill.js?v=52"><\/script>
+<script src="js/icons.js?v=4"><\/script>
+<script src="js/range-fill.js?v=53"><\/script>
+<script src="js/stillpanel.js?v=1"><\/script>
 <script src="js/glide.js?v=2"><\/script>
-<script src="js/dissolve.js?v=58"><\/script>
+<script src="js/dissolve.js?v=59"><\/script>
 <script src="js/mouse-settings.js?v=9"><\/script>
 <script src="js/pivot.js?v=52"><\/script>
 <script src="js/smooth.js?v=4"><\/script>
-<script src="js/tips.js?v=56"><\/script>
+<script src="js/tips.js?v=57"><\/script>
 <script src="js/spot.js?v=1"><\/script>
 <script src="js/ortho.js?v=1"><\/script>
 <script src="js/holo.js?v=55"><\/script>
-<script src="js/comparator.js?v=93"><\/script>
+<script src="js/comparator.js?v=102"><\/script>
 <script src="js/examine.js?v=6"><\/script>
 <script src="js/dropdowns.js?v=53"><\/script>
 <script src="js/quips.js?v=6"><\/script>
@@ -1822,9 +2034,9 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
 <script src="js/collapse.js?v=6"><\/script>
 <script src="js/oprow.js?v=1"><\/script>
 <script src="js/folds.js?v=2"><\/script>
-<script src="js/hudstd.js?v=8"><\/script>
-<script src="js/hudguard.js?v=9"><\/script>
-<script src="js/guide.js?v=260"><\/script>
+<script src="js/hudstd.js?v=10"><\/script>
+<script src="js/hudguard.js?v=12"><\/script>
+<script src="js/guide.js?v=1003"><\/script>
 </body>
 </html>
 </script>
@@ -1838,8 +2050,8 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
 <link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
-<link rel="stylesheet" href="css/comparator.css?v=51">
-<link rel="stylesheet" href="css/bore.css?v=61">
+<link rel="stylesheet" href="css/comparator.css?v=54">
+<link rel="stylesheet" href="css/bore.css?v=64">
 <link rel="stylesheet" href="css/indicator.css?v=46">
 <link rel="stylesheet" href="css/drawer.css?v=4">
 <link rel="stylesheet" href="css/examine.css?v=5">
@@ -1872,15 +2084,15 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
   <div class="dr-label" id="drLabel" hidden></div>
   <div class="hint" id="hint">Click a tool to lift it out and see how it is used. Drag to orbit, scroll to zoom.</div>
 </main>
-<script src="vendor/three.r128.min.js?v=1"><\/script>
+<script src="vendor/three.r128.min.js?v=3"><\/script>
 <script src="vendor/OrbitControls.r128.js?v=1"><\/script>
-<script src="js/icons.js?v=3"><\/script>
-<script src="js/dissolve.js?v=58"><\/script>
-<script src="js/tips.js?v=56"><\/script>
+<script src="js/icons.js?v=4"><\/script>
+<script src="js/dissolve.js?v=59"><\/script>
+<script src="js/tips.js?v=57"><\/script>
 <script src="js/drawer.js?v=38"><\/script>
 <script src="js/folds.js?v=2"><\/script>
-<script src="js/hudstd.js?v=8"><\/script>
-<script src="js/hudguard.js?v=9"><\/script>
+<script src="js/hudstd.js?v=10"><\/script>
+<script src="js/hudguard.js?v=12"><\/script>
 </body>
 </html>
 </script>
@@ -1889,8 +2101,8 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
 <script src="js/seeyou.js?v=3"></script>
 <script src="js/changelog.js?v=58"></script>
 <script src="js/mobile-notice.js?v=3"></script>
-<script src="js/tips.js?v=56"></script>
-<script src="js/shell.js?v=151"></script>
+<script src="js/tips.js?v=57"></script>
+<script src="js/shell.js?v=161"></script>
 <script>
 // The developer tools (press ` to open them) are not needed to use the page, so they are fetched once the page has settled, or at once when the
 // key is pressed first or the address asks for a dev run. That keeps about 150 KB of script out of the start-up.
@@ -1913,6 +2125,11 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
   if (/[?&]dev=/.test(location.search)) load();
   else window.addEventListener("load", function(){ setTimeout(function(){ (window.requestIdleCallback || function(f){ setTimeout(f, 1); })(function(){ load(); }, { timeout: 20000 }); }, 12000); });
 })();
+</script>
+<script>
+/* the GD&T page can ask the micrometer to measure a gage pin: it posts { gdtPin: diameter }, and this hands it to the micrometer when that is ready */
+(function(){var pending=null;function go(){if(pending==null)return;var fs=document.querySelectorAll('iframe');for(var i=0;i<fs.length;i++){try{var w=fs[i].contentWindow;if(w&&w.__pinLoad){var v=pending;pending=null;w.__pinLoad(v);return}}catch(e){}}setTimeout(go,400)}
+addEventListener('message',function(e){var m=e.data;if(!m||typeof m.gdtPin!=='number')return;pending=m.gdtPin;go()})})();
 </script>
 </body>
 </html>

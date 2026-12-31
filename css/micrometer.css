@@ -730,4 +730,4 @@ aside .row>button,aside .grid2>button,aside .grid3>button,aside .stack>button{di
 /* Examine: in a short or narrow frame the cards show just the part name so they fit without overlapping */
 @media (max-height:340px),(max-width:420px){.xl{padding:3px 8px}.xl small{display:none}}
 /* Examine on a narrow frame: one column, so the 3D view is not squeezed into the 0 px column */
-@media (max-width:860px){ body.exam .app{grid-template-columns:1fr} }
+@media (max-width:860px){ body.exam .app{grid-template-columns:1fr} body.exam #view{height:100vh;height:100dvh} }

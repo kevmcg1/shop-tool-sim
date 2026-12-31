@@ -1824,7 +1824,7 @@ function foldAnimated(which, off, apply){
   setTimeout(end, opt.duration + 150);
 }
 {
-  const syncTitle = el => { if (el) el.title = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1 ? el.textContent : ''; };
+  const syncTitle = el => { if (el) (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) ? el.setAttribute('data-tip', el.textContent) : el.removeAttribute('data-tip'); };
   const ids = ['status', 'contact'].map(i => document.getElementById(i)).filter(Boolean)
     .concat([...document.querySelectorAll('.reading .cell .v, .reading .cell .h, .reading .meta')]);
   const mo = new MutationObserver(() => ids.forEach(syncTitle));
@@ -2311,7 +2311,7 @@ function renderFeats(){
   box.innerHTML = S.feats.filter(f => f.valid).map(f => {
     const t = TYPES[f.type];
     return `<div class="fcard${S.sel === f.id ? ' sel' : ''}" style="--c:${t.c}">
-      <button class="fhead" data-select="${f.id}" aria-pressed="${S.sel === f.id}" title="Measure this feature"><i class="sw" style="--c:${t.c}"></i><span class="fname">${esc(f.label)}</span><span class="ftype">${t.name}</span></button>
+      <button class="fhead" data-select="${f.id}" aria-pressed="${S.sel === f.id}" data-tip="Measure this feature"><i class="sw" style="--c:${t.c}"></i><span class="fname">${esc(f.label)}</span><span class="ftype">${t.name}</span></button>
       ${S.revealed ? `<div class="fres"><span>Actual depth</span><b>${S.vals[f.id].toFixed(3)}″</b></div>` : ''}</div>`;
   }).join('') || '<p class="note" style="margin:8px 0 0">No feature on this part is inside this rod’s range — fit another rod.</p>';
 }

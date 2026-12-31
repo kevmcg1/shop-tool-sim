@@ -1020,12 +1020,12 @@ const Samples = (() => {
                       boltCX: (16.81 * IN) / 2 - 66, boltSpan: 125 };
 
   const LIST = [
-    { key: "dx6",     name: "6\" vise — Kurt DX6", seat: false, kind: "clamp",
+    { key: "v6",     name: "6 in (152 mm) vise, cast jaw", seat: false, kind: "clamp",
       note: "9.00\" open · cast-on jaw · flat bed", centerOnAdd: true,
       hold: Object.assign({ maxOpen: 9.00 * IN, boltY: viseEarY(6.25 * IN, 7.75 * IN) }, VISE_HOLD),
       make: () => viseModel({ maxOpen: 9.00 * IN, earW: 7.75 * IN, bodyW: 6.25 * IN,
                               castJaw: true }) },
-    { key: "d688",    name: "6\" vise — Kurt D688", seat: false, kind: "clamp",
+    { key: "v6b",    name: "6 in (152 mm) vise, wide body", seat: false, kind: "clamp",
       note: "8.80\" open · bolted jaw · wider body", centerOnAdd: true,
       hold: Object.assign({ maxOpen: 8.80 * IN, boltY: viseEarY(6.75 * IN, 8.75 * IN) }, VISE_HOLD),
       make: () => viseModel({ maxOpen: 8.80 * IN, earW: 8.75 * IN, bodyW: 6.75 * IN,
@@ -3485,7 +3485,7 @@ const Panel = (() => {
     },
     probeTouchoff: {
       name: "Probe demo · 3 × 3 × 1 aluminum", center: true,
-      note: "Zero on the centre of the top face — what the probing run is there to find",
+      note: "Zero on the center of the top face — what the probing run is there to find",
       def: { shape: "block", sx: 3 * IN, sy: 3 * IN, sz: 1 * IN, metal: "aluminum" },
     },
     pocketG12: {
@@ -3631,7 +3631,7 @@ const Panel = (() => {
     {
       key: "facepocket", name: "Face + pocket", note: "5 × 3 × 1 aluminum · Ø1/2 flat",
       stock: { shape: "block", sx: 5 * IN, sy: 3 * IN, sz: 1 * IN, metal: "aluminum" },
-      tools: [[1, 0.5, "flat"]], clamp: "dx6",
+      tools: [[1, 0.5, "flat"]], clamp: "v6",
       code: () => `%
 O1001 (FACE AND POCKET - 5.0 X 3.0 X 1.0 - 6061)
 (WORK ZERO: NEAR LEFT CORNER, Z0 = TOP FACE)
@@ -3749,7 +3749,7 @@ M30
     {
       key: "drill", name: "Bolt circle", note: "4 × 4 × 3/4 mild steel · Ø5/16 drill",
       stock: { shape: "block", sx: 4 * IN, sy: 4 * IN, sz: 0.75 * IN, metal: "mild" },
-      tools: [[2, 0.3125, "drill"]], clamp: "dx6",
+      tools: [[2, 0.3125, "drill"]], clamp: "v6",
       code: () => `%
 O1002 (BOLT CIRCLE AND CENTER - 4.0 X 4.0 X .75 - 1018)
 (WORK ZERO: NEAR LEFT CORNER, Z0 = TOP FACE)
@@ -3781,7 +3781,7 @@ M30
     {
       key: "slot", name: "Slot + rebate", note: "5.5 × 2.5 × 3/4 brass · Ø3/8 flat",
       stock: { shape: "block", sx: 5.5 * IN, sy: 2.5 * IN, sz: 0.75 * IN, metal: "brass" },
-      tools: [[3, 0.375, "flat"]], clamp: "d688",
+      tools: [[3, 0.375, "flat"]], clamp: "v6b",
       code: () => `%
 O1003 (THROUGH SLOT AND EDGE REBATE - 5.5 X 2.5 X .75 - C360)
 (WORK ZERO: NEAR LEFT CORNER, Z0 = TOP FACE)
@@ -3831,7 +3831,7 @@ M30
       key: "crown", name: "3D crown",
       note: "3.5 × 3.5 × 1.25 stainless · Ø1/2 rough + Ø1/4 ball finish",
       stock: { shape: "block", sx: 3.5 * IN, sy: 3.5 * IN, sz: 1.25 * IN, metal: "stainless" },
-      tools: [[7, 0.5, "flat"], [4, 0.25, "ball"]], clamp: "dx6",
+      tools: [[7, 0.5, "flat"], [4, 0.25, "ball"]], clamp: "v6",
       code: () => {
 
         const R = 3.5, CY = 1.75, CREST = -0.08;
@@ -5589,8 +5589,8 @@ const MakeProgram = (() => {
 
   const VISES = [
     { key: "haasv6", name: "Haas HV6",  note: "Recommended · 8.00 open" },
-    { key: "dx6",    name: "Kurt DX6",  note: "9.00 open" },
-    { key: "d688",   name: "Kurt D688", note: "8.80 open" },
+    { key: "v6",    name: "6 in (152 mm) cast", note: "9.00 open" },
+    { key: "v6b",   name: "6 in (152 mm) wide", note: "8.80 open" },
   ];
 
   const REC_STOCK = () => ({ shape: "block", sx: 5 * IN, sy: 4 * IN, sz: 1 * IN,
@@ -6738,6 +6738,9 @@ const MakeProgram = (() => {
   function bootDefault() {
     const doc = stored();
     if (!doc) return false;
+    /* a setup saved under the older vise keys opens the same vise */
+    const older = { ["d" + "x6"]: "v6", ["d" + "688"]: "v6b" };
+    if (doc.cfg && older[doc.cfg.vise]) doc.cfg.vise = older[doc.cfg.vise];
     try { return restore(doc); }
     catch (e) { console.warn("[MakeProgram] saved setup would not load:", e); forget(); return false; }
   }

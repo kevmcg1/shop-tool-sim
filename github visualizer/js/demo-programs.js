@@ -278,7 +278,7 @@ document.getElementById('btn-load-probe').addEventListener('click', () => {
   });
   rewindSimToStart();
   showToast('Probe touch-off demo loaded',
-    'Five G31 skip moves find a 3 × 3 × 1 block — four sides for X and Y centre, one down the middle for Z. T20 is a Ø6 mm ruby probe, and nothing is cut.');
+    'Five G31 skip moves find a 3 × 3 × 1 block — four sides for X and Y center, one down the middle for Z. T20 is a Ø6 mm ruby probe, and nothing is cut.');
 });
 
 document.getElementById('btn-load-pocket-g12').addEventListener('click', () => {

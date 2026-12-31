@@ -1811,7 +1811,7 @@ function foldAnimated(which, off, apply){
   setTimeout(end, opt.duration + 150);
 }
 {
-  const syncTitle = el => { if (el) el.title = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1 ? el.textContent : ''; };
+  const syncTitle = el => { if (el) (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) ? el.setAttribute('data-tip', el.textContent) : el.removeAttribute('data-tip'); };
   const ids = ['status', 'contact'].map(i => document.getElementById(i)).filter(Boolean)
     .concat([...document.querySelectorAll('.reading .cell .v, .reading .cell .h, .reading .meta')]);
   const mo = new MutationObserver(() => ids.forEach(syncTitle));

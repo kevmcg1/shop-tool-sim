@@ -172,6 +172,12 @@ const CORE = (function(){
           setups: { A: {} },
           targets: { d1: { s: 'A', z: -2.5*L }, d2: { s: 'A', z: -1.5*L }, d3: { s: 'A', z: -0.5*L } } };
       } },
+    pin: { name: 'Gage pin',
+      feats: B => [['d', 'diameter', 'Pin diameter', B + 0.5]],
+      make(v){
+        return { prims: [{ t: 'cz', r: v.d/2, z0: 0, z1: 1.5, mat: 'ground', tags: { A: 'd' }, cham: 0.015 }],
+          setups: { A: {} }, targets: { d: { s: 'A', z: -0.75 } } };
+      } },
     hub: { name: 'Flanged hub',
       feats: B => [['fd', 'flange', 'Flange diameter', B + 0.90], ['bd', 'boss', 'Boss diameter', B + 0.35], ['ft', 'thickness', 'Flange thickness', 0.18], ['ol', 'length', 'Overall length', B + 0.70]],
       make(v){
@@ -1374,7 +1380,7 @@ function renderFeats(){
   box.innerHTML = S.feats.filter(f => f.valid).map(f => {
     const t = TYPES[f.type];
     return `<div class="fcard${S.sel === f.id ? ' sel' : ''}" style="--c:${t.c}">
-      <button class="fhead" data-select="${f.id}" aria-pressed="${S.sel === f.id}" title="Slide this feature between the faces"><i class="sw" style="--c:${t.c}"></i><span class="fname">${esc(f.label)}</span><span class="ftype">${t.name}</span></button>
+      <button class="fhead" data-select="${f.id}" aria-pressed="${S.sel === f.id}" data-tip="Slide this feature between the faces"><i class="sw" style="--c:${t.c}"></i><span class="fname">${esc(f.label)}</span><span class="ftype">${t.name}</span></button>
       ${S.revealed ? `<div class="fres"><span>Actual size</span><b>${S.vals[f.id].toFixed(4)}″</b></div>` : ''}</div>`;
   }).join('');
 }
@@ -1510,7 +1516,7 @@ function foldAnimated(which, off, apply){
   setTimeout(end, opt.duration + 150);
 }
 {
-  const syncTitle = el => { if (el) el.title = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1 ? el.textContent : ''; };
+  const syncTitle = el => { if (el) (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) ? el.setAttribute('data-tip', el.textContent) : el.removeAttribute('data-tip'); };
   const ids = ['status', 'contact'].map(i => document.getElementById(i)).filter(Boolean)
     .concat([...document.querySelectorAll('.reading .cell .v, .reading .cell .h, .reading .meta')]);
   const mo = new MutationObserver(() => ids.forEach(syncTitle));
@@ -3630,6 +3636,17 @@ window.__tgLoad = (p, opts) => {
   if (nb !== B) swapRange(nb, done); else { newSample('tgauge'); done(); }
 };
 
+/* the GD&T page's "Equipment needed" panel asks this micrometer to measure a gage pin: { gdtPin: diameter in inches } */
+window.__pinLoad = d => {
+  if (!(d > 0.05 && d < 6)) return;
+  d = Math.round(d*1e4)/1e4; tgHold = false; tgNat = false; tgPend = null;
+  forcedVals = { key: 'pin', vals: { d } };
+  state.sampleKey = 'pin';
+  const nb = Math.max(0, Math.min(5, Math.floor(d + 1e-9)));
+  const done = () => { try { $('sampleSel').value = 'pin'; } catch (e) {} setView('iso'); partReady.then(() => { if (state.sample && state.sample.key === 'pin') goToFeature('d', true); }); };
+  if (nb !== B) swapRange(nb, done); else { newSample('pin'); done(); }
+};
+window.addEventListener('message', e => { const m = e.data; if (m && typeof m.gdtPin === 'number') window.__pinLoad(m.gdtPin); });
 // Where the gauge is, as this window's camera sees it: where its origin (the middle of the cross-bar) falls on screen, how many pixels a
 // millimetre is there, and which way its cross-bar and handle point (unit vectors in the camera's own axes). The lab's gauge flies to
 // exactly this and turns to match, so it is the same gauge that goes on being measured.

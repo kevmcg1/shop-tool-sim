@@ -61,7 +61,7 @@
 .bhud select{max-width:230px;background:#141a26;border:1px solid #283044;border-radius:9px;color:#dfe6f5;font:600 12.5px Inter,sans-serif;padding:7px 10px;outline:none;transition:border-color .2s,box-shadow .2s}
 .bhud select:not(.picked){border-color:#7a5f1c;color:#e6c200}
 .bhud select:hover,.bhud select:focus-visible{border-color:#3a4766}
-.bhud .bh-tgt{font:600 11.5px Inter,sans-serif;color:#9fb0d0;max-width:260px;line-height:1.3}
+.bhud .bh-tgt{font:600 11.5px Inter,sans-serif;color:#9fb0d0;flex:0 0 132px;line-height:1.3;text-wrap:balance}
 .bhud .bh-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .bhud .bh-b{background:#141a26;border:1px solid #283044;border-radius:9px;color:#dfe6f5;font:700 12px Inter,sans-serif;padding:8px 13px;cursor:pointer;transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s,transform .12s}
 .bhud .bh-b:hover:not(:disabled){border-color:#3a4766;background:#1a2233;box-shadow:0 0 14px rgba(106,155,255,.25)}
@@ -152,9 +152,7 @@ body.autodock #stage{bottom:calc(var(--pd) + 92px)!important}
 body.autodock #cards{bottom:calc(var(--pd) + 8px)!important}
 body.autodock .hint,body.autodock .legend{display:none!important}
 body.autodock #flatBox,body.autodock #mapShow{bottom:calc(var(--pd) + 100px)!important}
-body.autodock #view .cvs{top:56px!important;transform:none!important;gap:6px!important;bottom:auto!important}
-body.autodock #view .cvs .ib{width:32px;height:32px;font-size:13px}
-body.autodock #view .cvs.std-row{top:auto!important;bottom:calc(var(--pd) + 100px)!important;flex-direction:row!important;left:12px!important}
+body.autodock #view .cvs.std-row{top:auto!important;bottom:calc(var(--pd) + 100px)!important;flex-direction:row!important;left:var(--strip-r,12px)!important}
 #adSay{display:grid;gap:7px;align-content:start}
 #autoDock .ad-head{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding-right:44px;border-bottom:1px solid #1c2333;padding-bottom:8px}
 #autoDock .ad-title{font:700 12px/1 Inter,sans-serif;letter-spacing:.2em;color:#6ea8ff}
@@ -281,10 +279,17 @@ body.autodock #autoDock{grid-template-rows:auto minmax(0,1fr);align-items:stretc
 #adSay .st.sel{border-color:#4d9bff;background:rgba(77,155,255,.09);color:#eef2fb}
 #adSay .st .n{display:flex;align-items:center;justify-content:center;width:22px;height:22px;box-sizing:border-box;padding:0;text-align:center;font:700 10.5px/1 Inter,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums}
 #adSay .st{grid-template-columns:22px minmax(0,1fr)}
+#adSay .st.in{animation:adIn .32s ease both}
+@keyframes adIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#adSay .st.in{animation:none}}
+/* two texts that take turns: both lie in the same place, as tall as the taller one, and fade over */
+.turns{display:grid}.turns>span{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}.turns>span.on{opacity:1;visibility:visible;transition:opacity .25s ease,visibility 0s}
+#setNote .rf-p{display:block;margin-top:8px}
 #adSay .st .t{padding-top:2px}
 
 /* HOLD / ZERO / PRESET awareness: the reading card names the mode and has a button back to plain absolute */
 #cards .abs-b{display:none;align-items:center;justify-content:center;gap:6px;margin:5px auto 0;padding:3px 10px;background:transparent;border:1px solid #6b7690;border-radius:7px;color:#e7ebf5;font:600 11px/1.2 Inter,sans-serif;cursor:pointer;transition:border-color .2s ease,background-color .2s ease}
 #cards .abs-b:hover{border-color:#fff;background:rgba(255,255,255,.07)}
 #cards .card.big.keyed .abs-b{display:inline-flex}
+@media (max-width:700px){#cards .card.big{position:relative}#cards .card.big .abs-b{position:absolute;top:3px;right:4px;margin:0;padding:2px 6px;font-size:10px;background:rgba(11,16,32,.55)}}
 #cards .card.big.keyed #cRu{color:#f0c761}

@@ -72,10 +72,16 @@
   function disOverlay(){
     if (!dis2) return; const p = (performance.now() - dis2.t0) / dis2.ms;
     if (p >= 1){ dis2 = null; return; }
-    const N = 28, tw = W / N; cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.beginPath(); cx.arc(W / 2, W / 2, W / 2, 0, 7); cx.clip();
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){ const thr = ((i + j) / (2 * N - 2)) * .6 + hash2(i, j) * .4; if (p < thr) cx.drawImage(dis2.img, i * tw, j * tw, tw + 1, tw + 1, i * tw, j * tw, tw + 1, tw + 1); }
+    const N = 28, at = k => Math.round(k * W / N); cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.beginPath(); cx.arc(W / 2, W / 2, W / 2, 0, 7); cx.clip(); cx.beginPath();
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){ const thr = ((i + j) / (2 * N - 2)) * .6 + hash2(i, j) * .4; if (p < thr) cx.rect(at(i), at(j), at(i + 1) - at(i), at(j + 1) - at(j)); }
+    cx.clip(); cx.drawImage(dis2.img, 0, 0);   // (all tiles that are left in one go, not one picture each)
     cx.restore(); flatDirty = true;
   }
+  /* the 'Read a radius from a ring' step: the round edge it is about is picked out in blue, and a dashed white ring in the middle shows the spot it has to reach */
+  let hintC = null, hintP = null; const hintOn = () => { const h = document.querySelector('.gd-card h4, .gd-card h3'); return !!h && /read a radius from a ring/i.test(h.textContent); };
+  function hintCirc(){ if (hintP === part && hintC) return hintC; hintP = part; hintC = null; const fieldR = SCREEN_IN / S.mag / 2, all = [].concat(part.faces || [], part.holes || []).filter(f => f.pts && f.pts.length >= 24), cs = all.map(f => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; f.pts.forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, r: (x1 - x0) / 2, w: x1 - x0, h: y1 - y0 }; }).filter(c => Math.abs(c.w - c.h) < 1e-3 && c.r > 0.02); const fit = cs.filter(c => c.r <= fieldR * .8).sort((a, b) => b.r - a.r)[0] || cs.sort((a, b) => a.r - b.r)[0]; hintC = fit || null; return hintC; }
+  let hintPrev = false; setInterval(() => { const on = hintOn(); if (on !== hintPrev){ hintPrev = on; render(); } }, 300);
+  let ringP = null, ringW = 0;
   function draw(){ draw0(); disOverlay(); }
   function draw0(){
     const c = W / 2, R = W / 2;
@@ -95,16 +101,20 @@
     { const k = ppi(), cc = W / 2; cx.lineWidth = 1.6 * W / 900; cx.strokeStyle = '#ffcf6b'; cx.fillStyle = '#ffcf6b';
       S.pts.forEach(p => { const X = cc + (p.x - S.x) * k, Y = cc - (p.y - S.y) * k; cx.beginPath(); cx.moveTo(X - 7, Y); cx.lineTo(X + 7, Y); cx.moveTo(X, Y - 7); cx.lineTo(X, Y + 7); cx.stroke(); });
       if (S.circle){ cx.setLineDash([8, 6]); cx.beginPath(); cx.arc(cc + (S.circle.cx - S.x) * k, cc - (S.circle.cy - S.y) * k, S.circle.d / 2 * k, 0, 7); cx.stroke(); cx.setLineDash([]); cx.beginPath(); cx.arc(cc + (S.circle.cx - S.x) * k, cc - (S.circle.cy - S.y) * k, 4, 0, 7); cx.fill(); } }
+    if (hintOn()){ const hc = hintCirc(); if (hc){ const k = ppi(), cc = W / 2, X = cc + (hc.cx - S.x) * k, Y = cc - (hc.cy - S.y) * k, pr = hc.r * k, u = W / 900; cx.save(); cx.lineWidth = 3.2 * u; cx.strokeStyle = '#2fb7ff'; cx.shadowColor = '#2fb7ff'; cx.shadowBlur = 12 * u; cx.beginPath(); cx.arc(X, Y, pr, 0, 7); cx.stroke(); cx.shadowBlur = 0; cx.beginPath(); cx.arc(X, Y, 4 * u, 0, 7); cx.fillStyle = '#2fb7ff'; cx.fill();
+      cx.setLineDash([10 * u, 8 * u]); cx.lineWidth = 2.4 * u; cx.strokeStyle = '#ffffff'; cx.beginPath(); cx.arc(cc, cc, pr, 0, 7); cx.stroke(); cx.setLineDash([]); cx.beginPath(); cx.moveTo(cc - 10 * u, cc); cx.lineTo(cc + 10 * u, cc); cx.moveTo(cc, cc - 10 * u); cx.lineTo(cc, cc + 10 * u); cx.stroke(); cx.restore(); } }
     cx.restore();
     // the protractor ring turns with the angle; the index at the top stays
     cx.save(); cx.translate(c, c); cx.rotate(-(S.a) * D2R);
     const rr = R * .955; cx.fillStyle = 'rgba(8,11,16,.72)'; cx.beginPath(); cx.arc(0, 0, R, 0, Math.PI * 2); cx.arc(0, 0, rr - 40 * W / 900, Math.PI * 2, 0, true); cx.fill('evenodd');   // (a dark band, so the ring reads on a light or a dark screen)
     cx.strokeStyle = 'rgba(228,235,248,.92)'; cx.fillStyle = 'rgba(228,235,248,.95)'; cx.lineWidth = 1; cx.font = '600 ' + (17 * W / 900) + 'px Inter,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
     cx.beginPath(); cx.arc(0, 0, rr, 0, 7); cx.stroke();
-    for (let d = 0; d < 360; d++){ const a = (d - 90) * D2R, l = d % 10 === 0 ? 16 : d % 5 === 0 ? 11 : 6, s = W / 900; cx.beginPath(); cx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); cx.lineTo(Math.cos(a) * (rr - l * s), Math.sin(a) * (rr - l * s)); cx.stroke(); if (d % 30 === 0){ const t = rr - 28 * s; cx.save(); cx.translate(Math.cos(a) * t, Math.sin(a) * t); cx.rotate(a + Math.PI / 2); cx.fillText(String(d), 0, 0); cx.restore(); } }
-    // the radius chart (a reticle cover on the glass): rings .002 apart, a heavier one every .010, labeled along the right-hand axis. Radii are on the PART: a ring of radius .050 matches a .050 radius edge.
-    if (S.chart){ const pp = ppi(), lim = rr - 40 * W / 900, step = .002; cx.lineWidth = Math.max(.6, W / 900 * .8); cx.font = '600 ' + (11 * W / 900) + 'px Inter,sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'bottom';
-      for (let k = 1; k <= 70; k++){ const r = k * step * pp; if (r > lim) break; const major = k % 5 === 0; if (!major && step * pp < 4) continue; cx.strokeStyle = major ? 'rgba(255,140,30,.85)' : 'rgba(255,140,30,.38)'; cx.beginPath(); cx.arc(0, 0, r, 0, 7); cx.stroke();
+    if (ringW !== W){ ringW = W; ringP = new Path2D(); for (let d = 0; d < 360; d++){ const a = (d - 90) * D2R, l = d % 10 === 0 ? 16 : d % 5 === 0 ? 11 : 6, s = W / 900; ringP.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); ringP.lineTo(Math.cos(a) * (rr - l * s), Math.sin(a) * (rr - l * s)); } }
+    cx.stroke(ringP);
+    for (let d = 0; d < 360; d += 30){ const a = (d - 90) * D2R, s = W / 900; { const t = rr - 28 * s; cx.save(); cx.translate(Math.cos(a) * t, Math.sin(a) * t); cx.rotate(a + Math.PI / 2); cx.fillText(String(d), 0, 0); cx.restore(); } }
+    // the radius chart (a reticle cover on the glass): rings .005 apart, a heavier, labeled one every .025, along the right-hand axis. Radii are on the PART: a ring of radius .050 matches a .050 radius edge.
+    if (S.chart){ const pp = ppi(), lim = rr - 40 * W / 900, step = .005; cx.lineWidth = Math.max(.6, W / 900 * .8); cx.font = '600 ' + (11 * W / 900) + 'px Inter,sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'bottom';
+      const dense = step * pp < 6 * W / 900; for (let k = 1; k <= 400; k++){ const r = k * step * pp; if (r > lim) break; const major = k % 5 === 0; if (dense && !major) continue; cx.strokeStyle = major ? 'rgba(255,140,30,.85)' : 'rgba(255,140,30,.38)'; cx.beginPath(); cx.arc(0, 0, r, 0, 7); cx.stroke();
         if (major && r > 14){ cx.fillStyle = 'rgba(255,170,60,.95)'; cx.fillText((k * step).toFixed(3).slice(1), r + 2, -2); } } }
     // the crosshair, turned with the ring
     cx.strokeStyle = S.light === 'contour' ? 'rgba(210,40,40,.9)' : 'rgba(255,90,90,.95)'; cx.lineWidth = 1.4 * W / 900;
@@ -209,8 +219,10 @@
 
 
 
-  function droDraw(){
-    const rows = [['X', f1(S.x - S.o.x, S.mm), '#ff8a78', S.mm ? 'mm' : 'in'], ['Y', f1(S.z - S.o.z, S.mm), '#7de39e', S.mm ? 'mm' : 'in'], ['Z', f1(S.y - S.o.y, S.mm), '#6db6ff', S.mm ? 'mm' : 'in'], ['\u2220', dms(S.a - S.o.a), '#c9a4ff', '']], k = rows.map(r => r[1]).join('|') + S.mm + '|' + droFlash; if (k === droKey) return; droKey = k;
+  let droT = 0, droWait = false;
+  function droDraw(now){
+    { const t = performance.now(); if (!now && t - droT < 15){ droWait = true; return; } droWait = false; }
+    const rows = [['X', f1(S.x - S.o.x, S.mm), '#ff8a78', S.mm ? 'mm' : 'in'], ['Y', f1(S.z - S.o.z, S.mm), '#7de39e', S.mm ? 'mm' : 'in'], ['Z', f1(S.y - S.o.y, S.mm), '#6db6ff', S.mm ? 'mm' : 'in'], ['\u2220', dms(S.a - S.o.a), '#c9a4ff', '']], k = rows.map(r => r[1]).join('|') + S.mm + '|' + droFlash; if (k === droKey) return; droKey = k; droT = performance.now();
     const g = droCv.getContext('2d'), CW = 1600, CH = 960, rect = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#07080b'; g.fillRect(0, 0, CW, CH);                                   // the glass front
     const sx = 48, sy = 44, sw = CW - 96, sh = 780; rect(sx, sy, sw, sh, 22); g.fillStyle = '#0b0e14'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#1b2231'; g.stroke();   // the screen
@@ -241,13 +253,26 @@
       else if (b.n === 'datum') ['x', 'z', 'y', 'a'].forEach(k => click('#dro [data-z="' + k + '"]')); else if (b.n === 'point') click('#ptBtn'); else if (b.n === 'circle') click('#ctrBtn'); else if (b.n === 'clear') click('#ptClr'); };
     let flashT = 0;
     el.addEventListener('pointerdown', e => { if (e.button !== 0) return; const i = hit(e); if (i < 0) return; e.stopImmediatePropagation(); e.preventDefault();
-      droFlash = i; droDraw(); press(DRO_BTNS[i]); clearTimeout(flashT); flashT = setTimeout(() => { droFlash = -1; droDraw(); }, 160); }, true);
-    el.addEventListener('pointermove', e => { if (e.buttons) return; el.style.cursor = hit(e) >= 0 ? 'pointer' : ''; }); }
+      droFlash = i; droDraw(true); press(DRO_BTNS[i]); clearTimeout(flashT); flashT = setTimeout(() => { droFlash = -1; droDraw(true); }, 160); }, true);
+    el.addEventListener('pointermove', e => { if (e.buttons) return; el.style.cursor = hit(e) >= 0 ? 'pointer' : kHit(e) ? 'grab' : ''; }); }
+  /* the protractor knob: drag it round and the scale ring follows (and the other way round, the knob turns when the ring does) */
+  const kRay = new T.Raycaster(), kNd = new T.Vector2(), kV = new T.Vector3(); let kDrag = null;
+  function kHit(e){ const el = renderer.domElement, r = el.getBoundingClientRect(); kNd.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); kRay.setFromCamera(kNd, camera); if (kRay.intersectObject(pKnob, true).length > 0) return true;
+    if (e.pointerType !== 'touch') return false;   /* a finger is wider than the little knob: within 26 px of its centre counts */
+    pKnob.getWorldPosition(kV); kV.project(camera); return Math.hypot(e.clientX - (r.left + (kV.x + 1) / 2 * r.width), e.clientY - (r.top + (1 - kV.y) / 2 * r.height)) < 26; }
+  function kAng(e){ const el = renderer.domElement, r = el.getBoundingClientRect(); pKnob.getWorldPosition(kV); kV.project(camera); const cx = r.left + (kV.x + 1) / 2 * r.width, cy = r.top + (1 - kV.y) / 2 * r.height; return Math.atan2(-(e.clientY - cy), e.clientX - cx) * 180 / Math.PI; }
+  { const el = renderer.domElement;
+    el.addEventListener('pointerdown', e => { if (e.button !== 0 || !kHit(e)) return; e.stopImmediatePropagation(); e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (er) {} kDrag = { a: kAng(e), id: e.pointerId, v: null }; el.style.cursor = 'grabbing'; }, true);
+    el.addEventListener('pointermove', e => { if (!kDrag || e.pointerId !== kDrag.id) return; e.stopImmediatePropagation(); const a = kAng(e); let d = ((a - kDrag.a) % 360 + 540) % 360 - 180; kDrag.a = a; if (e.shiftKey) d *= .1;
+      pKnob.getWorldDirection(kV); const side = kV.dot(camera.getWorldDirection(new T.Vector3())) > 0 ? -1 : 1;   /* (seen from behind, the turn reads the other way) */
+      kDrag.v = (kDrag.v == null ? S.a : kDrag.v) - side * d / KNOB_RATIO; set('a', Math.round(kDrag.v * 60) / 60); if (d !== 0){ KH.seen = true; khHide(); } }, true);
+    const kEnd = e => { if (kDrag && e.pointerId === kDrag.id){ kDrag = null; el.style.cursor = ''; } }; el.addEventListener('pointerup', kEnd, true); el.addEventListener('pointercancel', kEnd, true);
+    for (const n of ['touchstart', 'touchmove', 'touchend']) el.addEventListener(n, e => { if (kDrag){ e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); } }, { capture: true, passive: false }); }   /* (the orbit controls also listen for touches: while the knob is held they must not see them) */
   const bezel = new T.Mesh(new T.TorusGeometry(SCR_R + .22, .24, 20, 110), steel); bezel.position.z = -.02; hood.add(bezel);
   const CLAMP_DIR = 1;
   const clampG = new T.Group(); hood.add(clampG);   // the four clamps sit on the protractor ring, so they turn with the angle (see frame)
   for (let i = 0; i < 4; i++){ const a = (35 + i * 90 + (i % 2) * 20) * D2R, c = new T.Group(); c.position.set(Math.cos(a) * (SCR_R + .2), Math.sin(a) * (SCR_R + .2), .22); c.rotation.z = a; clampG.add(c); box(.75, .16, .1, chrome, -.2, 0, .06, c); zcyl(.16, .16, .2, black, .12, 0, .08, c, 20); }
-  zcyl(.2, .2, .5, gloss, SCR_R - .5, -SCR_R + .7, -.05, hood, 20); knurled(.42, .5, 40, black, hood, SCR_R - .5, -SCR_R + .7, .3); zcyl(.24, .24, .08, gloss, SCR_R - .5, -SCR_R + .7, .58, hood, 24);          // the protractor knob (knurled, on a shaft that goes into the hood)
+  zcyl(.2, .2, .5, gloss, SCR_R - .5, -SCR_R + .7, -.05, hood, 20); const pKnob = new T.Group(); pKnob.position.set(SCR_R - .5, -SCR_R + .7, 0); hood.add(pKnob); knurled(.42, .5, 40, black, pKnob, 0, 0, .3); zcyl(.24, .24, .08, gloss, 0, 0, .58, pKnob, 24); const KNOB_RATIO = 6;          // the protractor knob (knurled, on a shaft that goes into the hood)
   const scrTex = new T.CanvasTexture(cv); scrTex.encoding = T.sRGBEncoding; scrTex.minFilter = T.LinearFilter; scrTex.generateMipmaps = false; scrTex.anisotropy = 8;
   const screen = new T.Mesh(new T.CircleGeometry(SCR_R, 96), new T.MeshBasicMaterial({ map: scrTex, toneMapped: false })); screen.position.z = .03; hood.add(screen);
   // the lamp house at the far end of the base: the contour light shines from here, along the base, into the lens
@@ -450,8 +475,10 @@
   let hitKey = '', partZ = 0, lensOpen = .2;
   function lights(back, top){
     partZ = S.z;
-    [beamBox, lampFlare, lensFlare, lampLight, spill, hit, motes].forEach(o => o.visible = back);
-    sideBeams.forEach(b => { b.beam.visible = b.glow.visible = top; }); faceLight.visible = top;
+    [beamBox, lampFlare, lensFlare, hit, motes].forEach(o => o.visible = back);
+    sideBeams.forEach(b => { b.beam.visible = b.glow.visible = top; });
+    // (the lights themselves are never hidden, only turned to nothing: another number of lights makes three.js build every graphics program again, which froze the page for over a second)
+    lampLight.intensity = back ? 7 : 0; spill.intensity = back ? 1.8 : 0; faceLight.intensity = top ? 1.5 : 0;
     beamMat.uniforms.partZ.value = partZ;
     // the solid things that can stand between the eye and the beam
     const b = bbox(part), mx = (b.x0 + b.x1) / 2, ww = Math.max(12, b.x1 - b.x0 + 2.4), T0 = Math.max.apply(null, part.faces.map(f => f.z)), yt = AY - S.y + tableTop, cx = S.x - mx, cz = S.z - T0 / 2;
@@ -463,7 +490,8 @@
     const g = hitCv.getContext('2d'), s = 256 / (BEAM_R * 2.4); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 256, 256); g.fillStyle = '#fff'; trace(g, 128, s);
     g.globalCompositeOperation = 'source-in'; const r = g.createRadialGradient(128, 128, 0, 128, 128, BEAM_R * s * 1.14); r.addColorStop(0, 'rgba(236,255,222,.9)'); r.addColorStop(.6, 'rgba(208,250,188,.66)'); r.addColorStop(.85, 'rgba(160,225,140,.28)'); r.addColorStop(1, 'rgba(120,200,100,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); g.globalCompositeOperation = 'source-over';
     hitTex.needsUpdate = true; hit.position.set(0, AY, partZ + .006);
-    let open = 0; const px = m.getImageData(256 - 80, 256 - 80, 160, 160).data; for (let i = 0; i < px.length; i += 16) open += px[i] / 255; lensOpen = .03 + .15 * open / (px.length / 16);
+    // how much of the lens the part leaves open, worked out from the outlines (reading the picture back from the graphics card made it wait on every frame of a move)
+    let open = 0; const G = 14, half = 80 / 256 * HALF; for (let i = 0; i < G; i++) for (let j = 0; j < G; j++){ const X = S.x + ((i + .5) / G * 2 - 1) * half, Y = S.y + ((j + .5) / G * 2 - 1) * half; if (!part.faces.some(f => inside(f.pts, X, Y) && !f.h.some(h => inside(h, X, Y)))) open++; } lensOpen = .03 + .15 * open / (G * G);
   }
   // how squarely the eye looks into a lens that faces along Z (dir = -1 or 1): 0 from the side or from behind it, 1 straight into the glass
   const seen = new T.Vector3();
@@ -479,7 +507,7 @@
     stage.position.set(S.x, AY - S.y, S.z);                      // the part point under the crosshair, at the focused height, lands on the light's path at the focus plane
     const under = Math.max(BASE + .6, AY - S.y + tableTop - 1.05), h = under - (BASE + .25), mx = (bbox(part).x0 + bbox(part).x1) / 2;
     carriage.position.z = S.z; { const lift = Math.max(.08, under - .07 - BEL0); bellows.position.y = BEL0; bellows.scale.y = lift; topPlate.position.y = BEL0 + lift; column.scale.y = .2; column.position.y = .12; }
-    clampG.rotation.z = CLAMP_DIR * S.a * D2R; wheel.rotation.x = S.y * 5; if (micThimble) micThimble.rotation.x = -S.x * 9;
+    clampG.rotation.z = CLAMP_DIR * S.a * D2R; pKnob.rotation.z = -S.a * KNOB_RATIO * D2R; wheel.rotation.x = S.y * 5; if (micThimble) micThimble.rotation.x = -S.x * 9;
     void mx;
     focMat.color.setHex(S.focus > .9 ? 0x5fcf8a : 0xe0a050);
     mark3.position.set(0, AY, S.z - (S.zUnder == null ? 0 : S.zUnder) - .012);
@@ -533,12 +561,12 @@
       document.body.appendChild(d); KH.el = d; d.querySelector('.kh-ok').addEventListener('click', khHide); d.querySelector('.kh-dim').addEventListener('click', khHide); }
     KH.el.style.visibility = 'visible'; KH.on = true; khShell(true); khPlace(); requestAnimationFrame(() => KH.el.classList.add('on')); clearTimeout(KH.t); KH.t = setTimeout(khHide, 14000);
   }
-  function frame(){ if (flatDirty){ flatDirty = false; draw(); scrTex.needsUpdate = true; } controls.update(); if (sv) sv.step(); lightTick(); renderer.render(scene, camera); if (KH.on) khPlace(); }
+  function frame(){ if (dirty3d){ dirty3d = false; sync3d(); } else if (droWait) droDraw(); if (flatDirty){ flatDirty = false; draw(); scrTex.needsUpdate = true; } controls.update(); if (sv) sv.step(); lightTick(); renderer.render(scene, camera); if (KH.on) khPlace(); }
   let glide = null, drag = null, turn = null;
   function loop(){
     adaptDpr(performance.now(), size3d);
     glide = glide || window.__glide(S, { x: 'lin', y: 'lin', z: 'lin', a: 'lin', mag: 'log' }, { skip: () => !!drag || !!turn });   // (a drag on the screen follows the hand exactly)
-    glide(moving => { if (moving){ probe(); sync3d(); numbers(); flatDirty = true; } frame(); });   // (the readout counts through on the way, with the picture)
+    glide(moving => { if (moving){ probe(); dirty3d = false; sync3d(); numbers(); flatDirty = true; } frame(); });   // (the readout counts through on the way, with the picture)
     probe();   // (the lamp and the focus go back to the true position)
     requestAnimationFrame(loop);
   }
@@ -614,20 +642,21 @@
   }
   const f1 = (v, mm) => (mm ? (v * 25.4).toFixed(3) : v.toFixed(4)).replace('-0.0000', '0.0000').replace('-0.000', '0.000');
   const dms = a => { const s = a < 0 ? '−' : '', t = Math.round(Math.abs(a) * 60); return s + Math.floor(t / 60) + '° ' + String(t % 60).padStart(2, '0') + '′'; };
+  const put = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };   // (only what changed is written, so the page does not lay itself out again for nothing)
   function numbers(){
-    $('dX').textContent = f1(S.x - S.o.x, S.mm); $('dY').textContent = f1(S.y - S.o.y, S.mm); $('dZ').textContent = f1(S.z - S.o.z, S.mm); $('dA').textContent = dms(wrapA(S.a - S.o.a));
-    if (S.mark){ $('dDX').textContent = f1(S.x - S.mark.x, S.mm); $('dDY').textContent = f1(S.y - S.mark.y, S.mm); } else { $('dDX').textContent = '—'; $('dDY').textContent = '—'; }
+    put('dX', f1(S.x - S.o.x, S.mm)); put('dY', f1(S.y - S.o.y, S.mm)); put('dZ', f1(S.z - S.o.z, S.mm)); put('dA', dms(wrapA(S.a - S.o.a)));
+    if (S.mark){ put('dDX', f1(S.x - S.mark.x, S.mm)); put('dDY', f1(S.y - S.mark.y, S.mm)); } else { put('dDX', '—'); put('dDY', '—'); }
   }
   function ui(){
     numbers();
-    $('edgeLamp').classList.toggle('on', S.onEdge); $('fFill').style.width = (S.focus * 100).toFixed(0) + '%'; $('fPct').textContent = S.zUnder == null ? '—' : (S.focus * 100).toFixed(0) + '%';
-    $('dCir').textContent = S.circle ? f1(S.circle.d, S.mm) : '—'; $('ctrBtn').disabled = !S.circle;
-    $('cirInfo').textContent = S.msg || (S.circle ? 'Center X ' + f1(S.circle.cx - S.o.x, S.mm) + '  Z ' + f1(S.circle.cy - S.o.y, S.mm) : S.pts.length ? 'Point ' + S.pts.length + ' of 3 taken. Move to another spot on the edge.' : '3-point circle: put the crosshair on three points of a round edge (any spot works, the lamp lights on an edge) and press Pt each time.');
-    $('magTag').textContent = S.mag + '×'; $('uBtn').textContent = S.mm ? 'mm' : 'in';
-    const fov = SCREEN_IN / S.mag; $('fovNote').textContent = 'The screen shows ' + (S.mm ? (fov * 25.4).toFixed(1) + ' mm' : fov.toFixed(3) + ' in') + ' of the part across. Smallest step on the DRO: ' + (S.mm ? '0.001 mm' : '0.0001 in') + '.';
+    $('edgeLamp').classList.toggle('on', S.onEdge); $('fFill').style.width = (S.focus * 100).toFixed(0) + '%'; put('fPct', S.zUnder == null ? '—' : (S.focus * 100).toFixed(0) + '%');
+    put('dCir', S.circle ? f1(S.circle.d, S.mm) : '—'); $('ctrBtn').disabled = !S.circle;
+    put('cirInfo', S.msg || (S.circle ? 'Center X ' + f1(S.circle.cx - S.o.x, S.mm) + '  Z ' + f1(S.circle.cy - S.o.y, S.mm) : S.pts.length ? 'Point ' + S.pts.length + ' of 3 taken. Move to another spot on the edge.' : '3-point circle: put the crosshair on three points of a round edge (any spot works, the lamp lights on an edge) and press Pt each time.'));
+    put('magTag', S.mag + '×'); put('uBtn', S.mm ? 'mm' : 'in');
+    const fov = SCREEN_IN / S.mag; put('fovNote', 'The screen shows ' + (S.mm ? (fov * 25.4).toFixed(1) + ' mm' : fov.toFixed(3) + ' in') + ' of the part across. Smallest step on the DRO: ' + (S.mm ? '0.001 mm' : '0.0001 in') + '.');
     [...$('afSeg').children].forEach(b => b.classList.toggle('on', (b.dataset.af === '1') === !!S.af));
-    $('afN').textContent = S.af ? (S.zUnder == null ? 'Auto focus is on, but there is nothing under the crosshair to focus on. Move the crosshair onto the part.' : 'Auto focus is on: it keeps whatever is under the crosshair sharp. Turn the focus by hand to take over.') : 'Turn the focus yourself, or switch on auto focus and let the machine do it.';
-    if (S.autoMsg) $('autoN').textContent = S.autoMsg;
+    put('afN', S.af ? (S.zUnder == null ? 'Auto focus is on, but there is nothing under the crosshair to focus on. Move the crosshair onto the part.' : 'Auto focus is on: it keeps whatever is under the crosshair sharp. Turn the focus by hand to take over.') : 'Turn the focus yourself, or switch on auto focus and let the machine do it.');
+    if (S.autoMsg) put('autoN', S.autoMsg);
     $('xR').value = Math.round(S.x * 1000); $('yR').value = Math.round(S.y * 1000); $('zR').value = Math.round(S.z * 1000); $('aR').value = Math.round(S.a * 10);
   }
   // AUTO FOCUS: like the autofocus on a video comparator, the platform's focus travel follows whatever is under the crosshair (the face there, or the face whose edge the
@@ -638,7 +667,8 @@
     S.z = lim(S.z + d * Math.min(1, dt * 7), -1, 3); render(); }, 16);
   $('aeBtn').addEventListener('click', findEdge); $('aaBtn').addEventListener('click', autoAngle); $('acBtn').addEventListener('click', autoCircle);
   $('afSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.af = b.dataset.af === '1'; ui(); });
-  function render(){ probe(); ui(); sync3d(); flatDirty = true; }   // (the readouts and the machine update at once; only the pictures wait for a frame)
+  let dirty3d = false;
+  function render(){ probe(); ui(); dirty3d = true; flatDirty = true; }   // (the readouts and the machine update at once; only the pictures wait for a frame)
 
   /* ---------- the 3-point circle: three points on an edge give the center and the diameter (some DROs do this) ---------- */
   function circleOf(p){ const [a, b, c] = p, d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y)); if (Math.abs(d) < 1e-9) return null; const a2 = a.x * a.x + a.y * a.y, b2 = b.x * b.x + b.y * b.y, c2 = c.x * c.x + c.y * c.y, ux = (a2 * (b.y - c.y) + b2 * (c.y - a.y) + c2 * (a.y - b.y)) / d, uy = (a2 * (c.x - b.x) + b2 * (a.x - c.x) + c2 * (b.x - a.x)) / d; return { cx: ux, cy: uy, d: 2 * Math.hypot(a.x - ux, a.y - uy) }; }
@@ -660,8 +690,9 @@
   $('ptBtn').addEventListener('click', () => { circRun++; takePoint(); }); $('aHome').addEventListener('click', angleHome);
   document.querySelector('#panel').addEventListener('input', () => { circRun++; }); $('ptClr').addEventListener('click', clearPoints); $('ctrBtn').addEventListener('click', () => { if (S.circle){ set('x', S.circle.cx); set('y', S.circle.cy); } });
   $('mark').addEventListener('click', () => { S.mark = S.mark ? null : { x: S.x, y: S.y }; $('mark').textContent = S.mark ? 'Clear' : 'Mark'; render(); });
-  $('lensSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.mag = +b.dataset.m; [...$('lensSeg').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
-  $('chartSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.chart = b.dataset.c === 'rings'; [...$('chartSeg').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
+  const setChart = on => { S.chart = !!on; [...$('chartSeg').children].forEach(x => x.classList.toggle('on', (x.dataset.c === 'rings') === S.chart)); const rb = $('ringBtn'); if (rb) rb.setAttribute('aria-pressed', String(S.chart)); render(); };   // the panel buttons and the on-glass Rings button share this
+  $('chartSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setChart(b.dataset.c === 'rings'); });
+  if ($('ringBtn')) $('ringBtn').addEventListener('click', () => setChart(!S.chart));
   $('imgSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.inv = b.dataset.i === 'inv'; [...$('imgSeg').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
   $('lightSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.light = b.dataset.l; [...$('lightSeg').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
   const toggleUnits = () => { S.mm = !S.mm; render(); };
@@ -776,7 +807,7 @@
     { n: 'Protractor ring', s: 'Turns to measure angles', t: 'The ring round the screen turns the crosshair. Line it up with an edge and the angle shows on the readout.', at: () => new T.Vector3(-5.9, 18.4, -5.2), d: 14 },
     { n: 'Protractor knob', s: 'Turns the ring', t: 'The knurled knob that turns the protractor ring.', at: () => new T.Vector3(5.3, 13.3, -4.8), d: 12 },
     { n: 'Hood', s: 'Shades the screen from room light', t: 'The dark hood round the screen keeps room light off the glass so the shadow stays sharp.', at: () => new T.Vector3(0, 24.6, -4.4), d: 14 },
-    { n: 'Projection lens', s: 'Sets the magnification', t: 'The lens throws the magnified shadow onto the screen. Changing the lens changes the magnification: 10x, 20x, 50x or 100x.', at: () => new T.Vector3(0, 8, -4), d: 12 },
+    { n: 'Projection lens', s: 'Throws the shadow on the screen', t: 'The lens throws the magnified shadow of the part onto the screen, 10 times larger than the part.', at: () => new T.Vector3(0, 8, -4), d: 12 },
     { n: 'Platform', s: 'Slides the part in X and Y', t: 'The table the part sits on. It slides to bring each edge under the crosshair, and the readout counts the travel.', at: () => new T.Vector3(1.3, 7.1, 0), d: 12 },
     { n: 'Part', s: 'Only its shadow shows', t: 'The part being measured. It is lit from behind, so the screen shows its outline, not its surface.', at: () => new T.Vector3(1.4, 8.5, 0.1), d: 10 },
     { n: 'Platform handwheel', s: 'Moves the platform', t: 'The handwheel that moves the platform.', at: () => new T.Vector3(3.2, 7.9, -3.1), d: 10 },
@@ -785,8 +816,18 @@
     { n: 'Cabinet', s: 'Holds the lens and optics', t: 'The red cabinet that carries the lens and the mirrors.', at: () => new T.Vector3(0, 6.7, -9.2), d: 16 },
     { n: 'Base', s: 'Heavy cast base', t: 'A heavy base keeps the machine still so the picture does not shake.', at: () => new T.Vector3(0, 1, -2), d: 16 } ] };
   // the drag the tour shows (js/guide.js dragPath): across the big screen, the way the step says
-  window.__guideDrag = s => { const el = document.getElementById('glass'); if (!el || !s || (s.dir !== 'left' && s.dir !== 'right')) return null; const r = el.getBoundingClientRect(); if (r.width < 80) return null; const cx = r.left + r.width / 2, cy = r.top + r.height * .6, a = s.dir === 'left' ? 1 : -1; return { pts: [{ x: cx + a * 60, y: cy }, { x: cx - a * 110, y: cy }] }; };
-  window.__cmp = { S, PARTS, set, usePart, draw, probe, takePoint, clearPoints, autoCircle, angleHome, frame, three: { scene, camera, renderer, controls, stage, model, screen }, get part(){ return part; } };
+  window.__guideDrag = s => { const el = document.getElementById('glass'); if (!el || !s || (s.dir !== 'left' && s.dir !== 'right')) return null;
+    if (s.circ){ const hc = hintCirc(), r0 = cv.getBoundingClientRect(); if (hc && r0.width > 80){ const k = ppi(); let X = W / 2 + (hc.cx - S.x) * k, Y = W / 2 - (hc.cy - S.y) * k; if (S.inv){ X = W - X; Y = W - Y; } let dx = X - W / 2, dy = Y - W / 2; const dd = Math.hypot(dx, dy), lim2 = W / 2 * .78; if (dd > lim2){ dx *= lim2 / dd; dy *= lim2 / dd; } const sc = r0.width / W, ex = r0.left + r0.width / 2, ey = r0.top + r0.height / 2, sx = ex + dx * sc, sy = ey + dy * sc; if (Math.hypot(sx - ex, sy - ey) < 24) return null; return { pts: [{ x: sx, y: sy }, { x: ex, y: ey }] }; } } const r = el.getBoundingClientRect(); if (r.width < 80) return null; const cx = r.left + r.width / 2, cy = r.top + r.height * .6, a = s.dir === 'left' ? 1 : -1;
+    /* the edge steps: the hand drags exactly as far as the edge is (one drag lands the crosshair on it), or a full stroke when it is further than that */
+    if (s.title === 'Touch the edge' || s.title === 'Move to the angled edge' || s.title === 'Travel to the other edge'){
+      const scr = document.getElementById('scr'), rr = scr && scr.getBoundingClientRect(); if (rr && rr.width > 80){
+        const ipp = (14 / S.mag) / rr.width; let dx = null;
+        if (s.title === 'Travel to the other edge') dx = (S.o.x - 3 * (a > 0 ? -1 : 1)) - S.x;
+        else { const x0 = S.x; for (let d = -.4; d <= .4; d += .0025){ S.x = lim(x0 + d, -S.travel, S.travel); probe(); if (S.onEdge && (dx == null || Math.abs(d) < Math.abs(dx))) dx = d; } S.x = x0; probe(); render(); }
+        if (dx != null && Math.abs(dx) > .0005){ const full = 170, len = Math.min(full, Math.abs(dx) / ipp), sg = dx > 0 ? 1 : -1; if (len >= 8) return { pts: [{ x: cx + sg * len / 2, y: cy }, { x: cx - sg * len / 2, y: cy }], min: len }; }
+      } }
+    return { pts: [{ x: cx + a * 60, y: cy }, { x: cx - a * 110, y: cy }] }; };
+  window.__cmp = { S, PARTS, set, hintCirc, usePart, draw, probe, takePoint, clearPoints, autoCircle, angleHome, frame, three: { scene, camera, renderer, controls, stage, model, screen }, get part(){ return part; } };
 
   /* ---------- size and start ---------- */
   function size(){ const dpr = Math.min(2, window.devicePixelRatio || 1), w = lim(Math.round(cv.clientWidth * dpr), 900, 1400); if (w !== W || cv.width !== w){ W = w; cv.width = w; cv.height = w; scrTex.dispose(); } size3d(); flatDirty = true; }
