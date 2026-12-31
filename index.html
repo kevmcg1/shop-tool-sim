@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="en" class="intro-on">
 <head>
-<script src="js/stabilize.js?v=23"></script>
-<script src="js/bubbles.js?v=12"></script>
+<script src="js/stabilize.js?v=367cab0c"></script>
+<script src="js/bubbles.js?v=bc63525a"></script>
 <script>
 // the tool that opens first has its stylesheets asked for now, alongside this page's own, so its frame (made a moment later) finds them
 // already on the way and its bubbles can start straight away. (Keep these in step with the css/ links in the tools' pages below.)
 (function(){
   var CSS = { caliper: 'caliper.css?v=66', vernier: 'caliper.css?v=66', micrometer: 'micrometer.css?v=60', depth: 'depth.css?v=61', height: 'height.css?v=67', telescopic: 'telescopic.css?v=92' };
   var id = location.hash.slice(1); if (!CSS[id]){ try { id = localStorage.getItem('precision-tools-last'); } catch (e) {} } if (!CSS[id]) id = 'caliper';
-  ['css/' + CSS[id], 'css/embeds.css?v=3'].forEach(function(u){ var l = document.createElement('link'); l.rel = 'preload'; l.as = 'style'; l.href = u; document.head.appendChild(l); });
+  ['css/' + CSS[id], 'css/embeds.css?v=34b512e9'].forEach(function(u){ var l = document.createElement('link'); l.rel = 'preload'; l.as = 'style'; l.href = u; document.head.appendChild(l); });
 })();
 </script>
 <meta charset="utf-8">
@@ -17,9 +17,9 @@
 <meta name="robots" content="noai, noimageai">
 <title>Shop Tool Sim</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0c'/%3E%3Cpath d='M10 6v20M22.500 6 11.500 17.200M14.800 14 23 26' fill='none' stroke='%23fff' stroke-width='3.600'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=f11d729b" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=f11d729b) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <script>
 // opened straight from disk, the browser refuses local fonts (the page has no origin): they come from Google Fonts then, as they used to
 if (location.protocol === 'file:'){
@@ -40,10 +40,10 @@ if (location.protocol === 'file:'){
 <!-- every css/ and js/ link on this page (the tools' pages below included) carries ?v=N. Browsers keep their
      old copies of these files for a while after a change goes live, which mixes new pages with old code;
      raise N everywhere (find and replace "?v=50") whenever anything in css/ or js/ changes -->
-<link rel="stylesheet" href="css/shell.css?v=121">
-<link rel="stylesheet" href="css/icons.css?v=55">
-<link rel="stylesheet" href="css/chrome.css?v=8">
-<link rel="stylesheet" href="css/checkbox.css?v=3">
+<link rel="stylesheet" href="css/shell.css?v=fe835f63">
+<link rel="stylesheet" href="css/icons.css?v=1e465d6f">
+<link rel="stylesheet" href="css/chrome.css?v=15a50292">
+<link rel="stylesheet" href="css/checkbox.css?v=2b228ce8">
 <style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
 <style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:Inter,sans-serif !important;font-variant-numeric:tabular-nums}</style>
 </head>
@@ -87,23 +87,23 @@ if (location.protocol === 'file:'){
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="js/bubbles.js?v=12"><\/script>
+<script src="js/bubbles.js?v=bc63525a"><\/script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dial Caliper Trainer</title>
-<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="stylesheet" href="css/caliper.css?v=66">
-<link rel="stylesheet" href="css/embeds.css?v=3">
-<link rel="stylesheet" href="css/icons.css?v=55">
-<link rel="stylesheet" href="css/chrome.css?v=8">
-<link rel="stylesheet" href="css/hud.css?v=6">
-<link rel="stylesheet" href="css/checkbox.css?v=3">
-<link rel="stylesheet" href="css/sidebar.css?v=12">
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=f11d729b" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=f11d729b) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="stylesheet" href="css/caliper.css?v=24664f4d">
+<link rel="stylesheet" href="css/embeds.css?v=34b512e9">
+<link rel="stylesheet" href="css/icons.css?v=1e465d6f">
+<link rel="stylesheet" href="css/chrome.css?v=15a50292">
+<link rel="stylesheet" href="css/hud.css?v=891ec3d8">
+<link rel="stylesheet" href="css/checkbox.css?v=2b228ce8">
+<link rel="stylesheet" href="css/sidebar.css?v=6c1b9cee">
 <style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
 <style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:Inter,sans-serif !important;font-variant-numeric:tabular-nums}</style>
-<link rel="stylesheet" href="css/controls.css?v=5">
+<link rel="stylesheet" href="css/controls.css?v=e75eb504">
 </head>
 <body>
 <div class="app">
@@ -303,8 +303,8 @@ if (location.protocol === 'file:'){
   <main>
     <div id="view">
       <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the 3D engine…</span><div class="ld-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ldFill"></i></div><span class="ld-p" id="ldP">0%</span><span class="ld-c" id="ldC" hidden></span></div></div>
-      <script src="js/loading.js?v=56"><\/script>
-      <script src="js/hudguard.js?v=12"><\/script>
+      <script src="js/loading.js?v=991e206c"><\/script>
+      <script src="js/hudguard.js?v=8b28403f"><\/script>
       <div class="actions">
         <button class="ib" id="sideBtn" aria-pressed="false" aria-label="Hide the side panel" data-tip="Hide the side panel&#10;Gives the 3D view the whole width."><i class="fa-solid fa-angles-left ic-off"></i><i class="fa-solid fa-angles-right ic-on"></i></button>
         <button class="ib" id="autoBtn" aria-label="Auto measure" data-tip="Auto measure&#10;Opens the jaws, then closes them gently on the part."><i class="fa-solid fa-wand-magic-sparkles"></i></button>
@@ -391,44 +391,44 @@ if (location.protocol === 'file:'){
 </div>
 
 
-<script src="js/icons.js?v=4"><\/script>
-<script src="js/popmotion.js?v=2"><\/script>
+<script src="js/icons.js?v=b718fa1c"><\/script>
+<script src="js/popmotion.js?v=d665c90f"><\/script>
 <script type="importmap">
 { "imports": {
-  "three": "./vendor/three/three.module.min.js?v=3",
+  "three": "./vendor/three/three.module.min.js?v=4a9d924f",
   "three/addons/": "./vendor/three/addons/"
 } }
 <\/script>
-<script src="js/dissolve.js?v=59"><\/script>
-<script src="js/holo.js?v=55"><\/script>
-<script src="js/plate.js?v=53"><\/script>
-<script src="js/bg-gradient.js?v=6"><\/script>
-<script src="js/mouse-settings.js?v=9"><\/script>
-<script src="js/viewfx.js?v=21"><\/script>
-<script src="js/pivot.js?v=52"><\/script>
-<script src="js/smooth.js?v=4"><\/script>
-<script src="js/tgauge.js?v=67"><\/script>
-<script src="js/paper.js?v=6"><\/script>
-<script src="js/spot.js?v=1"><\/script>
-<script src="js/ortho.js?v=1"><\/script>
-<script src="js/caliper.js?v=108"><\/script>
-<script src="js/color-dots.js?v=51"><\/script>
-<script src="js/dropdowns.js?v=53"><\/script>
-<script src="js/range-fill.js?v=53"><\/script>
-<script src="js/stillpanel.js?v=1"><\/script>
-<script src="js/quips.js?v=6"><\/script>
-<script src="js/gdrich.js?v=40"><\/script>
-<script src="js/guidebot.js?v=6"><\/script>
-<script src="js/guide.js?v=1003"><\/script>
-<script src="js/tips.js?v=57"><\/script>
-<script src="js/howread.js?v=6"><\/script>
-<script src="js/flat-units.js?v=51"><\/script>
-<script src="js/version.js?v=115"><\/script>
-<script src="js/seeyou.js?v=3"><\/script>
-<script src="js/collapse.js?v=6"><\/script>
-<script src="js/oprow.js?v=1"><\/script>
-<script src="js/changelog.js?v=58"><\/script>
-<script src="js/glide.js?v=2"><\/script>
+<script src="js/dissolve.js?v=cac8710f"><\/script>
+<script src="js/holo.js?v=4d7ef58d"><\/script>
+<script src="js/plate.js?v=1ef2ea19"><\/script>
+<script src="js/bg-gradient.js?v=3504be3d"><\/script>
+<script src="js/mouse-settings.js?v=d423ef39"><\/script>
+<script src="js/viewfx.js?v=1168b798"><\/script>
+<script src="js/pivot.js?v=ff6c2a76"><\/script>
+<script src="js/smooth.js?v=6f985baa"><\/script>
+<script src="js/tgauge.js?v=eb23f533"><\/script>
+<script src="js/paper.js?v=eb635596"><\/script>
+<script src="js/spot.js?v=21ad9631"><\/script>
+<script src="js/ortho.js?v=3f52f4a2"><\/script>
+<script src="js/caliper.js?v=0a25bd8c"><\/script>
+<script src="js/color-dots.js?v=1c0b8c96"><\/script>
+<script src="js/dropdowns.js?v=68ccb694"><\/script>
+<script src="js/range-fill.js?v=b2707b61"><\/script>
+<script src="js/stillpanel.js?v=54fd457d"><\/script>
+<script src="js/quips.js?v=671eed0c"><\/script>
+<script src="js/gdrich.js?v=051d6e59"><\/script>
+<script src="js/guidebot.js?v=463d7102"><\/script>
+<script src="js/guide.js?v=75aa4bc3"><\/script>
+<script src="js/tips.js?v=80214fe9"><\/script>
+<script src="js/howread.js?v=0dc44036"><\/script>
+<script src="js/flat-units.js?v=23fce362"><\/script>
+<script src="js/version.js?v=ae17d801"><\/script>
+<script src="js/seeyou.js?v=82aae13c"><\/script>
+<script src="js/collapse.js?v=e9aebc11"><\/script>
+<script src="js/oprow.js?v=113a6bd3"><\/script>
+<script src="js/changelog.js?v=a177a460"><\/script>
+<script src="js/glide.js?v=996bded1"><\/script>
 </body>
 </html>
 </script>
@@ -439,11 +439,11 @@ if (location.protocol === 'file:'){
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pin Depth</title>
-<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="stylesheet" href="css/icons.css?v=55">
-<link rel="stylesheet" href="css/pindepth.css?v=2">
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=f11d729b" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=f11d729b) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="stylesheet" href="css/icons.css?v=1e465d6f">
+<link rel="stylesheet" href="css/pindepth.css?v=6ef5c7ca">
 <style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
 <style id="logoType">.plate .mk,.plate .mk *{font-family:"Bebas Neue",Inter,sans-serif !important}</style>
 </head>
@@ -523,14 +523,14 @@ if (location.protocol === 'file:'){
   </main>
 </div>
 
-<script src="js/icons.js?v=4"><\/script>
+<script src="js/icons.js?v=b718fa1c"><\/script>
 <script type="importmap">
 { "imports": {
-  "three": "./vendor/three/three.module.min.js?v=3",
+  "three": "./vendor/three/three.module.min.js?v=4a9d924f",
   "three/addons/": "./vendor/three/addons/"
 } }
 <\/script>
-<script src="js/pindepth.js?v=2"><\/script>
+<script src="js/pindepth.js?v=d930da3c"><\/script>
 </body>
 </html>
 </script>
@@ -541,10 +541,10 @@ if (location.protocol === 'file:'){
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Square a Block</title>
-<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="stylesheet" href="css/squareblock.css?v=2">
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=f11d729b" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=f11d729b) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="stylesheet" href="css/squareblock.css?v=88016c01">
 </head>
 <body>
 <div id="app">
@@ -595,9 +595,9 @@ if (location.protocol === 'file:'){
     <p class="keys">Keys: <b>Left</b> <b>Right</b> step, <b>S</b> sweep the jaw, <b>M</b> mill, <b>U</b> set upright. Drag to turn the view, pinch or scroll to zoom.</p>
   </aside>
 </div>
-<script src="vendor/three.r128.min.js?v=3"><\/script>
-<script src="vendor/OrbitControls.r128.js?v=1"><\/script>
-<script src="js/squareblock.js?v=2"><\/script>
+<script src="vendor/three.r128.min.js?v=28a8df31"><\/script>
+<script src="vendor/OrbitControls.r128.js?v=63530cfe"><\/script>
+<script src="js/squareblock.js?v=58cacaa8"><\/script>
 </body>
 </html>
 </script>
@@ -605,23 +605,23 @@ if (location.protocol === 'file:'){
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="js/bubbles.js?v=12"><\/script>
+<script src="js/bubbles.js?v=bc63525a"><\/script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vernier Micrometer · 3D</title>
-<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="stylesheet" href="css/micrometer.css?v=66">
-<link rel="stylesheet" href="css/embeds.css?v=3">
-<link rel="stylesheet" href="css/icons.css?v=55">
-<link rel="stylesheet" href="css/chrome.css?v=8">
-<link rel="stylesheet" href="css/hud.css?v=6">
-<link rel="stylesheet" href="css/checkbox.css?v=3">
-<link rel="stylesheet" href="css/sidebar.css?v=12">
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=f11d729b" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=f11d729b) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="stylesheet" href="css/micrometer.css?v=17f919ec">
+<link rel="stylesheet" href="css/embeds.css?v=34b512e9">
+<link rel="stylesheet" href="css/icons.css?v=1e465d6f">
+<link rel="stylesheet" href="css/chrome.css?v=15a50292">
+<link rel="stylesheet" href="css/hud.css?v=891ec3d8">
+<link rel="stylesheet" href="css/checkbox.css?v=2b228ce8">
+<link rel="stylesheet" href="css/sidebar.css?v=6c1b9cee">
 <style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
 <style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:Inter,sans-serif !important;font-variant-numeric:tabular-nums}</style>
-<link rel="stylesheet" href="css/controls.css?v=5">
+<link rel="stylesheet" href="css/controls.css?v=e75eb504">
 </head>
 <body>
 <div class="app">
@@ -751,8 +751,8 @@ if (location.protocol === 'file:'){
   <main>
     <div id="view">
       <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the 3D engine…</span><div class="ld-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ldFill"></i></div><span class="ld-p" id="ldP">0%</span><span class="ld-c" id="ldC" hidden></span></div></div>
-      <script src="js/loading.js?v=56"><\/script>
-      <script src="js/hudguard.js?v=12"><\/script>
+      <script src="js/loading.js?v=991e206c"><\/script>
+      <script src="js/hudguard.js?v=8b28403f"><\/script>
       <div class="actions">
         <button class="ib" id="sideBtn" aria-pressed="false" aria-label="Hide the side panel" data-tip="Hide the side panel&#10;Gives the 3D view the whole width."><i class="fa-solid fa-angles-left ic-off"></i><i class="fa-solid fa-angles-right ic-on"></i></button>
         <button class="ib" id="autoBtn" aria-label="Auto measure" data-tip="Auto measure&#10;Slides the selected feature between the faces, then closes with the ratchet."><i class="fa-solid fa-wand-magic-sparkles"></i></button>
@@ -835,40 +835,40 @@ if (location.protocol === 'file:'){
 </div>
 
 
-<script src="js/icons.js?v=4"><\/script>
-<script src="js/popmotion.js?v=2"><\/script>
-<script src="vendor/three.r128.min.js?v=3"><\/script>
-<script src="vendor/OrbitControls.r128.js?v=1"><\/script>
-<script src="vendor/BufferGeometryUtils.r128.js?v=1"><\/script>
-<script src="js/dissolve.js?v=59"><\/script>
-<script src="js/holo.js?v=55"><\/script>
-<script src="js/plate.js?v=53"><\/script>
-<script src="js/bg-gradient.js?v=6"><\/script>
-<script src="js/mouse-settings.js?v=9"><\/script>
-<script src="js/viewfx.js?v=21"><\/script>
-<script src="js/pivot.js?v=52"><\/script>
-<script src="js/smooth.js?v=4"><\/script>
-<script src="js/tgauge.js?v=67"><\/script>
+<script src="js/icons.js?v=b718fa1c"><\/script>
+<script src="js/popmotion.js?v=d665c90f"><\/script>
+<script src="vendor/three.r128.min.js?v=28a8df31"><\/script>
+<script src="vendor/OrbitControls.r128.js?v=63530cfe"><\/script>
+<script src="vendor/BufferGeometryUtils.r128.js?v=a120855e"><\/script>
+<script src="js/dissolve.js?v=cac8710f"><\/script>
+<script src="js/holo.js?v=4d7ef58d"><\/script>
+<script src="js/plate.js?v=1ef2ea19"><\/script>
+<script src="js/bg-gradient.js?v=3504be3d"><\/script>
+<script src="js/mouse-settings.js?v=d423ef39"><\/script>
+<script src="js/viewfx.js?v=1168b798"><\/script>
+<script src="js/pivot.js?v=ff6c2a76"><\/script>
+<script src="js/smooth.js?v=6f985baa"><\/script>
+<script src="js/tgauge.js?v=eb23f533"><\/script>
 <!-- js/hands.js?v=73 (the 3D hands, switched off: load it with a script tag here to bring them back) -->
-<script src="js/paper.js?v=6"><\/script>
-<script src="js/spot.js?v=1"><\/script>
-<script src="js/micrometer.js?v=149"><\/script>
-<script src="js/color-dots.js?v=51"><\/script>
-<script src="js/dropdowns.js?v=53"><\/script>
-<script src="js/range-fill.js?v=53"><\/script>
-<script src="js/stillpanel.js?v=1"><\/script>
-<script src="js/quips.js?v=6"><\/script>
-<script src="js/gdrich.js?v=40"><\/script>
-<script src="js/guidebot.js?v=6"><\/script>
-<script src="js/guide.js?v=1003"><\/script>
-<script src="js/tips.js?v=57"><\/script>
-<script src="js/howread.js?v=6"><\/script>
-<script src="js/version.js?v=115"><\/script>
-<script src="js/seeyou.js?v=3"><\/script>
-<script src="js/collapse.js?v=6"><\/script>
-<script src="js/oprow.js?v=1"><\/script>
-<script src="js/changelog.js?v=58"><\/script>
-<script src="js/glide.js?v=2"><\/script>
+<script src="js/paper.js?v=eb635596"><\/script>
+<script src="js/spot.js?v=21ad9631"><\/script>
+<script src="js/micrometer.js?v=74672091"><\/script>
+<script src="js/color-dots.js?v=1c0b8c96"><\/script>
+<script src="js/dropdowns.js?v=68ccb694"><\/script>
+<script src="js/range-fill.js?v=b2707b61"><\/script>
+<script src="js/stillpanel.js?v=54fd457d"><\/script>
+<script src="js/quips.js?v=671eed0c"><\/script>
+<script src="js/gdrich.js?v=051d6e59"><\/script>
+<script src="js/guidebot.js?v=463d7102"><\/script>
+<script src="js/guide.js?v=75aa4bc3"><\/script>
+<script src="js/tips.js?v=80214fe9"><\/script>
+<script src="js/howread.js?v=0dc44036"><\/script>
+<script src="js/version.js?v=ae17d801"><\/script>
+<script src="js/seeyou.js?v=82aae13c"><\/script>
+<script src="js/collapse.js?v=e9aebc11"><\/script>
+<script src="js/oprow.js?v=113a6bd3"><\/script>
+<script src="js/changelog.js?v=a177a460"><\/script>
+<script src="js/glide.js?v=996bded1"><\/script>
 </body>
 </html>
 </script>
@@ -876,23 +876,23 @@ if (location.protocol === 'file:'){
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="js/bubbles.js?v=12"><\/script>
+<script src="js/bubbles.js?v=bc63525a"><\/script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Depth Micrometer · 3D</title>
-<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="stylesheet" href="css/depth.css?v=68">
-<link rel="stylesheet" href="css/embeds.css?v=3">
-<link rel="stylesheet" href="css/icons.css?v=55">
-<link rel="stylesheet" href="css/chrome.css?v=8">
-<link rel="stylesheet" href="css/hud.css?v=6">
-<link rel="stylesheet" href="css/checkbox.css?v=3">
-<link rel="stylesheet" href="css/sidebar.css?v=12">
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=f11d729b" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=f11d729b) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="stylesheet" href="css/depth.css?v=75e6904a">
+<link rel="stylesheet" href="css/embeds.css?v=34b512e9">
+<link rel="stylesheet" href="css/icons.css?v=1e465d6f">
+<link rel="stylesheet" href="css/chrome.css?v=15a50292">
+<link rel="stylesheet" href="css/hud.css?v=891ec3d8">
+<link rel="stylesheet" href="css/checkbox.css?v=2b228ce8">
+<link rel="stylesheet" href="css/sidebar.css?v=6c1b9cee">
 <style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
 <style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:Inter,sans-serif !important;font-variant-numeric:tabular-nums}</style>
-<link rel="stylesheet" href="css/controls.css?v=5">
+<link rel="stylesheet" href="css/controls.css?v=e75eb504">
 </head>
 <body>
 <div class="app">
@@ -1031,8 +1031,8 @@ if (location.protocol === 'file:'){
   <main>
     <div id="view">
       <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the 3D engine…</span><div class="ld-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ldFill"></i></div><span class="ld-p" id="ldP">0%</span><span class="ld-c" id="ldC" hidden></span></div></div>
-      <script src="js/loading.js?v=56"><\/script>
-      <script src="js/hudguard.js?v=12"><\/script>
+      <script src="js/loading.js?v=991e206c"><\/script>
+      <script src="js/hudguard.js?v=8b28403f"><\/script>
       <div class="actions">
         <button class="ib" id="sideBtn" aria-pressed="false" aria-label="Hide the side panel" data-tip="Hide the side panel&#10;Gives the 3D view the whole width."><i class="fa-solid fa-angles-left ic-off"></i><i class="fa-solid fa-angles-right ic-on"></i></button>
         <button class="ib" id="autoBtn" aria-label="Auto measure" data-tip="Auto measure&#10;Backs the rod off, lifts, slides the part under the base and runs the rod down with the ratchet."><i class="fa-solid fa-wand-magic-sparkles"></i></button>
@@ -1120,38 +1120,38 @@ if (location.protocol === 'file:'){
 </div>
 
 
-<script src="js/icons.js?v=4"><\/script>
-<script src="js/popmotion.js?v=2"><\/script>
-<script src="vendor/three.r128.min.js?v=3"><\/script>
-<script src="vendor/OrbitControls.r128.js?v=1"><\/script>
-<script src="vendor/BufferGeometryUtils.r128.js?v=1"><\/script>
-<script src="vendor/clipper.js?v=1"><\/script>
-<script src="js/dissolve.js?v=59"><\/script>
-<script src="js/holo.js?v=55"><\/script>
-<script src="js/plate.js?v=53"><\/script>
-<script src="js/bg-gradient.js?v=6"><\/script>
-<script src="js/mouse-settings.js?v=9"><\/script>
-<script src="js/viewfx.js?v=21"><\/script>
-<script src="js/pivot.js?v=52"><\/script>
-<script src="js/smooth.js?v=4"><\/script>
-<script src="js/spot.js?v=1"><\/script>
-<script src="js/depth.js?v=98"><\/script>
-<script src="js/color-dots.js?v=51"><\/script>
-<script src="js/dropdowns.js?v=53"><\/script>
-<script src="js/range-fill.js?v=53"><\/script>
-<script src="js/stillpanel.js?v=1"><\/script>
-<script src="js/quips.js?v=6"><\/script>
-<script src="js/gdrich.js?v=40"><\/script>
-<script src="js/guidebot.js?v=6"><\/script>
-<script src="js/guide.js?v=1003"><\/script>
-<script src="js/tips.js?v=57"><\/script>
-<script src="js/howread.js?v=6"><\/script>
-<script src="js/version.js?v=115"><\/script>
-<script src="js/seeyou.js?v=3"><\/script>
-<script src="js/collapse.js?v=6"><\/script>
-<script src="js/oprow.js?v=1"><\/script>
-<script src="js/changelog.js?v=58"><\/script>
-<script src="js/glide.js?v=2"><\/script>
+<script src="js/icons.js?v=b718fa1c"><\/script>
+<script src="js/popmotion.js?v=d665c90f"><\/script>
+<script src="vendor/three.r128.min.js?v=28a8df31"><\/script>
+<script src="vendor/OrbitControls.r128.js?v=63530cfe"><\/script>
+<script src="vendor/BufferGeometryUtils.r128.js?v=a120855e"><\/script>
+<script src="vendor/clipper.js?v=2bfb10f0"><\/script>
+<script src="js/dissolve.js?v=cac8710f"><\/script>
+<script src="js/holo.js?v=4d7ef58d"><\/script>
+<script src="js/plate.js?v=1ef2ea19"><\/script>
+<script src="js/bg-gradient.js?v=3504be3d"><\/script>
+<script src="js/mouse-settings.js?v=d423ef39"><\/script>
+<script src="js/viewfx.js?v=1168b798"><\/script>
+<script src="js/pivot.js?v=ff6c2a76"><\/script>
+<script src="js/smooth.js?v=6f985baa"><\/script>
+<script src="js/spot.js?v=21ad9631"><\/script>
+<script src="js/depth.js?v=aecfde97"><\/script>
+<script src="js/color-dots.js?v=1c0b8c96"><\/script>
+<script src="js/dropdowns.js?v=68ccb694"><\/script>
+<script src="js/range-fill.js?v=b2707b61"><\/script>
+<script src="js/stillpanel.js?v=54fd457d"><\/script>
+<script src="js/quips.js?v=671eed0c"><\/script>
+<script src="js/gdrich.js?v=051d6e59"><\/script>
+<script src="js/guidebot.js?v=463d7102"><\/script>
+<script src="js/guide.js?v=75aa4bc3"><\/script>
+<script src="js/tips.js?v=80214fe9"><\/script>
+<script src="js/howread.js?v=0dc44036"><\/script>
+<script src="js/version.js?v=ae17d801"><\/script>
+<script src="js/seeyou.js?v=82aae13c"><\/script>
+<script src="js/collapse.js?v=e9aebc11"><\/script>
+<script src="js/oprow.js?v=113a6bd3"><\/script>
+<script src="js/changelog.js?v=a177a460"><\/script>
+<script src="js/glide.js?v=996bded1"><\/script>
 </body>
 </html>
 </script>
@@ -1159,23 +1159,23 @@ if (location.protocol === 'file:'){
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="js/bubbles.js?v=12"><\/script>
+<script src="js/bubbles.js?v=bc63525a"><\/script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vernier Height Gage · 3D</title>
-<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="stylesheet" href="css/height.css?v=67">
-<link rel="stylesheet" href="css/embeds.css?v=3">
-<link rel="stylesheet" href="css/icons.css?v=55">
-<link rel="stylesheet" href="css/chrome.css?v=8">
-<link rel="stylesheet" href="css/hud.css?v=6">
-<link rel="stylesheet" href="css/checkbox.css?v=3">
-<link rel="stylesheet" href="css/sidebar.css?v=12">
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=f11d729b" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=f11d729b) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="stylesheet" href="css/height.css?v=1ca4ed8a">
+<link rel="stylesheet" href="css/embeds.css?v=34b512e9">
+<link rel="stylesheet" href="css/icons.css?v=1e465d6f">
+<link rel="stylesheet" href="css/chrome.css?v=15a50292">
+<link rel="stylesheet" href="css/hud.css?v=891ec3d8">
+<link rel="stylesheet" href="css/checkbox.css?v=2b228ce8">
+<link rel="stylesheet" href="css/sidebar.css?v=6c1b9cee">
 <style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
 <style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:Inter,sans-serif !important;font-variant-numeric:tabular-nums}</style>
-<link rel="stylesheet" href="css/controls.css?v=5">
+<link rel="stylesheet" href="css/controls.css?v=e75eb504">
 </head>
 <body>
 <div class="app">
@@ -1285,8 +1285,8 @@ if (location.protocol === 'file:'){
   <main>
     <div id="view">
       <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the 3D engine…</span><div class="ld-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ldFill"></i></div><span class="ld-p" id="ldP">0%</span><span class="ld-c" id="ldC" hidden></span></div></div>
-      <script src="js/loading.js?v=56"><\/script>
-      <script src="js/hudguard.js?v=12"><\/script>
+      <script src="js/loading.js?v=991e206c"><\/script>
+      <script src="js/hudguard.js?v=8b28403f"><\/script>
       <div class="actions">
         <button class="ib" id="sideBtn" aria-pressed="false" aria-label="Hide the side panel" data-tip="Hide the side panel&#10;Gives the 3D view the whole width."><i class="fa-solid fa-angles-left ic-off"></i><i class="fa-solid fa-angles-right ic-on"></i></button>
         <button class="pbtn" id="examBtn" data-tip="Examination&#10;Cinematic tour with labels on every part. Rotate, pan and zoom freely."><i class="fa-solid fa-binoculars"></i><span>Examine</span></button>
@@ -1358,40 +1358,40 @@ if (location.protocol === 'file:'){
 </div>
 
 
-<script src="js/icons.js?v=4"><\/script>
-<script src="js/popmotion.js?v=2"><\/script>
+<script src="js/icons.js?v=b718fa1c"><\/script>
+<script src="js/popmotion.js?v=d665c90f"><\/script>
 <script type="importmap">
 { "imports": {
-  "three": "./vendor/three/three.module.min.js?v=3",
+  "three": "./vendor/three/three.module.min.js?v=4a9d924f",
   "three/addons/": "./vendor/three/addons/"
 } }
 <\/script>
-<script src="js/dissolve.js?v=59"><\/script>
-<script src="js/holo.js?v=55"><\/script>
-<script src="js/plate.js?v=53"><\/script>
-<script src="js/bg-gradient.js?v=6"><\/script>
-<script src="js/mouse-settings.js?v=9"><\/script>
-<script src="js/viewfx.js?v=21"><\/script>
-<script src="js/pivot.js?v=52"><\/script>
-<script src="js/smooth.js?v=4"><\/script>
-<script src="js/height.js?v=85"><\/script>
-<script src="js/color-dots.js?v=51"><\/script>
-<script src="js/dropdowns.js?v=53"><\/script>
-<script src="js/range-fill.js?v=53"><\/script>
-<script src="js/stillpanel.js?v=1"><\/script>
-<script src="js/quips.js?v=6"><\/script>
-<script src="js/gdrich.js?v=40"><\/script>
-<script src="js/guidebot.js?v=6"><\/script>
-<script src="js/guide.js?v=1003"><\/script>
-<script src="js/tips.js?v=57"><\/script>
-<script src="js/howread.js?v=6"><\/script>
+<script src="js/dissolve.js?v=cac8710f"><\/script>
+<script src="js/holo.js?v=4d7ef58d"><\/script>
+<script src="js/plate.js?v=1ef2ea19"><\/script>
+<script src="js/bg-gradient.js?v=3504be3d"><\/script>
+<script src="js/mouse-settings.js?v=d423ef39"><\/script>
+<script src="js/viewfx.js?v=1168b798"><\/script>
+<script src="js/pivot.js?v=ff6c2a76"><\/script>
+<script src="js/smooth.js?v=6f985baa"><\/script>
+<script src="js/height.js?v=49bc2c4b"><\/script>
+<script src="js/color-dots.js?v=1c0b8c96"><\/script>
+<script src="js/dropdowns.js?v=68ccb694"><\/script>
+<script src="js/range-fill.js?v=b2707b61"><\/script>
+<script src="js/stillpanel.js?v=54fd457d"><\/script>
+<script src="js/quips.js?v=671eed0c"><\/script>
+<script src="js/gdrich.js?v=051d6e59"><\/script>
+<script src="js/guidebot.js?v=463d7102"><\/script>
+<script src="js/guide.js?v=75aa4bc3"><\/script>
+<script src="js/tips.js?v=80214fe9"><\/script>
+<script src="js/howread.js?v=0dc44036"><\/script>
 
-<script src="js/version.js?v=115"><\/script>
-<script src="js/seeyou.js?v=3"><\/script>
-<script src="js/collapse.js?v=6"><\/script>
-<script src="js/oprow.js?v=1"><\/script>
-<script src="js/changelog.js?v=58"><\/script>
-<script src="js/glide.js?v=2"><\/script>
+<script src="js/version.js?v=ae17d801"><\/script>
+<script src="js/seeyou.js?v=82aae13c"><\/script>
+<script src="js/collapse.js?v=e9aebc11"><\/script>
+<script src="js/oprow.js?v=113a6bd3"><\/script>
+<script src="js/changelog.js?v=a177a460"><\/script>
+<script src="js/glide.js?v=996bded1"><\/script>
 </body>
 </html>
 </script>
@@ -1399,23 +1399,23 @@ if (location.protocol === 'file:'){
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="js/bubbles.js?v=12"><\/script>
+<script src="js/bubbles.js?v=bc63525a"><\/script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Telescopic Gauge</title>
-<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<link rel="stylesheet" href="css/telescopic.css?v=92">
-<link rel="stylesheet" href="css/embeds.css?v=3">
-<link rel="stylesheet" href="css/icons.css?v=55">
-<link rel="stylesheet" href="css/chrome.css?v=8">
-<link rel="stylesheet" href="css/hud.css?v=6">
-<link rel="stylesheet" href="css/checkbox.css?v=3">
-<link rel="stylesheet" href="css/sidebar.css?v=12">
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=f11d729b" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=f11d729b) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="stylesheet" href="css/telescopic.css?v=5e778841">
+<link rel="stylesheet" href="css/embeds.css?v=34b512e9">
+<link rel="stylesheet" href="css/icons.css?v=1e465d6f">
+<link rel="stylesheet" href="css/chrome.css?v=15a50292">
+<link rel="stylesheet" href="css/hud.css?v=891ec3d8">
+<link rel="stylesheet" href="css/checkbox.css?v=2b228ce8">
+<link rel="stylesheet" href="css/sidebar.css?v=6c1b9cee">
 <style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
 <style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:Inter,sans-serif !important;font-variant-numeric:tabular-nums}</style>
-<link rel="stylesheet" href="css/controls.css?v=5">
+<link rel="stylesheet" href="css/controls.css?v=e75eb504">
 </head>
 <body>
 <div class="app">
@@ -1517,8 +1517,8 @@ if (location.protocol === 'file:'){
   <main>
     <div id="view">
       <div class="loading" id="loading"><div class="ld"><span class="ld-t" id="ldT">Loading the 3D engine…</span><div class="ld-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ldFill"></i></div><span class="ld-p" id="ldP">0%</span><span class="ld-c" id="ldC" hidden></span></div></div>
-      <script src="js/loading.js?v=56"><\/script>
-      <script src="js/hudguard.js?v=12"><\/script>
+      <script src="js/loading.js?v=991e206c"><\/script>
+      <script src="js/hudguard.js?v=8b28403f"><\/script>
       <canvas id="cv" tabindex="0"></canvas>
       <div id="labels"></div>
       <div class="hud" id="hud">
@@ -1628,33 +1628,33 @@ if (location.protocol === 'file:'){
   </div>
 </div>
 
-<script src="js/icons.js?v=4"><\/script>
-<script src="js/popmotion.js?v=2"><\/script>
-<script src="vendor/three.r128.min.js?v=3"><\/script>
-<script src="js/dissolve.js?v=59"><\/script>
-<script src="js/holo.js?v=55"><\/script>
-<script src="js/plate.js?v=53"><\/script>
-<script src="js/bg-gradient.js?v=6"><\/script>
-<script src="js/dropdowns.js?v=53"><\/script>
-<script src="js/range-fill.js?v=53"><\/script>
-<script src="js/stillpanel.js?v=1"><\/script>
-<script src="js/tgauge.js?v=67"><\/script>
-<script src="js/viewfx.js?v=21"><\/script>
-<script src="js/quips.js?v=6"><\/script>
-<script src="js/gdrich.js?v=40"><\/script>
-<script src="js/paper.js?v=6"><\/script>
-<script src="js/mouse-settings.js?v=9"><\/script>
-<script src="js/guidebot.js?v=6"><\/script>
-<script src="js/spot.js?v=1"><\/script>
-<script src="js/telescopic.js?v=137"><\/script>
-<script src="js/tips.js?v=57"><\/script>
-<script src="js/howread.js?v=6"><\/script>
-<script src="js/version.js?v=115"><\/script>
-<script src="js/seeyou.js?v=3"><\/script>
-<script src="js/collapse.js?v=6"><\/script>
-<script src="js/oprow.js?v=1"><\/script>
-<script src="js/changelog.js?v=58"><\/script>
-<script src="js/glide.js?v=2"><\/script>
+<script src="js/icons.js?v=b718fa1c"><\/script>
+<script src="js/popmotion.js?v=d665c90f"><\/script>
+<script src="vendor/three.r128.min.js?v=28a8df31"><\/script>
+<script src="js/dissolve.js?v=cac8710f"><\/script>
+<script src="js/holo.js?v=4d7ef58d"><\/script>
+<script src="js/plate.js?v=1ef2ea19"><\/script>
+<script src="js/bg-gradient.js?v=3504be3d"><\/script>
+<script src="js/dropdowns.js?v=68ccb694"><\/script>
+<script src="js/range-fill.js?v=b2707b61"><\/script>
+<script src="js/stillpanel.js?v=54fd457d"><\/script>
+<script src="js/tgauge.js?v=eb23f533"><\/script>
+<script src="js/viewfx.js?v=1168b798"><\/script>
+<script src="js/quips.js?v=671eed0c"><\/script>
+<script src="js/gdrich.js?v=051d6e59"><\/script>
+<script src="js/paper.js?v=eb635596"><\/script>
+<script src="js/mouse-settings.js?v=d423ef39"><\/script>
+<script src="js/guidebot.js?v=463d7102"><\/script>
+<script src="js/spot.js?v=21ad9631"><\/script>
+<script src="js/telescopic.js?v=8a60e63d"><\/script>
+<script src="js/tips.js?v=80214fe9"><\/script>
+<script src="js/howread.js?v=0dc44036"><\/script>
+<script src="js/version.js?v=ae17d801"><\/script>
+<script src="js/seeyou.js?v=82aae13c"><\/script>
+<script src="js/collapse.js?v=e9aebc11"><\/script>
+<script src="js/oprow.js?v=113a6bd3"><\/script>
+<script src="js/changelog.js?v=a177a460"><\/script>
+<script src="js/glide.js?v=996bded1"><\/script>
 </body>
 </html>
 </script>
@@ -1665,18 +1665,18 @@ if (location.protocol === 'file:'){
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dial Indicator</title>
-<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
-<link rel="stylesheet" href="css/comparator.css?v=54">
-<link rel="stylesheet" href="css/bore.css?v=64">
-<link rel="stylesheet" href="css/indicator.css?v=46">
-<link rel="stylesheet" href="css/sidebar.css?v=12">
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=f11d729b" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=f11d729b) format("woff2")}</style>
+<link rel="stylesheet" href="css/comparator.css?v=27a920b8">
+<link rel="stylesheet" href="css/bore.css?v=7f9fb368">
+<link rel="stylesheet" href="css/indicator.css?v=e8a86880">
+<link rel="stylesheet" href="css/sidebar.css?v=6c1b9cee">
 <style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
 <style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:Inter,sans-serif !important;font-variant-numeric:tabular-nums}</style>
-<link rel="stylesheet" href="css/icons.css?v=55">
-<link rel="stylesheet" href="css/controls.css?v=5">
-<link rel="stylesheet" href="css/examine.css?v=5">
+<link rel="stylesheet" href="css/icons.css?v=1e465d6f">
+<link rel="stylesheet" href="css/controls.css?v=e75eb504">
+<link rel="stylesheet" href="css/examine.css?v=2ddec34a">
 </head>
 <body>
 <aside id="panel">
@@ -1769,36 +1769,36 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
   </div>
   <div class="hint" id="hint">Bring the indicator down until the needle moves, then zero the bezel. Drag to orbit, scroll to zoom.</div>
 </main>
-<script src="vendor/three.r128.min.js?v=3"><\/script>
-<script src="vendor/OrbitControls.r128.js?v=1"><\/script>
-<script src="js/icons.js?v=4"><\/script>
-<script src="js/range-fill.js?v=53"><\/script>
-<script src="js/stillpanel.js?v=1"><\/script>
-<script src="js/glide.js?v=2"><\/script>
-<script src="js/dissolve.js?v=59"><\/script>
-<script src="js/tips.js?v=57"><\/script>
-<script src="js/mouse-settings.js?v=9"><\/script>
-<script src="js/pivot.js?v=52"><\/script>
-<script src="js/smooth.js?v=4"><\/script>
-<script src="js/indicator-body.js?v=5x"><\/script>
-<script src="js/spot.js?v=1"><\/script>
-<script src="js/ortho.js?v=1"><\/script>
-<script src="js/plate.js?v=53"><\/script>
-<script src="js/holo.js?v=55"><\/script>
-<script src="js/indicator.js?v=1002"><\/script>
-<script src="js/ind-split.js?v=2"><\/script>
-<script src="js/practice3.js?v=45"><\/script>
-<script src="js/examine.js?v=6"><\/script>
-<script src="js/dropdowns.js?v=53"><\/script>
-<script src="js/quips.js?v=6"><\/script>
-<script src="js/gdrich.js?v=40"><\/script>
-<script src="js/guidebot.js?v=6"><\/script>
-<script src="js/collapse.js?v=6"><\/script>
-<script src="js/oprow.js?v=1"><\/script>
-<script src="js/folds.js?v=2"><\/script>
-<script src="js/hudstd.js?v=10"><\/script>
-<script src="js/hudguard.js?v=12"><\/script>
-<script src="js/guide.js?v=1003"><\/script>
+<script src="vendor/three.r128.min.js?v=28a8df31"><\/script>
+<script src="vendor/OrbitControls.r128.js?v=63530cfe"><\/script>
+<script src="js/icons.js?v=b718fa1c"><\/script>
+<script src="js/range-fill.js?v=b2707b61"><\/script>
+<script src="js/stillpanel.js?v=54fd457d"><\/script>
+<script src="js/glide.js?v=996bded1"><\/script>
+<script src="js/dissolve.js?v=cac8710f"><\/script>
+<script src="js/tips.js?v=80214fe9"><\/script>
+<script src="js/mouse-settings.js?v=d423ef39"><\/script>
+<script src="js/pivot.js?v=ff6c2a76"><\/script>
+<script src="js/smooth.js?v=6f985baa"><\/script>
+<script src="js/indicator-body.js?v=9be24e6c"><\/script>
+<script src="js/spot.js?v=21ad9631"><\/script>
+<script src="js/ortho.js?v=3f52f4a2"><\/script>
+<script src="js/plate.js?v=1ef2ea19"><\/script>
+<script src="js/holo.js?v=4d7ef58d"><\/script>
+<script src="js/indicator.js?v=15fca0bf"><\/script>
+<script src="js/ind-split.js?v=a1d444f5"><\/script>
+<script src="js/practice3.js?v=e1f4e222"><\/script>
+<script src="js/examine.js?v=58acc99e"><\/script>
+<script src="js/dropdowns.js?v=68ccb694"><\/script>
+<script src="js/quips.js?v=671eed0c"><\/script>
+<script src="js/gdrich.js?v=051d6e59"><\/script>
+<script src="js/guidebot.js?v=463d7102"><\/script>
+<script src="js/collapse.js?v=e9aebc11"><\/script>
+<script src="js/oprow.js?v=113a6bd3"><\/script>
+<script src="js/folds.js?v=2d393ba9"><\/script>
+<script src="js/hudstd.js?v=442b327f"><\/script>
+<script src="js/hudguard.js?v=8b28403f"><\/script>
+<script src="js/guide.js?v=75aa4bc3"><\/script>
 </body>
 </html>
 </script>
@@ -1809,17 +1809,17 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tri Mic</title>
-<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
-<link rel="stylesheet" href="css/comparator.css?v=54">
-<link rel="stylesheet" href="css/examine.css?v=5">
-<link rel="stylesheet" href="css/bore.css?v=64">
-<link rel="stylesheet" href="css/sidebar.css?v=12">
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=f11d729b" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=f11d729b) format("woff2")}</style>
+<link rel="stylesheet" href="css/comparator.css?v=27a920b8">
+<link rel="stylesheet" href="css/examine.css?v=2ddec34a">
+<link rel="stylesheet" href="css/bore.css?v=7f9fb368">
+<link rel="stylesheet" href="css/sidebar.css?v=6c1b9cee">
 <style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
 <style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:Inter,sans-serif !important;font-variant-numeric:tabular-nums}</style>
-<link rel="stylesheet" href="css/icons.css?v=55">
-<link rel="stylesheet" href="css/controls.css?v=5">
+<link rel="stylesheet" href="css/icons.css?v=1e465d6f">
+<link rel="stylesheet" href="css/controls.css?v=e75eb504">
 <style id="hudstd">#view .cvs.std-top{top:12px;left:12px;transform:none;flex-direction:row;align-items:center;gap:8px}#view .cvs.std-row{top:auto;bottom:140px;left:12px;transform:none;flex-direction:row;align-items:center;gap:8px}#view .cvs.std-row .legend{flex-direction:row;align-items:center;gap:8px}#view .cvs.std-row .legend .mk{gap:8px;padding-right:6px}#view .cvs.std-row .legend .mk-t{display:inline;font-size:12.5px;font-weight:600;color:#e6e9ef}#view .cvs.std-row .legend .ms-panel{left:0;top:auto;bottom:calc(100% + 10px)}@media (max-width:620px){#view .cvs.std-row{display:none}}</style>
 </head>
 <body>
@@ -1889,33 +1889,33 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
   <div class="bhud" id="boreHud" role="group" aria-label="Bore controls"><div class="bh-say" id="hudSay" aria-live="polite"></div><div class="bh-row"><div class="bh-tgt" id="hudTarget">Target: none yet, choose a bore</div><div class="bh-btns"><button id="hudRing" type="button" class="bh-b ic" aria-label="Measure setting ring" data-s="Ring" data-tip="Setting ring&#10;Measure the setting ring and set the micrometer on it."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg></button><button id="hudIn" type="button" class="bh-b ic" aria-label="Go into the bore" data-s="In" data-tip="Go in&#10;Put the head into the ring or the chosen bore."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M5 17v3h14v-3"/></svg></button><button id="hudOut" type="button" class="bh-b ic" aria-label="Take out" data-s="Out" data-tip="Take out&#10;Remove the head from the bore." disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8L12 3.5 16.5 8"/><path d="M5 17v3h14v-3"/></svg></button><button id="hudRat" type="button" class="bh-b ic" aria-label="Ratchet to snug" data-s="Snug" data-tip="Ratchet to snug&#10;Spread the contacts with the ratchet until they just touch. It clicks when snug." disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button><button id="hudMode" type="button" class="bh-b ic" aria-label="To the part bore" data-s="To bore" data-tip="To the part bore&#10;Stop measuring the setting ring and measure the bore of your part."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></button><button id="hudSlide" type="button" class="bh-b ic on" aria-label="Slide mode" data-s="Slide" aria-pressed="true" data-tip="Slide mode&#10;Dragging the tool slides it into and out of the bore."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg></button><button id="hudRot" type="button" class="bh-b ic" aria-label="Rotate mode" data-s="Rotate" aria-pressed="false" data-tip="Rotate mode&#10;Dragging the tool spins it about its own axis and rocks it. It does not slide in or out."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button><button id="hudTri" type="button" class="bh-b ic" aria-label="Square check" data-s="Square" aria-pressed="false" data-tip="Square check&#10;Show the head from the Front, Right and Top at once. Each turns green when the head is square."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16h16L5 4z"/><path d="M5 15h5v5"/></svg></button><button id="hudPart" type="button" class="bh-b ic pri" aria-label="Auto measure part" data-s="Auto" data-tip="Auto measure the part&#10;First measures and sets on the setting ring, then measures the bore you chose."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg></button></div></div></div>
   <div class="hint" id="hint">Spread the contacts until they touch the bore, then read the scales.</div>
 </main>
-<script src="vendor/three.r128.min.js?v=3"><\/script>
-<script src="vendor/OrbitControls.r128.js?v=1"><\/script>
-<script src="js/icons.js?v=4"><\/script>
-<script src="js/range-fill.js?v=53"><\/script>
-<script src="js/stillpanel.js?v=1"><\/script>
-<script src="js/glide.js?v=2"><\/script>
-<script src="js/dissolve.js?v=59"><\/script>
-<script src="js/tips.js?v=57"><\/script>
-<script src="js/mouse-settings.js?v=9"><\/script>
-<script src="js/pivot.js?v=52"><\/script>
-<script src="js/smooth.js?v=4"><\/script>
-<script src="js/spot.js?v=1"><\/script>
-<script src="js/ortho.js?v=1"><\/script>
-<script src="js/plate.js?v=53"><\/script>
-<script src="js/holo.js?v=55"><\/script>
-<script src="js/bore.js?v=168"><\/script>
-<script src="js/examine.js?v=6"><\/script>
-<script src="js/dropdowns.js?v=53"><\/script>
-<script src="js/quips.js?v=6"><\/script>
-<script src="js/gdrich.js?v=40"><\/script>
-<script src="js/guidebot.js?v=6"><\/script>
-<script src="js/collapse.js?v=6"><\/script>
-<script src="js/oprow.js?v=1"><\/script>
-<script src="js/folds.js?v=2"><\/script>
-<script src="js/hudstd.js?v=10"><\/script>
-<script src="js/hudguard.js?v=12"><\/script>
-<script src="js/guide.js?v=1003"><\/script>
+<script src="vendor/three.r128.min.js?v=28a8df31"><\/script>
+<script src="vendor/OrbitControls.r128.js?v=63530cfe"><\/script>
+<script src="js/icons.js?v=b718fa1c"><\/script>
+<script src="js/range-fill.js?v=b2707b61"><\/script>
+<script src="js/stillpanel.js?v=54fd457d"><\/script>
+<script src="js/glide.js?v=996bded1"><\/script>
+<script src="js/dissolve.js?v=cac8710f"><\/script>
+<script src="js/tips.js?v=80214fe9"><\/script>
+<script src="js/mouse-settings.js?v=d423ef39"><\/script>
+<script src="js/pivot.js?v=ff6c2a76"><\/script>
+<script src="js/smooth.js?v=6f985baa"><\/script>
+<script src="js/spot.js?v=21ad9631"><\/script>
+<script src="js/ortho.js?v=3f52f4a2"><\/script>
+<script src="js/plate.js?v=1ef2ea19"><\/script>
+<script src="js/holo.js?v=4d7ef58d"><\/script>
+<script src="js/bore.js?v=a1a5cdd9"><\/script>
+<script src="js/examine.js?v=58acc99e"><\/script>
+<script src="js/dropdowns.js?v=68ccb694"><\/script>
+<script src="js/quips.js?v=671eed0c"><\/script>
+<script src="js/gdrich.js?v=051d6e59"><\/script>
+<script src="js/guidebot.js?v=463d7102"><\/script>
+<script src="js/collapse.js?v=e9aebc11"><\/script>
+<script src="js/oprow.js?v=113a6bd3"><\/script>
+<script src="js/folds.js?v=2d393ba9"><\/script>
+<script src="js/hudstd.js?v=442b327f"><\/script>
+<script src="js/hudguard.js?v=8b28403f"><\/script>
+<script src="js/guide.js?v=75aa4bc3"><\/script>
 </body>
 </html>
 </script>
@@ -1926,16 +1926,16 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Optical Comparator</title>
-<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
-<link rel="stylesheet" href="css/comparator.css?v=54">
-<link rel="stylesheet" href="css/examine.css?v=5">
-<link rel="stylesheet" href="css/sidebar.css?v=12">
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=f11d729b" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=f11d729b) format("woff2")}</style>
+<link rel="stylesheet" href="css/comparator.css?v=27a920b8">
+<link rel="stylesheet" href="css/examine.css?v=2ddec34a">
+<link rel="stylesheet" href="css/sidebar.css?v=6c1b9cee">
 <style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
 <style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:Inter,sans-serif !important;font-variant-numeric:tabular-nums}</style>
-<link rel="stylesheet" href="css/icons.css?v=55">
-<link rel="stylesheet" href="css/controls.css?v=5">
+<link rel="stylesheet" href="css/icons.css?v=1e465d6f">
+<link rel="stylesheet" href="css/controls.css?v=e75eb504">
 </head>
 <body class="cmp3d">
 <aside id="panel">
@@ -2011,32 +2011,32 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
   </div>
   <div class="hint" id="hint">Flat screen: drag to move the platform, scroll to focus · Machine: drag to orbit, scroll to zoom</div>
 </main>
-<script src="vendor/three.r128.min.js?v=3"><\/script>
-<script src="vendor/OrbitControls.r128.js?v=1"><\/script>
-<script src="js/icons.js?v=4"><\/script>
-<script src="js/range-fill.js?v=53"><\/script>
-<script src="js/stillpanel.js?v=1"><\/script>
-<script src="js/glide.js?v=2"><\/script>
-<script src="js/dissolve.js?v=59"><\/script>
-<script src="js/mouse-settings.js?v=9"><\/script>
-<script src="js/pivot.js?v=52"><\/script>
-<script src="js/smooth.js?v=4"><\/script>
-<script src="js/tips.js?v=57"><\/script>
-<script src="js/spot.js?v=1"><\/script>
-<script src="js/ortho.js?v=1"><\/script>
-<script src="js/holo.js?v=55"><\/script>
-<script src="js/comparator.js?v=102"><\/script>
-<script src="js/examine.js?v=6"><\/script>
-<script src="js/dropdowns.js?v=53"><\/script>
-<script src="js/quips.js?v=6"><\/script>
-<script src="js/gdrich.js?v=40"><\/script>
-<script src="js/guidebot.js?v=6"><\/script>
-<script src="js/collapse.js?v=6"><\/script>
-<script src="js/oprow.js?v=1"><\/script>
-<script src="js/folds.js?v=2"><\/script>
-<script src="js/hudstd.js?v=10"><\/script>
-<script src="js/hudguard.js?v=12"><\/script>
-<script src="js/guide.js?v=1003"><\/script>
+<script src="vendor/three.r128.min.js?v=28a8df31"><\/script>
+<script src="vendor/OrbitControls.r128.js?v=63530cfe"><\/script>
+<script src="js/icons.js?v=b718fa1c"><\/script>
+<script src="js/range-fill.js?v=b2707b61"><\/script>
+<script src="js/stillpanel.js?v=54fd457d"><\/script>
+<script src="js/glide.js?v=996bded1"><\/script>
+<script src="js/dissolve.js?v=cac8710f"><\/script>
+<script src="js/mouse-settings.js?v=d423ef39"><\/script>
+<script src="js/pivot.js?v=ff6c2a76"><\/script>
+<script src="js/smooth.js?v=6f985baa"><\/script>
+<script src="js/tips.js?v=80214fe9"><\/script>
+<script src="js/spot.js?v=21ad9631"><\/script>
+<script src="js/ortho.js?v=3f52f4a2"><\/script>
+<script src="js/holo.js?v=4d7ef58d"><\/script>
+<script src="js/comparator.js?v=aec5c1c1"><\/script>
+<script src="js/examine.js?v=58acc99e"><\/script>
+<script src="js/dropdowns.js?v=68ccb694"><\/script>
+<script src="js/quips.js?v=671eed0c"><\/script>
+<script src="js/gdrich.js?v=051d6e59"><\/script>
+<script src="js/guidebot.js?v=463d7102"><\/script>
+<script src="js/collapse.js?v=e9aebc11"><\/script>
+<script src="js/oprow.js?v=113a6bd3"><\/script>
+<script src="js/folds.js?v=2d393ba9"><\/script>
+<script src="js/hudstd.js?v=442b327f"><\/script>
+<script src="js/hudguard.js?v=8b28403f"><\/script>
+<script src="js/guide.js?v=75aa4bc3"><\/script>
 </body>
 </html>
 </script>
@@ -2047,19 +2047,19 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tool drawer</title>
-<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=1) format("woff2")}</style>
-<link rel="stylesheet" href="css/comparator.css?v=54">
-<link rel="stylesheet" href="css/bore.css?v=64">
-<link rel="stylesheet" href="css/indicator.css?v=46">
-<link rel="stylesheet" href="css/drawer.css?v=4">
-<link rel="stylesheet" href="css/examine.css?v=5">
-<link rel="stylesheet" href="css/sidebar.css?v=12">
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2?v=f11d729b" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2?v=1f063bd9) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2?v=f11d729b) format("woff2")}</style>
+<link rel="stylesheet" href="css/comparator.css?v=27a920b8">
+<link rel="stylesheet" href="css/bore.css?v=7f9fb368">
+<link rel="stylesheet" href="css/indicator.css?v=e8a86880">
+<link rel="stylesheet" href="css/drawer.css?v=0af86694">
+<link rel="stylesheet" href="css/examine.css?v=2ddec34a">
+<link rel="stylesheet" href="css/sidebar.css?v=6c1b9cee">
 <style id="interOnly">*,*::before,*::after{font-family:Inter,sans-serif !important}body{font-variant-numeric:tabular-nums}</style>
 <style id="logoType">.logo-mark,.logo-mark *,.stab-brand,.stab-brand *,.title-tab,.title-tab *,.title-strip .bmc,.title-strip .bmc *,.title-strip .reset-wrap button,.title-strip .reset-wrap button *{font-family:"Bebas Neue",Inter,sans-serif !important}.logo .logo-range,.logo .logo-range *{font-family:Inter,sans-serif !important;font-variant-numeric:tabular-nums}</style>
-<link rel="stylesheet" href="css/icons.css?v=55">
-<link rel="stylesheet" href="css/controls.css?v=5">
+<link rel="stylesheet" href="css/icons.css?v=1e465d6f">
+<link rel="stylesheet" href="css/controls.css?v=e75eb504">
 </head>
 <body>
 <aside id="panel">
@@ -2084,25 +2084,25 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
   <div class="dr-label" id="drLabel" hidden></div>
   <div class="hint" id="hint">Click a tool to lift it out and see how it is used. Drag to orbit, scroll to zoom.</div>
 </main>
-<script src="vendor/three.r128.min.js?v=3"><\/script>
-<script src="vendor/OrbitControls.r128.js?v=1"><\/script>
-<script src="js/icons.js?v=4"><\/script>
-<script src="js/dissolve.js?v=59"><\/script>
-<script src="js/tips.js?v=57"><\/script>
-<script src="js/drawer.js?v=38"><\/script>
-<script src="js/folds.js?v=2"><\/script>
-<script src="js/hudstd.js?v=10"><\/script>
-<script src="js/hudguard.js?v=12"><\/script>
+<script src="vendor/three.r128.min.js?v=28a8df31"><\/script>
+<script src="vendor/OrbitControls.r128.js?v=63530cfe"><\/script>
+<script src="js/icons.js?v=b718fa1c"><\/script>
+<script src="js/dissolve.js?v=cac8710f"><\/script>
+<script src="js/tips.js?v=80214fe9"><\/script>
+<script src="js/drawer.js?v=b8beafeb"><\/script>
+<script src="js/folds.js?v=2d393ba9"><\/script>
+<script src="js/hudstd.js?v=442b327f"><\/script>
+<script src="js/hudguard.js?v=8b28403f"><\/script>
 </body>
 </html>
 </script>
 
-<script src="js/version.js?v=115"></script>
-<script src="js/seeyou.js?v=3"></script>
-<script src="js/changelog.js?v=58"></script>
-<script src="js/mobile-notice.js?v=3"></script>
-<script src="js/tips.js?v=57"></script>
-<script src="js/shell.js?v=161"></script>
+<script src="js/version.js?v=ae17d801"></script>
+<script src="js/seeyou.js?v=82aae13c"></script>
+<script src="js/changelog.js?v=a177a460"></script>
+<script src="js/mobile-notice.js?v=2c2c33bf"></script>
+<script src="js/tips.js?v=80214fe9"></script>
+<script src="js/shell.js?v=eea565fd"></script>
 <script>
 // The developer tools (press ` to open them) are not needed to use the page, so they are fetched once the page has settled, or at once when the
 // key is pressed first or the address asks for a dev run. That keeps about 150 KB of script out of the start-up.
@@ -2113,7 +2113,7 @@ The knob on the vise. Locked: the part is clamped and cannot be changed. Unlock 
     if (st === 2){ if (cb) cb(); return; }
     if (cb) waiting.push(cb);
     if (st) return; st = 1;
-    add("js/devaudit.js?v=5", function(){ add("js/devmode.js?v=81", function(){ st = 2; document.removeEventListener("keydown", key, true); waiting.splice(0).forEach(function(f){ f(); }); }); });
+    add("js/devaudit.js?v=e47286f9", function(){ add("js/devmode.js?v=893b6791", function(){ st = 2; document.removeEventListener("keydown", key, true); waiting.splice(0).forEach(function(f){ f(); }); }); });
   }
   function key(e){
     if (e.key !== "`" || e.ctrlKey || e.metaKey || e.altKey) return;
