@@ -152,7 +152,7 @@ body.autodock #stage{bottom:calc(var(--pd) + 92px)!important}
 body.autodock #cards{bottom:calc(var(--pd) + 8px)!important}
 body.autodock .hint,body.autodock .legend{display:none!important}
 body.autodock #flatBox,body.autodock #mapShow{bottom:calc(var(--pd) + 100px)!important}
-body.autodock #view .cvs.std-row{top:auto!important;bottom:calc(var(--pd) + 100px)!important;flex-direction:row!important;left:var(--strip-r,12px)!important}
+body.autodock #view .cvs.std-row{top:auto!important;bottom:calc(var(--pd) + var(--row-g,100px))!important;flex-direction:row!important;left:var(--strip-r,12px)!important}
 #adSay{display:grid;gap:7px;align-content:start}
 #autoDock .ad-head{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding-right:44px;border-bottom:1px solid #1c2333;padding-bottom:8px}
 #autoDock .ad-title{font:700 12px/1 Inter,sans-serif;letter-spacing:.2em;color:#6ea8ff}

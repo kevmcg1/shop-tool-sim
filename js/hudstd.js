@@ -47,14 +47,15 @@
       const phone = innerWidth <= 620, win = innerWidth + 'x' + innerHeight; if (win !== at){ at = win; least = 1e9; }
       const botH = bot && bot.isConnected && bot.offsetParent && bot.firstElementChild ? rest(bot.firstElementChild, 'height') || 36 : 0;
       let low = H - 12;
-      if (dock) low = H - Math.max(170, Math.min(300, H * .4)) - 12;                    // the analysis panel (js/bore.js, fitDock) is as tall as this; the bottom row steps beside the strip when it has to
+      if (dock) low = H - Math.max(170, Math.min(300, H * .4)) - 12 - (bot && bot.firstElementChild && !phone ? 40 : 0);   // the analysis panel (js/bore.js, fitDock) is as tall as this; the column leaves room under itself for the bottom row
       else if (botH){ const b = rest(bot, 'bottom'); if (!isNaN(b)) low = Math.min(low, H - b - botH - 8); }
       least = Math.min(least, low - 12);
       let sz = 36, cols = 1; const need = k => n * (k + 8) - 2;
       if (phone) sz = 30; else if (need(36) <= least) sz = 36; else if (need(32) <= least) sz = 32;
       else { sz = 32; const fit = Math.max(2, Math.floor((least + 8) / 40)); cols = Math.max(2, Math.ceil(n / fit)); }
       const want = Math.ceil(n / cols), key = want + ' ' + sz + ' ' + cols;
-      if (dock && !phone){ const foot = 12 + (cols > 1 ? want * (sz + 8) - 8 : need(sz)), top = H - Math.max(170, Math.min(300, H * .4)) - 100 - 36; view.style.setProperty('--strip-r', foot + 8 > top ? 12 + cols * (sz + 10) + 'px' : '12px'); }
+      if (dock && !phone){ const foot = 12 + (cols > 1 ? want * (sz + 8) - 8 : need(sz)), room = H - Math.max(170, Math.min(300, H * .4)) - 36 - (foot + 8);   // how far above the panel the bottom row can stand and still be under the column
+        view.style.setProperty('--row-g', Math.max(8, Math.min(100, room)) + 'px'); view.style.setProperty('--strip-r', room < 8 ? 12 + cols * (sz + 10) + 'px' : '12px'); }
       if (key === laid) return;
       const from = laid && !calm() ? kids.map(k => k.getBoundingClientRect()) : null; laid = key;
       if (!from){ strip.classList.add('still'); setTimeout(() => strip.classList.remove('still'), 80); }   // (the first layout is there at once, nothing glides into place while the page opens)

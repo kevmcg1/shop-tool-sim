@@ -33,7 +33,7 @@ const CDN3 = 'https://cdn.jsdelivr.net/npm/three@0.170.0/';
 // without trouble. From disk they come from the CDN instead, as they always did.
 function forDisk(html){
   return html
-    .replace('./vendor/three/three.module.min.js?v=3', CDN3 + 'build/three.module.js')
+    .replace('./vendor/three/three.module.min.js?v=4a9d924f', CDN3 + 'build/three.module.js')
     .replace('./vendor/three/addons/', CDN3 + 'examples/jsm/')
     .replace(/<link rel="preload" href="fonts\/inter[^>]*>\s*<style>@font-face[\s\S]*?<\/style>/, '<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">');
 }
@@ -42,7 +42,7 @@ function assetsOf(html){
   html.replace(/<script\b[^>]*\ssrc="([^"]+)"/g, (m, u) => { add(u); return m; });
   html.replace(/<link\b[^>]*>/g, tag => { if (/rel="(stylesheet|preload|modulepreload)"/.test(tag)){ const h = /\shref="([^"]+)"/.exec(tag); if (h) add(h[1]); } return tag; });
   if (/type="importmap"/.test(html)) (FROM_DISK ? [CDN3 + 'build/three.module.js', CDN3 + 'examples/jsm/controls/OrbitControls.js', CDN3 + 'examples/jsm/environments/RoomEnvironment.js', CDN3 + 'examples/jsm/utils/BufferGeometryUtils.js']
-    : ['vendor/three/three.module.min.js?v=3', 'vendor/three/addons/controls/OrbitControls.js', 'vendor/three/addons/environments/RoomEnvironment.js', 'vendor/three/addons/utils/BufferGeometryUtils.js']).forEach(add);
+    : ['vendor/three/three.module.min.js?v=4a9d924f', 'vendor/three/addons/controls/OrbitControls.js', 'vendor/three/addons/environments/RoomEnvironment.js', 'vendor/three/addons/utils/BufferGeometryUtils.js']).forEach(add);
   return out;
 }
 function pageFor(a){
@@ -634,8 +634,8 @@ lockDown(window);
   const c = navigator.connection;
   if (FROM_DISK || (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')))) return;   // (from disk there is nothing to fetch ahead)
   // the libraries live on this site (vendor/): the ones the other tools need are fetched while this one is idle
-  const JS = ['vendor/three.r128.min.js?v=3', 'vendor/OrbitControls.r128.js?v=1', 'vendor/BufferGeometryUtils.r128.js?v=1', 'vendor/clipper.js?v=1'];
-  const MOD = ['vendor/three/three.module.min.js?v=3', 'vendor/three/addons/controls/OrbitControls.js', 'vendor/three/addons/environments/RoomEnvironment.js', 'vendor/three/addons/utils/BufferGeometryUtils.js'];
+  const JS = ['vendor/three.r128.min.js?v=28a8df31', 'vendor/OrbitControls.r128.js?v=63530cfe', 'vendor/BufferGeometryUtils.r128.js?v=a120855e', 'vendor/clipper.js?v=2bfb10f0'];
+  const MOD = ['vendor/three/three.module.min.js?v=4a9d924f', 'vendor/three/addons/controls/OrbitControls.js', 'vendor/three/addons/environments/RoomEnvironment.js', 'vendor/three/addons/utils/BufferGeometryUtils.js'];
   const go = () => {
     JS.forEach(u => { const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = u; document.head.appendChild(l); });
     MOD.forEach(u => { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = u; document.head.appendChild(l); });
